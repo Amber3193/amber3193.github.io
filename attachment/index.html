@@ -288,5 +288,22 @@ var _hmt = _hmt || [];
   document.getElementById('shotClose').onclick = function () { box.classList.add('hidden'); };
 })();
 </script>
+<script>
+/* 百度统计计数：开始测试 / 看到结果 / 保存长图，不发送任何回答 */
+(function(){
+  function ev(a){try{(window._hmt=window._hmt||[]).push(['_trackEvent','恋爱安全感',a])}catch(e){}}
+  var started=false,done=false;
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest&&e.target.closest('#startBtn,#retryBtn,#saveBtn');
+    if(!b)return;
+    if(b.id==='saveBtn'){ev('保存长图');return}
+    started=true;done=false;ev('开始答题');
+  },true);
+  var r=document.getElementById('result');
+  if(r&&window.MutationObserver)new MutationObserver(function(){
+    if(started&&!done&&!r.classList.contains('hidden')){done=true;ev('看到结果')}
+  }).observe(r,{attributes:true,attributeFilter:['class']});
+})();
+</script>
 </body>
 </html>

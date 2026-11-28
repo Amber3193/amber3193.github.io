@@ -1504,7 +1504,9 @@ function sid() {
     return s;
   } catch (e) { return window.__sid || (window.__sid = Math.random().toString(36).slice(2) + "000000"); }
 }
+const HM_EV = { start: "开始抽牌", complete: "看到解读", share: "分享", daily_open: "每日一张", followup: "追问", group_click: "点进群" };
 function track(e) {
+  try { if (HM_EV[e]) (window._hmt = window._hmt || []).push(["_trackEvent", "塔罗", HM_EV[e]]); } catch (_) {}
   if (!serverOn) { pendingEvents.push(e); return; }
   try {
     const b = JSON.stringify({ e, sid: sid(), lang: LANG });

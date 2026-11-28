@@ -1082,6 +1082,7 @@ let phase='main',lastCode='',lastFn=false,lastTips=[],lastTs=0,lastFnText='',cur
 function fnNext(){if(lastCode){$('fnBtn').textContent='查看我的八维结果';show('result')}else{restart()}}
 function fnGo(){lastFn?show('fnres'):startFn()}
 function startFn(){
+ hmEv('开始答题','八维');
  phase='fn';order=[];const seq=[0,5,2,7,4,1,6,3];
  for(let j=0;j<12;j++)seq.forEach(f=>order.push(f*12+j));
  answers={};idx=0;show('quiz');render();
@@ -1300,7 +1301,10 @@ function stageScreen(){
 }
 function goOn(){show('quiz');render()}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');$('copyNote').style.display=id==='quiz'?'none':'';window.scrollTo(0,0)}
+let hmSent={};
+function hmEv(a,l){if(a==='开始答题')hmSent={};else{if(hmSent[a+l])return;hmSent[a+l]=1}try{(window._hmt=window._hmt||[]).push(['_trackEvent','MBTI',a,l||''])}catch(e){}}
 function start(){
+ hmEv('开始答题','16型');
  phase='main';
  order=buildOrder();answers={};idx=0;save();show('quiz');render();
 }
@@ -1338,7 +1342,7 @@ function pick(v,b){
  try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
  setTimeout(()=>{
   busy=false;
-  if(idx<order.length-1){idx++;save();if(phase==='main'&&STAGES.includes(idx))stageScreen();else render()}else if(phase==='fn'){finishFn()}else{store.clear();saveRep();finish()}
+  if(idx<order.length-1){idx++;save();if(phase==='main'&&STAGES.includes(idx))stageScreen();else render()}else if(phase==='fn'){hmEv('看到结果','八维');finishFn()}else{store.clear();saveRep();hmEv('看到结果','16型');finish()}
  },240);
 }
 let quitArm=0;

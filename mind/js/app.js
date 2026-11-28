@@ -43,7 +43,7 @@
     setAge: function (ok) { state.ageOk = ok; go(ok ? "choose" : "minor"); },
     open: function (id) { state.inst = I[id]; state.consent = false; go("intro"); },
     toggleConsent: function (el) { state.consent = el.checked; $("startBtn").disabled = !el.checked; },
-    start: function () { if (!state.consent) return; state.idx = 0; state.answers = new Array(state.inst.items.length).fill(null); state.impair = null; state.phase = "items"; go("quiz"); },
+    start: function () { if (!state.consent) return; state.idx = 0; state.answers = new Array(state.inst.items.length).fill(null); state.impair = null; state.phase = "items"; hmEv("开始答题"); go("quiz"); },
     answer: function (v) {
       if (busy) return; busy = true; setTimeout(function () { busy = false; }, 420);
       // 星辰版：先让选中的选项亮一下，再进入下一题（只影响动画，不影响计分）
@@ -96,10 +96,13 @@
     deleteAll: function () { var ok = deleteAll(); render(); var m = $("delMsg"); if (m) m.textContent = ok ? "已删除本站在这台设备上保存的全部数据。" : "删除失败，请在浏览器设置中清除本站数据。"; }
   };
 
+  // 百度统计计数：只记“开始/看到结果”和问卷简称，不发送任何回答或分数
+  function hmEv(a) { try { (window._hmt = window._hmt || []).push(["_trackEvent", "心境", a, (state.inst && state.inst.abbr) || ""]); } catch (e) {} }
   function finish() {
     var r = S.score(state.inst, state.answers);
     r.impair = state.impair;
     state.lastResult = r;
+    hmEv("看到结果");
     // 本次访问内保留（仅内存，关闭页面即消失），用于综合分析
     state.session[state.inst.id] = { result: r, answers: state.answers.slice(), time: Date.now() };
     (state.attempts[state.inst.id] = state.attempts[state.inst.id] || []).push({ valid: r.valid, band: r.band, total: r.total, time: Date.now() });

@@ -174,7 +174,7 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.ticker":"一听就沉下去
       <div class="cover"><canvas id="cv" width="600" height="600"></canvas>
         <div class="cap"><span id="capL"></span><span id="capR"></span></div></div>
     </div>
-    <h2 id="title"></h2>
+    <h2 id="title" hidden></h2>
     <p class="en" id="en"></p>
     <p class="note" id="note"></p>
 
@@ -228,13 +228,13 @@ const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}, load=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 
 const list=$("list");
-const tt_=x=>I18N.en?x.en:x.t;
+const tt_=x=>x.f;  /* 歌曲不起名字，只用编号（原歌名仍留在 TRACKS 里，随时可恢复） */
 function renderList(){
-$("ticker").textContent=(TRACKS.map(tt_).join("　·　")+"　★　").repeat(2);
+$("ticker").textContent=(["A","B","C"].map(k=>sideName(k)).join("　★　")+"　★　").repeat(3);
 list.innerHTML="";
 TRACKS.forEach((x,i)=>{
   const li=document.createElement("li"), b=document.createElement("button"); b.type="button";
-  b.innerHTML=`<span class="no">${x.f}</span><span><span class="t">${tt_(x)}</span><br><span class="s">${sideName(x.s)} · ${x.bpm} BPM</span></span><span class="d">${fmt(x.d)}</span>`;
+  b.innerHTML=`<span class="no">${x.f}</span><span><span class="t">${sideName(x.s)}</span><br><span class="s">${x.bpm} BPM</span></span><span class="d">${fmt(x.d)}</span>`;
   b.addEventListener("click",()=>{select(i);play()}); li.appendChild(b); list.appendChild(li);
 });
 [...list.children].forEach((li,j)=>li.classList.toggle("on",j===cur));
@@ -265,7 +265,7 @@ function select(i){
   cur=(i+TRACKS.length)%TRACKS.length; const x=TRACKS[cur];
   au.src="audio/"+x.f+".mp3"; au.load(); seedDust(cur+3);
   $("side").textContent=sideName(x.s)+" · "+x.bpm+" BPM"; $("count").textContent="TRACK "+x.f+" / 0"+TRACKS.length;
-  $("title").textContent=tt_(x); $("en").textContent=I18N.en?"":x.en; $("en").hidden=I18N.en; $("note").hidden=true;
+  $("title").textContent=tt_(x); $("en").textContent=""; $("en").hidden=true; $("note").hidden=true;
   $("capL").textContent="NOT BY THE SCRIPT"; $("capR").textContent=sideName(x.s,1);
   $("dur").textContent=fmt(x.d); $("cur").textContent="0:00"; setSeek(0); $("err").hidden=true; _lastErr="";
   [...list.children].forEach((li,j)=>li.classList.toggle("on",j===cur));
@@ -312,7 +312,7 @@ renderList(); select(+(load("radio-track")||0)); requestAnimationFrame(draw);
 document.addEventListener("langchange",()=>{
   renderList(); const x=TRACKS[cur];
   $("side").textContent=sideName(x.s)+" · "+x.bpm+" BPM"; $("title").textContent=tt_(x);
-  $("en").textContent=I18N.en?"":x.en; $("en").hidden=I18N.en; $("note").hidden=true; $("capR").textContent=sideName(x.s,1);
+  $("en").textContent=""; $("en").hidden=true; $("note").hidden=true; $("capR").textContent=sideName(x.s,1);
   $("play").setAttribute("aria-label",_(au.paused?"r.play":"r.pause")); $("muteTxt").textContent=_(au.muted?"r.muted":"r.mute");
   if(_lastErr)$("err").textContent=_(_lastErr);
   try{navigator.mediaSession.metadata=new MediaMetadata({title:tt_(x),artist:_("r.artist"),album:sideName(x.s)})}catch(e){}

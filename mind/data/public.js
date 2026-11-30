@@ -28,5 +28,5 @@
     root.MIND_CLOSED = closed;
   }
   apply(root.I18N ? root.I18N.lang : "zh");
-  if (root.document) root.document.addEventListener("langchange", function (e) { apply(e.detail && e.detail.lang); });
+  if (root.document) root.document.addEventListener("langchange", function (e) { apply(e.detail && e.detail.lang); if (!(e.detail && e.detail.initial) && root.App && root.App.refresh) root.App.refresh(); });
 })(this);

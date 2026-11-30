@@ -1,5 +1,12 @@
 /* 16型人格 · 英文对照表（中文原文 → English）。由 _备份_i18n_20261201/work 里的脚本生成；改中文文案时要同步改这里 */
 I18N.phrases("en",{
+"16型人格": "16 Personalities",
+"荣格八维": "Jungian 8 Functions",
+"80 题 · 分三段": "80 questions · 3 stages",
+"96 题 · 约 12 分钟": "96 questions · ~12 min",
+"开始 →": "Start →",
+"进度自动保存 · 报告全部免费": "Progress saves automatically · Reports are free",
+"原创题库，结果适合自我了解和交流，不作招聘、诊断依据。": "Original question set. For self-understanding and conversation, not for hiring or diagnosis.",
 "保存分享卡": "Save share card",
 "把这个测试发给朋友": "Send this test to a friend",
 "外向": "Extraversion",

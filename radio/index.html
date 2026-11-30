@@ -265,7 +265,7 @@ function select(i){
   cur=(i+TRACKS.length)%TRACKS.length; const x=TRACKS[cur];
   au.src="audio/"+x.f+".mp3"; au.load(); seedDust(cur+3);
   $("side").textContent=sideName(x.s)+" · "+x.bpm+" BPM"; $("count").textContent="TRACK "+x.f+" / 0"+TRACKS.length;
-  $("title").textContent=tt_(x); $("en").textContent=I18N.en?"":x.en; $("en").hidden=I18N.en; $("note").textContent=I18N.en?x.ne:x.n;
+  $("title").textContent=tt_(x); $("en").textContent=I18N.en?"":x.en; $("en").hidden=I18N.en; $("note").hidden=true;
   $("capL").textContent="NOT BY THE SCRIPT"; $("capR").textContent=sideName(x.s,1);
   $("dur").textContent=fmt(x.d); $("cur").textContent="0:00"; setSeek(0); $("err").hidden=true; _lastErr="";
   [...list.children].forEach((li,j)=>li.classList.toggle("on",j===cur));
@@ -312,7 +312,7 @@ renderList(); select(+(load("radio-track")||0)); requestAnimationFrame(draw);
 document.addEventListener("langchange",()=>{
   renderList(); const x=TRACKS[cur];
   $("side").textContent=sideName(x.s)+" · "+x.bpm+" BPM"; $("title").textContent=tt_(x);
-  $("en").textContent=I18N.en?"":x.en; $("en").hidden=I18N.en; $("note").textContent=I18N.en?x.ne:x.n; $("capR").textContent=sideName(x.s,1);
+  $("en").textContent=I18N.en?"":x.en; $("en").hidden=I18N.en; $("note").hidden=true; $("capR").textContent=sideName(x.s,1);
   $("play").setAttribute("aria-label",_(au.paused?"r.play":"r.pause")); $("muteTxt").textContent=_(au.muted?"r.muted":"r.mute");
   if(_lastErr)$("err").textContent=_(_lastErr);
   try{navigator.mediaSession.metadata=new MediaMetadata({title:tt_(x),artist:_("r.artist"),album:sideName(x.s)})}catch(e){}

@@ -30,8 +30,10 @@
 
   function detect() {
     var p = null; try { p = norm(new URLSearchParams(location.search).get("lang")); } catch (e) {}
-    if (p) return p;
-    var s = norm(getS(KEY));
+    if (p) { try { sessionStorage.setItem(KEY, p); } catch (e) {} return p; }   // 链接里指定的语言只在这次访问内有效
+    var s = norm(getS(KEY));                                                      // 用户手动选过的：长期记住
+    if (s) return s;
+    try { s = norm(sessionStorage.getItem(KEY)); } catch (e) {}
     if (s) return s;
     for (var i = 0; i < LEGACY.length; i++) { s = norm(getS(LEGACY[i])); if (s) return s; }
     var navs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
@@ -172,8 +174,7 @@
   function add(l, obj) { dict[l] = dict[l] || {}; for (var k in obj) if (Object.prototype.hasOwnProperty.call(obj, k)) dict[l][k] = obj[k]; }
 
   function ready() {
-    setS(KEY, lang);
-    apply();
+    apply();   // 自动识别的结果不写入长期偏好：只有用户手动切换才记住
     d.documentElement.classList.remove("i18n-pending");
     d.dispatchEvent(new CustomEvent("langchange", { detail: { lang: lang, initial: true } }));
   }

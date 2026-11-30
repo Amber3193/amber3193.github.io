@@ -230,7 +230,7 @@ const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}, load=k=>{try{retur
 const list=$("list");
 const tt_=x=>I18N.en?x.en:x.t;
 function renderList(){
-$("ticker").textContent=(_("r.ticker")+"　★　"+TRACKS.map(tt_).join("　·　")+"　★　").repeat(2);
+$("ticker").textContent=(TRACKS.map(tt_).join("　·　")+"　★　").repeat(2);
 list.innerHTML="";
 TRACKS.forEach((x,i)=>{
   const li=document.createElement("li"), b=document.createElement("button"); b.type="button";

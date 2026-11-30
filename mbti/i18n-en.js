@@ -1,5 +1,6 @@
 /* 16型人格 · 英文对照表（中文原文 → English）。由 _备份_i18n_20261201/work 里的脚本生成；改中文文案时要同步改这里 */
 I18N.phrases("en",{
+"十六种类型": "Sixteen types",
 "16型人格": "16 Personalities",
 "荣格八维": "Jungian 8 Functions",
 "80 题 · 分三段": "80 questions · 3 stages",

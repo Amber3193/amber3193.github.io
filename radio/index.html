@@ -129,11 +129,9 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .list li:last-child button{border-bottom:0}
 .list .no{font-family:var(--mono);font-size:12px;color:var(--dim)}
 .list .t{font-size:17px;letter-spacing:.12em}
-.list .s{font-size:12px;color:var(--dim);letter-spacing:.04em}
 .list .d{font-family:var(--mono);font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
 .list li.on .t{color:var(--warm)}
 .list li.on .no{color:var(--warm)}
-footer{color:var(--dim);font-size:12px;letter-spacing:.06em;text-align:center}
 @media (prefers-reduced-motion:reduce){.disc,.air .run span,.air b i{animation:none!important}}
 </style>
 <script src="/assets/i18n.js"></script>
@@ -142,7 +140,7 @@ I18N.add("en",{
  "r.title":"Not by the Script Radio","r.h1":"Not by the Script","r.tag":"Amber · Instrumental radio","r.dice":"Random","r.lang":"中文",
  "r.seek":"Playback position","r.shufA":"Shuffle","r.shuf":"Shuffle","r.prev":"Previous","r.play":"Play","r.pause":"Pause","r.next":"Next","r.loading":"Loading",
  "r.repA":"Repeat this track","r.rep":"Repeat one","r.vol":"Volume","r.mute":"Mute","r.muted":"Muted","r.unmuted":"Sound on","r.iosVol":"Use your phone's side buttons for volume",
- "r.list":"Playlist · 4 tracks","r.foot":"Instrumental selections · Curated by Amber.",
+ "r.list":"Playlist · 4 tracks",
  "r.ticker":"Sink in slowly, then catch fire",
  "r.err.play":"This track couldn't be played. Tap play to try again.","r.err.load":"The audio didn't load. Check your connection, then tap play.",
  "r.t.shufOn":"Shuffle on","r.t.shufOff":"Shuffle off — playing in order","r.t.repOn":"Track repeat on","r.t.repOff":"Track repeat off",
@@ -203,7 +201,6 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.ticker":"一听就沉下去
     <h3 data-i18n="r.list">歌单 · 4 首纯音乐</h3>
     <ol id="list"></ol>
   </section>
-  <footer data-i18n="r.foot">纯音乐选集 · Amber 策划</footer>
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
 <script src="env-vol01.js?v=1"></script>
@@ -227,7 +224,7 @@ $("ticker").textContent=(["A","B","C"].map(k=>sideName(k)).join("　★　")+"�
 list.innerHTML="";
 TRACKS.forEach((x,i)=>{
   const li=document.createElement("li"), b=document.createElement("button"); b.type="button"; li.dataset.i=i;
-  b.innerHTML=`<span class="no">${x.f}</span><span><span class="t">${sideName(x.s)}</span><br><span class="s">${I18N.pick({zh:x.n,en:x.ne})}</span></span><span class="d">${fmt(x.d)}</span>`;
+  b.innerHTML=`<span class="no">${x.f}</span><span class="t">${sideName(x.s)}</span><span class="d">${fmt(x.d)}</span>`;
   b.addEventListener("click",()=>{select(i);play()}); li.appendChild(b); list.appendChild(li);
 });
 list.querySelectorAll("li[data-i]").forEach(li=>li.classList.toggle("on",+li.dataset.i===cur));

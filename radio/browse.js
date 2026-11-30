@@ -2,7 +2,7 @@
 (function(){
   "use strict";
   if(window.top!==window.self)return;
-  var doc=document, frame=null, active=false, visited=false, childDoc=null, error=false, dragging=false;
+  var doc=document, frame=null, active=false, visited=false, childDoc=null, error=false, dragging=false, collapsed=false;
   var style=doc.createElement("style");
   style.textContent=
   ".amber-browse-entry{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 18px;font:13px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;color:#bcb4a8}"+
@@ -10,9 +10,10 @@
   ".amber-browse-entry button:focus-visible,.amber-mini button:focus-visible{outline:2px solid #c9a27a;outline-offset:-3px}"+
   ".amber-mini[hidden],.amber-site-frame[hidden]{display:none!important}"+
   "html.amber-browse-root,body.amber-browsing{overflow:hidden!important;overscroll-behavior:none}"+
+  "html.amber-browse-root{--amber-bar-height:84px}html.amber-browse-root.amber-bar-collapsed{--amber-bar-height:48px}"+
   "body.amber-browsing #app,body.amber-browsing #toast{display:none!important}"+
-  ".amber-site-frame{position:fixed;z-index:9000;inset:0 0 auto 0;width:100%;height:calc(100% - 116px - env(safe-area-inset-bottom));border:0;background:#0c0b0a;display:block}"+
-  ".amber-mini{position:fixed;z-index:9001;bottom:0;left:0;right:0;height:calc(116px + env(safe-area-inset-bottom));padding:53px max(8px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));box-sizing:border-box;background:#11100f;color:#ece6dc;border-top:1px solid #40372f;display:flex;align-items:center;gap:5px;font:13px/1.25 -apple-system,BlinkMacSystemFont,sans-serif}"+
+  ".amber-site-frame{position:fixed;z-index:9000;inset:0 0 auto 0;width:100%;height:calc(100% - var(--amber-bar-height,84px) - env(safe-area-inset-bottom));border:0;background:#0c0b0a;display:block}"+
+  ".amber-mini{position:fixed;z-index:9001;bottom:0;left:0;right:0;height:calc(var(--amber-bar-height,84px) + env(safe-area-inset-bottom));padding:36px max(6px,env(safe-area-inset-right)) calc(3px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));box-sizing:border-box;background:#11100f;color:#ece6dc;border-top:1px solid #40372f;display:flex;align-items:center;gap:2px;font:12px/1.25 -apple-system,BlinkMacSystemFont,sans-serif}"+
   ".amber-mini button{flex:0 0 44px;width:44px;height:44px;padding:0;display:grid;place-items:center;background:transparent;border-color:transparent}"+
   ".amber-mini button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}"+
   ".amber-mini .amber-mini-toggle{border:1px solid #80664f;border-radius:50%;background:#211b16}"+
@@ -20,14 +21,20 @@
   ".amber-mini-radio span,.amber-mini-radio small{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"+
   ".amber-mini-radio small{color:#bcb4a8;font-size:11px}"+
   ".amber-mini .amber-mini-home{color:#c9a27a}"+
-  ".amber-mini .amber-mini-progress{position:absolute;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:4px;height:44px;display:flex;align-items:center;gap:9px;color:#bcb4a8;font:11px/1.2 ui-monospace,monospace;font-variant-numeric:tabular-nums}"+
+  ".amber-mini .amber-mini-progress{position:absolute;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:0;height:36px;display:flex;align-items:center;gap:9px;color:#bcb4a8;font:11px/1.2 ui-monospace,monospace;font-variant-numeric:tabular-nums}"+
   ".amber-mini-progress span{flex:0 0 34px;text-align:center}"+
-  ".amber-mini-progress input[type=range]{flex:1 1 0;min-width:0;height:44px;margin:0;padding:0;touch-action:pan-y;cursor:pointer;accent-color:#c9a27a}"+
+  ".amber-mini-progress input[type=range]{flex:1 1 0;min-width:0;height:36px;margin:0;padding:0;touch-action:pan-y;cursor:pointer;accent-color:#c9a27a}"+
   ".amber-mini-progress input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,#c9a27a var(--p),#40372f var(--p))}"+
   ".amber-mini-progress input[type=range]::-webkit-slider-thumb{width:16px;height:16px;margin-top:-6.5px;background:#ece6dc}"+
   ".amber-mini-progress input[type=range]::-moz-range-thumb{width:16px;height:16px;background:#ece6dc}"+
   ".amber-mini-progress input:focus-visible{outline:2px solid #c9a27a;outline-offset:-3px}"+
-  "@media(min-width:760px){.amber-mini{padding-left:calc(max(12px,(100% - 740px)/2));padding-right:calc(max(12px,(100% - 740px)/2))}}";
+  ".amber-mini .amber-mini-fold{color:#c9a27a}"+
+  ".amber-bar-collapsed .amber-mini{padding-top:1px;padding-bottom:calc(2px + env(safe-area-inset-bottom))}"+
+  ".amber-bar-collapsed .amber-mini-progress,.amber-bar-collapsed .amber-mini-prev,.amber-bar-collapsed .amber-mini-next,.amber-bar-collapsed .amber-mini-home{display:none!important}"+
+  ".amber-bar-collapsed .amber-mini-radio{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px}"+
+  ".amber-bar-collapsed .amber-mini-radio span{flex:0 1 auto}.amber-bar-collapsed .amber-mini-radio small{flex:1 1 0;min-width:0}"+
+  "@media(max-width:350px){.amber-mini{gap:0}.amber-mini .amber-mini-radio{padding:0 2px}.amber-mini-radio span{font-size:11px}.amber-mini-radio small{font-size:10px}}"+
+  "@media(min-width:760px){.amber-mini{padding-left:calc(max(12px,(100% - 740px)/2));padding-right:calc(max(12px,(100% - 740px)/2))}.amber-mini .amber-mini-progress{left:calc(max(12px,(100% - 740px)/2));right:calc(max(12px,(100% - 740px)/2))}}";
   doc.head.appendChild(style);
   var row=doc.createElement("div");row.className="amber-browse-entry";
   var hint=doc.createElement("span"), entry=doc.createElement("button");entry.type="button";row.append(hint,entry);
@@ -57,13 +64,23 @@
     if(path!=="/"&&path!=="/index.html"&&!window.confirm(english()?"Return home? Your current page may lose unsaved progress.":"返回首页？当前页面未保存的进度可能丢失。"))return;
     frame.src=homeURL();
   });
+  var fold=iconButton("amber-mini-fold",'<path d="m6 9 6 6 6-6"/>',function(){setCollapsed(!collapsed);fold.focus({preventScroll:true})});
+  prog.id="amber-mini-seek-row";fold.setAttribute("aria-controls",prog.id);
+  function setCollapsed(value){
+    if(dragging)commitSeek();
+    collapsed=!!value;
+    doc.documentElement.classList.toggle("amber-bar-collapsed",collapsed);
+    fold.setAttribute("aria-expanded",String(!collapsed));
+    fold.querySelector("path").setAttribute("d",collapsed?"m6 15 6-6 6 6":"m6 9 6 6 6-6");
+    render();
+  }
   function english(){return active&&childDoc?childDoc.documentElement.lang==="en":I18N.en}
   function label(b,zh,en){b.setAttribute("aria-label",english()?en:zh);b.title=english()?en:zh}
   function render(){
     var en=english(), x=TRACKS[cur]; if(!x)return;
     entry.textContent=visited?(en?"Return to browsing":"返回探索"):(en?"Browse & listen →":"边听边逛 →");
     hint.textContent=en?"Keep the music on while you explore.":"音乐不停，边听边探索。";
-    title.textContent="Radio · "+x.f;
+    title.textContent=(!collapsed&&window.innerWidth<=350?"♪ ":"Radio · ")+x.f;
     var status=error?(en?"Playback failed · retry":"播放失败 · 重试"):(au.paused?(en?"Paused":"已暂停"):(en?"Playing":"正在播放"));
     if(detail.textContent!==status)detail.textContent=status;
     var d=validDuration()?au.duration:x.d;
@@ -72,7 +89,7 @@
     if(!dragging){slider.value=validDuration()?String(Math.round(Math.max(0,Math.min(1,au.currentTime/d))*1000)):"0";elapsed.textContent=fmt(au.currentTime);slider.style.setProperty("--p",(Number(slider.value)/10)+"%");slider.setAttribute("aria-valuetext",elapsed.textContent+" / "+duration.textContent)}
     var shape=au.paused?'<path d="M8 5v14l11-7z"/>':'<path d="M8 5v14M16 5v14" stroke-width="3"/>';
     if(toggle.querySelector("svg").innerHTML!==shape)toggle.querySelector("svg").innerHTML=shape;
-    label(toggle,au.paused?"播放":"暂停",au.paused?"Play":"Pause");label(prev,"上一首","Previous track");label(next,"下一首","Next track");label(radio,"返回完整音乐台","Open full radio");label(home,"返回网站首页","Site home");
+    label(toggle,au.paused?"播放":"暂停",au.paused?"Play":"Pause");label(prev,"上一首","Previous track");label(next,"下一首","Next track");label(radio,"返回完整音乐台","Open full radio");label(home,"返回网站首页","Site home");label(fold,collapsed?"展开播放器":"收起播放器",collapsed?"Expand player":"Collapse player");
     mini.setAttribute("aria-label",en?"Music controls":"音乐控制");
     if(frame)frame.title=en?"Amber website":"Amber 网站内容";
   }
@@ -113,5 +130,6 @@
   entry.addEventListener("click",open);radio.addEventListener("click",showRadio);
   ["play","pause","playing","timeupdate","loadedmetadata","durationchange","seeked","ended","error","emptied"].forEach(function(ev){au.addEventListener(ev,function(){if(ev==="play"||ev==="playing")error=false;if(ev==="error")error=true;if(ev==="pause")remember();render()})});
   doc.addEventListener("langchange",render);window.addEventListener("pagehide",remember);
-  render();
+  window.addEventListener("resize",render);
+  setCollapsed(false);
 })();

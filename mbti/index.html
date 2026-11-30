@@ -15,6 +15,7 @@
 <title>16型人格 · 荣格八维测试</title>
 <script src="/assets/i18n.js"></script>
 <script src="/mbti/i18n-en.js"></script>
+<script src="/mbti/card.js" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="16型人格 · 荣格八维测试">
 <meta property="og:description" content="免费 16 型人格和荣格八维测试，完整报告不用解锁。">
@@ -538,6 +539,7 @@ var _hmt = _hmt || [];
     <div class="badge" id="rGroup"></div>
     <div class="tapnote">点任意一个字母，跳到对应的维度</div>
     <div class="meta" id="rMeta"></div>
+    <button class="btn btn-main" id="cardBtn" style="margin-top:16px" onclick="hmEv('分享卡','16型·'+I18N.lang);MBTICard.open(window.__card,this)">保存分享卡</button>
   </div>
 
   <div class="tabs" id="tabs" role="tablist" aria-label="报告的四个部分">
@@ -1492,6 +1494,7 @@ function finish(quiet){
  const fl=[];fp.forEach((r,d)=>r.forEach((p,f)=>fl.push({d,f,p,s:Math.abs(p-50)})));
  fl.sort((a,b)=>b.s-a.s);
  const top=fl.filter(x=>x.s>=10).slice(0,5),side=x=>x.p>50?0:1,fname=x=>DIMS[x.d].facets[x.f][side(x)];
+ window.__card={code:code,name:T.n,tag:T.t,group:gName,color:gCol,dims:DIMS.map((D,d)=>({a:D.a,b:D.b,an:D.an,bn:D.bn,p:Math.round(pct[d])})),facets:top.slice(0,3).map(fname)};
  $('rEdge').innerHTML=top.length?top.map(x=>`<div class="edge"><h3>${fname(x)}${__t(`<span>偏向 `)}${Math.round(50+x.s)}%</span></h3><p>${FS[x.d][x.f][side(x)][0]}${__t(`</p><p class="cost">代价：`)}${FS[x.d][x.f][side(x)][1]}</p></div>`).join('')
   :`${__t(`<p style="color:var(--ink);font-size:14px">你的二十个侧面都靠近中间，没有特别突出的一项。这说明你很看场合：两种方式你都能用。好处是适应面宽，代价是别人不太容易一下子看懂你。</p>`)}`;
  // 情感分析
@@ -1521,9 +1524,9 @@ function copyText(txt,msg){
  try{navigator.clipboard.writeText(txt).then(ok).catch(fallback)}catch(e){fallback()}
  function fallback(){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){toast(__t('复制失败，请截图保存'))}t.remove()}
 }
-function copyResult(){copyText(lastText,__t('已复制，可以发给朋友了'))}
+function copyResult(){hmEv('复制结果','16型·'+I18N.lang);copyText(lastText,__t('已复制，可以发给朋友了'))}
 function copyTips(){copyText(`${__t(`和我（`)}${lastCode}${__t(`）合作的使用说明：\n`)}`+lastTips.map((x,i)=>`${i+1}. ${x}`).join('\n'),__t('已复制，可以发给同事了'))}
-function shareTest(){copyText(`${__t(`我测出来是 `)}${lastCode}${__t(`「`)}${TYPES[lastCode].n}${__t(`」。这个 16 型人格测试的详细报告是免费的，你也测一下：`)}${I18N.shareUrl()}`,__t('已复制，发给朋友吧'))}
+function shareTest(){hmEv('分享测试','16型·'+I18N.lang);copyText(`${__t(`我测出来是 `)}${lastCode}${__t(`「`)}${TYPES[lastCode].n}${__t(`」。这个 16 型人格测试的详细报告是免费的，你也测一下：`)}${I18N.shareUrl()}`,__t('已复制，发给朋友吧'))}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
 function restart(){document.documentElement.style.setProperty('--accent','#7B61FF');document.documentElement.style.setProperty('--accent-ink','#5B3FE0');document.documentElement.style.setProperty('--accent-soft','#EFEBFF');const sv=store.get();$('resumeBtn').style.display=sv&&Object.keys(sv.answers||{}).length?'block':'none';if(rep.get())$('lastBtn').style.display='block';show('home')}
 (function(){const s=store.get();if(s&&Object.keys(s.answers||{}).length)$('resumeBtn').style.display='block';if(rep.get())$('lastBtn').style.display='block'})();

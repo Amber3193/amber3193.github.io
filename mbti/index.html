@@ -326,6 +326,21 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opa
 #home .card:first-of-type{margin-top:34px}
 #home .card h3{font-family:var(--serif);font-weight:600;font-size:17px;letter-spacing:.02em}
 #home .btn{border-radius:12px}
+
+/* 首页精简版 2026-12-01 */
+#home .go{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px}
+#home .go-i{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;min-height:150px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);font-family:inherit;cursor:pointer;transition:transform .2s,border-color .2s}
+#home .go-i:active{transform:scale(.97)}
+#home .go-i b{font-family:var(--serif);font-size:21px;font-weight:600;line-height:1.25}
+#home .go-k{font-family:"DM Mono",ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.18em;color:var(--sub);margin-bottom:6px}
+#home .go-m{font-size:12.5px;color:var(--sub)}
+#home .go-c{margin-top:auto;padding-top:14px;font-size:13px;font-weight:700}
+#home .go-main{background:var(--ink);color:#FBF7F2;border-color:var(--ink)}
+#home .go-main .go-k,#home .go-main .go-m{color:rgba(251,247,242,.62)}
+@media(hover:hover) and (pointer:fine){#home .go-i:hover{border-color:var(--ink)}}
+#home .go-n{font-size:12px;color:var(--sub);text-align:center;margin-top:12px}
+#home .go-more{margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
+#home .go-more summary{font-size:13px;color:var(--sub);cursor:pointer}
 </style>
 <script>
 var _hmt = _hmt || [];
@@ -349,51 +364,29 @@ var _hmt = _hmt || [];
   <div class="eyebrow">PERSONALITY · 16 TYPES</div>
   <h1>16型人格测试<br>荣格八维测试</h1>
   <p class="h1en">Sixteen types · Eight functions</p>
-  <p style="margin-top:12px">这里有两套测试，可以只做一套，也可以都做。16型看四个字母和 20 个细分侧面；八维直接给八种心理功能各打一个分。</p>
+
+  <div class="go">
+    <button class="go-i go-main" onclick="start()"><span class="go-k">01</span><b>16型人格</b><span class="go-m">80 题 · 分三段</span><span class="go-c">开始 →</span></button>
+    <button class="go-i" onclick="startFn()"><span class="go-k">02</span><b>荣格八维</b><span class="go-m">96 题 · 约 12 分钟</span><span class="go-c">开始 →</span></button>
+  </div>
+  <p class="go-n">进度自动保存 · 报告全部免费</p>
+  <button class="btn btn-ghost resume" id="resumeBtn" onclick="resume()">继续上次的测试</button>
+  <button class="btn btn-ghost resume" id="lastBtn" onclick="lastReport()">查看上次的报告</button>
+
   <p class="tlead">十六种类型，点一个看看</p>
   <div class="tgrid" id="tgrid"></div>
   <div class="tpeek" id="tpeek" aria-live="polite"></div>
 
-  <div class="card">
-    <h3>① 16型人格 · 四维二十面</h3>
-    <p style="font-size:13px;margin-bottom:10px">告诉你是哪四个字母，并拆开看 20 个侧面：为什么同样是 I，有人社恐、有人只是慢热。</p>
-    <div class="dims" style="grid-template-columns:1fr 1fr 1fr;margin-top:4px">
-      <div class="dim"><b>13 题</b><span>第一阶段<br>初步轮廓</span></div>
-      <div class="dim"><b>四个字母</b><span>第二阶段<br>定出类型</span></div>
-      <div class="dim"><b>完整报告</b><span>第三阶段<br>二十个侧面</span></div>
-    </div>
-    <button class="btn btn-main" style="margin-top:16px" onclick="start()">开始 · 先答 13 题</button>
-    <p class="note" style="margin-top:10px">分三个阶段，每个阶段结束都能看到结果，进度自动保存，随时可以停下。</p>
-    <button class="btn btn-ghost resume" id="resumeBtn" onclick="resume()">继续上次的测试</button>
-    <button class="btn btn-ghost resume" id="lastBtn" onclick="lastReport()">查看上次的报告</button>
-    <p class="note" style="margin-top:10px">做完会得到一份四部分的详细报告：人格分析、情感分析、职业性格、成长建议。全部免费，不用解锁。</p>
-  </div>
-
-  <div class="card">
-    <h3>② 荣格八维 · 96 题</h3>
-    <p style="font-size:13px">八个功能（Ne Ni Se Si Te Ti Fe Fi）各 12 题，五档作答，约 12 分钟。做完给出八个功能的分数，和三种算法各自判出的类型。</p>
-    <button class="btn btn-ghost" style="margin-top:14px" onclick="startFn()">开始八维测试</button>
-  </div>
-
-  <div class="card">
-    <h3>测的是什么</h3>
+  <details class="go-more">
+    <summary>测的是什么</summary>
     <div class="dims">
       <div class="dim"><b>E 外向 / I 内向</b><span>能量从哪里来</span></div>
       <div class="dim"><b>S 实感 / N 直觉</b><span>怎样接收信息</span></div>
       <div class="dim"><b>T 思考 / F 情感</b><span>怎样做决定</span></div>
       <div class="dim"><b>J 判断 / P 感知</b><span>怎样安排生活</span></div>
     </div>
-    <details>
-      <summary>题目是怎么设计的</summary>
-      <p style="margin-top:8px">四个维度来自荣格《心理类型》及之后 Myers 与 Briggs 的类型理论。参考类型研究中"每个维度可拆成 5 个侧面"的结构，本测试为每个侧面原创 4 道情境题，共 80 题：</p>
-      <ul>
-        <li>每个侧面正反向题各半，减少"一路点同意"带来的偏差</li>
-        <li>采用 7 级同意程度，而不是二选一，能看出你离中间有多远</li>
-        <li>题目打乱维度顺序出现，避免猜题</li>
-      </ul>
-    </details>
-    <p class="note">说明：本测试为原创题库，不是 Myers-Briggs 公司的官方 MBTI® 量表。结果适合用于自我觉察和交流讨论，不能作为招聘、诊断等正式判断依据。人格倾向会随情境和成长变化，偏好不等于能力。</p>
-  </div>
+    <p class="note">原创题库，结果适合自我了解和交流，不作招聘、诊断依据。</p>
+  </details>
 </section>
 
 <!-- QUIZ -->

@@ -212,6 +212,7 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.ticker":"一听就沉下去
   <footer data-i18n="r.foot">全部曲目为原创合成，无人声演唱。</footer>
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
+<script src="env.js?v=1"></script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -249,21 +250,30 @@ list.querySelectorAll("li[data-i]").forEach(li=>li.classList.toggle("on",+li.dat
 
 /* 封面：星尘颗粒 + 一暖一冷两团光，按节拍轻轻呼吸 */
 const cv=$("cv"), g=cv.getContext("2d"); let dust=[], t0=performance.now();
+/* 真实响度：env.js 里是离线量好的每首歌的响度曲线（整体 a、低频 b），按播放进度取值，不用 Web Audio，锁屏后台照常播放 */
+const ENV=window.RADIO_ENV||null, E64="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+function envAt(f,t,key){const e=ENV&&ENV.t[f];if(!e)return null;const s=e[key],p=Math.max(0,t*ENV.fps),i=Math.min(s.length-1,Math.floor(p)),j=Math.min(s.length-1,i+1),u=p-i;
+  return ((E64.indexOf(s[i])*(1-u)+E64.indexOf(s[j])*u)/63)}
+const soundEnd=f=>(ENV&&ENV.t[f]&&ENV.t[f].e)||0;
+let lvS=.3, bsS=.3;
 function seedDust(seed){let s=seed*9301+49297;const r=()=>(s=(s*9301+49297)%233280)/233280;
   dust=Array.from({length:150},()=>({x:r()*600,y:r()*600,r:.6+r()*1.8,p:r()*6.28,v:4+r()*10}))}
 function glow(x,y,rad,col,a){const gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,col);gr.addColorStop(1,"rgba(0,0,0,0)");
   g.globalAlpha=a;g.fillStyle=gr;g.fillRect(0,0,600,600);g.globalAlpha=1}
 function draw(now){
   const x=TRACKS[cur], c=SIDES[x.s].c, on=!au.paused, t=(now-t0)/1000;
-  const beat=on?(Math.sin(au.currentTime*Math.PI*2*x.bpm/60)+1)/2:0.3;
+  const eA=on?envAt(x.f,au.currentTime,"a"):null, eB=on?envAt(x.f,au.currentTime,"b"):null;
+  const tgA=eA==null?(on?(Math.sin(au.currentTime*Math.PI*2*x.bpm/60)+1)/2:.3):eA, tgB=eB==null?tgA:eB;
+  lvS+=(tgA-lvS)*.22; bsS+=(tgB-bsS)*(tgB>bsS?.5:.12);   /* 起得快、落得慢：鼓点一下就亮，然后慢慢收 */
+  const beat=bsS, lv=lvS;
   g.fillStyle="#0b0b0d";g.fillRect(0,0,600,600);
   const k=cur*1.7, dx=Math.cos(t*.12+k)*40, dy=Math.sin(t*.1+k)*40;
-  glow(210+dx,250+dy,300+beat*26,c[0],.55); glow(410-dx,370-dy,300+(1-beat)*26,c[1],.5);
+  glow(210+dx,250+dy,290+beat*52,c[0],.42+lv*.2); glow(410-dx,370-dy,300+(1-beat)*26+lv*14,c[1],.4+lv*.16);
   g.fillStyle="#f6f2ec";
   for(const d of dust){const y=(d.y-(on?t*d.v:0)%600+600)%600; g.globalAlpha=(.25+.5*(.5+.5*Math.sin(t*1.3+d.p)))*(.4+.25*d.r);
     g.beginPath();g.arc(d.x,y,d.r,0,6.28);g.fill()}
-  g.globalAlpha=1;g.strokeStyle="rgba(246,242,236,.5)";g.lineWidth=1.2;g.beginPath();g.arc(300,300,118+beat*5,0,6.28);g.stroke();
-  g.strokeStyle="rgba(246,242,236,.14)";g.beginPath();g.arc(300,300,138+beat*5,0,6.28);g.stroke();
+  g.globalAlpha=1;g.strokeStyle="rgba(246,242,236,.5)";g.lineWidth=1.2;g.beginPath();g.arc(300,300,118+beat*9,0,6.28);g.stroke();
+  g.strokeStyle="rgba(246,242,236,.14)";g.beginPath();g.arc(300,300,138+beat*9+lv*4,0,6.28);g.stroke();
   g.fillStyle="#f6f2ec";g.font='300 132px "Noto Serif SC","Songti SC",serif';g.textAlign="center";g.textBaseline="middle";g.fillText(x.f,300,306);
   requestAnimationFrame(draw);
 }
@@ -277,7 +287,7 @@ function select(i){
   $("dur").textContent=fmt(x.d); $("cur").textContent="0:00"; setSeek(0); $("err").hidden=true; _lastErr="";
   list.querySelectorAll("li[data-i]").forEach(li=>li.classList.toggle("on",+li.dataset.i===cur));
   document.documentElement.style.setProperty("--warm",SIDES[x.s].c[0]); document.documentElement.style.setProperty("--cool",SIDES[x.s].c[1]);
-  save("radio-track",cur);
+  save("radio-track",cur); planned=-1; lastSave=0;
   try{navigator.mediaSession.metadata=new MediaMetadata({title:tt_(x),artist:_("r.artist"),album:sideName(x.s)})}catch(e){}
 }
 function setSeek(p){const s=$("seek");s.value=p*1000;s.style.setProperty("--p",(p*100)+"%")}
@@ -295,7 +305,17 @@ $("shuf").addEventListener("click",e=>{shuffle=!shuffle;e.currentTarget.setAttri
 $("rep").addEventListener("click",e=>{au.loop=!au.loop;e.currentTarget.setAttribute("aria-pressed",au.loop);toast(_(au.loop?"r.t.repOn":"r.t.repOff"))});
 au.addEventListener("play",()=>{app.classList.add("playing");$("ico").innerHTML='<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';$("play").setAttribute("aria-label",_("r.pause"))});
 au.addEventListener("pause",()=>{app.classList.remove("playing");$("ico").innerHTML='<path d="M8 5v14l11-7z"/>';$("play").setAttribute("aria-label",_("r.play"))});
-au.addEventListener("ended",()=>step(1));
+au.addEventListener("ended",()=>advance());
+/* 连着放：每首歌结尾有约 3 秒静音，量好了实际结束点（env.js 的 e），声音一停就接下一首；快结束时先把下一首加载好 */
+let planned=-1, pre=null, lastSave=0;
+function advance(){ if(au.loop){au.currentTime=0;play();return} const n=planned>=0?planned:(shuffle?rand():cur+1); planned=-1; select(n); play(); }
+au.addEventListener("timeupdate",()=>{
+  if(seeking||au.paused)return; const x=TRACKS[cur], t=au.currentTime, end=soundEnd(x.f);
+  const d=isFinite(au.duration)?au.duration:x.d;
+  if(planned<0&&d-t<25&&!au.loop){ planned=(shuffle?rand():cur+1+TRACKS.length)%TRACKS.length; try{pre=new Audio();pre.preload="auto";pre.src="audio/"+TRACKS[planned].f+".mp3"}catch(e){} }
+  if(end&&t>=end+.35&&t<d-.2) advance();
+  else if(t-lastSave>4||t<lastSave){ lastSave=t; save("radio-pos",JSON.stringify({i:cur,t:Math.round(t),ts:Date.now()})); }
+});
 let lt;const busy=on=>{clearTimeout(lt);if(on)lt=setTimeout(()=>{$("play").classList.add("loading");$("play").setAttribute("aria-label",_("r.loading"))},100);else $("play").classList.remove("loading")};
 au.addEventListener("waiting",()=>busy(true));["playing","pause","canplay","error"].forEach(ev=>au.addEventListener(ev,()=>busy(false)));
 au.addEventListener("error",()=>{_lastErr="r.err.load";$("err").textContent=_("r.err.load");$("err").hidden=false});
@@ -314,7 +334,17 @@ if(IOS){$("volrow").hidden=true;$("volrow").style.display="none";$("muterow").hi
 else{const v=+(load("radio-vol")||80);vol.value=v;setVol(v)}
 try{["play","pause"].forEach(a=>navigator.mediaSession.setActionHandler(a,toggle));
   navigator.mediaSession.setActionHandler("nexttrack",()=>step(1));navigator.mediaSession.setActionHandler("previoustrack",()=>step(-1))}catch(e){}
-renderList(); select(+(load("radio-track")||0)); requestAnimationFrame(draw);
+renderList();
+/* 打开时：12 小时内听过就回到上次那首、那个位置；否则按时间选面（深夜星尘、白天点燃、傍晚胶片） */
+(function(){
+  let pos=null; try{pos=JSON.parse(load("radio-pos")||"null")}catch(e){}
+  const fresh=pos&&typeof pos.i==="number"&&TRACKS[pos.i]&&Date.now()-pos.ts<12*3600e3;
+  if(fresh){ const x=TRACKS[pos.i], end=soundEnd(x.f)||x.d;
+    if(pos.t>5&&pos.t<end-8){ select(pos.i); const t=pos.t; au.addEventListener("loadedmetadata",function once(){au.removeEventListener("loadedmetadata",once);try{au.currentTime=t}catch(e){} $("cur").textContent=fmt(t); setSeek(t/(isFinite(au.duration)?au.duration:x.d)); lastSave=t;}); }
+    else select(pos.t>=end-8?pos.i+1:pos.i);
+  } else { const h=new Date().getHours(); select(h>=22||h<6?0:h<18?4:2); }
+})();
+requestAnimationFrame(draw);
 /* 切换语言：原地刷新文字，不打断正在播放的歌 */
 document.addEventListener("langchange",()=>{
   renderList(); const x=TRACKS[cur];

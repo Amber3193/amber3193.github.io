@@ -83,6 +83,12 @@
       if (state.persist) persist(); else { try { localStorage.removeItem(SESSION_KEY); } catch (e) {} }
       var m = $("persistMsg"); if (m) m.textContent = state.persist ? "已开启：本次结果会保存在这台设备上，刷新也不会丢，可随时关闭或删除。" : "已关闭：本次结果只在当前页面中，刷新即消失。";
     },
+    // 切换语言后量表范围会变（中文 20 份 / 其他语言 10 份），按新范围重画当前页面
+    refresh: function () {
+      var cur = state.queue;
+      state.queue = A.ORDER.filter(function (id) { return !state.session[id] && (!state.queueOn || cur.indexOf(id) >= 0); });
+      render();
+    },
     queueStart: function () { state.queue = A.ORDER.filter(function (id) { return !state.session[id]; }); state.queueOn = false; go("queue"); },
     queueGo: function () { if (!state.queue.length) return go("analysis"); state.queueOn = true; state.inst = I[state.queue[0]]; state.consent = true; go("intro"); },
     queueSkip: function () { state.queue.shift(); if (state.queue.length) App.queueGo(); else { state.queueOn = false; go("analysis"); } },

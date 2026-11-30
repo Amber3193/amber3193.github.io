@@ -1,5 +1,6 @@
 /* 16型人格 · 英文对照表（中文原文 → English）。由 _备份_i18n_20261201/work 里的脚本生成；改中文文案时要同步改这里 */
 I18N.phrases("en",{
+"保存分享卡": "Save share card",
 "把这个测试发给朋友": "Send this test to a friend",
 "外向": "Extraversion",
 "内向": "Introversion",

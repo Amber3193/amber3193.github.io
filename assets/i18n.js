@@ -167,14 +167,18 @@
       var u = new URL(location.href);
       if (u.searchParams.has("lang")) { u.searchParams.set("lang", l); history.replaceState(history.state, "", u); }
     } catch (e) {}
+    ev("语言切换", l);
     d.dispatchEvent(new CustomEvent("langchange", { detail: { lang: l } }));   // 先让页面用新语言重画动态内容
     apply();                                                                    // 再统一替换静态文字
   }
 
+  /* 匿名统计（复用现有的百度统计）：只记「哪种语言、哪个页面」，不含任何答题内容或个人信息 */
+  function ev(action, label) { try { (w._hmt = w._hmt || []).push(["_trackEvent", action, label, location.pathname.replace(/index\.html$/, "")]); } catch (e) {} }
   function add(l, obj) { dict[l] = dict[l] || {}; for (var k in obj) if (Object.prototype.hasOwnProperty.call(obj, k)) dict[l][k] = obj[k]; }
 
   function ready() {
     apply();   // 自动识别的结果不写入长期偏好：只有用户手动切换才记住
+    ev("语言", lang);
     d.documentElement.classList.remove("i18n-pending");
     d.dispatchEvent(new CustomEvent("langchange", { detail: { lang: lang, initial: true } }));
   }

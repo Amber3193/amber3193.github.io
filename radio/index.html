@@ -254,6 +254,7 @@ function seedDust(seed){let s=seed*9301+49297;const r=()=>(s=(s*9301+49297)%2332
 function glow(x,y,rad,col,a){const gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,col);gr.addColorStop(1,"rgba(0,0,0,0)");
   g.globalAlpha=a;g.fillStyle=gr;g.fillRect(0,0,600,600);g.globalAlpha=1}
 function draw(now){
+  if(document.hidden||document.body.classList.contains("amber-browsing")){requestAnimationFrame(draw);return}
   const x=TRACKS[cur], c=SIDES[x.s].c, on=!au.paused, t=(now-t0)/1000;
   const eA=on?envAt(x.f,au.currentTime,"a"):null, eB=on?envAt(x.f,au.currentTime,"b"):null;
   const tgA=eA==null?(on?(Math.sin(au.currentTime*Math.PI*2*x.bpm/60)+1)/2:.3):eA, tgB=eB==null?tgA:eB;
@@ -348,5 +349,6 @@ document.addEventListener("langchange",()=>{
   try{navigator.mediaSession.metadata=new MediaMetadata({title:tt_(x),artist:_("r.artist"),album:sideName(x.s)})}catch(e){}
 });
 </script>
+<script src="/radio/browse.js?v=1"></script>
 </body>
 </html>

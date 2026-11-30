@@ -206,7 +206,7 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.ticker":"一听就沉下去
   <footer data-i18n="r.foot">全部曲目为原创合成，无人声演唱。</footer>
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
-<script src="env.js?v=1"></script>
+<script src="env.js?v=2"></script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -273,7 +273,7 @@ function draw(now){
 
 function select(i){
   cur=(i+TRACKS.length)%TRACKS.length; const x=TRACKS[cur];
-  au.src="audio/"+x.f+".mp3"; au.load(); seedDust(cur+3);
+  au.src="audio/"+x.f+".mp3?v=2"; au.load(); seedDust(cur+3);
   $("side").textContent=sideName(x.s)+" · "+x.bpm+" BPM"; $("count").textContent="TRACK "+x.f+" / 0"+TRACKS.length;
   $("title").textContent=tt_(x); $("en").textContent=""; $("en").hidden=true; $("note").hidden=true;
   $("capL").textContent="NOT BY THE SCRIPT"; $("capR").textContent=sideName(x.s,1);
@@ -305,7 +305,7 @@ function advance(){ if(au.loop){au.currentTime=0;play();return} const n=planned>
 au.addEventListener("timeupdate",()=>{
   if(seeking||au.paused)return; const x=TRACKS[cur], t=au.currentTime, end=soundEnd(x.f);
   const d=isFinite(au.duration)?au.duration:x.d;
-  if(planned<0&&d-t<25&&!au.loop){ planned=(shuffle?rand():cur+1+TRACKS.length)%TRACKS.length; try{pre=new Audio();pre.preload="auto";pre.src="audio/"+TRACKS[planned].f+".mp3"}catch(e){} }
+  if(planned<0&&d-t<25&&!au.loop){ planned=(shuffle?rand():cur+1+TRACKS.length)%TRACKS.length; try{pre=new Audio();pre.preload="auto";pre.src="audio/"+TRACKS[planned].f+".mp3?v=2"}catch(e){} }
   if(end&&t>=end+.35&&t<d-.2) advance();
   else if(t-lastSave>4||t<lastSave){ lastSave=t; save("radio-pos",JSON.stringify({i:cur,t:Math.round(t),ts:Date.now()})); }
 });

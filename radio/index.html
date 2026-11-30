@@ -128,7 +128,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .list li button{width:100%;display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;text-align:left;padding:13px 2px;border-bottom:1px solid #1b1a1c}
 .list li:last-child button{border-bottom:0}
 .list .no{font-family:var(--mono);font-size:12px;color:var(--dim)}
-.list .t{font-size:17px;letter-spacing:.12em}
+.list .t{font-size:17px;letter-spacing:.06em;min-width:0;overflow-wrap:anywhere;line-height:1.4}
 .list .d{font-family:var(--mono);font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
 .list li.on .t{color:var(--warm)}
 .list li.on .no{color:var(--warm)}
@@ -218,13 +218,13 @@ const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}, load=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 
 const list=$("list");
-const tt_=x=>x.f;  /* 歌曲不起名字，只用编号（原歌名仍留在 TRACKS 里，随时可恢复） */
+const tt_=x=>I18N.pick({zh:x.t,en:x.en});
 function renderList(){
 $("ticker").textContent=(["A","B","C"].map(k=>sideName(k)).join("　★　")+"　★　").repeat(3);
 list.innerHTML="";
 TRACKS.forEach((x,i)=>{
   const li=document.createElement("li"), b=document.createElement("button"); b.type="button"; li.dataset.i=i;
-  b.innerHTML=`<span class="no">${x.f}</span><span class="t">${sideName(x.s)}</span><span class="d">${fmt(x.d)}</span>`;
+  b.innerHTML=`<span class="no">${x.f}</span><span class="t">${tt_(x)}</span><span class="d">${fmt(x.d)}</span>`;
   b.addEventListener("click",()=>{select(i);play()}); li.appendChild(b); list.appendChild(li);
 });
 list.querySelectorAll("li[data-i]").forEach(li=>li.classList.toggle("on",+li.dataset.i===cur));

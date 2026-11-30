@@ -133,12 +133,6 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .list .d{font-family:var(--mono);font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
 .list li.on .t{color:var(--warm)}
 .list li.on .no{color:var(--warm)}
-.list li.grp{font-size:15px;letter-spacing:.14em;color:var(--soft);padding:20px 2px 6px}
-.list li.grp:first-child{padding-top:14px}
-.list li[data-i] .t{font-family:var(--mono);font-size:13px;letter-spacing:.06em;color:var(--soft)}
-.list li.on .t{color:var(--warm)}
-.list li:has(+li.grp) button{border-bottom:0}
-.list li[data-i] button>span{line-height:1}
 footer{color:var(--dim);font-size:12px;letter-spacing:.06em;text-align:center}
 @media (prefers-reduced-motion:reduce){.disc,.air .run span,.air b i{animation:none!important}}
 </style>
@@ -240,9 +234,8 @@ function renderList(){
 $("ticker").textContent=(["A","B","C"].map(k=>sideName(k)).join("　★　")+"　★　").repeat(3);
 list.innerHTML="";
 TRACKS.forEach((x,i)=>{
-  if(!i||TRACKS[i-1].s!==x.s){const g=document.createElement("li");g.className="grp";g.textContent=sideName(x.s);list.appendChild(g)}  /* 每个面的名字只出现一次 */
   const li=document.createElement("li"), b=document.createElement("button"); b.type="button"; li.dataset.i=i;
-  b.innerHTML=`<span class="no">${x.f}</span><span><span class="t">${x.bpm} BPM</span></span><span class="d">${fmt(x.d)}</span>`;
+  b.innerHTML=`<span class="no">${x.f}</span><span><span class="t">${sideName(x.s)}</span><br><span class="s">${x.bpm} BPM</span></span><span class="d">${fmt(x.d)}</span>`;
   b.addEventListener("click",()=>{select(i);play()}); li.appendChild(b); list.appendChild(li);
 });
 list.querySelectorAll("li[data-i]").forEach(li=>li.classList.toggle("on",+li.dataset.i===cur));

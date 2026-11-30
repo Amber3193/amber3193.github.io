@@ -142,10 +142,10 @@ I18N.add("en",{
  "r.title":"Not by the Script Radio","r.h1":"Not by the Script","r.tag":"Amber · Original music radio","r.dice":"Random","r.lang":"中文",
  "r.seek":"Playback position","r.shufA":"Shuffle","r.shuf":"Shuffle","r.prev":"Previous","r.play":"Play","r.pause":"Pause","r.next":"Next","r.loading":"Loading",
  "r.repA":"Repeat this track","r.rep":"Repeat one","r.vol":"Volume","r.mute":"Mute","r.muted":"Muted","r.unmuted":"Sound on","r.iosVol":"Use your phone's side buttons for volume",
- "r.list":"Playlist · 7 originals","r.foot":"All tracks are original instrumentals — no vocals.",
+ "r.list":"Playlist · 7 original tracks","r.foot":"All tracks are original instrumentals — no vocals.",
  "r.ticker":"Sink in slowly, then catch fire",
- "r.err.play":"This track couldn't play. Tap play to try again.","r.err.load":"The audio didn't load. Check your connection, then tap play.",
- "r.t.shufOn":"Shuffle on","r.t.shufOff":"Shuffle off — playing in order","r.t.repOn":"Repeat one on","r.t.repOff":"Repeat one off",
+ "r.err.play":"This track couldn't be played. Tap play to try again.","r.err.load":"The audio didn't load. Check your connection, then tap play.",
+ "r.t.shufOn":"Shuffle on","r.t.shufOff":"Shuffle off — playing in order","r.t.repOn":"Track repeat on","r.t.repOff":"Track repeat off",
  "r.artist":"Not by the Script Radio"
 });
 I18N.add("zh",{"r.artist":"不按剧本听歌台","r.ticker":"一听就沉下去，慢慢被点燃","r.err.play":"这首没能播放，点一下播放键再试一次。","r.err.load":"音频没加载出来，检查一下网络后再点播放。","r.t.shufOn":"已开启随机播放","r.t.shufOff":"已关闭随机，按顺序播放","r.t.repOn":"已开启单曲循环","r.t.repOff":"已关闭单曲循环","r.play":"播放","r.pause":"暂停","r.loading":"加载中","r.mute":"静音","r.muted":"已静音","r.unmuted":"已取消静音"});
@@ -216,11 +216,11 @@ const _=I18N.t;let _lastErr="";
 const TRACKS=[
  {f:"01",t:"星尘自取",en:"Stardust, Help Yourself",s:"A",bpm:72,d:138,n:"柔和的叮、铺底和弦、一串星光",ne:"Soft chimes, warm pad chords, a trail of starlight"},
  {f:"02",t:"纸上的光",en:"Light on Paper",s:"A",bpm:84,d:130,n:"钢琴、心跳一样的轻鼓点",ne:"Piano over a light, heartbeat-like pulse"},
- {f:"03",t:"蓝色胶片",en:"Blue Film",s:"B",bpm:66,d:135,n:"颤音吉他、弦乐、合成人声铺垫",ne:"Tremolo guitar, strings and a synth-choir bed"},
+ {f:"03",t:"蓝色胶片",en:"Blue Film",s:"B",bpm:66,d:135,n:"颤音吉他、弦乐、合成人声铺垫",ne:"Tremolo guitar, strings, and a synth choir in the background"},
  {f:"04",t:"夏末慢镜头",en:"Late Summer, Slow Motion",s:"B",bpm:60,d:148,n:"钢琴分解和弦、弦乐慢慢涨上来",ne:"Broken piano chords as the strings slowly swell"},
  {f:"05",t:"慢慢点燃",en:"Slow Burn",s:"C",bpm:118,d:135,n:"先沉下去，40 小节后整首亮起来",ne:"Starts low, then the whole track lights up after bar 40"},
  {f:"06",t:"凌晨的高速",en:"Highway at 3 A.M.",s:"C",bpm:108,d:147,n:"滚动的低音、一闪一闪的琶音",ne:"Rolling bass and flickering arpeggios"},
- {f:"07",t:"心流",en:"Flow State",s:"C",bpm:124,d:128,n:"最快的一首，适合干活时循环",ne:"The fastest one — made for looping while you work"}
+ {f:"07",t:"心流",en:"Flow State",s:"C",bpm:124,d:128,n:"最快的一首，适合干活时循环",ne:"The fastest track — made to play on repeat while you work"}
 ];
 const $=id=>document.getElementById(id), au=$("au"), app=$("app");
 let cur=0, shuffle=false, seeking=false;

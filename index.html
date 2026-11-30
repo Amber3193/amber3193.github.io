@@ -4,9 +4,29 @@
 <script>(function(){var a=["YW1iZXIzMTkuY29t","dXpxaTNsLmtpY3AuZnVu"],h=location.hostname.replace(/^www\./,"");if(!h||h=="localhost"||h=="127.0.0.1")return;if(h=="ambermbti.gicp.fun"){location.replace("https://"+atob(a[0])+"/mbti/");return}for(var i=0;i<a.length;i++)if(atob(a[i])==h)return;location.replace("https://"+atob(a[0])+location.pathname)})();</script>
 
 <meta charset="UTF-8">
+<link rel="alternate" hreflang="zh" href="https://amber319.com/?lang=zh">
+<link rel="alternate" hreflang="en" href="https://amber319.com/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://amber319.com/">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Amber · 不按剧本</title>
+<title data-i18n="home.title">Amber · 不按剧本</title>
+<script src="/assets/i18n.js"></script>
+<script>
+I18N.add("en",{
+ "home.title":"Amber · Not by the Script",
+ "nav.works":"Works","nav.radio":"Radio",
+ "home.cn":"Not by the Script","home.it":"tests & original music",
+ "home.intro":"The tests I've built and the music I've made all live here. Free, no sign-up. Come and play — and if something feels off, tell me. I keep improving it.",
+ "home.fTests":"Tests","home.fTracks":"Original tracks","home.fUpdated":"Updated",
+ "home.tests":"Tests","home.radio":"Radio",
+ "w.mbti":"16 Personalities","w.mbti.em":"Personality","w.mbti.me":"Find out which type you've been lately",
+ "w.attach":"Your Love Security Guide","w.attach.em":"Attachment","w.attach.me":"22 questions · about 4 min",
+ "w.mind":"Mood Check-in","w.mind.em":"Mood","w.mind.me":"A look at how you've been. Not a diagnosis.",
+ "w.tarot":"Nocturne Tarot","w.tarot.em":"Tarot","w.tarot.me":"Draw three cards and hear what they say",
+ "w.radio":"Not by the Script Radio","w.radio.em":"Original music","w.radio.me":"Three moods — Stardust, Film, Ignite. Press play.",
+ "foot.share":"Feel free to share. For commercial use or adaptations, please ask for written permission first."
+});
+</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Amber · 不按剧本">
 <meta property="og:description" content="Amber 的个人网站：4 个免费测试和一个原创听歌台。">
@@ -15,7 +35,7 @@
 <meta name="twitter:card" content="summary">
 <link rel="image_src" href="https://amber319.com/share/home.jpg">
 
-<meta name="description" content="Amber 的个人网站：4 个免费测试和一个原创听歌台。">
+<meta name="description" content="Amber 的个人网站：4 个免费测试和一个原创听歌台。Amber's personal site: four free tests and original music.">
 <meta name="theme-color" content="#0c0b0a">
 <meta name="author" content="Amber">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,6 +63,12 @@ nav{display:flex;justify-content:space-between;align-items:center;gap:16px;color
 nav b{color:var(--paper);font-weight:400;letter-spacing:.32em}
 nav .links{display:flex;gap:18px}
 nav .links a:hover{color:var(--paper)}
+nav .lang{font:inherit;letter-spacing:inherit;text-transform:none;color:var(--soft);background:none;border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
+html[lang="en"] .zh-only{display:none}
+nav .lang:hover{color:var(--paper);border-color:var(--soft)}
+html[lang="en"] .cn{font-family:var(--disp);font-style:normal;letter-spacing:.06em;font-size:clamp(20px,5.2vw,28px)}
+html[lang="en"] .sh h2{letter-spacing:.08em;font-family:var(--disp);font-size:26px}
+html[lang="en"] .cap .ti{letter-spacing:.01em;font-family:var(--disp);font-size:clamp(18px,4.8vw,22px)}
 
 .hero{padding:16vh 0 9vh}
 .eyebrow{color:var(--dim)}
@@ -98,53 +124,53 @@ var _hmt = _hmt || [];
 <body>
 <img src="https://amber319.com/share/home.jpg" alt="" aria-hidden="true" width="300" height="300" style="position:absolute;left:-9999px;top:0;width:300px;height:300px">
 <div class="page">
-  <nav class="mono"><b>AMBER</b><span class="links"><a href="#works">作品</a><a href="#radio">听歌台</a></span></nav>
+  <nav class="mono"><b>AMBER</b><span class="links"><a href="#works" data-i18n="nav.works">作品</a><a href="#radio" data-i18n="nav.radio">听歌台</a><button class="lang" data-i18n-switch>English</button></span></nav>
 
   <header class="hero">
     <p class="eyebrow mono">Personal site · amber319.com</p>
     <h1>Amber</h1>
-    <div class="line2"><span class="cn">不按剧本</span><span class="it">Not by the Script</span></div>
-    <p class="intro">我做的测试和音乐都放在这里。免费，不用注册。欢迎来玩，更欢迎来挑毛病，我会一直改。</p>
+    <div class="line2"><span class="cn" data-i18n="home.cn">不按剧本</span><span class="it" data-i18n="home.it">Not by the Script</span></div>
+    <p class="intro" data-i18n="home.intro">我做的测试和音乐都放在这里。免费，不用注册。欢迎来玩，更欢迎来挑毛病，我会一直改。</p>
     <div class="facts">
-      <div><span class="mono">测试</span><strong>04</strong></div>
-      <div><span class="mono">原创曲</span><strong>07</strong></div>
-      <div><span class="mono">更新</span><strong>2026.11</strong></div>
+      <div><span class="mono" data-i18n="home.fTests">测试</span><strong>04</strong></div>
+      <div><span class="mono" data-i18n="home.fTracks">原创曲</span><strong>07</strong></div>
+      <div><span class="mono" data-i18n="home.fUpdated">更新</span><strong>2026.11</strong></div>
     </div>
   </header>
 
   <section id="works">
-    <div class="sh"><h2>测试<i>Tests</i></h2><span class="mono">01 — 04</span></div>
+    <div class="sh"><h2><span data-i18n="home.tests">测试</span><i class="zh-only" lang="en">Tests</i></h2><span class="mono">01 — 04</span></div>
     <div class="grid">
       <a class="work" href="mbti/index.html">
         <div class="frame"><canvas data-k="mbti"></canvas></div>
-        <div class="cap"><span class="no mono">01</span><span class="ti">16型人格<em>Personality</em></span><span class="me">看看最近的你是哪一型</span></div>
+        <div class="cap"><span class="no mono">01</span><span class="ti"><span data-i18n="w.mbti">16型人格</span><em data-i18n="w.mbti.em">Personality</em></span><span class="me" data-i18n="w.mbti.me">看看最近的你是哪一型</span></div>
       </a>
       <a class="work" href="attachment/index.html">
         <div class="frame"><canvas data-k="attach"></canvas></div>
-        <div class="cap"><span class="no mono">02</span><span class="ti">恋爱安全感说明书<em>Attachment</em></span><span class="me">22 题 · 约 4 分钟</span></div>
+        <div class="cap"><span class="no mono">02</span><span class="ti"><span data-i18n="w.attach">恋爱安全感说明书</span><em data-i18n="w.attach.em">Attachment</em></span><span class="me" data-i18n="w.attach.me">22 题 · 约 4 分钟</span></div>
       </a>
       <a class="work" href="mind/index.html">
         <div class="frame"><canvas data-k="mind"></canvas></div>
-        <div class="cap"><span class="no mono">03</span><span class="ti">心境自评<em>Mood</em></span><span class="me">了解最近的状态，不是诊断</span></div>
+        <div class="cap"><span class="no mono">03</span><span class="ti"><span data-i18n="w.mind">心境自评</span><em data-i18n="w.mind.em">Mood</em></span><span class="me" data-i18n="w.mind.me">了解最近的状态，不是诊断</span></div>
       </a>
       <a class="work" href="tarot/index.html">
         <div class="frame"><canvas data-k="tarot"></canvas></div>
-        <div class="cap"><span class="no mono">04</span><span class="ti">夜曲塔罗<em>Nocturne</em></span><span class="me">抽三张牌，听听牌面怎么说</span></div>
+        <div class="cap"><span class="no mono">04</span><span class="ti"><span data-i18n="w.tarot">夜曲塔罗</span><em data-i18n="w.tarot.em">Nocturne</em></span><span class="me" data-i18n="w.tarot.me">抽三张牌，听听牌面怎么说</span></div>
       </a>
     </div>
   </section>
 
   <section id="radio">
-    <div class="sh"><h2>听歌台<i>Radio</i></h2><span class="mono">7 tracks</span></div>
+    <div class="sh"><h2><span data-i18n="home.radio">听歌台</span><i class="zh-only" lang="en">Radio</i></h2><span class="mono">7 tracks</span></div>
     <div class="grid">
       <a class="work wide" href="radio/">
         <div class="frame"><span class="tag mono"><i></i>On air</span><canvas data-k="radio"></canvas></div>
-        <div class="cap"><span class="no mono">05</span><span class="ti">不按剧本听歌台<em>Original music</em></span><span class="me">星尘、胶片、点燃三个面，点开就能听</span></div>
+        <div class="cap"><span class="no mono">05</span><span class="ti"><span data-i18n="w.radio">不按剧本听歌台</span><em data-i18n="w.radio.em">Original music</em></span><span class="me" data-i18n="w.radio.me">星尘、胶片、点燃三个面，点开就能听</span></div>
       </a>
     </div>
   </section>
 
-  <footer><span>© 2026 Amber</span><span>欢迎分享；商用或改编请先取得书面授权</span></footer>
+  <footer><span>© 2026 Amber</span><span data-i18n="foot.share">欢迎分享；商用或改编请先取得书面授权</span></footer>
 </div>
 <script>
 (function(){

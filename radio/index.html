@@ -2,8 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<link rel="alternate" hreflang="zh" href="https://amber319.com/radio/?lang=zh">
+<link rel="alternate" hreflang="en" href="https://amber319.com/radio/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://amber319.com/radio/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>不按剧本听歌台</title>
+<title data-i18n="r.title">不按剧本听歌台</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="不按剧本听歌台">
 <meta property="og:description" content="7 首原创音乐：星尘、胶片、点燃三个面，点开就能听。">
@@ -11,7 +14,7 @@
 <meta property="og:url" content="https://amber319.com/radio/">
 <meta name="twitter:card" content="summary">
 <link rel="image_src" href="https://amber319.com/share/radio.jpg">
-<meta name="description" content="7 首原创音乐：星尘、胶片、点燃三个面，点开就能听。">
+<meta name="description" content="7 首原创音乐：星尘、胶片、点燃三个面，点开就能听。7 original instrumental tracks by Amber.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;500&family=Lora:ital@1&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
@@ -45,6 +48,10 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .dice{border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:14px;letter-spacing:.2em;
   background:var(--paper);color:#111;font-weight:500;white-space:nowrap}
 .dice:active{transform:translateY(1px)}
+.hbtn{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.dice.lang{letter-spacing:.04em;padding:9px 12px}
+html[lang="en"] .brand h1{letter-spacing:.06em;font-size:20px}
+html[lang="en"] .dice{letter-spacing:.06em}
 
 .air{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:999px;padding:7px 8px;overflow:hidden}
 .air b{flex:none;font-family:var(--mono);font-weight:400;font-size:11px;letter-spacing:.18em;padding:5px 10px;border-radius:999px;
@@ -129,16 +136,30 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 footer{color:var(--dim);font-size:12px;letter-spacing:.06em;text-align:center}
 @media (prefers-reduced-motion:reduce){.disc,.air .run span,.air b i{animation:none!important}}
 </style>
+<script src="/assets/i18n.js"></script>
+<script>
+I18N.add("en",{
+ "r.title":"Not by the Script Radio","r.h1":"Not by the Script","r.tag":"Amber · Original music radio","r.dice":"Random","r.lang":"中文",
+ "r.seek":"Playback position","r.shufA":"Shuffle","r.shuf":"Shuffle","r.prev":"Previous","r.play":"Play","r.pause":"Pause","r.next":"Next","r.loading":"Loading",
+ "r.repA":"Repeat this track","r.rep":"Repeat one","r.vol":"Volume","r.mute":"Mute","r.muted":"Muted","r.unmuted":"Sound on","r.iosVol":"Use your phone's side buttons for volume",
+ "r.list":"Playlist · 7 originals","r.foot":"All tracks are original instrumentals — no vocals.",
+ "r.ticker":"Sink in slowly, then catch fire",
+ "r.err.play":"This track couldn't play. Tap play to try again.","r.err.load":"The audio didn't load. Check your connection, then tap play.",
+ "r.t.shufOn":"Shuffle on","r.t.shufOff":"Shuffle off — playing in order","r.t.repOn":"Repeat one on","r.t.repOff":"Repeat one off",
+ "r.artist":"Not by the Script Radio"
+});
+I18N.add("zh",{"r.artist":"不按剧本听歌台","r.ticker":"一听就沉下去，慢慢被点燃","r.err.play":"这首没能播放，点一下播放键再试一次。","r.err.load":"音频没加载出来，检查一下网络后再点播放。","r.t.shufOn":"已开启随机播放","r.t.shufOff":"已关闭随机，按顺序播放","r.t.repOn":"已开启单曲循环","r.t.repOff":"已关闭单曲循环","r.play":"播放","r.pause":"暂停","r.loading":"加载中","r.mute":"静音","r.muted":"已静音","r.unmuted":"已取消静音"});
+</script>
 </head>
 <body>
 <img src="https://amber319.com/share/radio.jpg" alt="" aria-hidden="true" width="300" height="300" style="position:absolute;left:-9999px;top:0;width:300px;height:300px">
 <div class="wrap" id="app">
   <header>
     <div class="brand">
-      <h1>不按剧本</h1>
-      <p>Amber · Not by the Script · 听歌台</p>
+      <h1 data-i18n="r.h1">不按剧本</h1>
+      <p data-i18n="r.tag">Amber · Not by the Script · 听歌台</p>
     </div>
-    <button class="dice" id="dice" type="button">随机一首</button>
+    <span class="hbtn"><button class="dice lang" data-i18n-switch>English</button><button class="dice" id="dice" type="button" data-i18n="r.dice">随机一首</button></span>
   </header>
 
   <div class="air" aria-hidden="true">
@@ -159,58 +180,65 @@ footer{color:var(--dim);font-size:12px;letter-spacing:.06em;text-align:center}
 
     <div class="seek">
       <span id="cur">0:00</span>
-      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="播放进度">
+      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="播放进度" data-i18n-attr="aria-label:r.seek">
       <span id="dur">0:00</span>
     </div>
     <div class="ctl">
-      <span class="lab"><button type="button" id="shuf" aria-pressed="false" aria-label="随机播放"><svg viewBox="0 0 24 24"><path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c1.6 0 2.9-1 4-2.4M14 9.4c1.100-1.400 2.400-2.400 4-2.400h3M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button><small>随机</small></span>
-      <button type="button" id="prev" aria-label="上一首"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5l-9 7 9 7z"/></svg></button>
+      <span class="lab"><button type="button" id="shuf" aria-pressed="false" aria-label="随机播放" data-i18n-attr="aria-label:r.shufA"><svg viewBox="0 0 24 24"><path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c1.6 0 2.9-1 4-2.4M14 9.4c1.100-1.400 2.400-2.400 4-2.400h3M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button><small data-i18n="r.shuf">随机</small></span>
+      <button type="button" id="prev" aria-label="上一首" data-i18n-attr="aria-label:r.prev"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5l-9 7 9 7z"/></svg></button>
       <button type="button" class="play" id="play" aria-label="播放"><svg viewBox="0 0 24 24" id="ico"><path d="M8 5v14l11-7z"/></svg></button>
-      <button type="button" id="next" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l9 7-9 7z"/></svg></button>
-      <span class="lab"><button type="button" id="rep" aria-pressed="false" aria-label="单曲循环"><svg viewBox="0 0 24 24"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/></svg></button><small>单曲循环</small></span>
+      <button type="button" id="next" aria-label="下一首" data-i18n-attr="aria-label:r.next"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l9 7-9 7z"/></svg></button>
+      <span class="lab"><button type="button" id="rep" aria-pressed="false" aria-label="单曲循环" data-i18n-attr="aria-label:r.repA"><svg viewBox="0 0 24 24"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/></svg></button><small data-i18n="r.rep">单曲循环</small></span>
     </div>
     <div class="vol" id="volrow">
       <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></svg>
-      <input type="range" id="vol" min="0" max="100" value="80" aria-label="音量">
+      <input type="range" id="vol" min="0" max="100" value="80" aria-label="音量" data-i18n-attr="aria-label:r.vol">
       <span id="volv">80</span>
     </div>
-    <div class="mute" id="muterow" hidden><button type="button" id="muteBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></svg><span>静音</span></button><span>音量请用手机侧边键调</span></div>
+    <div class="mute" id="muterow" hidden><button type="button" id="muteBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></svg><span id="muteTxt">静音</span></button><span data-i18n="r.iosVol">音量请用手机侧边键调</span></div>
     <p class="err" id="err" hidden></p>
   </main>
 
   <section class="card list">
-    <h3>歌单 · 7 首原创</h3>
+    <h3 data-i18n="r.list">歌单 · 7 首原创</h3>
     <ol id="list"></ol>
   </section>
-  <footer>全部曲目为原创合成，无人声演唱。</footer>
+  <footer data-i18n="r.foot">全部曲目为原创合成，无人声演唱。</footer>
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const SIDES={A:{name:"A 面 · 星尘",c:["#f2c496","#a4c4ec"]},B:{name:"B 面 · 胶片",c:["#e9a9a0","#7e9bd6"]},C:{name:"C 面 · 点燃",c:["#f2a56b","#8fa6f0"]}};
+const SIDES_I18N={A:{zh:["A 面 · 星尘","A 面"],en:["Side A · Stardust","SIDE A"]},B:{zh:["B 面 · 胶片","B 面"],en:["Side B · Film","SIDE B"]},C:{zh:["C 面 · 点燃","C 面"],en:["Side C · Ignite","SIDE C"]}};
+const SIDES={A:{c:["#f2c496","#a4c4ec"]},B:{c:["#e9a9a0","#7e9bd6"]},C:{c:["#f2a56b","#8fa6f0"]}};
+function sideName(k,short){const v=I18N.pick(SIDES_I18N[k]);return v[short?1:0]}
+const _=I18N.t;
 const TRACKS=[
- {f:"01",t:"星尘自取",en:"Stardust, Help Yourself",s:"A",bpm:72,d:138,n:"柔和的叮、铺底和弦、一串星光"},
- {f:"02",t:"纸上的光",en:"Light on Paper",s:"A",bpm:84,d:130,n:"钢琴、心跳一样的轻鼓点"},
- {f:"03",t:"蓝色胶片",en:"Blue Film",s:"B",bpm:66,d:135,n:"颤音吉他、弦乐、合成人声铺垫"},
- {f:"04",t:"夏末慢镜头",en:"Late Summer, Slow Motion",s:"B",bpm:60,d:148,n:"钢琴分解和弦、弦乐慢慢涨上来"},
- {f:"05",t:"慢慢点燃",en:"Slow Burn",s:"C",bpm:118,d:135,n:"先沉下去，40 小节后整首亮起来"},
- {f:"06",t:"凌晨的高速",en:"Highway at 3 A.M.",s:"C",bpm:108,d:147,n:"滚动的低音、一闪一闪的琶音"},
- {f:"07",t:"心流",en:"Flow State",s:"C",bpm:124,d:128,n:"最快的一首，适合干活时循环"}
+ {f:"01",t:"星尘自取",en:"Stardust, Help Yourself",s:"A",bpm:72,d:138,n:"柔和的叮、铺底和弦、一串星光",ne:"Soft chimes, warm pad chords, a trail of starlight"},
+ {f:"02",t:"纸上的光",en:"Light on Paper",s:"A",bpm:84,d:130,n:"钢琴、心跳一样的轻鼓点",ne:"Piano over a light, heartbeat-like pulse"},
+ {f:"03",t:"蓝色胶片",en:"Blue Film",s:"B",bpm:66,d:135,n:"颤音吉他、弦乐、合成人声铺垫",ne:"Tremolo guitar, strings and a synth-choir bed"},
+ {f:"04",t:"夏末慢镜头",en:"Late Summer, Slow Motion",s:"B",bpm:60,d:148,n:"钢琴分解和弦、弦乐慢慢涨上来",ne:"Broken piano chords as the strings slowly swell"},
+ {f:"05",t:"慢慢点燃",en:"Slow Burn",s:"C",bpm:118,d:135,n:"先沉下去，40 小节后整首亮起来",ne:"Starts low, then the whole track lights up after bar 40"},
+ {f:"06",t:"凌晨的高速",en:"Highway at 3 A.M.",s:"C",bpm:108,d:147,n:"滚动的低音、一闪一闪的琶音",ne:"Rolling bass and flickering arpeggios"},
+ {f:"07",t:"心流",en:"Flow State",s:"C",bpm:124,d:128,n:"最快的一首，适合干活时循环",ne:"The fastest one — made for looping while you work"}
 ];
 const $=id=>document.getElementById(id), au=$("au"), app=$("app");
 let cur=0, shuffle=false, seeking=false;
 const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}, load=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 
-$("ticker").textContent=("一听就沉下去，慢慢被点燃　★　"+TRACKS.map(x=>x.t).join("　·　")+"　★　").repeat(2);
-
 const list=$("list");
+const tt_=x=>I18N.en?x.en:x.t;
+function renderList(){
+$("ticker").textContent=(_("r.ticker")+"　★　"+TRACKS.map(tt_).join("　·　")+"　★　").repeat(2);
+list.innerHTML="";
 TRACKS.forEach((x,i)=>{
   const li=document.createElement("li"), b=document.createElement("button"); b.type="button";
-  b.innerHTML=`<span class="no">${x.f}</span><span><span class="t">${x.t}</span><br><span class="s">${SIDES[x.s].name} · ${x.bpm} BPM</span></span><span class="d">${fmt(x.d)}</span>`;
+  b.innerHTML=`<span class="no">${x.f}</span><span><span class="t">${tt_(x)}</span><br><span class="s">${sideName(x.s)} · ${x.bpm} BPM</span></span><span class="d">${fmt(x.d)}</span>`;
   b.addEventListener("click",()=>{select(i);play()}); li.appendChild(b); list.appendChild(li);
 });
+[...list.children].forEach((li,j)=>li.classList.toggle("on",j===cur));
+}
 
 /* 封面：星尘颗粒 + 一暖一冷两团光，按节拍轻轻呼吸 */
 const cv=$("cv"), g=cv.getContext("2d"); let dust=[], t0=performance.now();
@@ -236,17 +264,17 @@ function draw(now){
 function select(i){
   cur=(i+TRACKS.length)%TRACKS.length; const x=TRACKS[cur];
   au.src="audio/"+x.f+".mp3"; au.load(); seedDust(cur+3);
-  $("side").textContent=SIDES[x.s].name+" · "+x.bpm+" BPM"; $("count").textContent="TRACK "+x.f+" / 0"+TRACKS.length;
-  $("title").textContent=x.t; $("en").textContent=x.en; $("note").textContent=x.n;
-  $("capL").textContent="NOT BY THE SCRIPT"; $("capR").textContent=SIDES[x.s].name.slice(0,3);
+  $("side").textContent=sideName(x.s)+" · "+x.bpm+" BPM"; $("count").textContent="TRACK "+x.f+" / 0"+TRACKS.length;
+  $("title").textContent=tt_(x); $("en").textContent=I18N.en?"":x.en; $("en").hidden=I18N.en; $("note").textContent=I18N.en?x.ne:x.n;
+  $("capL").textContent="NOT BY THE SCRIPT"; $("capR").textContent=sideName(x.s,1);
   $("dur").textContent=fmt(x.d); $("cur").textContent="0:00"; setSeek(0); $("err").hidden=true;
   [...list.children].forEach((li,j)=>li.classList.toggle("on",j===cur));
   document.documentElement.style.setProperty("--warm",SIDES[x.s].c[0]); document.documentElement.style.setProperty("--cool",SIDES[x.s].c[1]);
   save("radio-track",cur);
-  try{navigator.mediaSession.metadata=new MediaMetadata({title:x.t,artist:"不按剧本听歌台",album:SIDES[x.s].name})}catch(e){}
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:tt_(x),artist:_("r.artist"),album:sideName(x.s)})}catch(e){}
 }
 function setSeek(p){const s=$("seek");s.value=p*1000;s.style.setProperty("--p",(p*100)+"%")}
-function play(){au.play().catch(()=>{$("err").textContent="这首没能播放，点一下播放键再试一次。";$("err").hidden=false})}
+function play(){au.play().catch(()=>{$("err").textContent=_("r.err.play");$("err").hidden=false})}
 function toggle(){au.paused?play():au.pause()}
 function step(n){select(shuffle?rand():cur+n);play()}
 function rand(){let i;do{i=Math.floor(Math.random()*TRACKS.length)}while(i===cur);return i}
@@ -256,14 +284,14 @@ $("next").addEventListener("click",()=>step(1));
 $("prev").addEventListener("click",()=>{if(au.currentTime>4){au.currentTime=0}else step(-1)});
 $("dice").addEventListener("click",()=>{select(rand());play()});
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1600)}
-$("shuf").addEventListener("click",e=>{shuffle=!shuffle;e.currentTarget.setAttribute("aria-pressed",shuffle);toast(shuffle?"已开启随机播放":"已关闭随机，按顺序播放")});
-$("rep").addEventListener("click",e=>{au.loop=!au.loop;e.currentTarget.setAttribute("aria-pressed",au.loop);toast(au.loop?"已开启单曲循环":"已关闭单曲循环")});
-au.addEventListener("play",()=>{app.classList.add("playing");$("ico").innerHTML='<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';$("play").setAttribute("aria-label","暂停")});
-au.addEventListener("pause",()=>{app.classList.remove("playing");$("ico").innerHTML='<path d="M8 5v14l11-7z"/>';$("play").setAttribute("aria-label","播放")});
+$("shuf").addEventListener("click",e=>{shuffle=!shuffle;e.currentTarget.setAttribute("aria-pressed",shuffle);toast(_(shuffle?"r.t.shufOn":"r.t.shufOff"))});
+$("rep").addEventListener("click",e=>{au.loop=!au.loop;e.currentTarget.setAttribute("aria-pressed",au.loop);toast(_(au.loop?"r.t.repOn":"r.t.repOff"))});
+au.addEventListener("play",()=>{app.classList.add("playing");$("ico").innerHTML='<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';$("play").setAttribute("aria-label",_("r.pause"))});
+au.addEventListener("pause",()=>{app.classList.remove("playing");$("ico").innerHTML='<path d="M8 5v14l11-7z"/>';$("play").setAttribute("aria-label",_("r.play"))});
 au.addEventListener("ended",()=>step(1));
-let lt;const busy=on=>{clearTimeout(lt);if(on)lt=setTimeout(()=>{$("play").classList.add("loading");$("play").setAttribute("aria-label","加载中")},100);else $("play").classList.remove("loading")};
+let lt;const busy=on=>{clearTimeout(lt);if(on)lt=setTimeout(()=>{$("play").classList.add("loading");$("play").setAttribute("aria-label",_("r.loading"))},100);else $("play").classList.remove("loading")};
 au.addEventListener("waiting",()=>busy(true));["playing","pause","canplay","error"].forEach(ev=>au.addEventListener(ev,()=>busy(false)));
-au.addEventListener("error",()=>{$("err").textContent="音频没加载出来，检查一下网络后再点播放。";$("err").hidden=false});
+au.addEventListener("error",()=>{$("err").textContent=_("r.err.load");$("err").hidden=false});
 au.addEventListener("loadedmetadata",()=>{if(isFinite(au.duration))$("dur").textContent=fmt(au.duration)});
 au.addEventListener("timeupdate",()=>{if(seeking)return;const d=isFinite(au.duration)?au.duration:TRACKS[cur].d;$("cur").textContent=fmt(au.currentTime);setSeek(au.currentTime/d)});
 const sk=$("seek");
@@ -275,11 +303,21 @@ vol.addEventListener("input",()=>setVol(+vol.value));
 /* iPhone / iPad 不允许网页改音量（苹果限制），改用静音开关 + 侧键提示 */
 const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 if(IOS){$("volrow").hidden=true;$("volrow").style.display="none";$("muterow").hidden=false;
-  $("muteBtn").addEventListener("click",e=>{au.muted=!au.muted;e.currentTarget.setAttribute("aria-pressed",au.muted);e.currentTarget.querySelector("span").textContent=au.muted?"已静音":"静音";toast(au.muted?"已静音":"已取消静音")})}
+  $("muteBtn").addEventListener("click",e=>{au.muted=!au.muted;e.currentTarget.setAttribute("aria-pressed",au.muted);e.currentTarget.querySelector("span").textContent=_(au.muted?"r.muted":"r.mute");toast(_(au.muted?"r.muted":"r.unmuted"))})}
 else{const v=+(load("radio-vol")||80);vol.value=v;setVol(v)}
 try{["play","pause"].forEach(a=>navigator.mediaSession.setActionHandler(a,toggle));
   navigator.mediaSession.setActionHandler("nexttrack",()=>step(1));navigator.mediaSession.setActionHandler("previoustrack",()=>step(-1))}catch(e){}
-select(+(load("radio-track")||0)); requestAnimationFrame(draw);
+let _lastErr="";
+renderList(); select(+(load("radio-track")||0)); requestAnimationFrame(draw);
+/* 切换语言：原地刷新文字，不打断正在播放的歌 */
+document.addEventListener("langchange",()=>{
+  renderList(); const x=TRACKS[cur];
+  $("side").textContent=sideName(x.s)+" · "+x.bpm+" BPM"; $("title").textContent=tt_(x);
+  $("en").textContent=I18N.en?"":x.en; $("en").hidden=I18N.en; $("note").textContent=I18N.en?x.ne:x.n; $("capR").textContent=sideName(x.s,1);
+  $("play").setAttribute("aria-label",_(au.paused?"r.play":"r.pause")); $("muteTxt").textContent=_(au.muted?"r.muted":"r.mute");
+  $("err").hidden=true;
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:tt_(x),artist:_("r.artist"),album:sideName(x.s)})}catch(e){}
+});
 </script>
 </body>
 </html>

@@ -2,6 +2,9 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
+<link rel="alternate" hreflang="zh" href="https://amber319.com/tarot/?lang=zh">
+<link rel="alternate" hreflang="en" href="https://amber319.com/tarot/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://amber319.com/tarot/">
 <!-- Nocturne 夜曲塔罗 © 2026 Amber（XU YUEHONG）. All rights reserved. 欢迎分享；商用或改编须事先取得书面授权。 -->
 <meta name="author" content="Amber">
 <meta name="copyright" content="© 2026 Amber（XU YUEHONG）. All rights reserved.">
@@ -619,10 +622,10 @@ const SUITS = {
    ========================================================= */
 let LANG = (() => {
   const p = new URLSearchParams(location.search).get("lang");
-  let s = null; try { s = localStorage.getItem("nocturne_lang"); } catch (e) {}
+  let s = null; try { s = localStorage.getItem("amber_lang") || localStorage.getItem("nocturne_lang"); } catch (e) {}  /* 和全站共用语言偏好 */
   const ok = v => v === "en" || v === "zh";
   const l = ok(p) ? p : ok(s) ? s : ((navigator.language || "zh").toLowerCase().startsWith("zh") ? "zh" : "en");
-  try { localStorage.setItem("nocturne_lang", l); } catch (e) {}
+  try { localStorage.setItem("nocturne_lang", l); localStorage.setItem("amber_lang", l); } catch (e) {}
   return l;
 })();
 let EN = LANG === "en";
@@ -1210,7 +1213,7 @@ function applyStatic() {
 function setLang(l) {
   if (l === LANG) return;
   LANG = l; EN = l === "en";
-  try { localStorage.setItem("nocturne_lang", l); } catch (e) {}
+  try { localStorage.setItem("nocturne_lang", l); localStorage.setItem("amber_lang", l); } catch (e) {}
   loadLang();
   const swap = c => ({ ...DECK.find(d => d.id === c.id), rev: c.rev });
   pool = pool.map(swap); picked = picked.map(swap);

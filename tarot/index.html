@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <link rel="alternate" hreflang="zh" href="https://amber319.com/tarot/?lang=zh">
-<link rel="alternate" hreflang="en" href="https://amber319.com/tarot/?lang=en">
+<link rel="alternate" hreflang="en" href="https://amber319.com/en/tarot/">
 <link rel="alternate" hreflang="x-default" href="https://amber319.com/tarot/">
 <!-- Nocturne 夜曲塔罗 © 2026 Amber（XU YUEHONG）. All rights reserved. 欢迎分享；商用或改编须事先取得书面授权。 -->
 <meta name="author" content="Amber">
@@ -1483,14 +1483,14 @@ function readingText() {
 function copyReading() {
   if (!lastReading) return;
   track("share");
-  const text = readingText() + "\n" + location.href;
+  const text = readingText() + "\n" + "https://amber319.com" + (EN ? "/en" : "") + "/tarot/";
   (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast(T.copied)).catch(() => toast(T.copyFail));
 }
 function shareReading() {
   if (!lastReading) return;
   if (!navigator.share) return copyReading();
   track("share");
-  navigator.share({ title: T.shareTitle, text: readingText(), url: location.href }).catch(() => {});
+  navigator.share({ title: T.shareTitle, text: readingText(), url: "https://amber319.com" + (EN ? "/en" : "") + "/tarot/" }).catch(() => {});
 }
 function backHome() {
   ["stageShuffle", "stagePick", "stageReading"].forEach(s => document.getElementById(s).classList.remove("active"));

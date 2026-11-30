@@ -198,7 +198,12 @@
     supported: SUPPORTED.slice(),
     names: NAMES,
     t: t, pick: pick, add: add, apply: apply, setLang: setLang, has: has,
-    phrases: phrases, tp: tp
+    phrases: phrases, tp: tp,
+    /* 分享用的网址：英文给 /en/ 入口（带英文分享卡片），中文给干净的原网址 */
+    shareUrl: function () {
+      var path = location.pathname.replace(/index\.html$/, "").replace(/^\/en\//, "/");
+      return "https://amber319.com" + (lang === "en" ? "/en" : "") + path;
+    }
   };
 
   /* 全站共用词条：返回首页、「接着玩」作品链接、版权页脚 */

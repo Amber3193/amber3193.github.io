@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>不按剧本听歌台 · 现场</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070708">
+<meta property="og:type" content="website">
+<meta property="og:title" content="不按剧本听歌台">
+<meta property="og:description" content="一座会即兴的私人电台：拖动一颗光点，音乐跟着你的气氛走。">
+<meta property="og:image" content="https://amber319.com/share/radio.jpg">
+<meta name="description" content="一座会即兴的私人电台：12 首原创谱子，每一遍都现场重新演奏。A private radio that improvises: 12 original scores, performed differently every time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;500&family=Lora:ital@1&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --ink:#070708; --panel:#111113; --line:#2a2927; --paper:#f6f2ec; --soft:#c8c2ba; --dim:#8b857c;
+  --glow:#f2c496;                      /* 跟着气氛变的主色，由脚本更新 */
+  --serif:"Noto Serif SC","Songti SC","STSong",serif; --ital:"Lora",Georgia,serif; --mono:"DM Mono",ui-monospace,Menlo,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--ink);overflow:hidden;overscroll-behavior:none}
+body{color:var(--paper);font-family:var(--serif);font-weight:300;line-height:1.6;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--glow);outline-offset:3px;border-radius:10px}
+canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas#cv.drag{cursor:grabbing}
+
+.ui{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;
+  padding:calc(16px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
+.ui > *{pointer-events:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:720px;width:100%;margin:0 auto}
+.brand h1{font-size:19px;font-weight:500;letter-spacing:.3em}
+.brand p{font-family:var(--ital);font-style:italic;color:var(--soft);font-size:12.5px}
+html[lang="en"] .brand h1{letter-spacing:.06em}
+.pill{border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13px;color:var(--soft);background:rgba(7,7,8,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);min-height:38px}
+.air{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;color:var(--dim)}
+.air i{width:6px;height:6px;border-radius:50%;background:var(--dim);transition:background .6s,box-shadow .6s}
+.on .air i{background:var(--glow);box-shadow:0 0 10px var(--glow);animation:blink 1.8s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+
+/* 四个方向的小字：只在拖动时亮起 */
+.axis{position:fixed;font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--dim);opacity:.28;transition:opacity .5s var(--ease);pointer-events:none}
+.dragging .axis{opacity:.9}
+.axis.t{top:calc(86px + env(safe-area-inset-top));left:50%;transform:translateX(-50%)}
+.axis.b{bottom:calc(248px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
+.axis.l{left:calc(14px + env(safe-area-inset-left));top:42%;writing-mode:vertical-rl}
+.axis.r{right:calc(14px + env(safe-area-inset-right));top:42%;writing-mode:vertical-rl}
+
+.hud{max-width:720px;width:100%;margin:0 auto;transition:opacity 1.2s var(--ease)}
+.idle .hud,.idle header{opacity:.32}
+.idle header{transition:opacity 1.2s var(--ease)}
+.meta .air{display:none}.on .meta .air{display:inline-flex}
+.meta{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--dim);min-height:18px}
+.meta #live{color:var(--glow);transition:color .8s}
+h2{font-size:clamp(28px,7.4vw,40px);font-weight:300;letter-spacing:.16em;line-height:1.25;margin-top:4px;text-wrap:balance}
+html[lang="en"] h2{letter-spacing:.02em;font-family:var(--ital);font-style:italic}
+.en{font-family:var(--ital);font-style:italic;color:var(--soft);font-size:14px}
+.why{color:var(--dim);font-size:13px;letter-spacing:.05em;margin-top:6px;min-height:21px}
+.swap{transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.swap.out{opacity:0;transform:translateY(6px)}
+
+.ctl{display:flex;align-items:center;justify-content:center;gap:clamp(26px,9vw,54px);margin-top:16px}
+.ctl button{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:var(--soft);position:relative;transition:transform .2s var(--ease),color .3s}
+.ctl button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ctl button:active{transform:scale(.94)}
+.ctl .play{width:72px;height:72px;background:var(--paper);color:#111;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.ctl .play svg{width:25px;height:25px;fill:currentColor;stroke:none}
+.ctl .play.loading svg{opacity:0}
+.ctl .play.loading::after{content:"";position:absolute;width:28px;height:28px;border-radius:50%;border:2px solid rgba(17,17,17,.2);border-top-color:#111;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ctl .lab{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:60px}
+.ctl .lab small{font-size:10.5px;letter-spacing:.1em;color:var(--dim);white-space:nowrap}
+#love.is{color:var(--glow)} #love.is svg{fill:currentColor}
+#love.pop{animation:pop .5s var(--ease)}
+@keyframes pop{40%{transform:scale(1.28)}}
+.vol{display:none;align-items:center;gap:10px;margin:10px auto 0;max-width:240px;color:var(--dim)}
+.vol svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (hover:hover) and (pointer:fine){.vol{display:flex}}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;--p:80%}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--paper) var(--p),var(--line) var(--p))}
+input[type=range]::-moz-range-track{height:2px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:2px;background:var(--paper)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--paper);margin-top:-5px}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:var(--paper)}
+.seek{display:none;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-top:12px;font-family:var(--mono);font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+.rec .seek{display:grid}
+.err{color:var(--glow);font-size:13px;margin-top:8px}
+
+/* 抽屉：唱片 + 它记住了什么 */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .4s var(--ease)}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:82vh;max-height:82dvh;background:rgba(17,17,19,.92);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-top:1px solid var(--line);border-radius:22px 22px 0 0;transform:translateY(102%);transition:transform .55s var(--ease);
+  padding:10px 18px calc(22px + env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;visibility:hidden}
+.open .scrim{opacity:1;pointer-events:auto}
+.open .sheet{transform:none;visibility:visible}
+.sheet:focus{outline:none}
+.sheet .in{max-width:680px;margin:0 auto}
+.grab{width:38px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 12px}
+.sheet h3{font-family:var(--mono);font-weight:400;font-size:11px;letter-spacing:.18em;color:var(--dim);padding:8px 0 10px;border-bottom:1px dashed var(--line);display:flex;justify-content:space-between;gap:10px}
+.sheet ol{list-style:none;padding:0}
+.sheet li button{width:100%;display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:center;text-align:left;padding:12px 2px;border-bottom:1px solid #1b1a1c}
+.sheet .no{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.sheet .t{font-size:16.5px;letter-spacing:.1em}
+html[lang="en"] .sheet .t{letter-spacing:.01em}
+.sheet .s{font-size:12px;color:var(--dim);letter-spacing:.03em;display:block}
+.sheet .d{font-family:var(--mono);font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+.sheet li.on .t,.sheet li.on .no{color:var(--glow)}
+.know{color:var(--soft);font-size:13.5px;line-height:1.9;padding:12px 0 4px}
+.know p + p{margin-top:2px}
+.textbtn{color:var(--dim);font-size:12.5px;text-decoration:underline;text-underline-offset:4px;padding:10px 0;min-height:40px}
+.back{display:none}.rec .back{display:inline-flex}
+.toast{position:fixed;left:50%;top:calc(74px + env(safe-area-inset-top));transform:translate(-50%,-8px);background:rgba(246,242,236,.94);color:#111;font-size:13px;padding:8px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s var(--ease);z-index:20;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+@media (max-height:620px){.en,.vol{display:none!important}.ctl{margin-top:8px}}
+</style>
+</head>
+<body>
+<img src="https://amber319.com/share/radio.jpg" alt="" aria-hidden="true" width="300" height="300" style="position:absolute;left:-9999px;top:0">
+<canvas id="cv" tabindex="0" role="application" aria-label="气氛场：拖动光点改变音乐。方向键也可以移动。" data-ta="aria-label:field"></canvas>
+<span class="axis t" data-t="ax.t">燃</span><span class="axis b" data-t="ax.b">沉</span><span class="axis l" data-t="ax.l">暖</span><span class="axis r" data-t="ax.r">冷</span>
+
+<div class="ui" id="app">
+  <header>
+    <div class="brand">
+      <h1 data-t="h1">不按剧本</h1>
+      <p data-t="tag">Amber · Not by the Script · 听歌台</p>
+    </div>
+    <span style="display:flex;gap:8px;align-items:center">
+      <button class="pill" id="recs" type="button" aria-haspopup="dialog" data-t="recs">唱片</button>
+      <button class="pill" id="lang" type="button">English</button>
+    </span>
+  </header>
+
+  <main class="hud">
+    <div class="meta swap" id="metaRow"><span class="air" aria-hidden="true"><i></i></span><span id="live"></span><span id="meta"></span></div>
+    <h2 class="swap" id="title"></h2>
+    <p class="en swap" id="en"></p>
+    <p class="why swap" id="why" aria-live="polite"></p>
+    <div class="seek"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="播放进度" data-ta="aria-label:seek"><span id="dur">0:00</span></div>
+    <div class="ctl">
+      <span class="lab"><button type="button" id="love" aria-pressed="false" aria-label="喜欢这一段" data-ta="aria-label:loveA"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/></svg></button><small data-t="love">喜欢</small></span>
+      <button type="button" class="play" id="play" aria-label="播放"><svg viewBox="0 0 24 24" id="ico"><path d="M8 5v14l11-7z"/></svg></button>
+      <span class="lab"><button type="button" id="next" aria-label="换一首" data-ta="aria-label:nextA"><svg viewBox="0 0 24 24"><path d="M4 7h3c5 0 6 10 11 10h2M4 17h3c1.500 0 2.700-.9 3.700-2.200M14.300 9.200C15.300 7.900 16.500 7 18 7h2M18 4.500 20.500 7 18 9.500M18 14.500l2.500 2.500-2.500 2.500"/></svg></button><small data-t="next">换一首</small></span>
+    </div>
+    <div class="vol"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></svg><input type="range" id="vol" min="0" max="100" value="80" aria-label="音量" data-ta="aria-label:vol"></div>
+    <p class="err" id="err" hidden></p>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="唱片和记忆" data-ta="aria-label:recsA">
+  <div class="in">
+    <div class="grab"></div>
+    <button type="button" class="pill back" id="back" data-t="back">回到现场即兴</button>
+    <h3><span data-t="recH">唱片 · 12 首原创录音室版</span><span data-t="recS">锁屏也能听</span></h3>
+    <ol id="list"></ol>
+    <h3 style="margin-top:14px"><span data-t="knowH">它记住了什么</span></h3>
+    <div class="know" id="know"></div>
+    <button type="button" class="textbtn" id="reset" data-t="reset">忘掉这些，重新认识我</button>
+  </div>
+</section>
+<audio id="au" preload="none" playsinline></audio>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="engine.js"></script>
+<script>
+(function(){
+"use strict";
+/* ---------- 文字 ---------- */
+var STR={zh:{
+ "h1":"不按剧本","tag":"Amber · Not by the Script · 听歌台","love":"喜欢","next":"换一首","recs":"唱片","back":"回到现场即兴",
+ "recH":"唱片 · 12 首原创录音室版","recS":"锁屏也能听","knowH":"它记住了什么","reset":"忘掉这些，重新认识我",
+ "ax.t":"燃","ax.b":"沉","ax.l":"暖","ax.r":"冷","field":"气氛场：拖动光点改变音乐。方向键也可以移动。",
+ "seek":"播放进度","loveA":"喜欢这一段","nextA":"换一首","recsA":"唱片和记忆","vol":"音量","play":"播放","pause":"暂停","loading":"加载中",
+ "live":"现场即兴","record":"唱片","idleT":"点一下，开始即兴","idleW":"拖动那颗光点，音乐会跟着气氛走",
+ "slot.night":"深夜","slot.dawn":"清晨","slot.day":"白天","slot.dusk":"傍晚",
+ "w.first":"{s}。先按你的收藏猜一个起点","w.home":"{s}。从你常停的地方开始","w.drag":"你把气氛拖到了「{m}」","w.arc":"这一带听够了，慢慢往上点燃",
+ "w.focus":"你去忙了：主旋律先退场，只留底色","w.back":"你回来了：主旋律回来","w.next":"换了一首离你最近的","w.rec":"录音室版，可以锁屏听",
+ "w.lock":"锁屏了：先放这首的唱片版",
+ "m.warm":"暖","m.cold":"冷","m.mid":"中","m.sink":"沉","m.burn":"燃","m.float":"浮",
+ "take":"这一遍：{l}主奏{k}","take0":"这一遍{k}","key0":"原调","keyU":"升 {n} 个半音","keyD":"降 {n} 个半音",
+ "i.ep":"电钢琴","i.whistle":"口哨","i.flute":"笛子","i.sq":"方波合成器","i.saw":"锯齿合成器",
+ "t.love":"记住了，这一带以后多来","t.unlove":"好，不算数","t.reset":"已经忘掉，重新开始认识你",
+ "k.none":"还不认识你。听几首、拖几次，它就会开始记。","k.home":"{s}你常停在「{m}」。","k.love":"你喜欢过：{t}。","k.skip":"你常跳过：{t}。","k.lead":"主奏乐器里你更偏{l}。","k.n":"一共陪你即兴了 {n} 遍。","k.local":"这些只存在这台设备的浏览器里，不上传。",
+ "e.load":"声音没加载出来，检查一下网络后再点播放。","e.audio":"这个浏览器不支持现场即兴，已改放唱片。"
+},en:{
+ "h1":"Not by the Script","tag":"Amber · Private radio","love":"Love","next":"Another","recs":"Records","back":"Back to live",
+ "recH":"Records · 12 original studio takes","recS":"Plays with the screen locked","knowH":"What it remembers","reset":"Forget all this and start over",
+ "ax.t":"IGNITE","ax.b":"SINK","ax.l":"WARM","ax.r":"COLD","field":"Mood field: drag the light to change the music. Arrow keys work too.",
+ "seek":"Playback position","loveA":"Love this moment","nextA":"Play another","recsA":"Records and memory","vol":"Volume","play":"Play","pause":"Pause","loading":"Loading",
+ "live":"LIVE","record":"RECORD","idleT":"Tap to begin","idleW":"Drag the light. The music follows the mood",
+ "slot.night":"Late night","slot.dawn":"Early morning","slot.day":"Daytime","slot.dusk":"Evening",
+ "w.first":"{s}. Starting from a guess based on what you saved","w.home":"{s}. Starting where you usually settle","w.drag":"You moved the mood to “{m}”","w.arc":"Enough of this corner. Slowly catching fire",
+ "w.focus":"You're busy: the lead steps back and leaves the bed","w.back":"You're back: the lead returns","w.next":"Switched to the nearest other score","w.rec":"Studio take. Works with the screen locked",
+ "w.lock":"Screen locked: playing the studio take",
+ "m.warm":"warm","m.cold":"cold","m.mid":"neutral","m.sink":"sunk","m.burn":"ignited","m.float":"floating",
+ "take":"This pass: {l} lead{k}","take0":"This pass{k}","key0":", original key","keyU":", up {n}","keyD":", down {n}",
+ "i.ep":"electric piano","i.whistle":"whistle","i.flute":"flute","i.sq":"square synth","i.saw":"saw synth",
+ "t.love":"Noted. More from this corner","t.unlove":"OK, never mind","t.reset":"Forgotten. Starting fresh",
+ "k.none":"It doesn't know you yet. Listen and drag a few times and it starts remembering.","k.home":"{s}: you usually settle at “{m}”.","k.love":"You loved: {t}.","k.skip":"You often skip: {t}.","k.lead":"For lead instruments you lean towards {l}.","k.n":"{n} passes improvised for you so far.","k.local":"All of this stays in this browser on this device. Nothing is uploaded.",
+ "e.load":"The sound didn't load. Check your connection and tap play again.","e.audio":"This browser can't run the live session, so it's playing the records instead."
+}};
+var get=function(k){try{return localStorage.getItem(k)}catch(e){return null}}, put=function(k,v){try{localStorage.setItem(k,v)}catch(e){}};
+var lang=(function(){var n=function(v){v=String(v||"").toLowerCase();return v.indexOf("zh")===0?"zh":v.indexOf("en")===0?"en":null};
+  var p=null;try{p=n(new URLSearchParams(location.search).get("lang"))}catch(e){}
+  if(p)return p; var s=n(get("amber_lang"));if(s)return s;
+  var a=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""];
+  for(var i=0;i<a.length;i++){var v=n(a[i]);if(v)return v} return "en"})();
+function t(k,v){var s=STR[lang][k];if(s==null)s=STR.zh[k];if(s==null)return k;return v?s.replace(/\{(\w+)\}/g,function(m,x){return v[x]!=null?v[x]:m}):s}
+function applyLang(){
+  document.documentElement.lang=lang==="zh"?"zh-CN":"en";
+  document.title=lang==="zh"?"不按剧本听歌台 · 现场":"Not by the Script Radio · Live";
+  document.querySelectorAll("[data-t]").forEach(function(el){el.textContent=t(el.getAttribute("data-t"))});
+  document.querySelectorAll("[data-ta]").forEach(function(el){var p=el.getAttribute("data-ta").split(":");el.setAttribute(p[0],t(p[1]))});
+  $("lang").textContent=lang==="zh"?"English":"中文";
+  $("play").setAttribute("aria-label",t(playing?"pause":"play"));if(errKey)$("err").textContent=t(errKey);
+}
+var $=function(id){return document.getElementById(id)}, app=$("app"), root=document.documentElement, au=$("au");
+var fmt=function(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+var clamp=function(v,a,b){return Math.min(b,Math.max(a,v))};
+var FINE=matchMedia("(hover:hover) and (pointer:fine)").matches, REDUCE=matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+/* ---------- 记忆：只存在本机 ---------- */
+var KEY="radio-live-v1";
+var PRIOR={night:{x:.2,y:.2},dawn:{x:.45,y:.14},day:{x:.66,y:.4},dusk:{x:.4,y:.6}};   // 来自她收藏里的规律：夜里沉而暖，白天冷而稳，傍晚往上走
+function blank(){return{v:1,home:{},aff:{},lead:{},passes:0,vol:80}}
+var L=(function(){try{var o=JSON.parse(get(KEY));if(o&&o.v===1)return o}catch(e){}return blank()})();
+var saveT;function save(){clearTimeout(saveT);saveT=setTimeout(function(){put(KEY,JSON.stringify(L))},300)}
+function slot(){var h=new Date().getHours();return h>=5&&h<9?"dawn":h>=9&&h<18?"day":h>=18&&h<22?"dusk":"night"}
+function home(){var s=slot(),h=L.home[s];return h?{x:h.x,y:h.y,n:h.n}:{x:PRIOR[s].x,y:PRIOR[s].y,n:0}}
+function learnHome(p,rate){var s=slot(),h=L.home[s]||{x:PRIOR[s].x,y:PRIOR[s].y,n:0};h.x+=(p.x-h.x)*rate;h.y+=(p.y-h.y)*rate;h.n++;L.home[s]=h;save()}
+function aff(id){return L.aff[id]||(L.aff[id]={a:0,b:0,l:0})}
+var ZERO={a:0,b:0,l:0};function affR(id){return L.aff[id]||ZERO}
+function bump(o,k,v){o[k]=Math.max(0,(o[k]||0)+v);var s=o.a+o.b;if(s>12){o.a*=12/s;o.b*=12/s}save()}   // 封顶 12：旧印象会被新反馈冲淡
+function moodWords(p){return t(p.x<.36?"m.warm":p.x>.64?"m.cold":"m.mid")+" · "+t(p.y<.36?"m.sink":p.y>.64?"m.burn":"m.float")}
+
+/* ---------- 状态 ---------- */
+var SONGS=[],META=null,ctx=null,eng=null,mode="idle",playing=false,cur=null,take=null,errKey="",starting=false,jumpSeq=0,curStart=0,curSkipped=false,pauseT=0,lockFailed=false;
+var P=home(),PS={x:P.x,y:P.y},touched=false,recent=[],plan=null,recIdx=0,lockFallback=false,allLoaded=false;
+var byId=function(id){for(var i=0;i<SONGS.length;i++)if(SONGS[i].id===id)return SONGS[i]};
+var dist=function(p,s){var dx=p.x-s.x,dy=p.y-s.y;return Math.sqrt(dx*dx+dy*dy)};
+function nearest(p,skip){var b=null,bd=9;SONGS.forEach(function(s){if(skip&&skip.indexOf(s.id)>=0)return;var d=dist(p,s);if(d<bd){bd=d;b=s}});return b}
+/* 选下一首谱：离气氛点近 + 她的历史反馈 + 一点探索，最近放过的往后排 */
+function choose(p,skip){
+  var best=null,bs=-1e9;
+  SONGS.forEach(function(s){
+    if(skip&&skip.indexOf(s.id)>=0)return;
+    var a=affR(s.id),n=a.a+a.b+3,m=(a.a+1.5)/n,samp=m+(Math.random()-.5)*.7/Math.sqrt(n);
+    var sc=-3.4*dist(p,s)+.9*Math.log(clamp(samp,.03,1))+(a.l?.25:0)-(recent.indexOf(s.id)>=0?.45:0);
+    if(sc>bs){bs=sc;best=s}
+  });return best||SONGS[0];
+}
+function makeTake(T,jumped){
+  var lead=null,alts=T.leadAlts||[];
+  if(alts.length){var w=alts.map(function(a,i){var o=L.lead[a]||{a:0,b:0};return (i===0?1.3:1)*(o.a+1)/(o.a+o.b+2)*(.6+Math.random())});lead=alts[w.indexOf(Math.max.apply(null,w))]}
+  var tr=L.passes<1?0:Math.round((Math.random()-.5)*4);
+  return {T:T,opt:{lead:lead,tr:tr,si:jumped?1:0}};
+}
+function loadFor(T,cb){return RadioEngine.load(ctx,"s/",RadioEngine.needs(T),cb)}
+function prepareNext(){            // 提前想好下一首并把采样备好，换谱时不卡
+  var arc=!touched&&!eng.focus,pp={x:P.x,y:P.y};
+  if(arc){pp.y=clamp(P.y+.07,0,Math.max(P.y,Math.min(1,home().y+.32)));pp.x=clamp(P.x+(Math.random()-.5)*.08,0,1)}
+  var T=choose(pp,[cur.id]);var p=makeTake(T,false);p.ready=false;p.arc=arc;p.pp=pp;plan=p;
+  loadFor(T).then(function(){p.ready=true},function(){});
+}
+
+/* ---------- 画面文字 ---------- */
+function swap(fn){var els=[$("metaRow"),$("title"),$("en"),$("why")];els.forEach(function(e){e.classList.add("out")});
+  setTimeout(function(){fn();els.forEach(function(e){e.classList.remove("out")})},REDUCE?0:380)}
+var whyKey="",whyVars=null;
+function rv(v){if(!v)return v;var o={};Object.keys(v).forEach(function(k){o[k]=typeof v[k]==="function"?v[k]():v[k]});return o}
+function setWhy(k,v){whyKey=k;whyVars=v;$("why").textContent=k?t(k,rv(v)):""}
+function takeLine(){
+  if(!take)return"";var o=take.opt,k=o.tr?t(o.tr>0?"keyU":"keyD",{n:Math.abs(o.tr)}):t("key0");
+  if(lang==="zh")k="，"+k;
+  return o.lead?t("take",{l:t("i."+o.lead),k:k}):t("take0",{k:k});
+}
+function paint(){
+  if(mode==="idle"){$("live").textContent="";$("meta").textContent="";$("title").textContent=t("idleT");$("en").textContent="";$("en").hidden=true;$("why").textContent=t("idleW");return}
+  var T=cur;$("live").textContent=t(mode==="rec"?"record":"live");
+  $("meta").textContent=Math.round(T.bpm*(mode==="live"&&eng?eng.tempoMul():1))+" BPM · "+(lang==="zh"?T.key:T.keyEn);
+  $("title").textContent=lang==="zh"?T.t:T.en;$("en").textContent=lang==="zh"?T.en:"";$("en").hidden=lang!=="zh";
+  $("why").textContent=whyKey?t(whyKey,rv(whyVars)):(mode==="live"?takeLine():(lang==="zh"?T.n:T.ne));
+  [].forEach.call($("list").children,function(li,i){var on=mode==="rec"&&SONGS[i].id===T.id;li.classList.toggle("on",on);if(on)li.setAttribute("aria-current","true");else li.removeAttribute("aria-current")});
+  var a=affR(T.id);$("love").classList.toggle("is",!!a.l);$("love").setAttribute("aria-pressed",!!a.l);
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:lang==="zh"?T.t:T.en,artist:lang==="zh"?"不按剧本听歌台":"Not by the Script Radio",album:t(mode==="rec"?"record":"live"),artwork:[{src:"https://amber319.com/share/radio.jpg",sizes:"300x300",type:"image/jpeg"}]})}catch(e){}
+}
+var whyT;function whyThenTake(k,v,ms){setWhy(k,v);clearTimeout(whyT);whyT=setTimeout(function(){if(whyKey===k){swapWhy()}},ms||7000)}
+function swapWhy(){var e=$("why");e.classList.add("out");setTimeout(function(){setWhy("");paint();e.classList.remove("out")},REDUCE?0:380)}
+var toastT;function toast(m){var e=$("toast");e.textContent=m;e.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove("show")},1900)}
+function setPlayUI(on,loading){playing=on;app.classList.toggle("on",on);$("play").classList.toggle("loading",!!loading);
+  $("ico").innerHTML=on?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';$("play").setAttribute("aria-label",t(loading?"loading":on?"pause":"play"));
+  try{navigator.mediaSession.playbackState=on?"playing":"paused"}catch(e){}}
+function renderList(){var ol=$("list");ol.innerHTML="";SONGS.forEach(function(s,i){var li=document.createElement("li"),b=document.createElement("button");b.type="button";
+  var no=document.createElement("span");no.className="no";no.textContent=String(i+1).padStart(2,"0");
+  var mid=document.createElement("span"),tt=document.createElement("span");tt.className="t";tt.textContent=lang==="zh"?s.t:s.en;
+  var ss=document.createElement("span");ss.className="s";ss.textContent=lang==="zh"?s.n:s.ne;mid.appendChild(tt);mid.appendChild(ss);
+  var d=document.createElement("span");d.className="d";d.textContent=fmt(s.d);b.appendChild(no);b.appendChild(mid);b.appendChild(d);
+  b.addEventListener("click",function(){playRecord(i);closeSheet()});li.appendChild(b);ol.appendChild(li)})}
+function renderKnow(){
+  var k=$("know"),out=[],names=function(f){return SONGS.filter(f).map(function(s){return lang==="zh"?"《"+s.t+"》":s.en}).slice(0,4).join(lang==="zh"?"":", ")};
+  ["night","dawn","day","dusk"].forEach(function(s){var h=L.home[s];if(h&&h.n>0)out.push(t("k.home",{s:t("slot."+s),m:moodWords(h)}))});
+  var lv=names(function(s){return affR(s.id).l});if(lv)out.push(t("k.love",{t:lv}));
+  var sk=names(function(s){var a=affR(s.id);return a.b>=2&&a.b>a.a});if(sk)out.push(t("k.skip",{t:sk}));
+  var bl=null,bv=0;Object.keys(L.lead).forEach(function(i){var o=L.lead[i],v=o.a-o.b;if(v>bv){bv=v;bl=i}});if(bl&&bv>=1)out.push(t("k.lead",{l:t("i."+bl)}));
+  if(L.passes>0)out.push(t("k.n",{n:L.passes}));
+  if(!out.length)out.push(t("k.none"));out.push(t("k.local"));
+  k.innerHTML="";out.forEach(function(s){var p=document.createElement("p");p.textContent=s;k.appendChild(p)});
+}
+
+/* ---------- 现场 ---------- */
+function ensureCtx(){
+  if(ctx)return true;var AC=window.AudioContext||window.webkitAudioContext;if(!AC||!window.StereoPannerNode)return false;
+  ctx=new AC({latencyHint:"playback"});try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}   // iPhone 静音键不该把现场静掉
+  eng=new RadioEngine.Engine(ctx,META);eng.setVolume(L.vol/100*1.0);
+  eng.onSeed=function(T,when){var tk=eng._take||take;setTimeout(function(){if(mode!=="live")return;cur=T;take=tk;curStart=when;curSkipped=false;recent.unshift(T.id);recent=recent.slice(0,3);L.passes++;save();
+    swap(function(){paint()});prepareNext()},Math.max(0,(when-ctx.currentTime)*1000-200))};
+  eng.pickNext=function(){if(!document.hidden&&!eng.focus)bump(aff(cur.id),"a",.5);   // 没人在听的那几遍不算数
+    var p=plan&&plan.ready?plan:makeTake(cur,false);eng._take=p;if(p.arc&&p.pp&&!touched){P.x=p.pp.x;P.y=p.pp.y;eng.setMood(P.x,P.y)}if(p.arc&&p.T.id!==cur.id)setTimeout(function(){whyThenTake("w.arc")},1500);return p};
+  setInterval(function(){if(mode==="live"&&playing&&ctx.state==="running"&&eng.T)eng.schedule(document.hidden?2.6:.5)},120);
+  return true;
+}
+function resumeLive(){clearTimeout(pauseT);ctx.resume();eng.out.gain.cancelScheduledValues(ctx.currentTime);eng.out.gain.setTargetAtTime(eng.vol==null?1:eng.vol,ctx.currentTime,.04)}
+function startLive(){
+  if(!SONGS.length||!META||starting)return;
+  if(!ensureCtx()){setErr("e.audio");playRecord(0);return}
+  mode="live";root.classList.remove("rec");unlockAudio();
+  if(cur&&eng.T){resumeLive();setPlayUI(true);eng.schedule(.5);swap(paint);return}
+  setPlayUI(true,true);starting=true;
+  var T=choose(P,[]);take=makeTake(T,false);cur=T;eng._take=take;ctx.resume();
+  loadFor(T).then(function(){
+    starting=false;clearErr();eng.setMood(P.x,P.y);eng.start(T,take.opt);
+    if(mode!=="live"||!playing){ctx.suspend();return}          // 加载途中她已经暂停或改放唱片了
+    eng.schedule(.5);setPlayUI(true);
+    var h=home(),sl=slot();whyThenTake(h.n?"w.home":"w.first",{s:function(){return t("slot."+sl)}},8000);
+    setTimeout(loadRest,4000);
+  }).catch(function(){starting=false;setPlayUI(false);setErr("e.load");cur=null;take=null;if(mode==="live"){mode="idle";paint()}});
+}
+function loadRest(){   // 空闲时把其余采样备好；省流量模式下不做
+  if(allLoaded||!FINE||(navigator.connection&&navigator.connection.saveData))return;allLoaded=true;   // 手机内存紧，按需加载就够
+  var names=Object.keys(META).filter(function(k){return typeof META[k]==="object"});
+  (function one(i){if(i>=names.length||!ctx)return;RadioEngine.load(ctx,"s/",[names[i]]).then(function(){setTimeout(function(){one(i+1)},150)},function(){allLoaded=false})})(0);
+}
+function pauseAll(){if(mode==="live"&&ctx){if(eng.T){eng.out.gain.setTargetAtTime(0,ctx.currentTime,.015);clearTimeout(pauseT);pauseT=setTimeout(function(){if(!playing||mode!=="live")ctx.suspend()},70)}else ctx.suspend()}if(mode==="rec")au.pause();setPlayUI(false)}
+function toggle(){
+  if(!SONGS.length||!META)return;
+  if(mode==="idle"){startLive();return}
+  if(playing){pauseAll();return}
+  if(mode==="live"){startLive()}else{au.play().catch(function(){});}
+}
+function jumpTo(T,why,vars){
+  if(mode!=="live"||!eng||!eng.T||T.id===eng.T.id&&!eng.queue)return;
+  var p=makeTake(T,true),my=++jumpSeq;
+  loadFor(T).then(function(){if(my!==jumpSeq||mode!=="live")return;clearErr();eng._take=p;eng.jump(p.T,p.opt);if(why)whyThenTake(why,vars)}).catch(function(){setErr("e.load")});
+}
+function nextOne(){
+  if(!SONGS.length||!META)return;
+  if(mode==="idle"){startLive();return}
+  if(mode==="rec"){playRecord((recIdx+1)%SONGS.length);return}
+  if(!cur||!eng||!eng.T)return;
+  clearTimeout(settleT);
+  if(ctx.currentTime-curStart<45&&!curSkipped){curSkipped=true;bump(aff(cur.id),"b",1);
+    if(take&&take.opt.lead&&leadHeard()){var o=L.lead[take.opt.lead]||(L.lead[take.opt.lead]={a:0,b:0});bump(o,"b",.5)}}
+  var T=choose(P,[cur.id].concat(recent.slice(0,2)));P.x+=(T.x-P.x)*.5;P.y+=(T.y-P.y)*.5;eng.setMood(P.x,P.y);
+  jumpTo(T,"w.next");
+}
+function leadHeard(){return eng&&eng.leadAt!=null&&ctx.currentTime>eng.leadAt+2}     // 主奏还没出场，就不拿它来学
+function love(){
+  if(!cur)return;var a=aff(cur.id),b=$("love");
+  if(a.l){a.l=0;bump(a,"a",-2);if(a.h){if(a.h.p)L.home[a.h.s]=a.h.p;else delete L.home[a.h.s];if(a.h.i&&L.lead[a.h.i])bump(L.lead[a.h.i],"a",-1);delete a.h}toast(t("t.unlove"))}   // 取消喜欢时把当时学到的一并撤回
+  else{a.l=1;bump(a,"a",2);if(mode==="live"){var sl=slot(),h0=L.home[sl];a.h={s:sl,p:h0?{x:h0.x,y:h0.y,n:h0.n}:null};learnHome(P,.3);if(take&&take.opt.lead&&leadHeard()){var o=L.lead[take.opt.lead]||(L.lead[take.opt.lead]={a:0,b:0});bump(o,"a",1);a.h.i=take.opt.lead}}toast(t("t.love"));burst()}
+  save();b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");paint();
+}
+function setErr(k){var e=$("err");errKey=k;e.textContent=t(k);e.hidden=false}
+function clearErr(){errKey="";$("err").hidden=true}
+
+/* ---------- 唱片（普通音频，锁屏可听） ---------- */
+var auUnlocked=false,Plive=null;
+var SILENT="data:audio/wav;base64,UklGRjQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YRAAAACAgICAgICAgICAgICAgICA";
+function unlockAudio(){if(auUnlocked||FINE)return;auUnlocked=true;au.muted=true;au.src=SILENT;var p=au.play();if(p)p.then(function(){if(mode!=="rec")au.pause();au.muted=false},function(){au.muted=false})}   // 在这次点按里先让 <audio> 取得播放许可，锁屏时才接得上
+function playRecord(i,at){
+  if(!SONGS.length||!META)return;
+  recIdx=(i+SONGS.length)%SONGS.length;var T=SONGS[recIdx];
+  clearTimeout(settleT);clearTimeout(pauseT);if(ctx)ctx.suspend();
+  if(mode!=="rec")Plive={x:P.x,y:P.y};mode="rec";cur=T;take=null;root.classList.add("rec");P.x=T.x;P.y=T.y;
+  au.muted=false;au.src="rec/"+T.id+".mp3";au.volume=L.vol/100;if(at)au.addEventListener("loadedmetadata",function f(){au.removeEventListener("loadedmetadata",f);try{au.currentTime=at}catch(e){}});
+  au.play().catch(function(){if(lockFallback)lockFailed=true;if(mode==="rec"&&au.paused)setPlayUI(false)});$("dur").textContent=fmt(T.d);
+  swap(function(){setWhy(lockFallback?"w.lock":"");paint()});
+}
+function backToLive(stayPaused){lockFallback=false;lockFailed=false;au.pause();if(Plive){P.x=Plive.x;P.y=Plive.y;Plive=null}mode="live";root.classList.remove("rec");closeSheet();
+  if(!ctx||!eng||!eng.T){mode="idle";cur=null;if(stayPaused===true){setPlayUI(false);swap(paint)}else startLive();return}
+  cur=eng.T;take=eng._take;if(stayPaused===true)setPlayUI(false);else{resumeLive();setPlayUI(true)}swap(function(){setWhy("");paint()})}
+au.addEventListener("play",function(){if(mode==="rec")setPlayUI(true)});
+au.addEventListener("pause",function(){if(mode==="rec"&&!au.ended)setPlayUI(false)});
+au.addEventListener("waiting",function(){if(mode==="rec")$("play").classList.add("loading")});
+["playing","canplay","error"].forEach(function(e){au.addEventListener(e,function(){$("play").classList.remove("loading")})});
+au.addEventListener("playing",function(){if(mode==="rec")clearErr()});
+au.addEventListener("error",function(){if(mode==="rec"&&au.src){setErr("e.load");setPlayUI(false)}});
+au.addEventListener("ended",function(){if(mode!=="rec")return;bump(aff(cur.id),"a",.5);playRecord(recIdx+1)});
+var seeking=false,sk=$("seek");
+function setSeek(p){sk.value=p*1000;sk.style.setProperty("--p",(p*100)+"%")}
+au.addEventListener("timeupdate",function(){if(mode!=="rec"||seeking)return;var d=isFinite(au.duration)?au.duration:cur.d;$("cur").textContent=fmt(au.currentTime);$("dur").textContent=fmt(d);setSeek(au.currentTime/d);sk.setAttribute("aria-valuetext",fmt(au.currentTime))});
+sk.addEventListener("input",function(){seeking=true;sk.style.setProperty("--p",(sk.value/10)+"%")});
+sk.addEventListener("change",function(){var d=isFinite(au.duration)?au.duration:cur.d;au.currentTime=sk.value/1000*d;seeking=false});
+
+/* ---------- 感知：不用摄像头和麦克风，只看时间、是否在看这一页、手上的动作 ---------- */
+var hiddenT,idleT;
+document.addEventListener("visibilitychange",function(){
+  clearTimeout(hiddenT);
+  if(document.hidden){
+    if(mode==="live"&&playing){
+      if(FINE){eng.schedule(2.6);hiddenT=setTimeout(function(){eng.setFocus(true);setWhy("w.focus")},40000)}        // 电脑：切走 40 秒算去忙了
+      else if(auUnlocked){lockFallback=true;var at=Math.min(eng.passTime(),cur.d-12);var i=SONGS.indexOf(cur);playRecord(i<0?0:i,Math.max(0,at))}   // 手机：锁屏后网页合成会被系统停掉，改放唱片
+    }
+  }else{
+    last=0;
+    if(eng&&eng.focus){eng.setFocus(false);if(mode==="live"&&playing)whyThenTake("w.back",null,5000)}
+    if(lockFallback&&mode==="rec"){backToLive(!(playing||lockFailed))}       // 锁屏时她自己按了暂停，回来就不擅自开播
+    if(mode==="live"&&playing&&ctx&&ctx.state!=="running")resumeLive();
+    wake();
+  }
+});
+function wake(){app.classList.remove("idle");clearTimeout(idleT);if(playing)idleT=setTimeout(function(){if(playing&&!root.classList.contains("open"))app.classList.add("idle")},14000)}
+["pointermove","pointerdown","keydown"].forEach(function(e){window.addEventListener(e,wake,{passive:true})});
+
+/* ---------- 画面：音乐里的每个事件都会在这里亮一下 ---------- */
+var cv=$("cv"),g=cv.getContext("2d"),W=0,H=0,DPR=1,dust=[],sparks=[],rings=[],padLv=0,kickLv=0,flash=0,last=0;
+var WARM=[[242,196,150],[233,169,160]],COLD=[[164,196,236],[126,155,214]];
+function mixc(a,b,k){return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]}
+function rgba(c,a){return"rgba("+(c[0]|0)+","+(c[1]|0)+","+(c[2]|0)+","+a+")"}
+function size(){DPR=Math.min(window.devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);
+  var n=REDUCE?40:Math.round(clamp(W*H/9000,60,150));dust=[];for(var i=0;i<n;i++)dust.push({x:Math.random()*W,y:Math.random()*H,r:.5+Math.random()*1.5,p:Math.random()*6.28,v:3+Math.random()*9})}
+function fx(x){return W*(.13+.74*x)} function fy(y){var top=H*.2,bot=H-Math.min(300,H*.42);return bot-(bot-top)*y}
+function ix(px){return clamp((px/W-.13)/.74,0,1)} function iy(py){var top=H*.2,bot=H-Math.min(300,H*.42);return clamp((bot-py)/(bot-top),0,1)}
+function glow(x,y,r,c,a){var gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,rgba(c,a));gr.addColorStop(1,rgba(c,0));g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
+function burst(){var x=fx(PS.x),y=fy(PS.y);for(var i=0;i<18;i++){var a=Math.random()*6.28,v=30+Math.random()*70;sparks.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d:1.4,r:1.6,c:0})}}
+function onEvent(e,ox,oy,R){
+  if(e.k==="kick"){kickLv=Math.max(kickLv,e.g);rings.push({r:R*1.05,l:1,w:1.4*e.g})}
+  else if(e.k==="snare"){rings.push({r:R*1.6,l:.7,w:.7})}
+  else if(e.k==="pad"||e.k==="bar"){padLv=1}
+  else if(e.k==="hit"){flash=.5}
+  else{var big=e.k==="lead",sp=(e.m-74)/26;
+    sparks.push({x:ox+sp*R*3.4+(Math.random()-.5)*8,y:oy-R*(big?.9:.5),vx:sp*14,vy:-(big?26:16)-Math.random()*10,l:1,d:big?2.6:e.k==="bell"?2.2:1.2,r:big?3.2:e.k==="arp"?1:1.7,c:e.k==="bell"||e.k==="arp"?1:0,big:big})}
+}
+function frame(now){
+  requestAnimationFrame(frame);if(document.hidden)return;
+  var dt=Math.min(.05,(now-last)/1000||.016);last=now;var tt=now/1000;
+  PS.x+=(P.x-PS.x)*Math.min(1,dt*6);PS.y+=(P.y-PS.y)*Math.min(1,dt*6);
+  var c1=mixc(WARM[0],COLD[0],PS.x),c2=mixc(WARM[1],COLD[1],PS.x),en=PS.y,live=playing;
+  var ox=fx(PS.x),oy=fy(PS.y),R=Math.min(W,H)*.072;
+  if(mode==="live"&&eng&&playing){var ct=ctx.currentTime,ev=eng.events,keep=[];for(var i=0;i<ev.length;i++){if(ev[i].t<=ct){if(ct-ev[i].t<.25)onEvent(ev[i],ox,oy,R)}else keep.push(ev[i])}eng.events=keep}
+  else if(mode==="rec"&&playing&&cur){var ph=(au.currentTime*cur.bpm/60)%1;if(ph<.08&&kickLv<.3){kickLv=.7;padLv=1}}
+  padLv=Math.max(0,padLv-dt*.28);kickLv=Math.max(0,kickLv-dt*3.2);flash=Math.max(0,flash-dt*.7);
+  g.globalCompositeOperation="source-over";g.fillStyle="#070708";g.fillRect(0,0,W,H);
+  g.globalCompositeOperation="lighter";
+  var k=tt*.07,dx=Math.cos(k)*W*.08,dy=Math.sin(k*1.3)*H*.05,base=.1+.16*en+(live?.05:0)+padLv*.07+flash*.2,big=Math.max(W,H);
+  glow(W*.28+dx,H*.34+dy,big*(.55+padLv*.05),c1,base);glow(W*.74-dx,H*.6-dy,big*(.6+padLv*.05),c2,base*.9);
+  g.fillStyle=rgba([246,242,236],1);
+  for(var d=0;d<dust.length;d++){var q=dust[d];if(live&&!REDUCE){q.y-=q.v*(.4+en*2.2)*dt;if(q.y<-4){q.y=H+4;q.x=Math.random()*W}}
+    g.globalAlpha=(.12+.3*(.5+.5*Math.sin(tt*1.2+q.p)))*(.4+.3*q.r);g.beginPath();g.arc(q.x,q.y,q.r,0,6.28);g.fill()}
+  g.globalAlpha=1;
+  /* 星图：12 首谱子在气氛场里的位置 */
+  for(var s=0;s<SONGS.length;s++){var S=SONGS[s],sx=fx(S.x),sy=fy(S.y),is=cur&&S.id===cur.id&&mode!=="idle",a=affR(S.id);
+    g.fillStyle=rgba(a.l?c1:[246,242,236],is?.95:a.l?.7:.3);g.beginPath();g.arc(sx,sy,is?2.6:a.l?2.2:1.5,0,6.28);g.fill();
+    if(is){g.strokeStyle=rgba(c1,.35+.2*Math.sin(tt*2));g.lineWidth=1;g.beginPath();g.arc(sx,sy,9,0,6.28);g.stroke()}
+    if(root.classList.contains("dragging")){g.font='11px "DM Mono",ui-monospace,monospace';g.fillStyle=rgba([200,194,186],.7);g.textAlign="center";var lb=lang==="zh"?S.t:S.en,hw=g.measureText(lb).width/2+6;g.fillText(lb,clamp(sx,hw,W-hw),sy+(s%2?-10:18))}}
+  /* 光点 */
+  var pr=R*(1+kickLv*.16+padLv*.05);
+  glow(ox,oy,pr*4.2,c1,.2+.14*en+kickLv*.1);glow(ox,oy,pr*1.7,[246,242,236],.42+(live?.2:0));
+  g.strokeStyle=rgba([246,242,236],.5);g.lineWidth=1.1;g.beginPath();g.arc(ox,oy,pr,0,6.28);g.stroke();
+  for(var r=rings.length-1;r>=0;r--){var rg=rings[r];rg.r+=R*2.4*dt;rg.l-=dt*1.6;if(rg.l<=0){rings.splice(r,1);continue}g.strokeStyle=rgba(c1,rg.l*.5);g.lineWidth=rg.w;g.beginPath();g.arc(ox,oy,rg.r,0,6.28);g.stroke()}
+  for(var p=sparks.length-1;p>=0;p--){var z=sparks[p];z.l-=dt/z.d;if(z.l<=0){sparks.splice(p,1);continue}z.x+=z.vx*dt;z.y+=z.vy*dt;z.vy*=1-dt*.4;
+    var col=z.c?c2:c1,al=Math.min(1,z.l*1.6);if(z.big)glow(z.x,z.y,z.r*7,col,al*.35);g.fillStyle=rgba(z.big?[246,242,236]:col,al*.9);g.beginPath();g.arc(z.x,z.y,z.r*(.6+.4*z.l),0,6.28);g.fill()}
+  if(sparks.length>260)sparks.splice(0,sparks.length-260);
+  g.globalCompositeOperation="source-over";
+  if((now|0)%20===0)root.style.setProperty("--glow","rgb("+(c1[0]|0)+","+(c1[1]|0)+","+(c1[2]|0)+")");
+}
+
+/* ---------- 拖动：整个屏幕就是乐器 ---------- */
+var dragging=false,settleT,moved=false;
+function movePoint(x,y){P.x=x;P.y=y;touched=true;if(eng&&mode==="live")eng.setMood(x,y);if(mode==="live"&&cur)$("meta").textContent=Math.round(cur.bpm*eng.tempoMul())+" BPM · "+(lang==="zh"?cur.key:cur.keyEn)}
+function settle(){
+  if(mode!=="live"||!eng||!eng.T)return;
+  var T=nearest(P),curId=(eng.queue?eng.queue.T:eng.T).id;
+  var q={x:P.x,y:P.y},mv={m:function(){return moodWords(q)}};
+  if(T.id!==curId)jumpTo(T,"w.drag",mv);else{if(eng.queue){eng.queue=null;jumpSeq++}whyThenTake("w.drag",mv,5000)}
+  clearTimeout(settleT);settleT=setTimeout(function(){if(mode==="live"&&playing&&!dragging&&dist(P,q)<.02)learnHome(q,.25)},20000);     // 停留 20 秒才算数，路过不算
+}
+cv.addEventListener("pointerdown",function(e){if(mode==="rec")return;dragging=true;moved=false;cv.setPointerCapture(e.pointerId);cv.classList.add("drag");root.classList.add("dragging");movePoint(ix(e.clientX),iy(e.clientY))});
+cv.addEventListener("pointermove",function(e){if(!dragging)return;moved=true;movePoint(ix(e.clientX),iy(e.clientY))});
+function endDrag(){if(!dragging)return;dragging=false;cv.classList.remove("drag");setTimeout(function(){if(!dragging)root.classList.remove("dragging")},900);settle()}
+cv.addEventListener("pointerup",endDrag);cv.addEventListener("pointercancel",endDrag);
+var keyT;cv.addEventListener("keydown",function(e){var s=.05,d={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,s],ArrowDown:[0,-s]}[e.key];
+  if(d&&mode!=="rec"){e.preventDefault();movePoint(clamp(P.x+d[0],0,1),clamp(P.y+d[1],0,1));root.classList.add("dragging");clearTimeout(keyT);keyT=setTimeout(function(){root.classList.remove("dragging");settle()},700)}});
+window.addEventListener("keydown",function(e){if(e.code==="Space"&&e.target.tagName!=="BUTTON"&&e.target.tagName!=="INPUT"){e.preventDefault();toggle()}if(e.key==="Escape")closeSheet()});
+
+/* ---------- 抽屉 / 其它 ---------- */
+function openSheet(){renderKnow();root.classList.add("open");app.classList.remove("idle");var sh=$("sheet");sh.tabIndex=-1;app.inert=true;setTimeout(function(){sh.focus({preventScroll:true})},60)}
+function closeSheet(){var was=root.classList.contains("open");root.classList.remove("open");app.inert=false;if(was)$("recs").focus({preventScroll:true});wake()}
+$("recs").addEventListener("click",openSheet);$("scrim").addEventListener("click",closeSheet);$("back").addEventListener("click",function(){backToLive()});
+$("play").addEventListener("click",toggle);$("next").addEventListener("click",nextOne);$("love").addEventListener("click",love);
+$("reset").addEventListener("click",function(){clearTimeout(settleT);var v=L.vol;L=blank();L.vol=v;save();P=home();touched=false;if(eng&&mode==="live")eng.setMood(P.x,P.y);renderKnow();paint();toast(t("t.reset"))});
+$("lang").addEventListener("click",function(){lang=lang==="zh"?"en":"zh";put("amber_lang",lang);applyLang();renderList();paint();if(root.classList.contains("open"))renderKnow()});
+var vol=$("vol");function setVol(v){L.vol=v;vol.value=v;vol.style.setProperty("--p",v+"%");if(eng)eng.setVolume(v/100);au.volume=v/100;save()}
+vol.addEventListener("input",function(){setVol(+vol.value)});
+try{navigator.mediaSession.setActionHandler("play",toggle);navigator.mediaSession.setActionHandler("pause",toggle);navigator.mediaSession.setActionHandler("nexttrack",nextOne);
+  navigator.mediaSession.setActionHandler("previoustrack",function(){if(mode==="rec")playRecord(recIdx-1)})}catch(e){}
+window.addEventListener("resize",size);
+
+applyLang();size();requestAnimationFrame(frame);paint();vol.value=L.vol;vol.style.setProperty("--p",L.vol+"%");
+Promise.all([fetch("songs.json").then(function(r){return r.json()}),fetch("samples.json").then(function(r){return r.json()})]).then(function(r){
+  SONGS=r[0];META=r[1];renderList();
+  window.__radio={get eng(){return eng},get ctx(){return ctx},get L(){return L},get P(){return P},get cur(){return cur},get mode(){return mode},get take(){return take}};
+}).catch(function(){setErr("e.load")});
+})();
+</script>
+</body>
+</html>

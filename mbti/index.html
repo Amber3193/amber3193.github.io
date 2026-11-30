@@ -5,7 +5,7 @@
 
 <meta charset="UTF-8">
 <link rel="alternate" hreflang="zh" href="https://amber319.com/mbti/?lang=zh">
-<link rel="alternate" hreflang="en" href="https://amber319.com/mbti/?lang=en">
+<link rel="alternate" hreflang="en" href="https://amber319.com/en/mbti/">
 <link rel="alternate" hreflang="x-default" href="https://amber319.com/mbti/">
 <!-- 16型人格测试 © 2026 Amber（XU YUEHONG）. All rights reserved. 欢迎分享；商用或改编须事先取得书面授权。 -->
 <meta name="author" content="Amber">
@@ -1523,7 +1523,7 @@ function copyText(txt,msg){
 }
 function copyResult(){copyText(lastText,__t('已复制，可以发给朋友了'))}
 function copyTips(){copyText(`${__t(`和我（`)}${lastCode}${__t(`）合作的使用说明：\n`)}`+lastTips.map((x,i)=>`${i+1}. ${x}`).join('\n'),__t('已复制，可以发给同事了'))}
-function shareTest(){copyText(`${__t(`我测出来是 `)}${lastCode}${__t(`「`)}${TYPES[lastCode].n}${__t(`」。这个 16 型人格测试的详细报告是免费的，你也测一下：`)}${location.href.split('#')[0]}`,__t('已复制，发给朋友吧'))}
+function shareTest(){copyText(`${__t(`我测出来是 `)}${lastCode}${__t(`「`)}${TYPES[lastCode].n}${__t(`」。这个 16 型人格测试的详细报告是免费的，你也测一下：`)}${I18N.shareUrl()}`,__t('已复制，发给朋友吧'))}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
 function restart(){document.documentElement.style.setProperty('--accent','#7B61FF');document.documentElement.style.setProperty('--accent-ink','#5B3FE0');document.documentElement.style.setProperty('--accent-soft','#EFEBFF');const sv=store.get();$('resumeBtn').style.display=sv&&Object.keys(sv.answers||{}).length?'block':'none';if(rep.get())$('lastBtn').style.display='block';show('home')}
 (function(){const s=store.get();if(s&&Object.keys(s.answers||{}).length)$('resumeBtn').style.display='block';if(rep.get())$('lastBtn').style.display='block'})();

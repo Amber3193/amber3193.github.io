@@ -625,7 +625,7 @@ let LANG = (() => {
   let s = null; try { s = localStorage.getItem("amber_lang") || localStorage.getItem("nocturne_lang"); } catch (e) {}  /* 和全站共用语言偏好 */
   const ok = v => v === "en" || v === "zh";
   const l = ok(p) ? p : ok(s) ? s : ((navigator.language || "zh").toLowerCase().startsWith("zh") ? "zh" : "en");
-  try { localStorage.setItem("nocturne_lang", l); localStorage.setItem("amber_lang", l); } catch (e) {}
+  try { localStorage.setItem("nocturne_lang", l); } catch (e) {}
   return l;
 })();
 let EN = LANG === "en";
@@ -1537,6 +1537,7 @@ function dailyPick() { const k = todayKey(); return { ...DECK[hashStr("nocturne|
 function renderDaily() {
   const c = dailyPick(), img = document.getElementById("dailyImg");
   img.className = c.rev ? "rev" : "";
+  img.onload = () => { img.parentNode.classList.remove("noimg"); };
   img.onerror = () => { img.parentNode.classList.add("noimg"); document.getElementById("dailyTxt").textContent = c.name; };
   img.src = c.img;
   document.getElementById("dailyBody").innerHTML = `<h2>${T.dailyTitle}</h2><p>${T.dailyWait(new Date())}</p>`;

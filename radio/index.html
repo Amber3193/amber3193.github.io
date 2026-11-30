@@ -212,7 +212,7 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.ticker":"一听就沉下去
 const SIDES_I18N={A:{zh:["A 面 · 星尘","A 面"],en:["Side A · Stardust","SIDE A"]},B:{zh:["B 面 · 胶片","B 面"],en:["Side B · Film","SIDE B"]},C:{zh:["C 面 · 点燃","C 面"],en:["Side C · Ignite","SIDE C"]}};
 const SIDES={A:{c:["#f2c496","#a4c4ec"]},B:{c:["#e9a9a0","#7e9bd6"]},C:{c:["#f2a56b","#8fa6f0"]}};
 function sideName(k,short){const v=I18N.pick(SIDES_I18N[k]);return v[short?1:0]}
-const _=I18N.t;
+const _=I18N.t;let _lastErr="";
 const TRACKS=[
  {f:"01",t:"星尘自取",en:"Stardust, Help Yourself",s:"A",bpm:72,d:138,n:"柔和的叮、铺底和弦、一串星光",ne:"Soft chimes, warm pad chords, a trail of starlight"},
  {f:"02",t:"纸上的光",en:"Light on Paper",s:"A",bpm:84,d:130,n:"钢琴、心跳一样的轻鼓点",ne:"Piano over a light, heartbeat-like pulse"},
@@ -267,14 +267,14 @@ function select(i){
   $("side").textContent=sideName(x.s)+" · "+x.bpm+" BPM"; $("count").textContent="TRACK "+x.f+" / 0"+TRACKS.length;
   $("title").textContent=tt_(x); $("en").textContent=I18N.en?"":x.en; $("en").hidden=I18N.en; $("note").textContent=I18N.en?x.ne:x.n;
   $("capL").textContent="NOT BY THE SCRIPT"; $("capR").textContent=sideName(x.s,1);
-  $("dur").textContent=fmt(x.d); $("cur").textContent="0:00"; setSeek(0); $("err").hidden=true;
+  $("dur").textContent=fmt(x.d); $("cur").textContent="0:00"; setSeek(0); $("err").hidden=true; _lastErr="";
   [...list.children].forEach((li,j)=>li.classList.toggle("on",j===cur));
   document.documentElement.style.setProperty("--warm",SIDES[x.s].c[0]); document.documentElement.style.setProperty("--cool",SIDES[x.s].c[1]);
   save("radio-track",cur);
   try{navigator.mediaSession.metadata=new MediaMetadata({title:tt_(x),artist:_("r.artist"),album:sideName(x.s)})}catch(e){}
 }
 function setSeek(p){const s=$("seek");s.value=p*1000;s.style.setProperty("--p",(p*100)+"%")}
-function play(){au.play().catch(()=>{$("err").textContent=_("r.err.play");$("err").hidden=false})}
+function play(){au.play().catch(()=>{_lastErr="r.err.play";$("err").textContent=_("r.err.play");$("err").hidden=false})}
 function toggle(){au.paused?play():au.pause()}
 function step(n){select(shuffle?rand():cur+n);play()}
 function rand(){let i;do{i=Math.floor(Math.random()*TRACKS.length)}while(i===cur);return i}
@@ -291,7 +291,7 @@ au.addEventListener("pause",()=>{app.classList.remove("playing");$("ico").innerH
 au.addEventListener("ended",()=>step(1));
 let lt;const busy=on=>{clearTimeout(lt);if(on)lt=setTimeout(()=>{$("play").classList.add("loading");$("play").setAttribute("aria-label",_("r.loading"))},100);else $("play").classList.remove("loading")};
 au.addEventListener("waiting",()=>busy(true));["playing","pause","canplay","error"].forEach(ev=>au.addEventListener(ev,()=>busy(false)));
-au.addEventListener("error",()=>{$("err").textContent=_("r.err.load");$("err").hidden=false});
+au.addEventListener("error",()=>{_lastErr="r.err.load";$("err").textContent=_("r.err.load");$("err").hidden=false});
 au.addEventListener("loadedmetadata",()=>{if(isFinite(au.duration))$("dur").textContent=fmt(au.duration)});
 au.addEventListener("timeupdate",()=>{if(seeking)return;const d=isFinite(au.duration)?au.duration:TRACKS[cur].d;$("cur").textContent=fmt(au.currentTime);setSeek(au.currentTime/d)});
 const sk=$("seek");
@@ -307,7 +307,6 @@ if(IOS){$("volrow").hidden=true;$("volrow").style.display="none";$("muterow").hi
 else{const v=+(load("radio-vol")||80);vol.value=v;setVol(v)}
 try{["play","pause"].forEach(a=>navigator.mediaSession.setActionHandler(a,toggle));
   navigator.mediaSession.setActionHandler("nexttrack",()=>step(1));navigator.mediaSession.setActionHandler("previoustrack",()=>step(-1))}catch(e){}
-let _lastErr="";
 renderList(); select(+(load("radio-track")||0)); requestAnimationFrame(draw);
 /* 切换语言：原地刷新文字，不打断正在播放的歌 */
 document.addEventListener("langchange",()=>{
@@ -315,7 +314,7 @@ document.addEventListener("langchange",()=>{
   $("side").textContent=sideName(x.s)+" · "+x.bpm+" BPM"; $("title").textContent=tt_(x);
   $("en").textContent=I18N.en?"":x.en; $("en").hidden=I18N.en; $("note").textContent=I18N.en?x.ne:x.n; $("capR").textContent=sideName(x.s,1);
   $("play").setAttribute("aria-label",_(au.paused?"r.play":"r.pause")); $("muteTxt").textContent=_(au.muted?"r.muted":"r.mute");
-  $("err").hidden=true;
+  if(_lastErr)$("err").textContent=_(_lastErr);
   try{navigator.mediaSession.metadata=new MediaMetadata({title:tt_(x),artist:_("r.artist"),album:sideName(x.s)})}catch(e){}
 });
 </script>

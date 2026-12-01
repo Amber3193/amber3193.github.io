@@ -19,12 +19,13 @@ I18N.add("en",{
  "home.cn":"Not by the Script","home.it":"tests & original music",
  "home.intro":"I turn my curiosity into small creations — I hope they bring you a little joy and inspiration, too.",
  "home.fTests":"Tests","home.fTracks":"Original tracks","home.fUpdated":"Updated",
- "home.tests":"Tests","home.radio":"Radio",
+ "home.tests":"Tests","home.radio":"Radio","home.duo":"For two",
  "w.mbti":"16 Personalities","w.mbti.em":"Personality","w.mbti.me":"See which personality type fits you these days",
  "w.attach":"Your Love Security Guide","w.attach.em":"Attachment","w.attach.me":"Discover your attachment style and what helps you feel secure.",
  "w.mind":"Mood Check-in","w.mind.em":"Mood","w.mind.me":"A look at how you've been. Not a diagnosis.",
  "w.tarot":"Nocturne Tarot","w.tarot.em":"Tarot","w.tarot.me":"Draw three cards and hear what they say",
  "w.radio":"Not by the Script Radio","w.radio.em":"Original music","w.radio.me":"Three moods — Stardust, Film, Ignite. Press play.",
+ "w.guess":"Guess Me","w.guess.em":"A game for two","w.guess.me":"Guess their 5 choices, swap links — you both get the same light-painting card.",
  "foot.share":"Feel free to share. For commercial use or adaptations, please ask for written permission first."
 });
 </script>
@@ -216,6 +217,16 @@ var _hmt = _hmt || [];
     </div>
   </section>
 
+  <section id="duo">
+    <div class="sh"><h2><span data-i18n="home.duo">双人</span><i class="zh-only" lang="en">For two</i></h2><span class="mono">new</span></div>
+    <div class="grid">
+      <a class="work wide" href="guess/">
+        <div class="frame"><canvas data-k="guess"></canvas></div>
+        <div class="cap"><span class="no mono">06</span><span class="ti"><span data-i18n="w.guess">我猜你怎么选</span><em data-i18n="w.guess.em">Guess Me</em></span><span class="me" data-i18n="w.guess.me">猜猜 ta 的 5 个选择，互发链接，两个人拿到同一张光绘卡</span></div>
+      </a>
+    </div>
+  </section>
+
   <footer><span>© 2026 Amber</span><span data-i18n="foot.share">欢迎分享；商用或改编请先取得书面授权</span></footer>
 </div>
 <script>
@@ -247,7 +258,12 @@ var _hmt = _hmt || [];
       c.save();c.translate(cx,cy);c.rotate(t*.5);c.strokeStyle="rgba("+IV+",.25)";c.beginPath();c.arc(0,0,R*.7,-.3,.3);c.stroke();c.restore();
       c.fillStyle="rgba("+AM+",.9)";circ(c,cx,cy,R*.06);c.fill();
       var n=48,bw=(w*.5)/n;for(var i=0;i<n;i++){var v=.25+.75*Math.abs(Math.sin(i*.35+t*1.1)*Math.cos(i*.13-t*.6));var bh=h*.32*v;
-        c.fillStyle="rgba("+IV+","+(.18+.4*v)+")";c.fillRect(w*.07+i*bw,h*.5-bh/2,Math.max(1,bw*.42),bh)}}
+        c.fillStyle="rgba("+IV+","+(.18+.4*v)+")";c.fillRect(w*.07+i*bw,h*.5-bh/2,Math.max(1,bw*.42),bh)}},
+    guess:function(c,w,h,t){glow(c,w*.5,h*.5,w*.5,IV,.06);c.lineWidth=1;c.globalCompositeOperation="lighter";
+      var rb=[[BL,0,1],[AM,2.2,-1]];for(var q=0;q<2;q++){var col=rb[q][0],ph=rb[q][1],dir=rb[q][2];
+        for(var j=0;j<22;j++){var k=(j/21-.5)*2;c.strokeStyle="rgba("+col+","+(.05+.1*(1-Math.abs(k)))+")";c.beginPath();
+          for(var x=-4;x<=w+4;x+=5){var u=x/w,y=h*(.5+dir*(u-.5)*.55)+Math.sin(u*6.2832+t*.4+ph)*h*.1+k*h*.07*Math.cos(u*9.42+t*.3+ph);x>-4?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}}
+      c.globalCompositeOperation="source-over"}
   };
   var items=[],visible=new Set();
   document.querySelectorAll("canvas[data-k]").forEach(function(cv){

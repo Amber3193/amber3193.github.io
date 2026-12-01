@@ -74,9 +74,10 @@
       if (!opt.mbti && !opt.attach) { out.textContent = ""; out.appendChild(h("p", { class: "err", text: L("至少选一项要分享的内容。", "Choose at least one thing to share.") })); return; }
       var payload = C.summarize(snap, { mbti: opt.mbti, attach: opt.attach }, opt.rel, nick.value);   // 用页面上显示的那一份
       if (inv) payload.re = 1;
-      var code = opt.lock ? C.newCode() : null;
+      var code = null;
       go.disabled = true;
-      C.encode(payload, code).then(function (token) {
+      /* 生成口令也放进 Promise 链：任何一步出错都会走到下面的提示，按钮不会卡住 */
+      Promise.resolve().then(function () { code = opt.lock ? C.newCode() : null; return C.encode(payload, code); }).then(function (token) {
         go.disabled = false;
         showLink(out, token, code, payload, !!inv);
       }, function () { go.disabled = false; out.textContent = ""; out.appendChild(h("p", { class: "err", text: L("这个浏览器不支持加密，请关掉「加锁」再试，或换一个浏览器。", "This browser can't encrypt. Turn off the lock or try another browser.") })); });

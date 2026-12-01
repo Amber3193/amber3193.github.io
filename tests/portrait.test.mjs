@@ -353,6 +353,22 @@ test("读不出来时，删除回答也必须报失败（不能说成功）", ()
   assert.equal(P.get().profile.notes["2026-01-01"], undefined);
 });
 
+test("继承属性名（constructor、toString）不能骗过字段检查", () => {
+  for (const k of ["constructor", "toString", "__proto__", "hasOwnProperty"]) {
+    const ls = fakeStorage(), raw = '{"v":2,"since":1800000000000,"profile":{"mbti":[],"attach":[],"draws":{},"mood":{},"notes":{},"' + k + '":{"2026-01-01":"私密原文"}},"log":[]}';
+    ls.setItem("amber_portrait_v2", raw);
+    const P = load(ls); P.note("2026-01-02", "新");
+    assert.ok([...ls.m.entries()].some(([kk, v]) => kk.startsWith(P.BAD_PREFIX) && v === raw), k);
+  }
+});
+
+test("列不出存储里的键时，清空不能说成功", () => {
+  const ls = fakeStorage(); const P = load(ls);
+  P.note("2026-01-01", "x");
+  ls.length = 3; ls.key = () => { throw new Error("SecurityError"); };
+  assert.equal(P.clear().ok, false);
+});
+
 test("全部清空也删除另存的损坏副本（里面可能有私密回答）", () => {
   const ls = fakeStorage();
   ls.setItem("amber_portrait_v2", JSON.stringify({ v: 2, since: T0, profile: { mbti: [], attach: [], draws: {}, mood: {}, notes: { "2026-01-01": "长".repeat(900) } }, log: [] }));

@@ -77,11 +77,14 @@
   ];
   window.AMBER_WX = WX;
 
-  var qi = hash("q|" + today) % QS.length, track = TRACKS[hash("s|" + today) % TRACKS.length];
+  var qi, track;
+  function pickDay() { qi = hash("q|" + today) % QS.length; track = TRACKS[hash("s|" + today) % TRACKS.length]; }
+  pickDay();
   var state = { tags: [] };
 
   function render() {
-    var d = new Date(), s = P.get();
+    // 页面显示的日期 = 页面正在记录的那一天（跨午夜但还没换天时，不会显示成新的一天）
+    var d = new Date(+today.slice(0, 4), +today.slice(5, 7) - 1, +today.slice(8, 10), new Date().getHours()), s = P.get();
     var fmt = I18N.en ? d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })
       : (d.getMonth() + 1) + "月" + d.getDate() + "日 · 星期" + "日一二三四五六"[d.getDay()];
     $("date").textContent = fmt;
@@ -89,9 +92,9 @@
     $("greet").textContent = h < 5 ? (I18N.en ? "Late night" : "夜深了") : h < 11 ? (I18N.en ? "Morning" : "早上好") : h < 18 ? (I18N.en ? "Today" : "今天") : (I18N.en ? "Evening" : "晚上好");
     $("question").textContent = L(QS[qi][0], QS[qi][1]);
     $("qno").textContent = "No." + String(qi + 1).padStart(2, "0");
-    if (document.activeElement !== $("ans")) $("ans").value = s.notes[today] || "";
+    if (document.activeElement !== $("ans") && !dirty) $("ans").value = s.profile.notes[today] || "";
 
-    var m = s.mood[today];
+    var m = s.profile.mood[today];
     state.tags = m ? (m.tags || []).slice() : state.tags;
     $("wx").innerHTML = WX.map(function (x) {
       return '<button type="button" style="--c:' + x.c + '" data-v="' + x.v + '" aria-pressed="' + (m && m.v === x.v) + '"><i class="orb" aria-hidden="true"></i><span>' + L(x.zh, x.en) + "</span></button>";
@@ -105,17 +108,17 @@
     var cells = [];
     for (var i = 13; i >= 0; i--) {
       var dd = new Date(); dd.setDate(dd.getDate() - i);
-      var k = P.day(dd), mm = s.mood[k];
+      var k = P.day(dd), mm = s.profile.mood[k];
       cells.push('<i class="' + (i === 0 ? "today" : "") + '" title="' + k + '" style="' + (mm ? "background:" + WX[mm.v - 1].c + ";border-color:transparent" : "") + '"></i>');
     }
     $("strip").innerHTML = cells.join("");
-    var n = Object.keys(s.mood).length;
+    var n = Object.keys(s.profile.mood).length;
     $("wxCount").textContent = n ? (I18N.en ? n + (n > 1 ? " days" : " day") : n + " 天") : "";
-    $("insight").textContent = insight(s.mood);
+    $("insight").textContent = insight(s.profile.mood);
 
-    // 牌
-    var c = P.latest("tarot-daily"), seen = c && P.day(new Date(c.t)) === today;
-    $("cardName").textContent = seen ? (I18N.en ? c.d.en || c.d.name : c.d.name) + (c.d.rev ? L(" · 逆位", " · reversed") : "") : (I18N.en ? "Nocturne" : "夜曲塔罗");
+    // 牌：从档案里“每天的那张牌”读，不依赖可淘汰的流水
+    var c = P.dailyCard(today), seen = !!c;
+    $("cardName").textContent = seen ? P.name("card", c.id, I18N.lang) + (c.rev ? L(" · 逆位", " · reversed") : "") : (I18N.en ? "Nocturne" : "夜曲塔罗");
     $("cardGo").textContent = seen ? I18N.t("d.cardSeen") : I18N.t("d.cardGo");
     $("cardTile").href = "/tarot/" + (I18N.en ? "?lang=en" : "") + "#daily";
 
@@ -124,10 +127,10 @@
     $("songNote").textContent = L(track.nzh, track.nen);
 
     // 画像一句
-    var ev = s.events, parts = [];
+    var parts = [];
     var mb = P.latest("mbti"), at = P.latest("attach");
-    if (mb) parts.push(mb.d.code);
-    if (at) parts.push(I18N.en ? (at.d.en || at.d.name) : at.d.name);
+    if (mb) parts.push(mb.code);
+    if (at) parts.push(P.name("attach", at.type, I18N.lang));
     if (n) parts.push(I18N.en ? n + " days of weather" : n + " 天的天气");
     $("meLine").textContent = parts.length ? parts.join(" · ") : L("每做一个测试、记一次心情，它就多一笔", "Every test and every mood adds a stroke to it");
   }
@@ -151,31 +154,77 @@
   }
 
   // 交互
-  var tSave;
-  $("ans").addEventListener("input", function () {
-    clearTimeout(tSave);
-    tSave = setTimeout(function () { P.note(today, $("ans").value); flash(); }, 500);
-  });
+  /* 存储不可用 / 写入失败：明确告诉用户，而不是假装存上了。
+     按来源分别记：回答没存上时，另一次成功的心情操作不会把这条提示抹掉。 */
+  P.autoToast = false;
+  var fails = {};
+  function warn(res, src) {
+    var w = $("warn"); if (!w || !res) return;
+    if (!res.ok && res.err !== "invalid") fails[src] = res.err; else if (res.ok) { delete fails[src]; if (res.changed) delete fails.init; }
+    var errs = Object.keys(fails).map(function (k) { return fails[k]; });
+    if (errs.length) { w.textContent = I18N.t(errs.indexOf("quota") > -1 ? "d.full" : "d.warn"); w.hidden = false; } else w.hidden = true;
+  }
+  var st = P.status();
+  if (st === "unavailable") warn({ ok: false, err: "unavailable" }, "init");
+  if (st === "recovered") { var w0 = $("warn"); w0.textContent = I18N.t("d.recovered"); w0.hidden = false; }
+
+  /* 回答：边写边存（最多晚 300ms），离开页面、切走、失焦时立刻补存，快速退出也不丢 */
+  var tSave, dirty = false, noteDay = today;   // 输入框里的字属于哪一天（就是当时显示的那个问题的那一天）
+  function flushNote() {
+    clearTimeout(tSave); if (!dirty) return;
+    var res = P.note(noteDay, $("ans").value); dirty = !res.ok; warn(res, "note");
+    if (res.ok && res.changed) flash();
+  }
+  /* 页面跨过午夜：先把旧的一天存好，再换成新的一天（正在打字时不打断，等离开输入框再换） */
+  function rollover() {
+    if (P.day() === today) return false;
+    if (document.activeElement === $("ans")) return false;
+    flushNote();
+    if (dirty) return false;   // 旧的一天还没存上：不换天、不清空，留着字等存储恢复后再存
+    today = P.day(); noteDay = today; pickDay();
+    state.tags = []; dirty = false; $("ans").value = "";
+    if (!playing) { au.removeAttribute("src"); counted = false; }
+    render(); return true;
+  }
+  setInterval(rollover, 30000);
+  window.addEventListener("focus", rollover);
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") rollover(); });
+  function count() { var n = $("ans").value.length, c = $("cnt"); if (c) c.textContent = n > 480 ? n + " / 600" : ""; }
+  $("ans").addEventListener("input", function () { dirty = true; count(); clearTimeout(tSave); tSave = setTimeout(flushNote, 300); });
+  $("ans").addEventListener("blur", function () { setTimeout(rollover, 0); });
+  $("ans").addEventListener("blur", flushNote);
+  window.addEventListener("pagehide", flushNote);
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") flushNote(); });
   function flash() { var e = $("ansSaved"); e.classList.add("on"); setTimeout(function () { e.classList.remove("on"); }, 1600); }
 
   $("wx").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    var v = +b.dataset.v, cur = P.get().mood[today];
-    if (cur && cur.v === v) { P.mood(today, null); state.tags = []; }
-    else { P.mood(today, { v: v, tags: state.tags }); if (!cur) P.ev("今天", "记录心情"); }
+    if (P.day() !== today) { rollover(); return; }   // 日期变了：先换到新的一天再点；换不了（旧回答没存上）就什么都不改
+    var v = +b.dataset.v, cur = P.get().profile.mood[today], res;
+    if (cur && cur.v === v) { res = P.mood(today, null); if (res.ok) state.tags = []; }
+    else { res = P.mood(today, { v: v, tags: state.tags }); if (res.ok && res.changed && !cur) P.ev("今天", "记录心情"); }
+    warn(res, "mood");
     if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {}
   });
   $("tags").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
+    if (P.day() !== today) { rollover(); return; }
     var t = b.dataset.t, i = state.tags.indexOf(t);
     if (i > -1) state.tags.splice(i, 1); else if (state.tags.length < 6) state.tags.push(t);
-    var cur = P.get().mood[today]; if (cur) P.mood(today, { v: cur.v, tags: state.tags });
+    var cur = P.get().profile.mood[today]; if (cur) warn(P.mood(today, { v: cur.v, tags: state.tags }), "mood"); else render();
   });
 
   var au = $("au"), playing = false;
   $("play").addEventListener("click", function () {
     if (!au.src) au.src = "/radio/vol01/" + track.f + ".mp3?v=3";
-    if (playing) au.pause(); else { au.play().catch(function () {}); P.record("radio", { f: track.f, from: "today" }); P.ev("今天", "播放今日一首"); }
+    if (playing) au.pause(); else au.play().catch(function () {});
+  });
+  /* 真正开始出声才算一次播放（播放失败不计数）；同一次加载只记一次 */
+  var counted = false;
+  au.addEventListener("playing", function () {
+    if (counted) return;
+    var res = P.record("radio", { f: track.f, from: "today" }); warn(res, "radio");
+    if (res.ok) { counted = true; P.ev("今天", "播放今日一首"); }
   });
   au.addEventListener("play", function () { playing = true; syncPlay(); });
   au.addEventListener("pause", function () { playing = false; syncPlay(); });
@@ -188,7 +237,7 @@
 
   window.addEventListener("portraitchange", render);
   document.addEventListener("langchange", function () { render(); syncPlay(); });
-  window.addEventListener("storage", function (e) { if (e.key === P.KEY) render(); });
+  window.addEventListener("storage", function (e) { if (e.key === P.KEY) render(); });   // 另一个标签页改了档案
   render();
   P.ev("今天", "打开");
 })();

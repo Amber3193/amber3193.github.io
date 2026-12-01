@@ -335,6 +335,35 @@ test("损坏原文另存时，不同内容即使撞上同一个键也不会互�
   assert.ok([...ls.m.entries()].some(([k, v]) => k.startsWith(P.BAD_PREFIX) && k !== key && v === raw));
 });
 
+test("v2 顶层不认识的字段也先另存原文", () => {
+  const ls = fakeStorage(), raw = JSON.stringify({ v: 2, since: T0, profile: { mbti: [], attach: [], draws: {}, mood: {}, notes: {} }, log: [], notes: { "2026-01-01": "私密原文" } });
+  ls.setItem("amber_portrait_v2", raw);
+  const P = load(ls); P.note("2026-01-02", "新");
+  assert.ok([...ls.m.entries()].some(([k, v]) => k.startsWith(P.BAD_PREFIX) && v === raw));
+});
+
+test("读不出来时，删除回答也必须报失败（不能说成功）", () => {
+  const ls = fakeStorage(); const P = load(ls);
+  P.note("2026-01-01", "私密回答");
+  ls.opts.unreadable = true;
+  const r = P.note("2026-01-01", "");
+  assert.equal(r.ok, false);
+  ls.opts.unreadable = false;
+  assert.equal(P.note("2026-01-01", "").changed, true);
+  assert.equal(P.get().profile.notes["2026-01-01"], undefined);
+});
+
+test("全部清空也删除另存的损坏副本（里面可能有私密回答）", () => {
+  const ls = fakeStorage();
+  ls.setItem("amber_portrait_v2", JSON.stringify({ v: 2, since: T0, profile: { mbti: [], attach: [], draws: {}, mood: {}, notes: { "2026-01-01": "长".repeat(900) } }, log: [] }));
+  ls.setItem("t16p", "{}");
+  const P = load(ls); P.status();
+  assert.ok([...ls.m.keys()].some(k => k.startsWith(P.BAD_PREFIX)));
+  assert.equal(P.clear().ok, true);
+  assert.ok(![...ls.m.keys()].some(k => k.startsWith("amber_portrait")), [...ls.m.keys()].join());
+  assert.equal(ls.getItem("t16p"), "{}");
+});
+
 test("v1 读不出来时不写入，免得新档案遮住旧历史", () => {
   const ls = fakeStorage();
   ls.setItem("amber_portrait_v1", JSON.stringify({ v: 1, events: [{ k: "attach", t: T0, d: { type: "TYPE-01", anx: 1, avo: 1 } }] }));

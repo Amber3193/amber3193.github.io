@@ -228,7 +228,9 @@
       var res = P["import"](String(r.result));
       if (!res.ok) { say(errText(res.err), true); return; }
       if (res.changed) P.ev("画像", "恢复");
-      say(I18N.t(res.changed ? "me.ok" : "me.same", { n: res.kept, d: res.dropped, c: res.conflicts }) + (res.dropped ? " " + I18N.t("me.dropped", { d: res.dropped }) : "") + (res.conflicts ? " " + I18N.t("me.conf", { c: res.conflicts }) : ""));
+      /* 提示要和实际结果一致：有新内容 / 只有冲突 / 完全一样 */
+      var head = res.changed ? I18N.t("me.ok") : res.conflicts ? "" : I18N.t("me.same");
+      say([head, res.conflicts ? I18N.t("me.conf", { c: res.conflicts }) : "", res.dropped ? I18N.t("me.dropped", { d: res.dropped }) : ""].filter(Boolean).join(" "));
     };
     r.readAsText(f);
   };

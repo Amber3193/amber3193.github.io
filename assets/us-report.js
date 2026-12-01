@@ -28,10 +28,10 @@
     "TYPE-04": T("如果 TA 靠近又后退，不一定是不在乎。对这样的人来说，稳定往往比热烈更让人安心。", "If they come close and then pull back, it doesn't necessarily mean they don't care. For people like this, steadiness often reassures more than intensity.")
   };
   var FOR_SELF = {
-    "TYPE-01": T("你的稳定是这段关系的锚。也别忘了说出你自己的需要。", "Your steadiness anchors this. Don't forget to voice your own needs too."),
-    "TYPE-02": T("感到不安时，先说出感受（「我有点慌」），而不是去查证。", "When you feel uneasy, name the feeling (“I'm a bit anxious”) instead of checking up."),
-    "TYPE-03": T("需要空间时说一声：「我需要一点时间，不是不在乎你。」", "When you need space, say so: “I need a little time — it's not that I don't care.”"),
-    "TYPE-04": T("察觉到自己想后退时，试着说出来，而不是直接消失。", "When you notice yourself pulling away, try saying it rather than going quiet.")
+    "TYPE-01": T("你的稳定可能是这段关系里很重要的锚。也别忘了说出你自己的需要。", "Your steadiness may be an important anchor here. Don't forget to voice your own needs too."),
+    "TYPE-02": T("感到不安时，可以先说出感受（「我有点慌」），而不是去查证。", "When you feel uneasy, you could name the feeling (“I'm a bit anxious”) instead of checking up."),
+    "TYPE-03": T("需要空间时，可以说一声：「我需要一点时间，不是不在乎你。」", "When you need space, you could say so: “I need a little time — it's not that I don't care.”"),
+    "TYPE-04": T("察觉到自己想后退时，可以试着说出来，而不是直接消失。", "When you notice yourself pulling away, you could try saying it rather than going quiet.")
   };
   var DIMS = [
     { h: T("充电方式", "How you recharge"), a: "E", same: {
@@ -94,7 +94,7 @@
     }
     if (me.a && you.a) {
       S.push({ k: "att", h: T("各自的安全感从哪里来", "Where each of you finds security"),
-        intro: me.rel === "love" || me.rel === "crush" ? null : T("依恋风格不只出现在恋爱里，也会影响朋友、家人之间的相处。", "Attachment style isn't only about romance — it shapes friendships and family ties too."),
+        intro: me.rel === "love" || me.rel === "crush" ? null : T("依恋风格不只出现在恋爱里，也可能影响朋友、家人之间的相处。", "Attachment style isn't only about romance — it can shape friendships and family ties too."),
         me: { name: ATT[me.a.t], need: NEEDS[me.a.t], self: FOR_SELF[me.a.t] },
         you: { name: ATT[you.a.t], need: NEEDS[you.a.t], tip: FOR_PARTNER[you.a.t] },
         pattern: pairPattern(me.a.t, you.a.t) });

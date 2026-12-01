@@ -92,7 +92,8 @@ test("昵称清洗：去掉尖括号、引号、控制字符，最多 12 个字"
 });
 
 test("说明书：不出现分数、匹配度或预测；每种组合都有完整文字（中英文）", () => {
-  const codes = ["INFP", "ESTJ", "ENTP", "ISFJ"], types = ["TYPE-01", "TYPE-02", "TYPE-03", "TYPE-04"];
+  const codes = [], types = ["TYPE-01", "TYPE-02", "TYPE-03", "TYPE-04"];
+  for (const a of "EI") for (const b of "SN") for (const c of "TF") for (const d of "JP") codes.push(a + b + c + d);   // 全部 16 型
   for (const a of codes) for (const b of codes) for (const ta of types) for (const tb of types) for (const rel of C.RELS) {
     const me = { v: 1, rel, exp: "2099-01-01", m: { c: a, s: [0, 1, 2, 1] }, a: { t: ta, x: 1, y: 1 } };
     const you = { v: 1, rel, exp: "2099-01-01", m: { c: b, s: [1, 1, 0, 2] }, a: { t: tb, x: 2, y: 0 } };
@@ -107,7 +108,7 @@ test("说明书：不出现分数、匹配度或预测；每种组合都有完�
     const att = out.sections.find(s => s.k === "att");
     const dims = out.sections.find(s => s.k === "dims").items.map(i => i.t);
     const manuals = out.sections.filter(s => s.k === "manual" || s.k === "mine").flatMap(s => s.items);
-    for (const t of [att.pattern, att.you.tip, ...dims, ...manuals]) {
+    for (const t of [att.pattern, att.you.tip, att.me.self, att.intro, ...dims, ...manuals].filter(Boolean)) {
       assert.ok(/可能|也许|如果|往往|通常|有时|不一定|试试|可以/.test(t.zh), "zh 需要留有余地：" + t.zh);
       assert.ok(/\b(may|might|if|often|usually|sometimes|necessarily|try|can|could)\b/i.test(t.en), "en needs hedging: " + t.en);
     }

@@ -8,7 +8,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="双人小游戏：你出 5 道关于自己的小题，ta 来猜；ta 猜完也出题给你猜，最后两个人拿到同一张光绘卡。不用注册，答案不上传服务器。">
 <meta property="og:title" content="我猜你怎么选 · Amber 不按剧本">
-<meta property="og:description" content="我出了 5 道关于我的小题，猜猜我会怎么选？猜完轮到你出题。">
+<!-- 预览文字只能有一份（零服务器：三条链接是同一个网页），所以写成三个阶段都成立的中性说法 -->
+<meta property="og:description" content="双人小游戏：轮流出 5 道小题、猜对方会怎么选，最后拿到同一张光绘卡。">
 <meta property="og:image" content="https://amber319.com/share/guess.jpg">
 <meta name="theme-color" content="#efede8">
 <link rel="alternate" hreflang="en" href="https://amber319.com/guess/?lang=en">
@@ -83,10 +84,6 @@ html[lang="en"] .qp{font-family:var(--disp);font-size:clamp(29px,7.8vw,40px);lin
 .acts .btn.big{margin:6px 0 0}
 /* 结果卡 */
 .cardwrap{margin:6px 0 30px}
-.flip{perspective:1400px;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
-.flip:focus-visible .face{outline:1px solid var(--amber);outline-offset:3px}
-.inner{display:grid;transition:transform .8s var(--ease);transform-style:preserve-3d}
-.flip.on .inner{transform:rotateY(180deg)}
 .face{grid-area:1/1;-webkit-backface-visibility:hidden;backface-visibility:hidden;position:relative;display:flex;flex-direction:column;min-height:460px;padding:22px 20px 18px;border:1px solid rgba(201,162,122,.45);background:radial-gradient(120% 80% at 100% 0%,rgba(201,162,122,.17),transparent 60%),linear-gradient(160deg,#1b1815,#0f0e0d);overflow:hidden}
 .face::after{content:"";position:absolute;inset:8px;border:1px solid rgba(236,230,220,.07);pointer-events:none}
 .face-back{transform:rotateY(180deg);justify-content:center}

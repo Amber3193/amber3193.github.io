@@ -81,4 +81,6 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding-top:14px;display
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (max-width:420px){.wx{gap:6px}.wx span{font-size:12px}.duo{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.warn{margin-top:14px;padding:12px 14px;border:1px solid rgba(214,140,108,.55);color:#e9b49a;font-size:13px;line-height:1.6}
+.warn[hidden]{display:none}
 html.i18n-pending body{visibility:hidden}

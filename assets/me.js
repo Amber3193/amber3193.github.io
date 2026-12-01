@@ -19,23 +19,22 @@
   function rgba(c, a) { return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; }
   function hex(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
 
+  /* 画像只读长期档案（profile）；流水（log）只用于时间线里的“最近发生” */
   function model() {
-    var s = P.get(), ev = s.events;
-    var mb = P.latest("mbti"), at = P.latest("attach");
-    var tarot = [];
-    ev.forEach(function (e) {
-      if (e.k === "tarot-daily") tarot.push({ c: e.d, t: e.t });
-      if (e.k === "tarot-reading") (e.d.cards || []).forEach(function (c) { tarot.push({ c: c, t: e.t }); });
-    });
-    var moods = Object.keys(s.mood).sort().map(function (k) { return { k: k, v: s.mood[k].v, tags: s.mood[k].tags || [] }; });
-    var plays = ev.filter(function (e) { return e.k === "radio"; }).length;
-    return { s: s, mb: mb, at: at, tarot: tarot, moods: moods, plays: plays, notes: Object.keys(s.notes).length, mind: s.legacy.mindCount };
+    var s = P.get(), p = s.profile;
+    var mb = p.mbti.length ? p.mbti[p.mbti.length - 1] : null, at = p.attach.length ? p.attach[p.attach.length - 1] : null;
+    var cards = Object.keys(s.cards).map(function (id) { var c = s.cards[id]; return { id: id, n: c.n, rev: c.rev, last: c.last }; })
+      .sort(function (a, b) { return b.last - a.last; });
+    var draws = cards.reduce(function (x, c) { return x + c.n; }, 0);
+    var moods = Object.keys(p.mood).sort().map(function (k) { return { k: k, v: p.mood[k].v, tags: p.mood[k].tags }; });
+    var plays = s.log.filter(function (e) { return e.k === "radio"; }).length;
+    return { s: s, mb: mb, at: at, cards: cards, draws: draws, moods: moods, plays: plays, notes: Object.keys(p.notes).length, mind: s.legacy.mindCount };
   }
 
   /* ---------- 画 ---------- */
   function paint(cv, W, H, m, forExport) {
-    var c = cv.getContext("2d"), code = m.mb ? m.mb.d.code : "", g = groupOf(code) || { c: [236, 230, 220] };
-    var R = rng(hash("portrait|" + code + "|" + (m.at ? m.at.d.type : "") + "|" + m.s.since));
+    var c = cv.getContext("2d"), code = m.mb ? m.mb.code : "", g = groupOf(code) || { c: [236, 230, 220] };
+    var R = rng(hash("portrait|" + code + "|" + (m.at ? m.at.type : "") + "|" + m.s.since));
     var IV = [236, 230, 220], AM = [201, 162, 122];
     c.fillStyle = "#0e0d0c"; c.fillRect(0, 0, W, H);
     var cx = W / 2, cy = H * .46, U = Math.min(W, H);
@@ -43,20 +42,18 @@
 
     // 背景星尘：每一张抽过的牌是一颗星，位置由牌决定（同一张牌永远在同一处）
     for (var i = 0; i < 90; i++) { c.fillStyle = rgba(IV, .05 + R() * .12); c.beginPath(); c.arc(R() * W, R() * H, R() * .9 + .2, 0, 7); c.fill(); }
-    var seen = {};
-    m.tarot.forEach(function (t) {
-      var id = t.c.id || ""; seen[id] = (seen[id] || 0) + 1;
-      var h = hash("card|" + id), x = (h % 1000) / 1000 * W, y = ((h >>> 10) % 1000) / 1000 * H * .92 + H * .02, n = seen[id];
+    m.cards.forEach(function (t) {
+      var h = hash("card|" + t.id), x = (h % 1000) / 1000 * W, y = ((h >>> 10) % 1000) / 1000 * H * .92 + H * .02, n = Math.min(t.n, 6);
       glow(x, y, U * (.02 + .012 * n), AM, .5);
       c.fillStyle = rgba(IV, .95); c.beginPath(); c.arc(x, y, 1.2 + .5 * Math.min(n, 4), 0, 7); c.fill();
-      if (t.c.rev) { c.strokeStyle = rgba(AM, .5); c.lineWidth = 1; c.beginPath(); c.arc(x, y, 5 + n, 0, 7); c.stroke(); }
+      if (t.rev) { c.strokeStyle = rgba(AM, .5); c.lineWidth = 1; c.beginPath(); c.arc(x, y, 5 + n, 0, 7); c.stroke(); }
     });
 
     // 听歌：极淡的唱片纹
     for (var r = 0; r < Math.min(m.plays, 24); r++) { c.strokeStyle = rgba(IV, .035); c.lineWidth = 1; c.beginPath(); c.arc(cx, cy, U * (.42 + r * .006), 0, 7); c.stroke(); }
 
     // 人格：中心的“星云”，四个维度的强弱决定它的形状
-    var pct = m.mb ? m.mb.d.pct : [50, 50, 50, 50];
+    var pct = m.mb ? m.mb.pct : [50, 50, 50, 50];
     var amp = pct.map(function (p) { return Math.abs(p - 50) / 50; });
     var base = U * (m.mb ? .19 : .12);
     glow(cx, cy, base * 2.6, g.c, m.mb ? .30 : .08);
@@ -75,7 +72,7 @@
 
     // 依恋：两颗相互绕行的星。怕靠近 → 距离；怕失去 → 轨道的抖动
     if (m.at) {
-      var avo = (m.at.d.avo == null ? 40 : m.at.d.avo) / 100, anx = (m.at.d.anx == null ? 40 : m.at.d.anx) / 100;
+      var avo = m.at.avo / 100, anx = m.at.anx / 100;
       var dist = base * (.35 + avo * 1.25), ang = R() * 6.28;
       c.strokeStyle = rgba(IV, .14); c.lineWidth = 1; c.beginPath();
       for (var b = 0; b <= 6.3; b += .03) { var rr2 = dist * (1 + anx * .14 * Math.sin(b * 9)); var px = cx + rr2 * Math.cos(b), py = cy + rr2 * .62 * Math.sin(b); b ? c.lineTo(px, py) : c.moveTo(px, py); }
@@ -112,9 +109,9 @@
   }
   function caption(m) {
     var bits = [];
-    if (m.at) bits.push(m.at.d.en || m.at.d.name || "");
-    if (m.moods.length) bits.push(m.moods.length + (I18N.en ? " days" : " 天"));
-    if (m.tarot.length) bits.push(m.tarot.length + (I18N.en ? " cards" : " 张牌"));
+    if (m.at) bits.push(P.name("attach", m.at.type, "en"));
+    if (m.moods.length) bits.push(m.moods.length + " days");
+    if (m.draws) bits.push(m.draws + " cards");
     return bits.filter(Boolean).join(" · ");
   }
 
@@ -122,33 +119,33 @@
     var cv = $("art"), d = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
     cv.width = Math.round(w * d); cv.height = Math.round(h * d);
     paint(cv, cv.width, cv.height, m, false);
-    $("artR").textContent = m.mb ? m.mb.d.code : "";
+    $("artR").textContent = m.mb ? m.mb.code : "";
   }
 
   /* ---------- 文字部分 ---------- */
   function fmtDate(t) { var d = new Date(t); return I18N.en ? d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : (d.getMonth() + 1) + "月" + d.getDate() + "日"; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function cardName(c) { return I18N.en ? (c.en || c.name) : (c.name || c.en); }
-  function attName(a) { return I18N.en ? (a.en || a.name) : (a.name || a.en); }
+  function cardName(id) { return P.name("card", id, I18N.lang); }
+  function attName(type) { return P.name("attach", type, I18N.lang); }
 
   function render() {
-    var m = model(), s = m.s, any = m.mb || m.at || m.moods.length || m.tarot.length || m.mind || m.notes;
+    var m = model(), s = m.s, p = s.profile, any = m.mb || m.at || m.moods.length || m.draws || m.mind || m.notes;
     $("since").textContent = any ? (I18N.en ? "Since " : "开始于 ") + fmtDate(s.since) : "My Portrait";
     drawScreen(m);
 
     var lq = I18N.en ? "?lang=en" : "";
     var F = [];
     F.push(m.mb
-      ? fact(L("人格", "Personality"), m.mb.d.code, L("最近一次 · ", "Latest · ") + fmtDate(m.mb.t), "/mbti/" + lq, L("再测一次 →", "Retake →"))
+      ? fact(L("人格", "Personality"), m.mb.code, L("最近一次 · ", "Latest · ") + fmtDate(m.mb.at) + (p.mbti.length > 1 ? L(" · 共 " + p.mbti.length + " 次", " · " + p.mbti.length + " results") : ""), "/mbti/" + lq, L("再测一次 →", "Retake →"))
       : fact(L("人格", "Personality"), "—", L("做完 16 型人格，这里会出现你的星云。", "Finish the 16 Personalities test to add your nebula."), "/mbti/" + lq, L("去测 →", "Take it →")));
     F.push(m.at
-      ? fact(L("依恋", "Attachment"), attName(m.at.d), L("怕失去 ", "Fear of loss ") + m.at.d.anx + "% · " + L("怕靠近 ", "Fear of closeness ") + m.at.d.avo + "%", "/attachment/" + lq, L("看说明书 →", "Open guide →"), true)
+      ? fact(L("依恋", "Attachment"), attName(m.at.type), L("怕失去 ", "Fear of loss ") + m.at.anx + "% · " + L("怕靠近 ", "Fear of closeness ") + m.at.avo + "%", "/attachment/" + lq, L("看说明书 →", "Open guide →"), true)
       : fact(L("依恋", "Attachment"), "—", L("做完恋爱安全感说明书，画里会多出两颗互相绕行的星。", "Take the Love Security Guide to add two orbiting stars."), "/attachment/" + lq, L("去测 →", "Take it →")));
     var dom = null;
     if (m.moods.length) { var cnt = [0, 0, 0, 0, 0, 0]; m.moods.forEach(function (x) { cnt[x.v]++; }); dom = WX[cnt.indexOf(Math.max.apply(null, cnt)) - 1]; }
     F.push(fact(L("心情天气", "Inner weather"), m.moods.length ? String(m.moods.length) : "0",
       dom ? L("最常见：", "Most often: ") + L(dom.zh, dom.en) : L("在「今天」里点一下，就是一天。", "One tap in Today adds a day."), "/today/" + lq, L("今天 →", "Today →")));
-    F.push(fact(L("塔罗", "Tarot"), String(m.tarot.length), L("每一张牌都是画里的一颗星。", "Every card becomes a star in the picture."), "/tarot/" + lq, L("抽一张 →", "Draw →")));
+    F.push(fact(L("塔罗", "Tarot"), String(m.draws), m.cards.length ? L("见过 " + m.cards.length + " / 78 张牌，每一张都是画里的一颗星。", m.cards.length + " of 78 cards seen — each one a star in the picture.") : L("每一张牌都是画里的一颗星。", "Every card becomes a star in the picture."), "/tarot/" + lq, L("抽一张 →", "Draw →")));
     if (m.mind) F.push(fact(L("心境自评", "Mood check-ins"), String(m.mind), L("保存在心境自评里，分数不在画像中显示。", "Kept inside Mood Check-in; scores are not shown here."), "/mind/" + lq, L("查看 →", "View →")));
     if (m.notes) F.push(fact(L("今日一问", "Daily questions"), String(m.notes), L("你写下的回答，只有你看得到。", "Answers you've written — visible only to you."), "/today/" + lq, ""));
     $("facts").innerHTML = '<div class="facts">' + F.join("") + "</div>";
@@ -157,31 +154,32 @@
     var today = new Date(), start = new Date(); start.setDate(start.getDate() - 7 * 11 - ((today.getDay() + 6) % 7));
     var cells = [], d0 = new Date(start);
     while (d0 <= today) {
-      var k = P.day(d0), mm = s.mood[k];
+      var k = P.day(d0), mm = p.mood[k];
       cells.push('<i title="' + k + '"' + (mm ? ' style="background:' + WX[mm.v - 1].c + '"' : "") + "></i>");
       d0.setDate(d0.getDate() + 1);
     }
     $("cal").innerHTML = '<div class="cal">' + cells.join("") + "</div>";
     $("calHead").textContent = L("最近 12 周", "Last 12 weeks");
 
-    // 牌
-    var cs = m.tarot.slice(-24).reverse();
+    // 牌的收藏（长期档案，按最近一次抽到排序）
+    var cs = m.cards.slice(0, 30);
     $("cardsBlk").style.display = cs.length ? "" : "none";
-    $("cardsN").textContent = m.tarot.length || "";
+    $("cardsN").textContent = m.cards.length ? m.cards.length + " / 78" : "";
     $("cards").innerHTML = cs.map(function (t) {
-      return '<a href="/tarot/' + lq + '"><img loading="lazy" alt="" class="' + (t.c.rev ? "rev" : "") + '" src="/tarot/cards/' + esc(t.c.id) + '.jpg"><span>' + esc(cardName(t.c)) + "</span></a>";
+      return '<a href="/tarot/' + lq + '"><img loading="lazy" alt="" src="/tarot/cards/' + esc(t.id) + '.jpg"><span>' + esc(cardName(t.id)) + (t.n > 1 ? " ×" + t.n : "") + "</span></a>";
     }).join("");
 
-    // 时间线
-    var items = s.events.slice().reverse().slice(0, 40).map(function (e) {
-      var tx = "";
-      if (e.k === "mbti") tx = L("16 型人格：", "16 Personalities: ") + e.d.code;
-      else if (e.k === "attach") tx = L("恋爱安全感：", "Love Security Guide: ") + attName(e.d);
-      else if (e.k === "tarot-daily") tx = L("今日一张牌：", "Card of the day: ") + cardName(e.d) + (e.d.rev ? L("（逆位）", " (reversed)") : "");
-      else if (e.k === "tarot-reading") tx = L("塔罗：", "Tarot: ") + (e.d.cards || []).map(cardName).join(" · ");
-      else if (e.k === "radio") tx = L("听了一首歌", "Played a track") + " · " + esc(e.d.f);
-      return '<li><span class="mono">' + fmtDate(e.t) + "</span><span>" + esc(tx) + "</span></li>";
+    // 时间线：测试结果和每一次抽牌都来自长期档案；听歌来自最近的流水
+    var rows = [];
+    p.mbti.forEach(function (r) { rows.push([r.at, L("16 型人格：", "16 Personalities: ") + r.code]); });
+    p.attach.forEach(function (r) { rows.push([r.at, L("恋爱安全感：", "Love Security Guide: ") + attName(r.type)]); });
+    Object.keys(p.draws).forEach(function (id) {
+      var w = p.draws[id], names = w.c.map(function (x) { return cardName(x[0]) + (x[1] ? L("（逆位）", " (reversed)") : ""); }).join(" · ");
+      rows.push([w.at, (id[0] === "d" ? L("今日一张牌：", "Card of the day: ") : L("塔罗：", "Tarot: ")) + names]);
     });
+    s.log.forEach(function (e) { if (e.k === "radio") rows.push([e.at, L("听了一首歌", "Played a track") + " · " + e.d.f]); });
+    rows.sort(function (a, b) { return b[0] - a[0]; });
+    var items = rows.slice(0, 40).map(function (r) { return '<li><span class="mono">' + fmtDate(r[0]) + "</span><span>" + esc(r[1]) + "</span></li>"; });
     $("tl").innerHTML = items.length ? items.join("")
       : '<li style="display:block" class="empty">' + L('还没有痕迹。从<a href="/today/">今天</a>开始，或者去做一个<a href="/mbti/">测试</a>。',
         'Nothing here yet. Start with <a href="/today/?lang=en">Today</a>, or take a <a href="/mbti/?lang=en">test</a>.') + "</li>";
@@ -208,18 +206,44 @@
     }, "image/png");
   }
   $("bSave").onclick = save;
+  /* 每个操作都给出真实结果，失败时说明原因 */
+  P.autoToast = false;
+  function say(text, bad) { var e = $("msg"); e.textContent = text; e.className = "msg" + (bad ? " bad" : ""); e.hidden = !text; }
+  function errText(err) { return I18N.t({ "quota": "me.eQuota", "too-large": "me.eLarge", "not-json": "me.bad", "not-portrait": "me.bad", "empty": "me.bad" }[err] || "me.eStore"); }
   $("bExp").onclick = function () {
-    var b = new Blob([P["export"]()], { type: "application/json" }), a = document.createElement("a");
+    var data = P["export"]();
+    if (data == null) { say(I18N.t("me.eExport"), true); return; }
+    var b = new Blob([data], { type: "application/json" }), a = document.createElement("a");
     a.href = URL.createObjectURL(b); a.download = "amber-portrait-backup-" + P.day() + ".json"; a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); P.ev("画像", "备份");
+    say(I18N.t("me.exported"));
   };
   $("bImp").onclick = function () { $("file").click(); };
   $("file").onchange = function () {
-    var f = this.files[0]; if (!f) return; var r = new FileReader();
-    r.onload = function () { alert(P["import"](r.result) ? I18N.t("me.ok") : I18N.t("me.bad")); };
-    r.readAsText(f); this.value = "";
+    var f = this.files[0]; this.value = ""; if (!f) return;
+    if (f.size > 36 * 1024 * 1024) { say(errText("too-large"), true); return; }   // 12M 字符 × 最多 3 字节
+    var r = new FileReader();
+    r.onerror = function () { say(errText("not-json"), true); };
+    r.onload = function () {
+      var res = P["import"](String(r.result));
+      if (!res.ok) { say(errText(res.err), true); return; }
+      if (res.changed) P.ev("画像", "恢复");
+      /* 提示要和实际结果一致：有新内容 / 只有冲突 / 完全一样 */
+      // 完全一致才说“都有了”；有冲突或被跳过的内容时，只说“没有恢复新的内容”，再逐项说明
+      var head = res.changed ? I18N.t("me.ok") : (res.conflicts || res.dropped || res.expired) ? I18N.t("me.nothing") : I18N.t("me.same");
+      say([head, res.conflicts ? I18N.t("me.conf", { c: res.conflicts }) : "", res.dropped ? I18N.t("me.dropped", { d: res.dropped }) : "",
+        res.expired ? I18N.t("me.expired", { e: res.expired }) : ""].filter(Boolean).join(" "));
+    };
+    r.readAsText(f);
   };
-  $("bClr").onclick = function () { if (confirm(I18N.t("me.confirm"))) P.clear(); };
+  $("bClr").onclick = function () {
+    if (!confirm(I18N.t("me.confirm"))) return;
+    var res = P.clear();
+    say(res.ok ? I18N.t("me.cleared") : I18N.t(res.err === "partial" ? "me.ePartial" : "me.eClear"), !res.ok);
+  };
+  var st = P.status();
+  if (st === "unavailable") say(I18N.t("me.eStore"), true);
+  if (st === "recovered") say(I18N.t("me.recovered"), true);
 
   var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { drawScreen(model()); }, 150); });
   window.addEventListener("portraitchange", render);

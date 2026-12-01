@@ -124,6 +124,15 @@ test("伪造的类型（数组、数字代替字符串）一律拒绝，不会�
     assert.equal((await C.decode(enc(o))).ok, false, JSON.stringify(o));
 });
 
+test("没有加密能力时，生成加锁链接会明确失败（不会卡住）", async () => {
+  const ctx = { crypto: { getRandomValues: webcrypto.getRandomValues.bind(webcrypto) }, TextEncoder, TextDecoder, atob, btoa, console };
+  ctx.window = ctx; vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, "assets/us-core.js"), "utf8"), ctx);
+  const p = ctx.UsCore.summarize(PROFILE, { mbti: true }, "love", "");
+  await assert.rejects(ctx.UsCore.encode(p, "ABCDE-23456"));
+  assert.ok((await ctx.UsCore.encode(p)).startsWith("p."));
+});
+
 test("只有一方做了某个测试时，不生成那一节", () => {
   const me = { v: 1, rel: "friend", exp: "2099-01-01", m: { c: "INFP", s: [1, 1, 1, 1] } };
   const you = { v: 1, rel: "friend", exp: "2099-01-01", a: { t: "TYPE-03", x: 0, y: 2 } };

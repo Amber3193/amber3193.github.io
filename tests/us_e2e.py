@@ -35,7 +35,7 @@ async def run():
             return c, pg, seen, errs
 
         print("A 发起邀请（加锁）")
-        ca, A, seenA, errA = await ctx_for({"ts": 1800000000000, "code": "INFP", "pct": [30, 80, 25, 60], "type": "TYPE-02", "anx": 75, "avo": 20})
+        ca, A, seenA, errA = await ctx_for({"ts": 1790000000000, "code": "INFP", "pct": [30, 80, 25, 60], "type": "TYPE-02", "anx": 75, "avo": 20})
         await A.goto(B + "/us/"); await A.wait_for_timeout(500)
         await A.fill('input[type=text]', '<b>小鱼</b>')
         await A.click('text=生成邀请链接'); await A.wait_for_timeout(1500)
@@ -48,7 +48,7 @@ async def run():
         token = link.split("#", 1)[1]
 
         print("B 打开邀请")
-        cb, Bp, seenB, errB = await ctx_for({"ts": 1800000100000, "code": "ESTJ", "pct": [80, 20, 85, 75], "type": "TYPE-03", "anx": 20, "avo": 80})
+        cb, Bp, seenB, errB = await ctx_for({"ts": 1790000100000, "code": "ESTJ", "pct": [80, 20, 85, 75], "type": "TYPE-03", "anx": 20, "avo": 80})
         await Bp.goto(B + "/us/#" + token); await Bp.wait_for_timeout(600)
         check(await Bp.evaluate("location.hash") == "", "打开后地址栏立刻没有分享内容")
         check(not [u for u in seenB if "/us/" in u], "这个页面不加载统计脚本（第三方脚本碰不到分享内容）")
@@ -93,7 +93,7 @@ async def run():
         await pd.goto(B + "/us/#" + ptoken); await pd.wait_for_timeout(500)
         check(await pd.is_visible('a[target=_blank][href^="/mbti/"]'), "缺测试时，测试链接在新标签页打开")
         other = await cd.new_page()
-        await other.goto(B + "/today/"); await other.evaluate(SEED, {"ts": 1800000200000, "code": "ISFP", "pct": [20, 30, 40, 30], "type": "TYPE-01", "anx": 10, "avo": 10})
+        await other.goto(B + "/today/"); await other.evaluate(SEED, {"ts": 1790000200000, "code": "ISFP", "pct": [20, 30, 40, 30], "type": "TYPE-01", "anx": 10, "avo": 10})
         await pd.wait_for_timeout(500)
         check(await pd.is_visible('text=生成我们的说明书'), "回到原页面时已自动更新，可以生成说明书")
         await cd.close()
@@ -105,6 +105,8 @@ async def run():
         check(await A.input_value('input[type=text]') == '保持住' and await A.is_visible('.code'), "正在编辑或已生成链接时，不会被别的标签页打断")
         await A.goto(B + "/us/"); await A.wait_for_timeout(300)
         other = await ca.new_page(); await other.goto(B + "/today/")
+        await other.evaluate("Portrait.record('radio',{f:'02'})"); await A.wait_for_timeout(300)
+        check(not await A.is_visible('#staleNote'), "听歌之类的变化不会误报“结果更新了”")
         await other.evaluate("Portrait.record('mbti',{code:'ESTJ',pct:[80,20,80,80],ts:1800000900000})"); await other.close()
         await A.wait_for_timeout(400)
         check(await A.is_visible('#staleNote'), "画像在别处更新时，编辑页提示而不是偷换")

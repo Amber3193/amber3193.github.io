@@ -47,8 +47,11 @@
   }
 
   /* ---------- 发起 / 回传 ---------- */
+  var snapKey = "";
+  function resultKey(p) { var a = p.mbti[p.mbti.length - 1], b = p.attach[p.attach.length - 1]; return (a ? a.id : "") + "|" + (b ? b.id : ""); }
   function renderCreate(reply) {
-    var snap = profile(), m = { mb: snap.mbti[snap.mbti.length - 1] || null, at: snap.attach[snap.attach.length - 1] || null }, inv = reply || null;
+    var snap = profile(); snapKey = resultKey(snap);
+    var m = { mb: snap.mbti[snap.mbti.length - 1] || null, at: snap.attach[snap.attach.length - 1] || null }, inv = reply || null;
     if (!m.mb && !m.at) {
       return mount([h("div", { class: "card" }, [
         h("h3", { text: L("先做至少一个测试", "Take at least one test first") }),
@@ -203,7 +206,7 @@
   window.addEventListener("storage", function (e) {
     if (e.key !== P.KEY) return;
     if (view === "waiting") return start();
-    if (view === "create") { var n = document.getElementById("staleNote"); if (n) n.hidden = false; }
+    if (view === "create" && snapKey !== resultKey(profile())) { var n = document.getElementById("staleNote"); if (n) n.hidden = false; }   // 只在测试结果真的变了时提示（听歌、心情不算）
   });
   document.addEventListener("langchange", function (e) { if (!e.detail || !e.detail.initial) start(); });
   /* 已经停在这个页面时又点开一个新链接：浏览器不会重新加载，只改 #。同样收起、抹掉、重新开始。 */

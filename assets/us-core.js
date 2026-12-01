@@ -88,7 +88,11 @@
   }
   function normCode(code) { return String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
   function encode(payload, code) {
-    var p = validate(payload); if (!p) return Promise.reject(new Error("invalid"));
+    return Promise.resolve().then(function () { return encodeNow(payload, code); });   // 任何同步异常都变成 Promise 失败，页面一定接得到
+  }
+  function encodeNow(payload, code) {
+    var p = validate(payload); if (!p) throw new Error("invalid");
+    if (code && (!subtle() || !root.crypto.getRandomValues)) throw new Error("no-crypto");
     var bytes = enc.encode(JSON.stringify(p));
     if (!code) return Promise.resolve("p." + b64u(bytes));
     var salt = new Uint8Array(16), iv = new Uint8Array(12);

@@ -211,7 +211,9 @@
   function say(text, bad) { var e = $("msg"); e.textContent = text; e.className = "msg" + (bad ? " bad" : ""); e.hidden = !text; }
   function errText(err) { return I18N.t({ "quota": "me.eQuota", "too-large": "me.eLarge", "not-json": "me.bad", "not-portrait": "me.bad", "empty": "me.bad" }[err] || "me.eStore"); }
   $("bExp").onclick = function () {
-    var b = new Blob([P["export"]()], { type: "application/json" }), a = document.createElement("a");
+    var data = P["export"]();
+    if (data == null) { say(I18N.t("me.eExport"), true); return; }
+    var b = new Blob([data], { type: "application/json" }), a = document.createElement("a");
     a.href = URL.createObjectURL(b); a.download = "amber-portrait-backup-" + P.day() + ".json"; a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); P.ev("画像", "备份");
     say(I18N.t("me.exported"));

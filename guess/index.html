@@ -4,15 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title data-i18n="g.title">我猜你怎么选 · Amber</title>
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="双人小游戏：猜猜 ta 在 5 个相处场景里会怎么选，ta 作答再猜回你，两个人都拿到双向总账单。不用注册，选择不上传服务器。">
 <meta property="og:title" content="我猜你怎么选 · Amber 不按剧本">
 <meta property="og:description" content="我猜了你 5 个相处习惯，点开看看我猜对了几道，再猜回我。">
 <meta property="og:image" content="https://amber319.com/share/attachment.jpg">
 <meta name="theme-color" content="#0c0b0a">
 <link rel="alternate" hreflang="en" href="https://amber319.com/guess/?lang=en">
+<script src="/assets/guess-core.js"></script>
 <script>
-/* 先把链接里 # 后面的数据读出来，再从地址栏去掉 —— 必须在统计脚本之前运行，统计看不到任何人的选择 */
-(function(){var m=/(?:^#|&)p=([A-Za-z0-9_-]{1,4000})(?:&|$)/.exec(location.hash);if(!m)return;window.__gp=m[1];try{sessionStorage.setItem("guess_p",m[1])}catch(e){}try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}})();
+/* 隐私边界：先用和页面同一个解析函数把 #p= 取出来并从地址栏去掉，再决定要不要加载统计。
+ * 不管链接是好是坏、是空是超长，只要带了 p= 就一律去掉；去不掉（clean=false）就整页不加载第三方统计。
+ * 页面开着时又点进一条新链接（只有 # 变了）也一样：这里先去掉，再通知页面。 */
+(function(){
+  function grab(){var r=GuessCore.takeHash(window);if(r.raw!==null){window.__gp=r.raw;try{sessionStorage.setItem("guess_p",r.raw)}catch(e){}}return r}
+  var r=grab();window.__gclean=r.clean;
+  window.addEventListener("hashchange",function(){var x=grab();if(!x.clean)window.__gclean=false;if(x.raw!==null){try{window.dispatchEvent(new CustomEvent("guess:link",{detail:x.raw}))}catch(e){}}});
+})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Noto+Serif+SC:wght@300;500&family=DM+Mono&display=swap" media="print" onload="this.media='all'">
@@ -138,7 +146,7 @@ I18N.add("en",{
  "nav.today":"Today","nav.me":"Portrait"
 });
 </script>
-<script>var _hmt=_hmt||[];(function(){var hm=document.createElement("script");hm.src="https://hm.baidu.com/hm.js?9387b5eb6ae265e030af4c2337022430";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(hm,s)})();</script>
+<script>var _hmt=_hmt||[];window.__gclean&&(function(){var hm=document.createElement("script");hm.src="https://hm.baidu.com/hm.js?9387b5eb6ae265e030af4c2337022430";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(hm,s)})();</script>
 </head>
 <body>
 <div class="page">
@@ -146,7 +154,6 @@ I18N.add("en",{
   <main id="app" aria-live="polite"></main>
   <footer><span data-i18n="site.rights">© 2026 Amber · 保留所有权利</span><span data-i18n="site.share">欢迎分享；如需商用或改编，请先取得书面授权。</span></footer>
 </div>
-<script src="/assets/guess-core.js"></script>
 <script src="/assets/guess-art.js"></script>
 <script src="/assets/guess.js"></script>
 </body>

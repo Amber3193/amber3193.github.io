@@ -1,5 +1,5 @@
 /* 我猜你怎么选 · 核心逻辑回归测试
- * 运行：node --test tests/guess/  （Node 18+，无需安装任何依赖） */
+ * 运行：node --test 'tests/guess/*.test.js'（Node 18+；浏览器测试见 browser.test.js 顶部说明） */
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");

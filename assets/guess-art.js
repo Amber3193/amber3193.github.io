@@ -142,10 +142,12 @@
       var tot = pl.ribbons[r].strands.length + pl.ribbons[r].cores.length;
       for (var a = 0; a < tot; a += CHUNK * step) segs.push([r, a, Math.min(tot, a + CHUNK * step)]);
     }
+    var GN = 14000, GC = 3500, gk = 0, gpart = null, gr = null;
     var k = -1;
     var J = { done: false, out: null, next: function () {
       if (J.done) return true;
       if (k < 0) { begin(); k = 0; }
+      else if (!B.grain && gk < GN) grainStep();
       else if (k < segs.length) {
         var og = off.getContext("2d"), sg = segs[k++];
         og.setTransform(scale, 0, 0, scale, 0, 0); og.globalCompositeOperation = "lighter"; og.globalAlpha = 1;
@@ -167,6 +169,14 @@
       og.globalCompositeOperation = "source-over"; og.clearRect(0, 0, off.width, off.height);
       og.setTransform(scale, 0, 0, scale, 0, 0);
       og.globalCompositeOperation = "lighter";
+    }
+    /* 颗粒层：同一个随机序列分 4 段画完（与一次画完逐像素相同），画完才挂到缓冲区上 */
+    function grainStep() {
+      if (!gpart) { gpart = mk(out.width, out.height); gr = rng(pl.seed + 9); }
+      var gc = gpart.getContext("2d"), w = ART.w, h = ART.h;
+      gc.setTransform(scale, 0, 0, scale, 0, 0);
+      for (var e = Math.min(GN, gk + GC); gk < e; gk++) { var v = gr() < 0.5 ? 255 : 0; gc.fillStyle = "rgba(" + v + "," + v + "," + v + "," + (gr() * 0.05).toFixed(3) + ")"; gc.fillRect(gr() * w, gr() * h, 0.4, 0.4); }
+      if (gk >= GN) { B.grain = gpart; gpart = null; }
     }
     function finish() {
       var w = ART.w, h = ART.h, ctx = out.getContext("2d"), og = off.getContext("2d");
@@ -300,7 +310,7 @@
    */
   var stat = { live: 0, loops: 0, frames: 0 };
   function now() { return (root.performance && performance.now()) || Date.now(); }
-  function fontsReady(t) {
+  function fontsReady(t, ms) {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
     var sample = [t.title, t.en, t.who, t.med1, t.med2, t.s1l, t.s2l, t.kn].join("");
     return Promise.race([
@@ -310,7 +320,7 @@
         document.fonts.load("400 25px " + F.disp.split(",")[0]),
         document.fonts.load("400 7px " + F.mono.split(",")[0])
       ]),
-      new Promise(function (r) { setTimeout(r, 2500); })
+      new Promise(function (r) { setTimeout(r, ms || 2500); })
     ]).then(function () {}, function () {});
   }
 
@@ -338,7 +348,11 @@
       self.kick();
     }, 0);
     this.ready = fontsReady(texts).then(function () { self.safe(function () { this.drawStatic(); if (!this.running && !this.bootT) this.paintStill(); }); });
-    this.onMQ = function () { self.reduce = !!self.mq.matches; if (self.reduce) self.time = 0; self.kick(); };
+    this.onMQ = function () {
+      self.reduce = !!self.mq.matches;
+      if (self.reduce && self.time !== 0) { self.time = 0; if (!self.running && !self.bootT) self.safe(self.paintStill); }   // 已经停着（比如翻到背面）也要换成第 0 秒
+      self.kick();
+    };
     if (this.mq) { if (this.mq.addEventListener) this.mq.addEventListener("change", this.onMQ); else if (this.mq.addListener) this.mq.addListener(this.onMQ); }
     if (root.IntersectionObserver) {
       this.io = new IntersectionObserver(function (es) { self.visible = es[es.length - 1].isIntersecting; self.kick(); }, { threshold: 0.05 });
@@ -435,7 +449,7 @@
   /* 固定导出：第 0 秒、满精度、等字体，画在一块独立画布上，不碰屏幕上正在动的那一张 */
   Card.prototype.exportImage = function () {
     var self = this;
-    return this.ready.then(function () {
+    return this.ready.then(function () { return fontsReady(self.texts, 6000); }).then(function () {
       return new Promise(function (resolve, reject) {
         if (self.dead || self.failed) { reject(new Error("card unavailable")); return; }
         var art = new Art(self.art.pl), J = art.job(S, 0, true), wall = null, out = null;   // 独立缓冲区：不碰屏幕上那一张

@@ -56,6 +56,13 @@ async function device(opts = {}) {
     CanvasRenderingContext2D.prototype.drawImage = function () { if (window.__boom) throw new Error("gpu lost"); return o.apply(this, arguments); };
   });
   if (opts.failExport) await ctx.addInitScript(() => { HTMLCanvasElement.prototype.toDataURL = function () { throw new DOMException("tainted", "SecurityError"); }; });
+  if (opts.lsFailFlag) await ctx.addInitScript(() => {                  // 本地存储「写满」：标签页里打了标记后，写 guess_ 开头的键一律失败（刷新后仍然满）
+    const o = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      if (this === window.localStorage && String(k).indexOf("guess_") === 0 && window.sessionStorage.getItem("__lsfail") === "1") throw new DOMException("full", "QuotaExceededError");
+      return o.call(this, k, v);
+    };
+  });
   if (opts.failDraftWrites) await ctx.addInitScript(() => {
     const orig = Storage.prototype.setItem;                                  // 试探能过，但真正写存档时配额满
     Storage.prototype.setItem = function (k, v) { if (String(k).startsWith("guess_")) throw new DOMException("full", "QuotaExceededError"); return orig.call(this, k, v); };
@@ -84,6 +91,7 @@ const HM_SPY = `(function(){
   try { R("parent-url", window.parent.location.href); } catch (e) { R("parent-url-blocked", e.name); }
   try { R("parent-dom", window.parent.document.body.innerText.slice(0, 4000)); } catch (e) { R("parent-dom-blocked", e.name); }
   window.addEventListener("message", function (e) { R("msg", JSON.stringify(e.data)); });
+  try { (window._hmt || []).forEach(function (x) { R("hmt", JSON.stringify(x)); }); if (window._hmt) window._hmt.push = function (x) { R("hmt", JSON.stringify(x)); return Array.prototype.push.call(this, x); }; } catch (e) {}
   ["hashchange", "popstate"].forEach(function (t) {
     window.addEventListener(t, function (e) { R(t + "-cap", (e.newURL || "") + " " + location.href); }, true);
     window.addEventListener(t, function (e) { R(t, (e.newURL || "") + " " + location.href); });
@@ -596,6 +604,70 @@ test("手机性能：CPU 降到 1/6 速度（约等于低端手机）打开结�
   await A.page.waitForTimeout(500);
   const e = await stats(A.page);
   assert.equal(e.live, 1, "反复重新渲染后只应剩 1 张活着的卡"); assert.ok(e.loops <= 1);
+  assert.deepEqual(A.log.errors, []);
+  await A.ctx.close();
+});
+
+/* ---------- GPT 第 1 轮独立复核（8571a24）指出的问题，每一条都变成测试 ---------- */
+test("减少动态效果：卡片已经停着（翻到背面）时才打开，也要换成第 0 秒的画面，与一开始就开着的设备完全一样", async () => {
+  const A = await device(), B = await device();
+  const link2 = await playToEnd(A, B);
+  await B.ctx.close();
+  await A.page.goto(link2);
+  await A.page.waitForSelector("canvas.art");
+  await A.page.waitForTimeout(1500);                                     // 动画已经走了一段，time ≠ 0
+  await A.page.locator(".flip").click();                                  // 翻到背面：停住
+  await A.page.waitForTimeout(300);
+  await A.page.emulateMedia({ reducedMotion: "reduce" });
+  await A.page.waitForTimeout(1200);
+  const R = await device({ reduce: true });
+  await R.page.goto(link2);
+  await R.page.waitForSelector("canvas.art");
+  await R.page.waitForTimeout(1200);
+  assert.equal(await artSig(A.page), await artSig(R.page), "停着时打开减少动态效果，画面应变成第 0 秒");
+  assert.deepEqual(A.log.errors, []);
+  await A.ctx.close(); await R.ctx.close();
+});
+
+test("存储：本地存储中途写满、改存进标签页存储后，刷新读到的是新进度，不会回退到旧进度", async () => {
+  const D = await device({ lsFailFlag: true });
+  await D.page.goto(base + "/guess/");
+  await D.page.fill("#nm", "小林");
+  await D.page.getByRole("button", { name: /开始猜/ }).click();
+  await answer(D.page, AG.slice(0, 3));                                   // 这时进度写在本地存储里
+  await D.page.evaluate(() => sessionStorage.setItem("__lsfail", "1"));    // 本地存储满了
+  await answer(D.page, AG.slice(3, 5));                                   // 新进度只能写进标签页存储
+  await D.page.reload();
+  assert.equal(await counter(D.page), "06 / 10", "刷新后应接着第 6 题，而不是回到本地存储里的旧进度（第 4 题）");
+  assert.equal(await D.page.getByText(/不允许保存进度/).count(), 0, "新进度确实存住了，不应提示会丢");
+  assert.deepEqual(D.log.errors, []);
+  await D.ctx.close();
+});
+
+test("统计白名单：统计页只把「白名单步骤名 + zh/en」交给第三方脚本；其他任何消息（含名字、答案、乱写的语言）一律丢弃", async () => {
+  const A = await device(), B = await device();
+  const link2 = await playToEnd(A, B);
+  await B.ctx.close();
+  await A.page.goto(link2);
+  await A.page.waitForSelector("canvas.art");
+  await A.page.waitForTimeout(800);
+  await A.page.evaluate(() => {
+    const w = document.querySelector("iframe[src='/guess/stat.html']").contentWindow;
+    [{ t: "guess-ev", a: "flip", l: "小林" }, { t: "guess-ev", a: "name_小林", l: "zh" }, { t: "guess-ev", a: "flip 01101", l: "zh" },
+     { t: "x", a: "flip", l: "zh" }, "flip", { t: "guess-ev", a: "save", l: "en", extra: "01101" }].forEach((m) => w.postMessage(m, "*"));
+  });
+  await A.page.locator(".flip").click();
+  await A.page.waitForTimeout(800);
+  const hmt = A.log.hm.filter((x) => x.startsWith("hmt ")).map((x) => JSON.parse(x.slice(4)));
+  assert.ok(hmt.length >= 1, "真实步骤应送达");
+  for (const e of hmt) {
+    if (e[0] !== "_trackEvent") continue;
+    assert.equal(e.length, 4); assert.equal(e[1], "guess");
+    assert.match(e[2], /^(start|b_open|b_start|b_mid|b_guess|b_final|a_link|a_final|copy_[ab]|share_[ab]|flip|save|again|same_device|swap_view|error_[a-z_]{1,24})$/);
+    assert.ok(e[3] === "zh" || e[3] === "en", "语言只能是 zh/en：" + JSON.stringify(e));
+  }
+  assert.ok(hmt.some((e) => e[2] === "save" && e[3] === "en"), "白名单内的消息（多余字段被忽略）应只传步骤名和语言");
+  assert.ok(!hmt.some((e) => JSON.stringify(e).includes("01101") || JSON.stringify(e).includes("小林")));
   assert.deepEqual(A.log.errors, []);
   await A.ctx.close();
 });

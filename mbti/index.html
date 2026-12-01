@@ -14,6 +14,7 @@
 <meta name="theme-color" content="#FBF7F2">
 <title>16型人格 · 荣格八维测试</title>
 <script src="/assets/i18n.js"></script>
+<script src="/assets/portrait.js"></script>
 <script src="/mbti/i18n-en.js"></script>
 <script src="/mbti/card.js" defer></script>
 <meta property="og:type" content="website">
@@ -1445,6 +1446,7 @@ function finish(quiet){
   code+=p>50?D.a:D.b;
  });
  lastCode=code;
+ try{window.Portrait&&Portrait.record('mbti',{code,pct:pct.map(Math.round),ts:lastTs})}catch(e){}
  const T=TYPES[code],[gName,gCol,gSoft,gInk]=GROUP(code);
  document.documentElement.style.setProperty('--accent',gCol);document.documentElement.style.setProperty('--accent-ink',gInk);
  document.documentElement.style.setProperty('--accent-soft',gSoft);

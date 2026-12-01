@@ -11,7 +11,7 @@ MUTANTS = [
     ("写入失败也说成功", 'return { ok: false, err: /quota/i', 'return { ok: true, err: /quota/i'),
     ("假日期放行", 'return y >= 2017 && y <= 2100 && t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d;', 'return true;'),
     ("损坏数据不另存", 'if (cur === raw) return true;', 'return true;'),
-    ("读不出也照写", 'if (problem === "unreadable") return { ok: false, err: "unreadable" };', ''),
+    ("读不出也照写", ['if (problem === "unreadable") return { ok: false, err: "unreadable" };', 'if (problem) { var r0 = { ok: false, err: problem }; emit(r0); return r0; }'], ['', '']),
     ("导入合并漏抽牌", 'if (!P.draws[id]) P.draws[id] = Q.draws[id];', 'if (!P.draws[id] && Math.random() < 2) {}'),
     ("清空不回读", 'var res = !left.length ?', 'var res = true ?'),
     ("读取时丢内容不备份", 'if (n && !n.stats.dropped) return n.s;', 'if (n) return n.s;'),
@@ -24,7 +24,7 @@ MUTANTS = [
     ("碰撞时覆盖", 'if (cur == null) { ls.setItem(k, raw); return ls.getItem(k) === raw; }', 'ls.setItem(k, raw); return true;'),
     ("顶层字段不检查", 'Object.keys(x).forEach(function (k) { if (TOP.indexOf(k) < 0) keep(false); });', ''),
     ("状态不明也改", 'if (problem) { var r0 = { ok: false, err: problem }; emit(r0); return r0; }', ''),
-    ("清空留下副本", '.concat(allKeys(ls).filter(function (k) { return k && k.indexOf(BAD_PREFIX) === 0; }))', ''),
+    ("清空留下副本", '.concat(all.filter(function (k) { return k && k.indexOf(BAD_PREFIX) === 0; }))', ''),
     ("继承属性当字段", 'var want = Object.prototype.hasOwnProperty.call(SHAPE, k) ? SHAPE[k] : null;', 'var want = SHAPE[k];'),
     ("列键失败照样清空", 'if (!all) { var rb = { ok: false, err: "blocked" }; emit(rb); return rb; }', 'all = all || [];'),
     ("清洗放过未知字段", 'var out = { id: r.id, at: time(r.at) }; Object.keys(d).forEach(function (k) { if (k !== "ts") out[k] = d[k]; });', 'var out = Object.assign({}, r);'),
@@ -32,7 +32,9 @@ MUTANTS = [
 orig = open(P, encoding="utf-8").read()
 survived = 0
 try:
+    only = sys.argv[1:]   # 可以只跑指定名字的变异：python3 tests/mutants.py 名字1 名字2
     for name, a, b in MUTANTS:
+        if only and name not in only: continue
         a, b = (a, b) if isinstance(a, list) else ([a], [b])
         m = orig
         for x, y in zip(a, b):

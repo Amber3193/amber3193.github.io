@@ -120,7 +120,8 @@
       eachKey(x.mood, function (k, v) { keep(put(s, "mood", k, v)); });
       eachKey(x.notes, function (k, v) { keep(put(s, "notes", k, v)); });
     } else if (x.v === 2 && plainObj(x.profile)) {
-      var p = x.profile, SHAPE = { mbti: "a", attach: "a", draws: "o", mood: "o", notes: "o" };
+      var p = x.profile, SHAPE = { mbti: "a", attach: "a", draws: "o", mood: "o", notes: "o" }, TOP = ["v", "since", "profile", "log", "app", "exported"];
+      Object.keys(x).forEach(function (k) { if (TOP.indexOf(k) < 0) keep(false); });   // 顶层不认识的字段也算丢失
       Object.keys(p).forEach(function (k) {
         var want = SHAPE[k];
         if (!want || (want === "a" ? !Array.isArray(p[k]) : !plainObj(p[k]))) keep(false);   // 不认识的字段或容器类型不对
@@ -224,7 +225,9 @@
     if (res && !res.ok && api.autoToast) toast(res.err);
   }
   function commit(mutate) {
-    var s = read(), changed = mutate(s);
+    var s = read();
+    if (problem) { var r0 = { ok: false, err: problem }; emit(r0); return r0; }
+    var changed = mutate(s);
     if (!changed) return { ok: true, changed: false };
     var res = write(s); res.changed = res.ok; emit(res); return res;
   }
@@ -329,9 +332,15 @@
   }
 
   /* 清空：只清画像，不碰各测试自己的数据；逐个回读确认，部分成功也如实报告 */
+  function allKeys(ls) {
+    var out = [];
+    try { if (typeof ls.length === "number" && ls.key) { for (var i = 0; i < ls.length; i++) out.push(ls.key(i)); } else if (ls.m) out = Array.from(ls.m.keys()); } catch (e) {}
+    return out;
+  }
   function clear() {
     var ls = store(); if (!ls) return { ok: false, err: "unavailable" };
-    var had = [KEY, V1_KEY].filter(function (k) { try { return ls.getItem(k) != null; } catch (e) { return true; } });
+    var keys = [KEY, V1_KEY].concat(allKeys(ls).filter(function (k) { return k && k.indexOf(BAD_PREFIX) === 0; }));
+    var had = keys.filter(function (k) { try { return ls.getItem(k) != null; } catch (e) { return true; } });
     had.forEach(function (k) { try { ls.removeItem(k); } catch (e) {} });
     var left = had.filter(function (k) { try { return ls.getItem(k) != null; } catch (e) { return true; } });
     var res = !left.length ? { ok: true, changed: true } : { ok: false, err: left.length < had.length ? "partial" : "blocked" };

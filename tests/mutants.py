@@ -22,6 +22,9 @@ MUTANTS = [
     ("读状态不重置", '    problem = null;\n    var ls = store(); if (!ls) { problem = "unavailable"; return blank(); }', '    var ls = store(); if (!ls) { problem = "unavailable"; return blank(); }'),
     ("读不出也导出", 'function exp() { var s = read(); if (problem) return null;', 'function exp() { var s = read();'),
     ("碰撞时覆盖", 'if (cur == null) { ls.setItem(k, raw); return ls.getItem(k) === raw; }', 'ls.setItem(k, raw); return true;'),
+    ("顶层字段不检查", 'Object.keys(x).forEach(function (k) { if (TOP.indexOf(k) < 0) keep(false); });', ''),
+    ("状态不明也改", 'if (problem) { var r0 = { ok: false, err: problem }; emit(r0); return r0; }', ''),
+    ("清空留下副本", '.concat(allKeys(ls).filter(function (k) { return k && k.indexOf(BAD_PREFIX) === 0; }))', ''),
     ("清洗放过未知字段", 'var out = { id: r.id, at: time(r.at) }; Object.keys(d).forEach(function (k) { if (k !== "ts") out[k] = d[k]; });', 'var out = Object.assign({}, r);'),
 ]
 orig = open(P, encoding="utf-8").read()

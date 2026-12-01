@@ -116,6 +116,9 @@ async def run():
         check("已恢复" in m, "从备份恢复：" + m)
         s2 = await pg.evaluate("JSON.parse(localStorage.amber_portrait_v2).profile")
         check(s2["mbti"] == s["profile"]["mbti"] and s2["notes"] == s["profile"]["notes"], "恢复后与原档案一致")
+        conflict = await pg.evaluate("(()=>{const b=JSON.parse(Portrait.export());b.profile.mbti[0].code=b.profile.mbti[0].code==='ENFP'?'INTJ':'ENFP';return JSON.stringify(b)})()")
+        m = await import_text(conflict)
+        check("条记录两边不一样" in m and "没有新内容" not in m, "只有冲突时，提示准确：" + m)
 
         print("存储不可用时的反馈")
         ctx2 = await b.new_context(viewport={"width": 390, "height": 844})

@@ -73,6 +73,11 @@ async function device(opts = {}) {
     if (u.includes("hm.baidu.com")) return route.fulfill({ contentType: "text/javascript", body: HM_SPY });
     return route.abort();
   });
+  if (opts.fontCss) await ctx.route(/fonts\.googleapis\.com\/css2/, async (route) => {   // 字体样式表慢慢才到（后注册的路由优先）
+    await new Promise((r) => setTimeout(r, opts.fontCss));
+    log.fontCssAt = Date.now();
+    route.fulfill({ contentType: "text/css", body: "/* fonts */" });
+  });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => log.errors.push(String(e)));
   return { ctx, page, log };
@@ -557,14 +562,10 @@ test("统计隔离：第三方脚本只在沙盒 iframe 里；读不到本机存
     assert.ok(D.log.hmLoads >= 1, "统计应照常加载");
     for (const k of ["frame framed", "ls-blocked", "ss-blocked", "parent-url-blocked", "parent-dom-blocked"]) assert.ok(hm.some((x) => x.startsWith(k)), "第三方脚本应被挡住：" + k);
     for (const x of hm) assert.ok(!/小林|阿柏|p=|guess_|0110/.test(x), "第三方脚本看到了私人数据：" + x);
-    for (const x of hm.filter((m) => m.startsWith("msg "))) {
-      const d = JSON.parse(x.slice(4));
-      assert.deepEqual(Object.keys(d).sort(), ["a", "l", "t"]);
-      assert.match(d.a, /^[a-z_]+$/);
-    }
+    assert.deepEqual(hm.filter((m) => m.startsWith("msg ")), [], "第三方脚本不应收到任何原始消息（统计页在捕获阶段先拦下）");
     noLeak(D.log);
   }
-  assert.ok(A.log.hm.some((x) => x.includes('"a":"flip"')), "白名单步骤应送达统计页");
+  assert.ok(A.log.hm.some((x) => x.startsWith("hmt ") && x.includes('"flip"')), "白名单步骤应送达统计");
   await A.ctx.close(); await B.ctx.close();
 });
 
@@ -591,6 +592,8 @@ test("手机性能：CPU 降到 1/6 速度（约等于低端手机）打开结�
   console.log("  [性能] 6x 降速：打开页面长任务 " + JSON.stringify(boot) + "ms；之后 4 秒动画帧 " + (s.frames - f0) + "，循环 " + s.loops + "，长任务 " + JSON.stringify(longs) + "ms");
   assert.ok(s.loops === 1 ? s.frames - f0 >= 20 : s.loops === 0, "要么流畅地动，要么已自动停在静止画面");
   assert.ok(worst < 200, "结果卡出现后不应出现超过 200ms 的卡顿，实际 " + worst + "ms");
+  assert.ok(Math.max(0, ...boot) < 200, "打开结果页（含整页渲染和建卡）不应出现超过 200ms 的卡顿，实际 " + JSON.stringify(boot));
+  assert.equal(s.made, 1, "打开页面只应建一张卡（语言没变时不重建）");
   // 降速下保存：满精度作品分成小任务画，只有最后的图片编码是一整段
   await A.page.evaluate(() => { window.__long = []; });
   await A.page.locator("button.save").click();
@@ -653,7 +656,7 @@ test("统计白名单：统计页只把「白名单步骤名 + zh/en」交给第
   await A.page.waitForTimeout(800);
   await A.page.evaluate(() => {
     const w = document.querySelector("iframe[src='/guess/stat.html']").contentWindow;
-    [{ t: "guess-ev", a: "flip", l: "小林" }, { t: "guess-ev", a: "name_小林", l: "zh" }, { t: "guess-ev", a: "flip 01101", l: "zh" },
+    [{ t: "guess-ev", a: "flip", l: "小林" }, { t: "guess-ev", a: "name_小林", l: "zh" }, { t: "guess-ev", a: "flip 01101", l: "zh" }, { t: "guess-ev", a: "error_alice", l: "zh" },
      { t: "x", a: "flip", l: "zh" }, "flip", { t: "guess-ev", a: "save", l: "en", extra: "01101" }].forEach((m) => w.postMessage(m, "*"));
   });
   await A.page.locator(".flip").click();
@@ -663,11 +666,55 @@ test("统计白名单：统计页只把「白名单步骤名 + zh/en」交给第
   for (const e of hmt) {
     if (e[0] !== "_trackEvent") continue;
     assert.equal(e.length, 4); assert.equal(e[1], "guess");
-    assert.match(e[2], /^(start|b_open|b_start|b_mid|b_guess|b_final|a_link|a_final|copy_[ab]|share_[ab]|flip|save|again|same_device|swap_view|error_[a-z_]{1,24})$/);
+    assert.match(e[2], /^(start|b_open|b_start|b_mid|b_guess|b_final|a_link|a_final|copy_[ab]|share_[ab]|flip|save|again|same_device|swap_view|error_(empty|malformed|old_format|newer_version|art|save|render))$/);
     assert.ok(e[3] === "zh" || e[3] === "en", "语言只能是 zh/en：" + JSON.stringify(e));
   }
   assert.ok(hmt.some((e) => e[2] === "save" && e[3] === "en"), "白名单内的消息（多余字段被忽略）应只传步骤名和语言");
-  assert.ok(!hmt.some((e) => JSON.stringify(e).includes("01101") || JSON.stringify(e).includes("小林")));
+  assert.ok(!hmt.some((e) => JSON.stringify(e).includes("01101") || JSON.stringify(e).includes("小林") || JSON.stringify(e).includes("alice")));
+  assert.deepEqual(A.log.hm.filter((m) => m.startsWith("msg ")), [], "第三方脚本连原始消息（含多余字段）都收不到");
   assert.deepEqual(A.log.errors, []);
   await A.ctx.close();
+});
+
+/* ---------- GPT 第 2 轮独立复核（efdbe6f）指出的问题 ---------- */
+test("打开结果页只建一张卡：全站语言脚本就绪时再发的 langchange（语言没变）不会把卡重建一次；真切换语言才重建", async () => {
+  const A = await device(), B = await device();
+  const link2 = await playToEnd(A, B);
+  await B.ctx.close();
+  const C2 = await device();
+  await C2.page.goto(link2);
+  await C2.page.waitForSelector("canvas.art");
+  await C2.page.waitForTimeout(1000);
+  assert.equal((await stats(C2.page)).made, 1);
+  await C2.page.evaluate(() => document.querySelector("button.lang").click());
+  await C2.page.waitForTimeout(400);
+  const s = await stats(C2.page);
+  assert.equal(s.made, 2); assert.equal(s.live, 1);
+  assert.deepEqual(C2.log.errors, []);
+  await A.ctx.close(); await C2.ctx.close();
+});
+
+test("保存时等字体样式表：样式表晚到 2 秒，导出也要等它到了才画字；样式表加载失败时不白等", async () => {
+  const A = await device(), B = await device();
+  const link2 = await playToEnd(A, B);
+  await A.ctx.close(); await B.ctx.close();
+  const S = await device({ fontCss: 2000 });
+  const t0 = Date.now();
+  await S.page.goto(link2, { waitUntil: "domcontentloaded" });
+  await S.page.waitForSelector("canvas.art");
+  await S.page.locator("button.save").click();
+  await S.page.waitForSelector(".saveov img", { timeout: 15000 });
+  const tImg = Date.now();
+  assert.ok(S.log.fontCssAt && tImg >= S.log.fontCssAt, "导出应在字体样式表到达之后才完成");
+  assert.deepEqual(S.log.errors, []);
+  await S.ctx.close();
+  const F = await device();                                              // 默认：外部字体全部被拦（加载失败）
+  await F.page.goto(link2);
+  await F.page.waitForSelector("canvas.art");
+  const t1 = Date.now();
+  await F.page.locator("button.save").click();
+  await F.page.waitForSelector(".saveov img", { timeout: 15000 });
+  assert.ok(Date.now() - t1 < 4000, "样式表失败时不应白等 6 秒，实际 " + (Date.now() - t1) + "ms（t0 " + (tImg - t0) + "ms）");
+  assert.deepEqual(F.log.errors, []);
+  await F.ctx.close();
 });

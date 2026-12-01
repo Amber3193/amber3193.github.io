@@ -38,7 +38,7 @@
   /* 统计隔离：第三方统计只在 /guess/stat.html 里运行，那一页装在 sandbox="allow-scripts" 的 iframe 里（没有 allow-same-origin，
    * 是独立的「不透明来源」）——读不到这个页面的地址、存储、页面内容和画布。
    * 发过去的只有两样：白名单里的步骤名，和界面语言（只能是 "zh" / "en"）。介绍页的说明文字与此一致。 */
-  var EV = /^(start|b_open|b_start|b_mid|b_guess|b_final|a_link|a_final|copy_[ab]|share_[ab]|flip|save|again|same_device|swap_view|error_[a-z_]{1,24})$/;
+  var EV = /^(start|b_open|b_start|b_mid|b_guess|b_final|a_link|a_final|copy_[ab]|share_[ab]|flip|save|again|same_device|swap_view|error_(empty|malformed|old_format|newer_version|art|save|render))$/;   // 与 guess/stat.html、测试里的白名单逐字一致
   var statFrame = null, statReady = false, statQ = [];
   function ev(action) {
     if (!EV.test(action) || !statFrame) return;
@@ -512,7 +512,7 @@
   function editionNo(id) { var x = 0; for (var i = 0; i < id.length; i++) x = (x * 31 + id.charCodeAt(i)) % 997; return ("00" + (x + 1)).slice(-3); }
   /* ---------- 结果卡的生命周期：画卡、降级、保存浮层（画面本身在 guess-art.js） ----------
    * 不变量：页面上最多一张活着的卡（artCard）、最多一个保存浮层（overlay）；每次 render() 先把它们都收掉。 */
-  var artCard = null, after = [], overlay = null, saving = false;
+  var artCard = null, after = [], overlay = null, saving = false, shownLang = null;
   function artFallback(texts) {
     return h("div", { class: "artfb", role: "img", "aria-label": texts.title + " — " + texts.s1l + " " + texts.s1 + ", " + texts.s2l + " " + texts.s2 }, [
       h("div", { class: "fbt mono" }, [texts.topL]),
@@ -603,6 +603,7 @@
   }
 
   function render(top) {
+    shownLang = I18N.lang;
     if (overlay) overlay.close(false);
     if (artCard) { artCard.destroy(); artCard = null; }
     after = [];
@@ -616,7 +617,8 @@
     if (top) window.scrollTo(0, 0);
   }
 
-  document.addEventListener("langchange", function () { render(false); });
+  /* 全站 i18n.js 在页面就绪时会再发一次 langchange（语言其实没变）：语言没变就不重画，免得把结果卡白白重建一次 */
+  document.addEventListener("langchange", function () { if (I18N.lang === shownLang) return; render(false); });
   /* 页面开着时又点了一条新链接（只有 # 变了）：页头脚本已经先把 # 去掉，再通知这里 */
   window.addEventListener("guess:link", function (e) {
     var raw = e && e.detail != null ? String(e.detail) : null;

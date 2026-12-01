@@ -48,7 +48,7 @@
 
   /* ---------- 发起 / 回传 ---------- */
   function renderCreate(reply) {
-    var m = mine(), inv = reply || null;
+    var snap = profile(), m = { mb: snap.mbti[snap.mbti.length - 1] || null, at: snap.attach[snap.attach.length - 1] || null }, inv = reply || null;
     if (!m.mb && !m.at) {
       return mount([h("div", { class: "card" }, [
         h("h3", { text: L("先做至少一个测试", "Take at least one test first") }),
@@ -69,7 +69,7 @@
     var out = h("div", {});
     var go = h("button", { class: "btn pri", type: "button", text: inv ? L("生成回传链接", "Create reply link") : L("生成邀请链接", "Create invite link"), on: { click: function () {
       if (!opt.mbti && !opt.attach) { out.textContent = ""; out.appendChild(h("p", { class: "err", text: L("至少选一项要分享的内容。", "Choose at least one thing to share.") })); return; }
-      var payload = C.summarize(profile(), { mbti: opt.mbti, attach: opt.attach }, opt.rel, nick.value);
+      var payload = C.summarize(snap, { mbti: opt.mbti, attach: opt.attach }, opt.rel, nick.value);   // 用页面上显示的那一份
       if (inv) payload.re = 1;
       var code = opt.lock ? C.newCode() : null;
       go.disabled = true;
@@ -78,7 +78,11 @@
         showLink(out, token, code, payload, !!inv);
       }, function () { go.disabled = false; out.textContent = ""; out.appendChild(h("p", { class: "err", text: L("这个浏览器不支持加密，请关掉「加锁」再试，或换一个浏览器。", "This browser can't encrypt. Turn off the lock or try another browser.") })); });
     } } });
+    var stale = h("div", { class: "card", hidden: true, id: "staleNote" }, [
+      h("p", { class: "muted", text: L("你的测试结果刚刚在别的页面更新了。这里还是更新前的那一份——要分享新的结果，请刷新这一页。", "Your results were just updated in another tab. This page still shows the earlier ones — refresh to share the new results.") }),
+      h("div", { class: "row2" }, [h("button", { class: "btn", type: "button", text: L("用新结果刷新", "Refresh with new results"), on: { click: function () { renderCreate(inv); } } })])]);
     mount([
+      stale,
       inv ? h("p", { class: "muted", text: L("把你的结果回传给 TA，TA 那边也能看到这份说明书。", "Send your results back so they can see the guide too.") }) : null,
       h("div", { class: "card" }, [
         h("h3", { text: L("你愿意分享什么", "What you're willing to share") }),
@@ -91,7 +95,7 @@
         h("div", { class: "row2" }, [go])]),
       out,
       h("p", { class: "fine", text: L("不需要服务器：内容只在链接里，经你的手发给对方。30 天后这个页面不再显示它；但链接一旦发出就无法撤回，收到的人也可以自己保存内容，所以别发到公开的地方。链接里没有答题内容、具体分数和设备信息。", "No server: the content lives only inside the link you send. After 30 days this page stops showing it — but a sent link can't be recalled and the recipient could keep a copy, so don't post it publicly. No answers, exact scores or device data are included.") })
-    ]);
+    ], "create");
   }
 
   function showLink(out, token, code, payload, isReply) {
@@ -197,7 +201,9 @@
   }
   /* 在另一个标签页做完测试：画像变了，这里自动刷新（只在还没生成说明书时） */
   window.addEventListener("storage", function (e) {
-    if (e.key === P.KEY && view === "waiting") start();
+    if (e.key !== P.KEY) return;
+    if (view === "waiting") return start();
+    if (view === "create") { var n = document.getElementById("staleNote"); if (n) n.hidden = false; }
   });
   document.addEventListener("langchange", function (e) { if (!e.detail || !e.detail.initial) start(); });
   /* 已经停在这个页面时又点开一个新链接：浏览器不会重新加载，只改 #。同样收起、抹掉、重新开始。 */

@@ -60,7 +60,7 @@
     if (t === "TYPE-03+TYPE-03") return T("你们可能都很独立，吵架不多，但也可能很久没有真正聊过。可以不定期留点时间，聊聊「最近我们怎么样」。", "You may both be independent — perhaps few fights, but maybe few real talks too. Now and then, set aside time for “how are we doing?”.");
     if (t === "TYPE-01+TYPE-01") return T("你们可能都比较能直接表达，分歧多半能摊开说清。如果是这样，保持这个习惯就好。", "You may both find it easy to speak plainly, so disagreements often get talked through. If so, keep that habit.");
     if (t.indexOf("TYPE-04") > -1) return T("你们之中可能有一位会在靠近和后退之间摇摆。如果是这样，可预期往往最重要：说到做到，可能比偶尔的大惊喜更有用。", "One of you may swing between closeness and distance. If so, predictability often matters most — keeping small promises may help more than grand gestures.");
-    return T("你们之中有一位更像稳定的港湾，这可能会让另一位慢慢放松下来。港湾也需要被照顾，别让 TA 一直只做接住的那个人。", "One of you is more of a safe harbor, which may help the other settle over time. Harbors need care too — don't let them always be the one who catches.");
+    return T("你们之中可能有一位更像稳定的港湾，这也许会让另一位慢慢放松下来。如果是这样，港湾也需要被照顾，别让 TA 一直只做接住的那个人。", "One of you may be more of a safe harbor, which might help the other settle over time. If so, harbors need care too — don't let them always be the one who catches.");
   }
 
   /* 给某个人的三条「使用说明」：只用 TA 分享的内容 */

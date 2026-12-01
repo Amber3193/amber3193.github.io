@@ -16,7 +16,8 @@
     (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
     return e;
   }
-  function mount(nodes) { app.textContent = ""; nodes.forEach(function (n) { if (n) app.appendChild(n); }); window.scrollTo(0, 0); }
+  var view = "";
+  function mount(nodes, v) { view = v || ""; app.textContent = ""; nodes.forEach(function (n) { if (n) app.appendChild(n); }); window.scrollTo(0, 0); }
   function profile() { return P.get().profile; }
   function mine() { var p = profile(); return { mb: p.mbti[p.mbti.length - 1] || null, at: p.attach[p.attach.length - 1] || null }; }
   function attName(t) { return P.name("attach", t, I18N.lang); }
@@ -52,7 +53,7 @@
       return mount([h("div", { class: "card" }, [
         h("h3", { text: L("先做至少一个测试", "Take at least one test first") }),
         h("p", { class: "muted", text: L("说明书用的是你们各自的测试结果。测试会在新标签页打开，做完回到这里就会自动更新" + (inv ? "（别关掉这个页面，邀请只在这里）。" : "。"), "The guide is built from each of your results. Tests open in a new tab; come back here when you're done and this page updates" + (inv ? " (keep this page open — the invite lives only here)." : ".")) }),
-        h("div", { class: "row2" }, needTests(m))])]);
+        h("div", { class: "row2" }, needTests(m))])], "waiting");
     }
     var opt = { mbti: !!m.mb, attach: !!m.at, rel: inv ? inv.rel : "love", lock: true };
     var nick = h("input", { type: "text", maxlength: "12", placeholder: L("可以不填", "Optional"), "aria-label": L("你的昵称", "Your name") });
@@ -153,7 +154,7 @@
       if (them.a && !m.at) nt.push(testLink("/attachment/", "做恋爱安全感说明书", "Take the Love Security Guide"));
       nt.push(forgetBtn());
       kids.push(h("div", { class: "row2" }, nt));
-      return mount([h("div", { class: "card" }, kids)]);
+      return mount([h("div", { class: "card" }, kids)], "waiting");
     }
     kids.push(h("p", { class: "muted", style: "margin-top:14px", text: L("说明书会用到你自己的测试结果，只在这台手机上计算，不会发给 TA，也不会上传。之后要不要回传，由你决定。", "Your own results are used only on this phone — nothing is sent to them or uploaded. You decide afterwards whether to send yours back.") }));
     kids.push(h("div", { class: "row2" }, [h("button", { class: "btn pri", type: "button", text: L("生成我们的说明书", "Make our guide"), on: { click: function () { report(them); } } }), forgetBtn()]));
@@ -175,8 +176,8 @@
       });
       if (S.k === "att") {
         if (S.intro) sec.appendChild(h("p", { class: "muted", text: tx(S.intro) }));
-        sec.appendChild(h("div", { class: "it" }, [h("div", { class: "h mono" }, [h("span", { text: L("你", "You") }), h("span", { text: tx(S.me.name) })]), h("p", { text: L("让你安心的是：", "What makes you feel secure: ") + tx(S.me.need) }), h("p", { class: "note", text: tx(S.me.self) })]));
-        sec.appendChild(h("div", { class: "it" }, [h("div", { class: "h mono" }, [h("span", { text: who }), h("span", { text: tx(S.you.name) })]), h("p", { text: L("让 TA 安心的是：", "What makes them feel secure: ") + tx(S.you.need) }), h("p", { class: "note", text: tx(S.you.tip) })]));
+        sec.appendChild(h("div", { class: "it" }, [h("div", { class: "h mono" }, [h("span", { text: L("你", "You") }), h("span", { text: tx(S.me.name) })]), h("p", { text: L("让你安心的可能是：", "What may help you feel secure: ") + tx(S.me.need) }), h("p", { class: "note", text: tx(S.me.self) })]));
+        sec.appendChild(h("div", { class: "it" }, [h("div", { class: "h mono" }, [h("span", { text: who }), h("span", { text: tx(S.you.name) })]), h("p", { text: L("让 TA 安心的可能是：", "What may help them feel secure: ") + tx(S.you.need) }), h("p", { class: "note", text: tx(S.you.tip) })]));
         sec.appendChild(h("div", { class: "it" }, [h("div", { class: "h mono" }, [h("span", { text: L("你们之间", "Between you") })]), h("p", { text: tx(S.pattern) })]));
       }
       if (S.k === "manual" || S.k === "mine") sec.appendChild(h("ul", { class: "man" }, S.items.map(function (t) { return h("li", { text: tx(t) }); })));
@@ -196,9 +197,7 @@
   }
   /* 在另一个标签页做完测试：画像变了，这里自动刷新（只在还没生成说明书时） */
   window.addEventListener("storage", function (e) {
-    if (e.key !== P.KEY) return;
-    var onReport = !!app.querySelector(".pair");
-    if (!onReport) start();
+    if (e.key === P.KEY && view === "waiting") start();
   });
   document.addEventListener("langchange", function (e) { if (!e.detail || !e.detail.initial) start(); });
   /* 已经停在这个页面时又点开一个新链接：浏览器不会重新加载，只改 #。同样收起、抹掉、重新开始。 */

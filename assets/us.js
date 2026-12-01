@@ -4,7 +4,7 @@
   var P = window.Portrait, C = window.UsCore, Rp = window.UsReport, app = document.getElementById("app");
   var L = function (zh, en) { return I18N.pick({ zh: zh, en: en }); };
   var tx = function (o) { return o ? I18N.pick(o) : ""; };
-  var state = { view: null };
+  var epoch = 0;   // 每次“删除邀请”都换代，之前还没完成的解锁结果作废
 
   function h(tag, attrs, kids) {
     var e = document.createElement(tag);
@@ -36,10 +36,12 @@
     return lines;
   }
 
+  /* 测试在新标签页里做：邀请只在这个页面的内存里，不用存到任何地方；做完回来自动刷新 */
+  function testLink(path, zh, en) { return h("a", { class: "btn", href: path + lq(), target: "_blank", rel: "noopener" }, [L(zh, en)]); }
   function needTests(m) {
     var items = [];
-    if (!m.mb) items.push(h("a", { class: "btn", href: "/mbti/" + lq() }, [L("做 16 型人格", "Take 16 Personalities")]));
-    if (!m.at) items.push(h("a", { class: "btn", href: "/attachment/" + lq() }, [L("做恋爱安全感说明书", "Take the Love Security Guide")]));
+    if (!m.mb) items.push(testLink("/mbti/", "做 16 型人格", "Take 16 Personalities"));
+    if (!m.at) items.push(testLink("/attachment/", "做恋爱安全感说明书", "Take the Love Security Guide"));
     return items;
   }
 
@@ -49,7 +51,7 @@
     if (!m.mb && !m.at) {
       return mount([h("div", { class: "card" }, [
         h("h3", { text: L("先做至少一个测试", "Take at least one test first") }),
-        h("p", { class: "muted", text: L("说明书用的是你们各自的测试结果。做完回到这个页面就行" + (inv ? "——TA 的邀请会一直保存在这个标签页里。" : "。"), "The guide is built from each of your results. Come back to this page when you're done" + (inv ? " — their invite stays saved in this tab." : ".")) }),
+        h("p", { class: "muted", text: L("说明书用的是你们各自的测试结果。测试会在新标签页打开，做完回到这里就会自动更新" + (inv ? "（别关掉这个页面，邀请只在这里）。" : "。"), "The guide is built from each of your results. Tests open in a new tab; come back here when you're done and this page updates" + (inv ? " (keep this page open — the invite lives only here)." : ".")) }),
         h("div", { class: "row2" }, needTests(m))])]);
     }
     var opt = { mbti: !!m.mb, attach: !!m.at, rel: inv ? inv.rel : "love", lock: true };
@@ -122,9 +124,12 @@
       msg ? h("p", { class: "err", text: msg }) : null])]);
     inp.focus();
   }
+  var current = null;   // 已解开的邀请（只在内存里）
   function tryOpen(token, code) {
+    var my = epoch;
     C.decode(token, code).then(function (r) {
-      if (r.ok) { try { if (code) sessionStorage.setItem("us_code", code); } catch (e) {} return received(r.p); }
+      if (my !== epoch) return;   // 等待期间点了“删除邀请”：作废
+      if (r.ok) { current = r.p; return received(r.p); }
       if (r.err === "locked") return renderUnlock(token);
       if (r.err === "wrong-code") return renderUnlock(token, L("口令不对，再核对一下（不区分大小写）。", "That code doesn't match. Check it again (not case-sensitive)."));
       mount([h("div", { class: "card" }, [
@@ -133,7 +138,7 @@
         h("div", { class: "row2" }, [h("button", { class: "btn", type: "button", text: L("由我来发起", "Start one myself"), on: { click: function () { forget(); renderCreate(); } } })])])]);
     });
   }
-  function forget() { window.__usInvite = null; try { sessionStorage.removeItem("us_invite"); sessionStorage.removeItem("us_code"); } catch (e) {} }
+  function forget() { epoch++; current = null; window.__usInvite = null; }
   function forgetBtn() { return h("button", { class: "btn", type: "button", text: L("删除这份邀请", "Remove this invite"), on: { click: function () { forget(); renderCreate(); } } }); }
 
   function received(them) {
@@ -143,9 +148,9 @@
     kids.push(h("p", { class: "lab", text: L("TA 分享的只有：", "They shared only:") }));
     describe(them).forEach(function (line) { kids.push(h("p", { class: "preview", text: "· " + line })); });
     if (!canBuild) {
-      kids.push(h("p", { class: "muted", style: "margin-top:14px", text: L("要生成说明书，你也需要做至少一个和 TA 相同的测试。做完回到这个页面即可，邀请已保存在这个标签页里。", "To build the guide you need at least one of the same tests. Come back to this page afterwards — the invite is saved in this tab.") }));
-      var nt = []; if (them.m && !m.mb) nt.push(h("a", { class: "btn", href: "/mbti/" + lq() }, [L("做 16 型人格", "Take 16 Personalities")]));
-      if (them.a && !m.at) nt.push(h("a", { class: "btn", href: "/attachment/" + lq() }, [L("做恋爱安全感说明书", "Take the Love Security Guide")]));
+      kids.push(h("p", { class: "muted", style: "margin-top:14px", text: L("要生成说明书，你也需要做至少一个和 TA 相同的测试。测试会在新标签页打开；做完回到这里，页面会自动更新。别关掉这个页面——邀请只在这里，没有存到任何地方。", "To build the guide you need at least one of the same tests. It opens in a new tab; come back here when you're done and this page updates. Keep this page open — the invite lives only here and isn't saved anywhere.") }));
+      var nt = []; if (them.m && !m.mb) nt.push(testLink("/mbti/", "做 16 型人格", "Take 16 Personalities"));
+      if (them.a && !m.at) nt.push(testLink("/attachment/", "做恋爱安全感说明书", "Take the Love Security Guide"));
       nt.push(forgetBtn());
       kids.push(h("div", { class: "row2" }, nt));
       return mount([h("div", { class: "card" }, kids)]);
@@ -185,19 +190,23 @@
 
   /* ---------- 入口 ---------- */
   function start() {
-    var token = null, code = null;
-    try { token = sessionStorage.getItem("us_invite"); code = sessionStorage.getItem("us_code"); } catch (e) {}
-    token = token || window.__usInvite || null;
-    if (token) tryOpen(token, code); else renderCreate();
+    if (current) return received(current);
+    var token = window.__usInvite || null;
+    if (token) tryOpen(token, null); else renderCreate();
   }
+  /* 在另一个标签页做完测试：画像变了，这里自动刷新（只在还没生成说明书时） */
+  window.addEventListener("storage", function (e) {
+    if (e.key !== P.KEY) return;
+    var onReport = !!app.querySelector(".pair");
+    if (!onReport) start();
+  });
   document.addEventListener("langchange", function (e) { if (!e.detail || !e.detail.initial) start(); });
   /* 已经停在这个页面时又点开一个新链接：浏览器不会重新加载，只改 #。同样收起、抹掉、重新开始。 */
   window.addEventListener("hashchange", function () {
     var h = location.hash;
     if (!/^#[pk]\./.test(h)) return;
-    window.__usInvite = h.slice(1);
+    epoch++; current = null; window.__usInvite = h.slice(1);
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
-    try { sessionStorage.setItem("us_invite", h.slice(1)); sessionStorage.removeItem("us_code"); } catch (e) {}
     start();
   });
   start();

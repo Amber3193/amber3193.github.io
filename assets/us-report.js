@@ -35,21 +35,21 @@
   };
   var DIMS = [
     { h: T("充电方式", "How you recharge"), a: "E", same: {
-        E: T("你们都从人群和聊天里充电。日程可以排满，也记得留一点只属于两个人的安静时刻。", "You both recharge around people. Fill the calendar — and keep a little quiet time that's just yours."),
-        I: T("你们都需要独处回血。一起安静待着也是亲密，不必每次见面都安排活动。", "You both recharge alone. Being quiet together is closeness too; not every meet-up needs a plan.") },
-      diff: T("一个靠见人充电，一个靠独处回血。热闹之后，给安静的那位一段不被打扰的时间；安静久了，也陪外向的那位出去走走。这不是谁更在乎谁，只是电池不一样。", "One recharges with people, one alone. After a busy stretch, give the quieter one undisturbed time; after a quiet one, go out with the outgoing one. It isn't about who cares more — just different batteries.") },
+        E: T("你们可能都更容易从人群和聊天里充电。日程可以排满一点，也记得留些只属于两个人的安静时刻。", "You may both recharge more easily around people. Fill the calendar if you like — and keep a little quiet time that's just yours."),
+        I: T("你们可能都更需要独处来回血。一起安静待着也可以是亲密，不必每次见面都安排活动。", "You may both need time alone to recharge. Being quiet together can be closeness too; not every meet-up needs a plan.") },
+      diff: T("一个可能更靠见人充电，一个更靠独处回血。热闹之后，可以给安静的那位一段不被打扰的时间；安静久了，也陪外向的那位出去走走。这通常不是谁更在乎谁，只是电池不一样。", "One of you may recharge with people, the other alone. After a busy stretch, give the quieter one some undisturbed time; after a quiet one, go out with the outgoing one. It usually isn't about who cares more — just different batteries.") },
     { h: T("关注什么", "What you notice"), a: "S", same: {
-        S: T("你们都看重具体的事。说「我在乎你」，不如记得对方提过想去的那家店。", "You both value the concrete. Remembering the place they wanted to try says more than “I care”."),
-        N: T("你们都爱聊想法和可能性，很容易聊到深夜。别忘了把聊出来的计划落到日历上。", "You both love ideas and possibilities — talks run late. Put the plans you dream up into the calendar.") },
-      diff: T("一个关注眼前的细节，一个关注背后的意义。聊天时，务实的那位可以多问一句「你为什么这么想」，爱想象的那位可以多给一个具体例子。", "One notices details, one notices meaning. The practical one can ask “why do you see it that way?”; the imaginative one can offer a concrete example.") },
+        S: T("你们可能都更看重具体的事。比起「我在乎你」，记得对方提过想去的那家店，也许更打动你们。", "You may both value the concrete. Remembering the place they wanted to try might mean more to you than “I care”."),
+        N: T("你们可能都爱聊想法和可能性，容易聊到很晚。可以试着把聊出来的计划落到日历上。", "You may both love ideas and possibilities, so talks can run late. Try putting the plans you dream up into the calendar.") },
+      diff: T("一个可能更关注眼前的细节，一个更关注背后的意义。聊天时，务实的那位可以多问一句「你为什么这么想」，爱想象的那位可以多给一个具体例子。", "One of you may notice details, the other meaning. The practical one can ask “why do you see it that way?”; the imaginative one can offer a concrete example.") },
     { h: T("怎么说话", "How you talk things through"), a: "T", same: {
-        T: T("你们说话都直接，讲道理很高效。情绪上来时，先说一句「我听到了」，再谈对错。", "You're both direct and efficient with reasons. When feelings run high, say “I hear you” before deciding who's right."),
-        F: T("你们都很在意对方的感受，很少说重话。小心别为了不伤和气，把真正的不满藏起来。", "You both care how the other feels and rarely say harsh things. Watch that real frustrations don't get buried to keep the peace.") },
-      diff: T("一个先讲逻辑，一个先讲感受。有分歧时，讲道理的那位先回应情绪，讲感受的那位把需求说具体——你们往往在说同一件事，只是入口不同。", "One leads with logic, one with feelings. In a disagreement, the logical one responds to the feeling first; the feeling one names the concrete need. You're often saying the same thing from different doors.") },
+        T: T("你们说话可能都比较直接，讲道理很高效。情绪上来时，可以先说一句「我听到了」，再谈对错。", "You may both be direct and efficient with reasons. When feelings run high, try “I hear you” before deciding who's right."),
+        F: T("你们可能都很在意对方的感受，不常说重话。留意一下，别为了不伤和气把真正的不满藏起来。", "You may both care a lot about how the other feels and rarely say harsh things. Watch that real frustrations don't get buried to keep the peace.") },
+      diff: T("一个可能先讲逻辑，一个先讲感受。有分歧时，讲道理的那位可以先回应情绪，讲感受的那位可以把需求说具体——你们往往在说同一件事，只是入口不同。", "One of you may lead with logic, the other with feelings. In a disagreement, the logical one can respond to the feeling first and the feeling one can name the concrete need. You're often saying the same thing from different doors.") },
     { h: T("节奏与计划", "Plans and pace"), a: "J", same: {
-        J: T("你们都喜欢提前定好，生活会很稳。偶尔留一个什么都不安排的周末，给意外一点位置。", "You both like things settled — life feels steady. Leave the odd weekend unplanned to make room for surprises."),
-        P: T("你们都随性，在一起很轻松。涉及钱、搬家、旅行这类大事，约好一个「必须定下来」的时间点。", "You're both easygoing — it's relaxed together. For money, moves or trips, agree on a “decide by” date.") },
-      diff: T("一个喜欢提前定好，一个喜欢临时决定。大事按喜欢计划的那位的节奏提前商量，小事给随性的那位留白——各让一半。", "One likes it planned, one likes it open. Plan the big things ahead, leave the small things loose — each gives half.") }
+        J: T("你们可能都喜欢提前定好，生活会比较稳。偶尔留一个什么都不安排的周末，也许会有意外的惊喜。", "You may both like things settled, which keeps life steady. Leaving the odd weekend unplanned might bring a nice surprise."),
+        P: T("你们可能都比较随性，在一起很轻松。遇到钱、搬家、旅行这类大事，可以约好一个「必须定下来」的时间点。", "You may both be easygoing, which makes things relaxed. For money, moves or trips, you could agree on a “decide by” date.") },
+      diff: T("一个可能喜欢提前定好，一个喜欢临时决定。可以试试：大事按爱计划的那位的节奏提前商量，小事给随性的那位留白，各让一半。", "One of you may like it planned, the other open. Try planning the big things ahead and leaving the small things loose — each gives half.") }
   ];
   var LETTER = { E: T("外向", "outgoing"), I: T("内向", "reserved"), S: T("务实", "practical"), N: T("爱想象", "imaginative"), T: T("讲道理", "logic-first"), F: T("讲感受", "feeling-first"), J: T("爱计划", "planner"), P: T("随性", "spontaneous") };
 
@@ -68,13 +68,14 @@
     var out = [];
     if (p.m) {
       var c = p.m.c;
-      out.push(c[0] === "E" ? T("有心事时，TA 需要说出来才能消化，陪 TA 聊聊。", "When something's on their mind, they process by talking — listen.")
-        : T("TA 需要独处来消化情绪；安静不等于生气。", "They process alone; quiet doesn't mean upset."));
-      out.push(c[2] === "T" ? T("和 TA 商量事情，直接说重点和理由。", "When deciding things together, give them the point and the reason.")
-        : T("和 TA 商量事情，先让 TA 知道你在乎 TA 的感受。", "When deciding things together, show first that you care how they feel."));
+      out.push(c[0] === "E" ? T("有心事时，TA 可能需要说出来才好消化，可以陪 TA 聊聊。", "When something's on their mind, they may need to talk it through — you could listen.")
+        : T("TA 可能需要独处来消化情绪；安静不一定是生气。", "They may need time alone to process; quiet doesn't necessarily mean upset."));
+      out.push(c[2] === "T" ? T("和 TA 商量事情，直接说重点和理由，通常会更顺。", "When deciding things together, giving them the point and the reason usually helps.")
+        : T("和 TA 商量事情，先让 TA 知道你在乎 TA 的感受，通常会更顺。", "When deciding things together, showing first that you care how they feel usually helps."));
     }
     if (p.a) out.push(FOR_PARTNER[p.a.t]);
-    else if (p.m) out.push(p.m.c[3] === "J" ? T("要临时改计划，提前打个招呼。", "Give them a heads-up before changing plans.") : T("别把计划定得太死，给 TA 留点即兴的空间。", "Don't lock plans too tight; leave room for spontaneity."));
+    else if (p.m) out.push(p.m.c[3] === "J" ? T("要临时改计划时，提前打个招呼可能会让 TA 舒服很多。", "A heads-up before changing plans may make things much easier for them.") : T("计划可以别定得太死，给 TA 留点即兴的空间。", "You could leave plans a little loose and give them room to improvise."));
+    out.push(T("这些只是方向，最准的说明书往往是直接问 TA：「这条对你来说是真的吗？」", "These are only pointers — the most accurate guide is often asking them: “Is this true for you?”"));
     return out;
   }
 

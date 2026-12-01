@@ -50,18 +50,18 @@
     var keys = Object.keys(o), ok = ["v", "rel", "exp", "nick", "m", "a", "re"];
     if (keys.some(function (k) { return ok.indexOf(k) < 0; })) return null;
     // 到期日必须是真实日期，且不能超过“今天 + 有效期”（伪造的远期日期一律拒绝）
-    if (o.v !== V || RELS.indexOf(o.rel) < 0 || !realDate(o.exp) || o.exp > addDays(TTL_DAYS + 1)) return null;
+    if (o.v !== V || typeof o.rel !== "string" || RELS.indexOf(o.rel) < 0 || typeof o.exp !== "string" || !realDate(o.exp) || o.exp > addDays(TTL_DAYS + 1)) return null;
     var out = { v: V, rel: o.rel, exp: o.exp };
     if (o.re !== undefined) { if (o.re !== 1) return null; out.re = 1; }
-    if (o.nick !== undefined) { var n = cleanNick(o.nick); if (!n || n !== o.nick) return null; out.nick = n; }
+    if (o.nick !== undefined) { if (typeof o.nick !== "string") return null; var n = cleanNick(o.nick); if (!n || n !== o.nick) return null; out.nick = n; }
     if (o.m !== undefined) {
       var m = o.m;
-      if (!m || typeof m !== "object" || Object.keys(m).sort().join() !== "c,s" || !RE_CODE.test(m.c) || !Array.isArray(m.s) || m.s.length !== 4 || m.s.some(function (x) { return lvl(x) === null; })) return null;
+      if (!m || typeof m !== "object" || Array.isArray(m) || Object.keys(m).sort().join() !== "c,s" || typeof m.c !== "string" || !RE_CODE.test(m.c) || !Array.isArray(m.s) || m.s.length !== 4 || m.s.some(function (x) { return lvl(x) === null; })) return null;
       out.m = { c: m.c, s: m.s.slice() };
     }
     if (o.a !== undefined) {
       var a = o.a;
-      if (!a || typeof a !== "object" || Object.keys(a).sort().join() !== "t,x,y" || !RE_TYPE.test(a.t) || lvl(a.x) === null || lvl(a.y) === null) return null;
+      if (!a || typeof a !== "object" || Array.isArray(a) || Object.keys(a).sort().join() !== "t,x,y" || typeof a.t !== "string" || !RE_TYPE.test(a.t) || lvl(a.x) === null || lvl(a.y) === null) return null;
       out.a = { t: a.t, x: a.x, y: a.y };
     }
     if (!out.m && !out.a) return null;

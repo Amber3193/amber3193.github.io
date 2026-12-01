@@ -14,7 +14,8 @@
 <script>
 I18N.add("en",{
  "home.title":"Amber · Not by the Script",
- "nav.works":"Works","nav.radio":"Radio","nav.today":"Today","nav.me":"Portrait",
+ "nav.works":"Tests","nav.radio":"Radio","nav.today":"Today","nav.me":"Portrait","nav.daily":"Daily","nav.duo":"For two",
+ "home.daily":"Daily","home.me":"Portrait","home.meQ":"Every test you take, mood you note and card you draw adds a stroke",
  "home.today":"Today","home.todayQ":"One minute a day: a question, your inner weather, a card, a song",
  "home.cn":"Not by the Script","home.it":"tests & original music",
  "home.intro":"I turn my curiosity into small creations — I hope they bring you a little joy and inspiration, too.",
@@ -149,6 +150,8 @@ section{scroll-margin-top:16px}
   html[lang="en"] .cap .ti{font-size:16px}
 }
 
+#daily .daily+.daily{border-top:1px solid var(--line);margin-top:-22px}
+#daily{padding-top:0}
 .daily{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;border-top:1px solid var(--line);padding:16px 0 18px;margin:0 0 22px}
 .daily .dk{color:var(--amber)}
 .daily .dq{font-family:var(--serif);font-weight:300;font-size:15px;line-height:1.55;color:var(--soft)}
@@ -172,7 +175,7 @@ var _hmt = _hmt || [];
 <body>
 <img src="https://amber319.com/share/home.jpg" alt="" aria-hidden="true" width="300" height="300" style="position:absolute;left:-9999px;top:0;width:300px;height:300px">
 <div class="page">
-  <nav class="mono"><b>AMBER</b><span class="links"><a href="/today/" data-i18n="nav.today">今天</a><a href="#works" data-i18n="nav.works">作品</a><a href="#radio" data-i18n="nav.radio">听歌台</a><a href="/me/" data-i18n="nav.me">画像</a><button class="lang" data-i18n-switch>English</button></span></nav>
+  <nav class="mono"><b>AMBER</b><span class="links"><a href="#daily" data-i18n="nav.daily">每日</a><a href="#works" data-i18n="nav.works">测试</a><a href="#duo" data-i18n="nav.duo">双人</a><a href="#radio" data-i18n="nav.radio">听歌台</a><button class="lang" data-i18n-switch>English</button></span></nav>
 
   <header class="hero">
     <h1>Amber</h1>
@@ -180,11 +183,19 @@ var _hmt = _hmt || [];
     <p class="intro" data-i18n="home.intro">我把好奇心做成了一些小作品，希望它们也能给你带来一点快乐和启发。</p>
   </header>
 
-  <a class="daily" href="/today/" id="dailyLink">
-    <span class="mono dk" data-i18n="home.today">今天</span>
-    <span class="dq" id="dailyQ" data-i18n="home.todayQ">每天一分钟：一个问题、一种心情天气、一张牌、一首歌</span>
-    <span class="mono dg">→</span>
-  </a>
+  <section id="daily">
+    <div class="sh"><h2><span data-i18n="home.daily">每日</span><i class="zh-only" lang="en">Daily</i></h2><span class="mono">today · portrait</span></div>
+    <a class="daily" href="/today/" id="dailyLink">
+      <span class="mono dk" data-i18n="home.today">今天</span>
+      <span class="dq" id="dailyQ" data-i18n="home.todayQ">每天一分钟：一个问题、一种心情天气、一张牌、一首歌</span>
+      <span class="mono dg">→</span>
+    </a>
+    <a class="daily" href="/me/">
+      <span class="mono dk" data-i18n="home.me">画像</span>
+      <span class="dq" data-i18n="home.meQ">每做一个测试、记一次心情、抽一张牌，它就多一笔</span>
+      <span class="mono dg">→</span>
+    </a>
+  </section>
   <section id="works">
     <div class="sh"><h2><span data-i18n="home.tests">测试</span><i class="zh-only" lang="en">Tests</i></h2><span class="mono">01 — 04</span></div>
     <div class="grid">
@@ -207,22 +218,22 @@ var _hmt = _hmt || [];
     </div>
   </section>
 
-  <section id="radio">
-    <div class="sh"><h2><span data-i18n="home.radio">听歌台</span><i class="zh-only" lang="en">Radio</i></h2><span class="mono">4 tracks</span></div>
-    <div class="grid">
-      <a class="work wide" href="radio/">
-        <div class="frame"><span class="tag mono"><i></i>On air</span><canvas data-k="radio"></canvas></div>
-        <div class="cap"><span class="no mono">05</span><span class="ti"><span data-i18n="w.radio">不按剧本听歌台</span><em data-i18n="w.radio.em">Original music</em></span><span class="me" data-i18n="w.radio.me">星尘、胶片、点燃三个面，点开就能听</span></div>
-      </a>
-    </div>
-  </section>
-
   <section id="duo">
     <div class="sh"><h2><span data-i18n="home.duo">双人</span><i class="zh-only" lang="en">For two</i></h2><span class="mono">new</span></div>
     <div class="grid">
       <a class="work wide" href="guess/">
         <div class="frame"><canvas data-k="guess"></canvas></div>
-        <div class="cap"><span class="no mono">06</span><span class="ti"><span data-i18n="w.guess">我猜你怎么选</span><em data-i18n="w.guess.em">Guess Me</em></span><span class="me" data-i18n="w.guess.me">猜猜 ta 的 5 个选择，互发链接，两个人拿到同一张光绘卡</span></div>
+        <div class="cap"><span class="no mono">05</span><span class="ti"><span data-i18n="w.guess">我猜你怎么选</span><em data-i18n="w.guess.em">Guess Me</em></span><span class="me" data-i18n="w.guess.me">猜猜 ta 的 5 个选择，互发链接，两个人拿到同一张光绘卡</span></div>
+      </a>
+    </div>
+  </section>
+
+  <section id="radio">
+    <div class="sh"><h2><span data-i18n="home.radio">听歌台</span><i class="zh-only" lang="en">Radio</i></h2><span class="mono">4 tracks</span></div>
+    <div class="grid">
+      <a class="work wide" href="radio/">
+        <div class="frame"><span class="tag mono"><i></i>On air</span><canvas data-k="radio"></canvas></div>
+        <div class="cap"><span class="no mono">06</span><span class="ti"><span data-i18n="w.radio">不按剧本听歌台</span><em data-i18n="w.radio.em">Original music</em></span><span class="me" data-i18n="w.radio.me">星尘、胶片、点燃三个面，点开就能听</span></div>
       </a>
     </div>
   </section>

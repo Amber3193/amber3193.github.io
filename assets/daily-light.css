@@ -1,0 +1,81 @@
+/* 「每日」板块（今天 / 画像）· 舒适的流动光影
+ * 色板：雾紫 #DDD8E8 · 雾蓝 #A5B3CB · 肤粉 #D9C3B8 · 纸白 #EFEDE6 · 石板蓝 #6F768E
+ * 叠在 daily.css 之后，只换颜色和氛围，不改结构。
+ *   今天 = 「窗边的光」：几团柔光缓慢漂移，再斜照进一道淡淡的窗格光；早晨偏雾紫，白天偏肤粉，傍晚偏雾蓝。
+ *   画像 = 「感光相纸」：同一色系，但更安静——纸面颗粒 + 一层极淡的显影色，画布本身是一张相纸。 */
+:root{
+  color-scheme:light;
+  --bg:#EFEDE6;--tile:rgba(255,255,255,.6);--paper:#2B2F3C;--soft:rgba(43,47,60,.76);--dim:rgba(43,47,60,.6);--line:rgba(43,47,60,.14);
+  --amber:#565D75;--lav:#DDD8E8;--mist:#A5B3CB;--blush:#D9C3B8;--slate:#6F768E
+}
+html,body{background:var(--bg);color:var(--paper)}
+body{background:var(--bg)}
+.page{position:relative;z-index:1}
+::selection{background:rgba(165,179,203,.45)}
+:focus-visible{outline-color:var(--slate)}
+
+/* 流动的柔光（两页共用；画像更淡） */
+body::before{content:"";position:fixed;inset:-25%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(34% 28% at 22% 18%,rgba(221,216,232,.95),rgba(221,216,232,0) 72%),
+    radial-gradient(38% 32% at 82% 34%,rgba(217,195,184,.8),rgba(217,195,184,0) 72%),
+    radial-gradient(44% 36% at 46% 92%,rgba(165,179,203,.62),rgba(165,179,203,0) 72%);
+  animation:dl-drift 42s ease-in-out infinite alternate}
+@keyframes dl-drift{to{transform:translate3d(5%,4%,0) rotate(5deg) scale(1.04)}}
+html[data-tod="day"] body::before{background:
+    radial-gradient(34% 28% at 24% 16%,rgba(217,195,184,.9),rgba(217,195,184,0) 72%),
+    radial-gradient(38% 32% at 80% 36%,rgba(236,214,196,.75),rgba(236,214,196,0) 72%),
+    radial-gradient(44% 36% at 46% 92%,rgba(221,216,232,.7),rgba(221,216,232,0) 72%)}
+html[data-tod="evening"] body::before,html[data-tod="night"] body::before{background:
+    radial-gradient(34% 28% at 22% 18%,rgba(165,179,203,.85),rgba(165,179,203,0) 72%),
+    radial-gradient(38% 32% at 82% 34%,rgba(221,216,232,.85),rgba(221,216,232,0) 72%),
+    radial-gradient(44% 36% at 46% 92%,rgba(111,118,142,.32),rgba(111,118,142,0) 72%)}
+html[data-tod="night"]{--bg:#E6E5E4}
+
+/* 今天：斜照进来的窗格光 */
+html[data-page="today"] body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55;
+  background:repeating-linear-gradient(112deg,rgba(255,255,255,0) 0 46px,rgba(255,255,255,.55) 46px 120px,rgba(255,255,255,0) 120px 190px);
+  -webkit-mask:radial-gradient(60% 46% at 74% 22%,#000 0,transparent 75%);mask:radial-gradient(60% 46% at 74% 22%,#000 0,transparent 75%);
+  animation:dl-sun 60s ease-in-out infinite alternate}
+@keyframes dl-sun{to{transform:translate3d(-6%,3%,0)}}
+
+/* 画像：相纸颗粒，柔光更淡 */
+html[data-page="me"] body::before{opacity:.55}
+html[data-page="me"] body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.45;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2 0 0 0 0 .22 0 0 0 0 .3 0 0 0 .08 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+/* 字与线 */
+nav b,nav .links a[aria-current]{color:var(--paper)}
+nav .back{color:var(--soft);padding-left:0;justify-content:flex-start}
+nav .lang{color:var(--paper);border-color:rgba(43,47,60,.22)}
+.hero h1{color:var(--paper)}
+.bh h2{font-weight:400}
+section.blk{border-top-color:rgba(43,47,60,.16)}
+
+/* 毛玻璃卡片：像窗上的光 */
+.tile{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.7);box-shadow:0 1px 0 rgba(43,47,60,.04),0 18px 36px -28px rgba(70,76,104,.45);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);border-radius:6px}
+textarea{background:rgba(255,255,255,.62);color:var(--paper);border-color:rgba(43,47,60,.16);border-radius:6px}
+textarea::placeholder{color:rgba(43,47,60,.42)}
+textarea:focus{border-color:var(--slate);box-shadow:0 0 0 3px rgba(165,179,203,.35)}
+.wx button{background:rgba(255,255,255,.42);border-color:rgba(43,47,60,.12);border-radius:6px;color:var(--soft)}
+.wx button[aria-pressed="true"]{background:rgba(255,255,255,.8);color:var(--paper)}
+.wx .orb{box-shadow:inset 0 0 0 1px rgba(43,47,60,.08)}
+.tags button{border-color:rgba(43,47,60,.16);background:rgba(255,255,255,.4)}
+.tags button[aria-pressed="true"]{border-color:var(--slate);background:rgba(165,179,203,.32);color:var(--paper)}
+.strip i{border-color:rgba(43,47,60,.16)}
+.play i{border-color:rgba(43,47,60,.35)}
+.btn{border-color:rgba(43,47,60,.22);color:var(--paper);background:rgba(255,255,255,.4)}
+.btn:hover{border-color:var(--slate)}
+.btn.pri{background:var(--paper);border-color:var(--paper);color:#F4F2EC}
+.cta{border-color:rgba(43,47,60,.16)}
+.warn{border-color:rgba(176,110,86,.5);color:#8a4a33;background:rgba(255,255,255,.5)}
+footer{border-top-color:rgba(43,47,60,.16)}
+@media (prefers-reduced-motion:reduce){body::before,body::after{animation:none!important}}
+
+/* 画像页：画布是一张挂起来的相纸 */
+html[data-page="me"] .art{background:#F4F2EC;border:0;border-radius:2px;box-shadow:0 1px 0 rgba(43,47,60,.06),0 30px 50px -34px rgba(60,66,92,.55),0 0 0 1px rgba(43,47,60,.06)}
+html[data-page="me"] .art .cap{color:rgba(43,47,60,.6)}
+html[data-page="me"] .cal i{background:rgba(43,47,60,.07)}
+html[data-page="me"] .cal i.f{background:transparent}
+html[data-page="me"] .cards img{border-color:rgba(43,47,60,.14)}
+html[data-page="me"] .msg.bad{color:#8a4a33}

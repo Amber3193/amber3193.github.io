@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-page="today">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,11 +8,13 @@
 <meta property="og:title" content="今天 · Amber 不按剧本">
 <meta property="og:description" content="每天一分钟：一个问题、一种心情天气、一张牌、一首歌。">
 <meta property="og:image" content="https://amber319.com/share/home.jpg">
-<meta name="theme-color" content="#0c0b0a">
+<meta name="theme-color" content="#EFEDE6">
 <link rel="alternate" hreflang="en" href="https://amber319.com/today/?lang=en">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Noto+Serif+SC:wght@300;500&family=DM+Mono&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/assets/daily.css">
+<link rel="stylesheet" href="/assets/daily-light.css">
+<script>(function(){var h=new Date().getHours();document.documentElement.setAttribute("data-tod",h<5||h>=21?"night":h<11?"morning":h<17?"day":"evening")})()</script>
 <script src="/assets/i18n.js"></script>
 <script src="/assets/portrait-names.js"></script>
 <script src="/assets/portrait.js"></script>
@@ -43,7 +45,7 @@ I18N.add("zh",{"d.cardGo":"翻开今日一张牌 →","d.cardSeen":"再看一眼
 </head>
 <body>
 <div class="page">
-  <nav class="mono"><a href="/"><b>AMBER</b></a><span class="links"><a href="/today/" aria-current="page" data-i18n="nav.today">今天</a><a href="/me/" data-i18n="nav.me">画像</a><button class="lang" data-i18n-switch>English</button></span></nav>
+  <nav class="mono"><a class="back" href="/" data-site-back>← Amber 的个人网站</a><span class="links"><button class="lang" data-i18n-switch>English</button></span></nav>
 
   <p class="warn" id="warn" role="alert" hidden></p>
   <header class="hero">
@@ -91,9 +93,11 @@ I18N.add("zh",{"d.cardGo":"翻开今日一张牌 →","d.cardSeen":"再看一眼
 
   <a class="cta" href="/me/"><span><span class="mono" style="color:var(--dim);display:block;margin-bottom:6px" data-i18n="d.me">你的画像</span><span class="t" id="meLine"></span></span><span class="go mono" data-i18n="d.meGo">打开 →</span></a>
 
+  <div class="site-more" data-site-more style="margin:44px 0 0;font-size:15px;line-height:1.5"></div>
   <footer><span>© 2026 Amber</span><span data-i18n="foot.private">这里的一切都不会上传。不用注册，也没有打卡。</span></footer>
 </div>
 <audio id="au" preload="none"></audio>
 <script src="/assets/today.js"></script>
+<script src="/assets/site.js" defer></script>
 </body>
 </html>

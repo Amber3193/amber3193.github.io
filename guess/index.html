@@ -145,6 +145,8 @@ html[lang="en"] .face-back.gal .tease{font-size:clamp(18px,5vw,21px);line-height
 .artfb .fben{font-family:var(--disp);font-style:italic;font-size:20px;color:rgba(29,28,26,.7);margin-top:4px}
 .artfb .fbs p{font-family:var(--disp);font-size:22px;line-height:1.5}
 [hidden]{display:none!important}
+body[data-view="q"] .site-more{display:none}
+nav .back{color:var(--soft);padding-left:0}
 /* ===== 画廊白墙（只用于这一页；全站统一的是设计语言，不是颜色）=====
  * 参考：白墙画廊结果卡、COSMOS / WePresent 的白底图录、Designnina 展签式界面。
  * 暖灰白墙 + 墨色字 + 衬线标题 + 加宽字距的等宽展签；点缀色取自「恋爱 · 时尚与感性」色板：酒红 #732B47、玫瑰 #CB829D。
@@ -220,11 +222,13 @@ I18N.add("en",{
 </head>
 <body>
 <div class="page">
-  <nav class="mono"><a href="/"><b>AMBER</b></a><span class="links"><a href="/today/" data-i18n="nav.today">今天</a><a href="/me/" data-i18n="nav.me">画像</a><button class="lang" data-i18n-switch>English</button></span></nav>
+  <nav class="mono"><a class="back" href="/" data-site-back>← Amber 的个人网站</a><span class="links"><button class="lang" data-i18n-switch>English</button></span></nav>
   <main id="app" aria-live="polite"></main>
+  <div class="site-more" data-site-more style="margin:44px 0 0;font-size:15px;line-height:1.5"></div>
   <footer><span data-i18n="site.rights">© 2026 Amber · 保留所有权利</span><span data-i18n="site.share">欢迎分享；如需商用或改编，请先取得书面授权。</span></footer>
 </div>
 <script src="/assets/guess-art.js"></script>
 <script src="/assets/guess.js"></script>
+<script src="/assets/site.js" defer></script>
 </body>
 </html>

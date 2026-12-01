@@ -37,17 +37,29 @@ test("只分享勾选的部分", () => {
   assert.ok(!p.m && p.a && !p.nick);
 });
 
-test("加锁：没有口令打不开，错误口令打不开，正确口令（不分大小写）能打开", async () => {
+test("口令：10 位、约 49.5 bit、字符表里没有易混字符、分布无明显偏差", () => {
+  const counts = {};
+  for (let i = 0; i < 3000; i++) {
+    const c = C.newCode(); assert.match(c, /^[A-HJKMNP-Z2-9]{5}-[A-HJKMNP-Z2-9]{5}$/);
+    for (const ch of c.replace("-", "")) counts[ch] = (counts[ch] || 0) + 1;
+  }
+  const v = Object.values(counts), mean = 30000 / 31;
+  assert.equal(v.length, 31);
+  assert.ok(Math.max(...v) < mean * 1.15 && Math.min(...v) > mean * 0.85, "分布：" + Math.min(...v) + "–" + Math.max(...v));
+});
+
+test("加锁：没有口令打不开，错误口令打不开，正确口令（不分大小写、横线可省）能打开", async () => {
   const p = C.summarize(PROFILE, { mbti: true, attach: true }, "crush", "A");
-  const token = await C.encode(p, "ABC234");
+  const code = C.newCode();
+  const token = await C.encode(p, code);
   assert.ok(token.startsWith("k."));
   assert.equal((await C.decode(token)).err, "locked");
-  assert.equal((await C.decode(token, "ABC235")).err, "wrong-code");
-  const r = await C.decode(token, " abc234 ");
+  assert.equal((await C.decode(token, code.slice(0, 10) + (code[10] === "A" ? "B" : "A"))).err, "wrong-code");
+  const r = await C.decode(token, " " + code.replace("-", "").toLowerCase() + " ");
   assert.equal(r.ok, true); assert.deepEqual(plain(r.p), plain(C.validate(p)));
   const raw = Buffer.from(token.slice(2).replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("latin1");
   assert.ok(!raw.includes("INFP") && !raw.includes("TYPE"));
-  const t2 = await C.encode(p, "ABC234");
+  const t2 = await C.encode(p, code);
   assert.notEqual(t2, token, "每次加密的盐和 IV 都不同");
 });
 
@@ -58,15 +70,23 @@ test("篡改、伪造、多余字段、过期一律拒绝", async () => {
     { ...ok, extra: 1 }, { ...ok, v: 2 }, { ...ok, rel: "boss" }, { ...ok, m: { c: "XXXX", s: [1, 1, 1, 1] } },
     { ...ok, m: { c: "INFP", s: [1, 1, 1] } }, { ...ok, m: { c: "INFP", s: [1, 1, 1, 9] } }, { ...ok, m: { c: "INFP", s: [1, 1, 1, 1], pct: [43] } },
     { ...ok, a: { t: "TYPE-02", x: 2, y: 0, anx: 72 } }, { ...ok, nick: "<img src=x onerror=alert(1)>" }, { ...ok, nick: "x".repeat(40) },
-    { v: 1, rel: "love", exp: ok.exp }, { ...ok, re: 2 }, { ...ok, exp: "tomorrow" }];
+    { v: 1, rel: "love", exp: ok.exp }, { ...ok, re: 2 }, { ...ok, exp: "tomorrow" }, { ...ok, exp: "9999-99-99" }, { ...ok, exp: "2099-01-01" }, { ...ok, exp: "2026-02-30" }];
   for (const o of bad) assert.equal((await C.decode(enc(o))).ok, false, JSON.stringify(o).slice(0, 80));
   assert.equal((await C.decode(enc({ ...ok, exp: "2020-01-01" }))).err, "expired");
   for (const t of ["", "x", "p.", "p.!!!", "k.AAAA", "p." + "A".repeat(5000)]) assert.equal((await C.decode(t)).ok, false, t.slice(0, 10));
   const good = await C.decode(enc(ok)); assert.equal(good.ok, true);
 });
 
+test("0 分和 100 分都是“明显”偏好（边界不被当成缺省值）", () => {
+  assert.deepEqual([C.strength(0), C.strength(100), C.strength(50), C.strength(57), C.strength(58), C.strength(72), C.strength(73)], [2, 2, 0, 0, 1, 1, 2]);
+  assert.deepEqual([C.band(0), C.band(34), C.band(35), C.band(64), C.band(65), C.band(100)], [0, 0, 1, 1, 2, 2]);
+  const p = C.summarize({ mbti: [{ code: "ESTJ", pct: [100, 0, 100, 100] }], attach: [{ type: "TYPE-01", anx: 0, avo: 0 }] }, { mbti: true, attach: true }, "love", "");
+  assert.deepEqual([...p.m.s], [2, 2, 2, 2]); assert.deepEqual([p.a.x, p.a.y], [0, 0]);
+});
+
 test("昵称清洗：去掉尖括号、引号、控制字符，最多 12 个字", () => {
   const p = C.summarize(PROFILE, { mbti: true }, "love", "  <b>小\"鱼'\u0007  </b> ");
+  assert.equal(C.summarize(PROFILE, { mbti: true }, "love", "<img src=x onerror=alert(1)>").nick, undefined);
   assert.equal(p.nick, "小鱼");
   assert.equal(C.summarize(PROFILE, { mbti: true }, "love", "一二三四五六七八九十十一十二").nick.length, 12);
 });
@@ -83,6 +103,12 @@ test("说明书：不出现分数、匹配度或预测；每种组合都有完�
       if (o && typeof o === "object") Object.values(o).forEach(walk);
     })(out);
     assert.equal(out.sections.find(s => s.k === "dims").items.length, 4);
+    // 关于依恋的判断必须是可以一起核对的可能性，不能是断言
+    const att = out.sections.find(s => s.k === "att");
+    for (const t of [att.pattern, att.you.tip]) {
+      assert.ok(/可能|也许|如果|往往|通常|有时|不一定|试试|可以/.test(t.zh), "zh 需要留有余地：" + t.zh);
+      assert.ok(/\b(may|might|if|often|usually|sometimes|necessarily|try|can|could)\b/i.test(t.en), "en needs hedging: " + t.en);
+    }
   }
 });
 

@@ -73,7 +73,6 @@
       C.encode(payload, code).then(function (token) {
         go.disabled = false;
         showLink(out, token, code, payload, !!inv);
-        P.ev("我们的说明书", inv ? "生成回传" : "生成邀请");
       }, function () { go.disabled = false; out.textContent = ""; out.appendChild(h("p", { class: "err", text: L("这个浏览器不支持加密，请关掉「加锁」再试，或换一个浏览器。", "This browser can't encrypt. Turn off the lock or try another browser.") })); });
     } } });
     mount([
@@ -85,10 +84,10 @@
         inv ? null : h("p", { class: "lab", text: L("你们是", "You two are") }), inv ? null : rels,
         h("p", { class: "lab", text: L("你的昵称（会出现在对方看到的说明书里）", "Your name (shown in the guide they see)") }), nick,
         h("label", { class: "opt", style: "margin-top:10px" }, [lockBox, h("div", {}, [h("b", { text: L("加锁（推荐）", "Lock it (recommended)") }),
-          h("span", { text: L("链接和口令分开发：别人就算拿到链接，没有口令也打不开。", "Send the link and the code separately — without the code, the link shows nothing.") })])]),
+          h("span", { text: L("链接和口令分开给，最好换一种方式（比如当面说、打电话）。只拿到链接的人很难打开，但这不是绝对保密。", "Give the link and the code separately — ideally a different way (in person, a call). Without the code the link is very hard to open, though no lock is absolute.") })])]),
         h("div", { class: "row2" }, [go])]),
       out,
-      h("p", { class: "fine", text: L("不需要服务器：内容只在链接里，经过你的手发给对方。链接有效期 30 天；一旦发出就无法撤回，所以别发到公开的地方。没有答题内容、没有具体分数、没有设备信息。", "No server: the content lives only inside the link you send. Links last 30 days and can't be recalled once sent — don't post them publicly. No answers, no exact scores, no device data.") })
+      h("p", { class: "fine", text: L("不需要服务器：内容只在链接里，经你的手发给对方。30 天后这个页面不再显示它；但链接一旦发出就无法撤回，收到的人也可以自己保存内容，所以别发到公开的地方。链接里没有答题内容、具体分数和设备信息。", "No server: the content lives only inside the link you send. After 30 days this page stops showing it — but a sent link can't be recalled and the recipient could keep a copy, so don't post it publicly. No answers, exact scores or device data are included.") })
     ]);
   }
 
@@ -104,7 +103,7 @@
         h("button", { class: "btn pri", type: "button", text: L("复制链接", "Copy link"), on: { click: function () { copy(url); } } }),
         navigator.share ? h("button", { class: "btn", type: "button", text: L("分享…", "Share…"), on: { click: function () { navigator.share({ url: url }).catch(function () {}); } } }) : null, copied])
     ];
-    if (code) kids.push(h("p", { class: "lab", text: L("口令（请用另一条消息单独发给 TA）", "Code (send it separately, in another message)") }), h("div", { class: "code", text: code }),
+    if (code) kids.push(h("p", { class: "lab", text: L("口令（请换一种方式单独给 TA，比如当面说或打电话）", "Code (give it separately — ideally in person or by phone)") }), h("div", { class: "code", text: code }),
       h("button", { class: "btn", type: "button", style: "margin-top:10px", text: L("复制口令", "Copy code"), on: { click: function () { copy(code); } } }));
     kids.push(h("p", { class: "lab", text: L("这个链接里只有：", "This link contains only:") }));
     describe(payload).forEach(function (line) { kids.push(h("p", { class: "preview", text: "· " + line })); });
@@ -113,13 +112,13 @@
 
   /* ---------- 收到邀请 ---------- */
   function renderUnlock(token, msg) {
-    var inp = h("input", { type: "text", maxlength: "12", autocomplete: "off", autocapitalize: "characters", placeholder: "ABC234", "aria-label": L("口令", "Code") });
+    var inp = h("input", { type: "text", maxlength: "16", autocomplete: "off", autocapitalize: "characters", placeholder: "ABCDE-23456", "aria-label": L("口令", "Code") });
     var btn = h("button", { class: "btn pri", type: "button", text: L("打开", "Open"), on: { click: function () { tryOpen(token, inp.value); } } });
     inp.addEventListener("keydown", function (e) { if (e.key === "Enter") btn.click(); });
     mount([h("div", { class: "card" }, [
       h("h3", { text: L("TA 给这份邀请加了锁", "This invite is locked") }),
-      h("p", { class: "muted", text: L("输入 TA 单独发给你的 6 位口令。", "Enter the 6-character code they sent you separately.") }),
-      h("div", { style: "margin-top:12px" }, [inp]), h("div", { class: "row2" }, [btn]),
+      h("p", { class: "muted", text: L("输入 TA 另外给你的 10 位口令（中间的横线可以不打）。", "Enter the 10-character code they gave you separately (the dash is optional).") }),
+      h("div", { style: "margin-top:12px" }, [inp]), h("div", { class: "row2" }, [btn, forgetBtn()]),
       msg ? h("p", { class: "err", text: msg }) : null])]);
     inp.focus();
   }
@@ -134,10 +133,10 @@
         h("div", { class: "row2" }, [h("button", { class: "btn", type: "button", text: L("由我来发起", "Start one myself"), on: { click: function () { forget(); renderCreate(); } } })])])]);
     });
   }
-  function forget() { try { sessionStorage.removeItem("us_invite"); sessionStorage.removeItem("us_code"); } catch (e) {} }
+  function forget() { window.__usInvite = null; try { sessionStorage.removeItem("us_invite"); sessionStorage.removeItem("us_code"); } catch (e) {} }
+  function forgetBtn() { return h("button", { class: "btn", type: "button", text: L("删除这份邀请", "Remove this invite"), on: { click: function () { forget(); renderCreate(); } } }); }
 
   function received(them) {
-    P.ev("我们的说明书", them.re ? "打开回传" : "打开邀请");
     var m = mine(), who = them.nick || L("TA", "They");
     var canBuild = (them.m && m.mb) || (them.a && m.at);
     var kids = [h("h3", { text: them.re ? L(who + " 回传了 TA 的结果", who + " sent their results back") : L(who + " 邀请你一起生成「我们的说明书」", who + " invited you to make “Our Guide”") })];
@@ -147,17 +146,17 @@
       kids.push(h("p", { class: "muted", style: "margin-top:14px", text: L("要生成说明书，你也需要做至少一个和 TA 相同的测试。做完回到这个页面即可，邀请已保存在这个标签页里。", "To build the guide you need at least one of the same tests. Come back to this page afterwards — the invite is saved in this tab.") }));
       var nt = []; if (them.m && !m.mb) nt.push(h("a", { class: "btn", href: "/mbti/" + lq() }, [L("做 16 型人格", "Take 16 Personalities")]));
       if (them.a && !m.at) nt.push(h("a", { class: "btn", href: "/attachment/" + lq() }, [L("做恋爱安全感说明书", "Take the Love Security Guide")]));
+      nt.push(forgetBtn());
       kids.push(h("div", { class: "row2" }, nt));
       return mount([h("div", { class: "card" }, kids)]);
     }
     kids.push(h("p", { class: "muted", style: "margin-top:14px", text: L("说明书会用到你自己的测试结果，只在这台手机上计算，不会发给 TA，也不会上传。之后要不要回传，由你决定。", "Your own results are used only on this phone — nothing is sent to them or uploaded. You decide afterwards whether to send yours back.") }));
-    kids.push(h("div", { class: "row2" }, [h("button", { class: "btn pri", type: "button", text: L("生成我们的说明书", "Make our guide"), on: { click: function () { report(them); } } })]));
+    kids.push(h("div", { class: "row2" }, [h("button", { class: "btn pri", type: "button", text: L("生成我们的说明书", "Make our guide"), on: { click: function () { report(them); } } }), forgetBtn()]));
     mount([h("div", { class: "card" }, kids)]);
   }
 
   /* ---------- 说明书 ---------- */
   function report(them) {
-    P.ev("我们的说明书", "生成说明书");
     var me = C.summarize(profile(), { mbti: !!them.m, attach: !!them.a }, them.rel, "");
     var R = Rp.build(me, them), who = them.nick || L("TA", "Them");
     function person(label, p) {
@@ -188,6 +187,7 @@
   function start() {
     var token = null, code = null;
     try { token = sessionStorage.getItem("us_invite"); code = sessionStorage.getItem("us_code"); } catch (e) {}
+    token = token || window.__usInvite || null;
     if (token) tryOpen(token, code); else renderCreate();
   }
   document.addEventListener("langchange", function (e) { if (!e.detail || !e.detail.initial) start(); });
@@ -195,8 +195,9 @@
   window.addEventListener("hashchange", function () {
     var h = location.hash;
     if (!/^#[pk]\./.test(h)) return;
+    window.__usInvite = h.slice(1);
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     try { sessionStorage.setItem("us_invite", h.slice(1)); sessionStorage.removeItem("us_code"); } catch (e) {}
-    history.replaceState(null, "", location.pathname + location.search);
     start();
   });
   start();

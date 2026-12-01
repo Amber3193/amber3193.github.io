@@ -4,11 +4,14 @@
 <script>
 /* 第一件事：把 # 后面的分享内容收进本标签页、立刻从地址栏抹掉。
    之后加载的任何脚本（包括统计）都看不到它；浏览器本来也不会把 # 发给服务器。 */
-(function(){try{var h=location.hash;if(h&&h.length>3&&/^#[pk]\./.test(h)){sessionStorage.setItem("us_invite",h.slice(1));sessionStorage.removeItem("us_code");history.replaceState(null,"",location.pathname+location.search);}}catch(e){}})();
+(function(){var h=location.hash;if(!h||!/^#[pk]\./.test(h))return;window.__usInvite=h.slice(1);
+try{history.replaceState(null,"",location.pathname+location.search)}catch(e){location.hash=""}
+try{sessionStorage.setItem("us_invite",h.slice(1));sessionStorage.removeItem("us_code")}catch(e){}})();
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title data-i18n="us.title">我们的说明书 · Amber</title>
 <meta name="description" content="两个人各自做完测试，生成一份只属于你们的相处说明书。不打分、不预测，也不需要注册。">
 <meta property="og:title" content="我们的说明书 · Amber 不按剧本">
@@ -81,9 +84,6 @@ I18N.add("en",{
   <footer><span>© 2026 Amber</span><span data-i18n="site.share">欢迎分享；商用或改编请先取得书面授权</span></footer>
 </div>
 <script src="/assets/us.js"></script>
-<script>
-/* 统计最后加载：此时地址栏里已经没有分享内容 */
-var _hmt=_hmt||[];(function(){var hm=document.createElement("script");hm.src="https://hm.baidu.com/hm.js?9387b5eb6ae265e030af4c2337022430";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(hm,s)})();
-</script>
+<!-- 这个页面会接触到别人分享给你的内容，所以不加载任何第三方脚本（包括统计）。 -->
 </body>
 </html>

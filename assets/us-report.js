@@ -22,10 +22,10 @@
     "TYPE-04": T("慢一点、可预期的温柔", "slow, predictable warmth")
   };
   var FOR_PARTNER = {
-    "TYPE-01": T("直接说出你的需要就好，TA 接得住。", "Just say what you need — they can hold it."),
-    "TYPE-02": T("忙的时候发一句「我在忙，晚点找你」，比事后解释十句都管用。", "When you're busy, a quick “busy now, talk later” beats ten explanations afterwards."),
-    "TYPE-03": T("给 TA 一点空间，TA 想清楚了会回来。把「你怎么不理我」换成「你需要的时候我在」。", "Give them room; they come back once they've sorted things out. Swap “why are you ignoring me” for “I'm here when you need me”."),
-    "TYPE-04": T("TA 靠近又后退，不代表不在乎。保持稳定，比热烈更能让 TA 安心。", "Coming close then pulling back doesn't mean they don't care. Steadiness reassures them more than intensity.")
+    "TYPE-01": T("直接说出你的需要，通常就是和 TA 相处最好的方式。", "Saying plainly what you need is usually the best way with them."),
+    "TYPE-02": T("忙的时候发一句「我在忙，晚点找你」，往往比事后解释十句更让 TA 安心。", "When you're busy, a quick “busy now, talk later” often reassures them more than ten explanations afterwards."),
+    "TYPE-03": T("TA 可能需要一点空间来整理自己，很多这样的人想清楚了会主动回来。可以试着把「你怎么不理我」换成「你需要的时候我在」。", "They may need some room to sort things out; many people like this come back on their own once they have. You might try swapping “why are you ignoring me” for “I'm here when you need me”."),
+    "TYPE-04": T("如果 TA 靠近又后退，不一定是不在乎。对这样的人来说，稳定往往比热烈更让人安心。", "If they come close and then pull back, it doesn't necessarily mean they don't care. For people like this, steadiness often reassures more than intensity.")
   };
   var FOR_SELF = {
     "TYPE-01": T("你的稳定是这段关系的锚。也别忘了说出你自己的需要。", "Your steadiness anchors this. Don't forget to voice your own needs too."),
@@ -55,12 +55,12 @@
 
   function pairPattern(a, b) {
     var t = [a, b].sort().join("+");
-    if (t === "TYPE-02+TYPE-03") return T("一个越不安越想靠近，一个越被追越想后退——这是很常见的「追与逃」。打破它的办法：靠近的一方先说感受、不追问；后退的一方先给一句确定的话，再去冷静。", "One moves closer when uneasy, the other steps back when pursued — the classic chase-and-retreat. To break it: the one who reaches out names the feeling without interrogating; the one who retreats gives one clear sentence before taking space.");
-    if (t === "TYPE-02+TYPE-02") return T("你们都需要确认，不安容易被彼此放大。约定一个固定的「报平安」方式，把猜测换成说出来。", "You both need reassurance, so worries can echo. Agree on a simple check-in habit and say things instead of guessing.");
-    if (t === "TYPE-03+TYPE-03") return T("你们都很独立，很少吵架，但也可能很久没有真正聊过。定期留点时间聊聊「最近我们怎么样」。", "You're both independent — few fights, but maybe few real talks. Set aside time now and then for “how are we doing?”.");
-    if (t === "TYPE-01+TYPE-01") return T("你们都能直接表达，分歧大多能摊开说清。保持这个习惯就好。", "You both speak plainly, so most disagreements get talked through. Keep that habit.");
-    if (t.indexOf("TYPE-04") > -1) return T("有一位在靠近和后退之间摇摆。可预期最重要：说到做到，比偶尔的大惊喜更有用。", "One of you swings between closeness and distance. Predictability matters most — keeping small promises beats grand gestures.");
-    return T("有一位是稳定的港湾，这会让另一位慢慢放松下来。港湾也需要被照顾，别让 TA 一直只做接住的那个人。", "One of you is a safe harbor, which helps the other settle. Harbors need care too — don't let them always be the one who catches.");
+    if (t === "TYPE-02+TYPE-03") return T("这种组合有时会出现「追与逃」：一个越不安越想靠近，一个越被追越想后退。如果你们认出了这种感觉，可以试试：靠近的一方先说感受、不追问；后退的一方先给一句确定的话，再去冷静。", "This pairing sometimes falls into chase-and-retreat: one moves closer when uneasy, the other steps back when pursued. If that feels familiar, try this: the one reaching out names the feeling without interrogating; the one stepping back gives one clear sentence before taking space.");
+    if (t === "TYPE-02+TYPE-02") return T("你们可能都需要确认，不安有时会被彼此放大。可以约定一个固定的「报平安」方式，把猜测换成说出来。", "You may both need reassurance, so worries can sometimes echo. A simple check-in habit can help — say things instead of guessing.");
+    if (t === "TYPE-03+TYPE-03") return T("你们可能都很独立，吵架不多，但也可能很久没有真正聊过。可以不定期留点时间，聊聊「最近我们怎么样」。", "You may both be independent — perhaps few fights, but maybe few real talks too. Now and then, set aside time for “how are we doing?”.");
+    if (t === "TYPE-01+TYPE-01") return T("你们可能都比较能直接表达，分歧多半能摊开说清。如果是这样，保持这个习惯就好。", "You may both find it easy to speak plainly, so disagreements often get talked through. If so, keep that habit.");
+    if (t.indexOf("TYPE-04") > -1) return T("你们之中可能有一位会在靠近和后退之间摇摆。如果是这样，可预期往往最重要：说到做到，可能比偶尔的大惊喜更有用。", "One of you may swing between closeness and distance. If so, predictability often matters most — keeping small promises may help more than grand gestures.");
+    return T("你们之中有一位更像稳定的港湾，这可能会让另一位慢慢放松下来。港湾也需要被照顾，别让 TA 一直只做接住的那个人。", "One of you is more of a safe harbor, which may help the other settle over time. Harbors need care too — don't let them always be the one who catches.");
   }
 
   /* 给某个人的三条「使用说明」：只用 TA 分享的内容 */

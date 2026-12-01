@@ -77,7 +77,7 @@ async def run():
         s = await pg.evaluate("JSON.parse(localStorage.amber_portrait_v2)")
         check(len(s["profile"]["mbti"]) == 1, "重复打开同一份 16 型报告只记一次")
         check(len(s["profile"]["attach"]) == 1 and set(s["profile"]["attach"][0]) == {"id", "at", "type", "anx", "avo"}, "依恋只存类型和两个百分比")
-        check(today in s["profile"]["daily"], "今日一张牌进入长期档案")
+        check(("d" + today) in s["profile"]["draws"], "今日一张牌进入长期档案")
         raw = await pg.evaluate("localStorage.amber_portrait_v2")
         check(all(x not in raw for x in ["稳定港湾型", "星币", "The ", "name"]), "档案里没有任何显示名或自由字段")
 
@@ -116,6 +116,9 @@ async def run():
         check(await pg2.is_visible("#warn"), "无痕/禁止存储时，「今天」页顶部明确提示")
         await pg2.goto(B + "/me/?lang=zh"); await pg2.wait_for_timeout(500)
         check("不允许保存" in await pg2.inner_text("#msg"), "画像页也提示")
+        await pg2.goto(B + "/tarot/?lang=zh"); await pg2.wait_for_timeout(900)
+        await pg2.evaluate("openDaily()"); await pg2.wait_for_timeout(200)
+        check(await pg2.is_visible("#portrait-toast"), "测试页（塔罗）写入画像失败时也弹出提示，不静默")
         await ctx2.close()
 
         errs2 = [e for e in errs if "denied" not in e]

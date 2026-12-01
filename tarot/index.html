@@ -1414,7 +1414,7 @@ function buildReading(q, cards) {
 
   lastReading = { q, tp, answer, cards };
   /* 档案只记牌面，不记问题 */
-  try { window.Portrait && Portrait.record("tarot-reading", { cards: cards.map(c => ({ id: c.id, rev: !!c.rev })) }); } catch (e) {}
+  try { if (!cards._pt) cards._pt = Date.now(); window.Portrait && Portrait.record("tarot-reading", { ts: cards._pt, cards: cards.map(c => ({ id: c.id, rev: !!c.rev })) }); } catch (e) {}
   return h;
 }
 
@@ -1555,9 +1555,10 @@ function openDaily(silent) {
   document.getElementById("dailyCard").classList.add("flipped");
   document.getElementById("dailyBtn").setAttribute("aria-label", T.dailyAria(c.name));
   document.getElementById("dailyBody").innerHTML = `<h2>${T.dailyTitle}</h2><div class="d-name">${nameOri(c)}</div><p>${c.rev ? c.rv : c.up}</p><p class="d-do">${T.dailyDo(c.rev ? c.rdo : c.do)}</p>`;
+  /* 画像：每次显示今日牌都确认一次（幂等），之前没记上的会在这里补上 */
+  try { window.Portrait && Portrait.record("tarot-daily", { id: c.id, rev: !!c.rev }); } catch (e) {}
   if (silent === true) return;
   try { localStorage.setItem("nocturne_daily", todayKey()); } catch (e) {}
-  try { window.Portrait && Portrait.record("tarot-daily", { id: c.id, rev: !!c.rev }); } catch (e) {}
   track("daily_open");
 }
 

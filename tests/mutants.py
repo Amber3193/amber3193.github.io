@@ -1,0 +1,35 @@
+"""变异测试：故意把 portrait.js 改坏，确认测试能抓到。运行：python3 tests/mutants.py
+每个变异都应该让测试失败（"killed"）；有"SURVIVED"说明测试有漏洞。"""
+import os, subprocess, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+P = os.path.join(ROOT, "assets/portrait.js")
+MUTANTS = [
+    ("抽牌不去重", 'if (!str(id, RE.did) || s.profile.draws[id] ||', 'if (!str(id, RE.did) ||'),
+    ("结果不去重", 'for (var i = 0; i < list.length; i++) if (list[i].id === id) return false;', ''),
+    ("回答不截断", 's = typeof s === "string" ? s.slice(0, NOTE_MAX) : "";', 's = typeof s === "string" ? s : "";'),
+    ("流水不淘汰", ['function pushLog(s, e) { s.log.push(e); s.log.sort(byAt); if (s.log.length > LOG_MAX) s.log = s.log.slice(-LOG_MAX); }', 's.log.sort(byAt); if (s.log.length > LOG_MAX) s.log = s.log.slice(-LOG_MAX);\n'], ['function pushLog(s, e) { s.log.push(e); s.log.sort(byAt); }', 's.log.sort(byAt);\n']),
+    ("写入失败也说成功", 'return { ok: false, err: /quota/i', 'return { ok: true, err: /quota/i'),
+    ("假日期放行", 'return y >= 2017 && y <= 2100 && t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d;', 'return true;'),
+    ("损坏数据直接覆盖", 'try { ls.setItem(BAD_PREFIX + Date.now(), raw); ls.removeItem(KEY); problem = "recovered"; }', 'try { problem = "recovered"; }'),
+    ("读不出也照写", 'if (problem === "unreadable") return { ok: false, err: "unreadable" };', ''),
+    ("导入合并漏抽牌", 'if (!P.draws[id]) P.draws[id] = Q.draws[id];', 'if (!P.draws[id] && Math.random() < 2) {}'),
+    ("清空不回读", 'var res = !left.length ?', 'var res = true ?'),
+    ("清洗放过未知字段", 'var out = { id: r.id, at: time(r.at) }; Object.keys(d).forEach(function (k) { if (k !== "ts") out[k] = d[k]; });', 'var out = Object.assign({}, r);'),
+]
+orig = open(P, encoding="utf-8").read()
+survived = 0
+try:
+    for name, a, b in MUTANTS:
+        a, b = (a, b) if isinstance(a, list) else ([a], [b])
+        m = orig
+        for x, y in zip(a, b):
+            assert m.count(x) == 1, (name, x[:50])
+            m = m.replace(x, y)
+        open(P, "w", encoding="utf-8").write(m)
+        r = subprocess.run(["node", "--test", "tests/portrait.test.mjs"], cwd=ROOT, capture_output=True, text=True, timeout=300)
+        ok = r.returncode != 0
+        survived += not ok
+        print(("killed    " if ok else "SURVIVED  ") + name)
+finally:
+    open(P, "w", encoding="utf-8").write(orig)
+sys.exit(1 if survived else 0)

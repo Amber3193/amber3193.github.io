@@ -36,7 +36,8 @@
     return el;
   }
   /* 统计隔离：第三方统计只在 /guess/stat.html 里运行，那一页装在 sandbox="allow-scripts" 的 iframe 里（没有 allow-same-origin，
-   * 是独立的「不透明来源」）——读不到这个页面的地址、存储、页面内容和画布。这里只能发白名单里的步骤名和语言。 */
+   * 是独立的「不透明来源」）——读不到这个页面的地址、存储、页面内容和画布。
+   * 发过去的只有两样：白名单里的步骤名，和界面语言（只能是 "zh" / "en"）。介绍页的说明文字与此一致。 */
   var EV = /^(start|b_open|b_start|b_mid|b_guess|b_final|a_link|a_final|copy_[ab]|share_[ab]|flip|save|again|same_device|swap_view|error_[a-z_]{1,24})$/;
   var statFrame = null, statReady = false, statQ = [];
   function ev(action) {
@@ -87,9 +88,21 @@
     for (var i = 0; i < chain.length; i++) { try { var v = chain[i].getItem(k); if (v != null) return v; } catch (e) {} }
     return null;
   }
+  /* 写进第 i 种存储后，排在它前面的存储里可能还留着旧值（比如本地存储满了、改写进了标签页存储），
+   * 读的时候会先读到旧值、刷新就回退。所以：删掉前面的旧值，再按「读」的顺序核对一遍读出来的就是新值；
+   * 核对不上就当作没存住（放内存、提示刷新会丢）。 */
+  function rdStores(chain, k) {
+    for (var i = 0; i < chain.length; i++) { try { var v = chain[i].getItem(k); if (v != null) return v; } catch (e) {} }
+    return null;
+  }
   function wr(chain, k, v) {
     for (var i = 0; i < chain.length; i++) {
-      try { chain[i].setItem(k, v); if (chain[i].getItem(k) === v) { MEM.removeItem(k); return true; } } catch (e) {}
+      var ok = false;
+      try { chain[i].setItem(k, v); ok = chain[i].getItem(k) === v; } catch (e) {}
+      if (!ok) continue;
+      for (var j = 0; j < i; j++) { try { chain[j].removeItem(k); } catch (e) {} }
+      if (rdStores(chain, k) === v) { MEM.removeItem(k); return true; }
+      break;
     }
     MEM.setItem(k, v); PERSIST = false; return false;
   }
@@ -313,7 +326,7 @@
         ])
       ].concat(f.el).concat([
         h("button", { class: "btn pri big", on: { click: function () { S.name = f.get(); ev("start"); startQuiz("a_guess"); } } }, [L("开始猜 →", "Start guessing →")]),
-        h("p", { class: "muted" }, [L("不用注册，选择不上传服务器，只写在链接里；答题进度只存在这台设备上，方便刷新后接着答。本站只统计访问次数，不记录任何答案。", "No sign-up. Your choices aren't uploaded — they live only in the link, and your progress stays on this device so a refresh won't lose it. The site counts visits, never answers.")]),
+        h("p", { class: "muted" }, [L("不用注册，选择不上传服务器，只写在链接里；答题进度只存在这台设备上，方便刷新后接着答。本站只统计访问量、界面语言和用到了哪些步骤（比如开始、复制链接、翻面、保存卡片），不记录名字和答案。", "No sign-up. Your choices aren't uploaded — they live only in the link, and your progress stays on this device so a refresh won't lose it. The site counts visits, the interface language and which steps get used (like starting, copying the link, flipping or saving the card) — never names or answers.")]),
         justForFun()
       ]))
     ];

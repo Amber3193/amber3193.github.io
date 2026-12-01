@@ -39,21 +39,39 @@ test.after(async () => { if (browser) await browser.close(); if (server) server.
 /* 每个上下文 = 一台设备。记录：页面报错、所有发往外部的请求、统计脚本加载时看到的地址 */
 async function device(opts = {}) {
   const ctx = await browser.newContext({ locale: "zh-CN" });
-  const log = { errors: [], external: [], hm: [] };
+  const log = { errors: [], external: [], hm: [], hmLoads: 0 };
+  await ctx.exposeFunction("__hmReport", (kind, v) => { if (kind === "load") log.hmLoads++; log.hm.push(kind + " " + v); });
   if (opts.blockStorage) await ctx.addInitScript(() => {
     for (const k of ["localStorage", "sessionStorage"]) Object.defineProperty(window, k, { configurable: true, get() { throw new DOMException("blocked", "SecurityError"); } });
   });
   if (opts.noReplaceState) await ctx.addInitScript(() => { history.replaceState = function () { throw new Error("blocked"); }; });
+  if (opts.failDraftWrites) await ctx.addInitScript(() => {
+    const orig = Storage.prototype.setItem;                                  // 试探能过，但真正写存档时配额满
+    Storage.prototype.setItem = function (k, v) { if (String(k).startsWith("guess_")) throw new DOMException("full", "QuotaExceededError"); return orig.call(this, k, v); };
+  });
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => {
     const u = route.request().url();
     log.external.push(u);
-    if (u.includes("hm.baidu.com")) return route.fulfill({ contentType: "text/javascript", body: "window.__hmHref = location.href; window.__hmSeen = (window.__hmSeen||[]).concat([location.href]);" });
+    if (u.includes("hm.baidu.com")) return route.fulfill({ contentType: "text/javascript", body: HM_SPY });
     return route.abort();
   });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => log.errors.push(String(e)));
   return { ctx, page, log };
 }
+
+/* 模拟一个「什么都想看」的第三方统计脚本：读地址、读导航记录、用捕获/冒泡/onhashchange 三种方式监听换链接 */
+const HM_SPY = `(function(){
+  var R = function (k, v) { try { window.__hmReport(k, String(v)); } catch (e) {} };
+  R("load", location.href);
+  try { performance.getEntriesByType("navigation").forEach(function (e) { R("nav", e.name); }); } catch (e) {}
+  R("name", window.name);
+  ["hashchange", "popstate"].forEach(function (t) {
+    window.addEventListener(t, function (e) { R(t + "-cap", (e.newURL || "") + " " + location.href); }, true);
+    window.addEventListener(t, function (e) { R(t, (e.newURL || "") + " " + location.href); });
+  });
+  window.onhashchange = function (e) { R("onhashchange", e.newURL + " " + location.href); };
+})();`;
 
 const counter = (page) => page.evaluate(() => { const el = document.querySelectorAll(".qhead span")[1]; return el ? el.textContent : null; });
 async function answer(page, bits) {
@@ -75,10 +93,9 @@ function noLeak(log, raw) {
     assert.ok(!u.includes("p=") && !(raw && u.includes(raw.slice(0, 24))), "外部请求里带了链接数据：" + u);
   }
 }
-async function hmClean(page) {
-  const seen = await page.evaluate(() => window.__hmSeen || []);
-  for (const u of seen) assert.ok(!u.includes("p="), "统计脚本加载时地址栏还有数据：" + u);
-  return seen.length;
+function hmClean(log) {
+  for (const u of log.hm) assert.ok(!/p=|guess_p/.test(u), "第三方脚本看到了链接数据：" + u);
+  return log.hmLoads;
 }
 
 const AG = "01101", AA = "00110", BA = "00101", BG = "11000";
@@ -140,7 +157,7 @@ test("两条链接完整流程，双方每一步都刷新：进度不丢、计�
   assert.equal(await h1(A.page), `你懂 阿柏 ${X}/5 · 阿柏 懂你 ${Y}/5`);
   assert.ok(!A.page.url().includes("#"));
 
-  for (const D of [A, B]) { assert.deepEqual(D.log.errors, []); noLeak(D.log, link1.split("#p=")[1]); noLeak(D.log, link2.split("#p=")[1]); assert.ok(await hmClean(D.page) >= 1, "统计应在地址干净后照常加载"); }
+  for (const D of [A, B]) { assert.deepEqual(D.log.errors, []); noLeak(D.log, link1.split("#p=")[1]); noLeak(D.log, link2.split("#p=")[1]); assert.ok(hmClean(D.log) >= 1, "统计应在地址干净后照常加载"); }
   await A.ctx.close(); await B.ctx.close();
 });
 
@@ -210,7 +227,7 @@ test("坏链接：页头和页面判定一致，一律显示错误页、去掉�
     assert.equal(await h1(D.page), title, hash.slice(0, 30));
     assert.ok(!D.page.url().includes("p="), "坏链接也要从地址栏去掉");
   }
-  noLeak(D.log, good); await hmClean(D.page);
+  noLeak(D.log, good); hmClean(D.log);
   assert.deepEqual(D.log.errors, []);
   await D.ctx.close();
 });
@@ -219,12 +236,15 @@ test("页面开着时换链接（只有 # 变）：立刻去掉地址栏数据�
   const D = await device();
   await D.page.goto(base + "/guess/");
   const good = C.encode({ q: 1, id: "zzzz2345", a: "阿柏", ag: AG, aa: AA });
+  await D.page.waitForTimeout(300);
   await D.page.evaluate((h) => { location.hash = h; }, "#p=" + good);
-  await D.page.waitForFunction(() => /阿柏/.test(document.querySelector("h1.t").textContent));
+  await D.page.waitForFunction(() => { const t = document.querySelector("h1.t"); return t && /阿柏/.test(t.textContent); });
   assert.ok(!D.page.url().includes("p="));
+  await D.page.waitForTimeout(300);
   await D.page.evaluate(() => { location.hash = "#p=bad!"; });
-  await D.page.waitForFunction(() => /不完整/.test(document.querySelector("h1.t").textContent));
-  noLeak(D.log, good); await hmClean(D.page);
+  await D.page.waitForFunction(() => { const t = document.querySelector("h1.t"); return t && /不完整/.test(t.textContent); });
+  assert.ok(D.log.hmLoads >= 2, "统计脚本在换链接前就已在页面里，这正是要防的情形");
+  noLeak(D.log, good); hmClean(D.log);
   assert.deepEqual(D.log.errors, []);
   await D.ctx.close();
 });
@@ -235,7 +255,7 @@ test("统计边界：history.replaceState 被拦时退到清空 #；统计脚本
   await D.page.goto(base + "/guess/#p=" + good);
   assert.equal(await h1(D.page), "小林 猜了你 5 道题");
   assert.ok(!D.page.url().includes("p="));
-  assert.ok(await hmClean(D.page) >= 1);
+  assert.ok(hmClean(D.log) >= 1);
   noLeak(D.log, good);
   await D.ctx.close();
 });
@@ -251,6 +271,18 @@ test("连点和返回：同一题连点两下只前进一题；选完立刻返�
   await D.page.locator(".prev").click();
   await D.page.waitForTimeout(700);
   assert.equal(await counter(D.page), "01 / 10");
+  assert.deepEqual(D.log.errors, []);
+  await D.ctx.close();
+});
+
+test("存储试探能过、但真正写存档时失败：立刻提示，不让用户以为进度已保存", async () => {
+  const D = await device({ failDraftWrites: true });
+  await D.page.goto(base + "/guess/");
+  await D.page.getByRole("button", { name: /开始猜/ }).click();
+  await D.page.locator(".opt").nth(0).click();
+  await D.page.waitForFunction(() => /不允许保存进度/.test(document.body.textContent));
+  await answer(D.page, "1");
+  assert.ok(await D.page.getByText("这个浏览器不允许保存进度").isVisible());
   assert.deepEqual(D.log.errors, []);
   await D.ctx.close();
 });

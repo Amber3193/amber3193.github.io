@@ -41,8 +41,12 @@
 .empty a{color:var(--amber)}
 .priv{font-size:12.5px;line-height:1.7;color:var(--dim);margin-top:10px}
 #file{display:none}
+.msg{margin-top:12px;font-size:13px;line-height:1.6;color:var(--amber)}
+.msg.bad{color:#e9b49a}
+.msg[hidden]{display:none}
 </style>
 <script src="/assets/i18n.js"></script>
+<script src="/assets/portrait-names.js"></script>
 <script src="/assets/portrait.js"></script>
 <script>
 I18N.add("en",{
@@ -53,9 +57,21 @@ I18N.add("en",{
  "me.facts":"What it's made of","me.wx":"Inner weather","me.cards":"Cards you've drawn","me.tl":"Timeline",
  "me.priv":"Everything here lives only in this browser on this device. Nothing is uploaded, and there is no account. Back it up if you switch phones.",
  "me.confirm":"Erase your portrait on this device? Test results inside each test are kept. This cannot be undone.",
- "me.bad":"That file doesn't look like a portrait backup.","me.ok":"Restored."
+ "me.bad":"That file doesn't look like a portrait backup. Nothing was changed.","me.ok":"Restored.",
+ "me.same":"Nothing new in this backup — your portrait already has all of it.",
+ "me.dropped":"{d} unreadable items were skipped.","me.conf":"{c} days differed; this device's version was kept.",
+ "me.eLarge":"That file is too large to be a portrait backup.","me.eQuota":"Storage on this device is full, so nothing was changed.",
+ "me.eStore":"This browser isn't letting the page save right now (private mode?). Changes won't be kept.",
+ "me.exported":"Backup downloaded. Keep the file somewhere safe — it contains your daily answers.",
+ "me.cleared":"Your portrait on this device has been erased.","me.eClear":"Couldn't erase it — the browser blocked the change. Nothing was deleted."
 });
-I18N.add("zh",{"me.confirm":"清空这台设备上的画像？各测试自己保存的结果不受影响。清空后无法恢复。","me.bad":"这个文件看起来不是画像备份。","me.ok":"已恢复。"});
+I18N.add("zh",{"me.confirm":"清空这台设备上的画像？各测试自己保存的结果不受影响。清空后无法恢复。","me.bad":"这个文件看起来不是画像备份，什么都没有改动。","me.ok":"已恢复。",
+ "me.same":"这份备份里没有新内容，画像里已经都有了。",
+ "me.dropped":"有 {d} 条读不懂的内容被跳过。","me.conf":"有 {c} 天两边不一样，保留了这台设备上的版本。",
+ "me.eLarge":"这个文件太大，不像是画像备份。","me.eQuota":"这台设备的存储满了，什么都没有改动。",
+ "me.eStore":"这个浏览器现在不允许保存（可能是无痕模式），改动不会留下。",
+ "me.exported":"备份已下载。请放在安全的地方，里面有你写下的每日回答。",
+ "me.cleared":"这台设备上的画像已清空。","me.eClear":"没能清空，浏览器拦下了这次操作，什么都没有删除。"});
 </script>
 <script>var _hmt=_hmt||[];(function(){var hm=document.createElement("script");hm.src="https://hm.baidu.com/hm.js?9387b5eb6ae265e030af4c2337022430";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(hm,s)})();</script>
 </head>
@@ -76,6 +92,7 @@ I18N.add("zh",{"me.confirm":"清空这台设备上的画像？各测试自己保
     <button class="btn" id="bImp" data-i18n="me.import">恢复</button>
     <input type="file" id="file" accept="application/json,.json">
   </div>
+  <p class="msg" id="msg" role="status" aria-live="polite" hidden></p>
 
   <section class="blk" style="margin-top:30px">
     <div class="bh"><h2 data-i18n="me.facts">它由什么组成</h2></div>

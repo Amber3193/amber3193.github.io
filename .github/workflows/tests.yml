@@ -1,0 +1,19 @@
+name: Tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  portrait:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Portrait unit + property tests
+        run: node --test tests/portrait.test.mjs
+      - name: Syntax check site scripts
+        run: for f in assets/*.js; do node --check "$f"; done

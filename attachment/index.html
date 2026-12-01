@@ -326,9 +326,9 @@ I18N.add("zh",{"a.save":"保存完整结果长图","a.saving":"正在生成长�
   /* 档案只记类型和两个维度的百分比，不记任何回答 */
   function rec(){try{
     var c=document.getElementById('card');if(!c||!window.Portrait)return;
-    var nm=c.querySelector('.rname'),ty=c.querySelector('.mono span'),f=c.querySelectorAll('.dim .fill');
+    var ty=c.querySelector('.mono span'),f=c.querySelectorAll('.dim .fill');
     var pc=function(el){var m=el&&/([\d.]+)%/.exec(el.style.width);return m?Math.round(+m[1]):null};
-    Portrait.record('attach',{type:ty?ty.textContent.trim():'',name:I18N.lang==='zh'&&nm?nm.textContent.trim():null,en:I18N.lang!=='zh'&&nm?nm.textContent.trim():null,anx:pc(f[0]),avo:pc(f[1])});
+    Portrait.record('attach',{type:ty?ty.textContent.trim():'',anx:pc(f[0]),avo:pc(f[1])});
   }catch(e){}}
   document.addEventListener('click',function(e){
     var b=e.target&&e.target.closest&&e.target.closest('#startBtn,#retryBtn,#saveBtn');

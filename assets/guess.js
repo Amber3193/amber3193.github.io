@@ -57,15 +57,19 @@
    * 写不进就依次换下一种存储，全都写不进就放内存，并把 PERSIST 置为 false，页面立刻提示「刷新会从头开始」 */
   var PERSIST = !!(LS0 || SS0);
   var LONG = [LS0, SS0].filter(Boolean), TAB = [SS0, LS0].filter(Boolean);
-  /* 每份存档都带写入时间戳；读取时从所有存储（含内存）里挑最新的一份 ——
-   * 不依赖「旧值能删掉」：哪怕某个存储写不进、也删不掉，刷新后读到的仍是最新进度 */
-  var SEQ = 0;
-  function stamp(v) { return "\u0001" + (Date.now() * 1000 + (SEQ++ % 1000)) + "\u0001" + v; }
+  /* 每份存档都带一个递增序号；读取时从所有存储（含内存）里挑序号最大的一份 ——
+   * 不依赖「旧值能删掉」，也不依赖系统时钟（时钟回拨不影响）：新序号 = 各处已有的最大序号 + 1 */
+  function stamp(t, v) { return "\u0001" + t + "\u0001" + v; }
   function unstamp(x) {
     if (typeof x !== "string") return null;
     if (x.charAt(0) !== "\u0001") return { t: 0, v: x };                 // 没有时间戳的旧数据：最旧
     var j = x.indexOf("\u0001", 1);
     return j < 0 ? { t: 0, v: x } : { t: Number(x.slice(1, j)) || 0, v: x.slice(j + 1) };
+  }
+  function maxT(chain, k) {
+    var m = 0, all = [MEM].concat(chain);
+    for (var i = 0; i < all.length; i++) { try { var x = unstamp(all[i].getItem(k)); if (x && x.t > m) m = x.t; } catch (e) {} }
+    return m;
   }
   function rd(chain, k) {
     var best = null, all = [MEM].concat(chain);
@@ -75,7 +79,7 @@
     return best ? best.v : null;
   }
   function wr(chain, k, v) {
-    var sv = stamp(v);
+    var sv = stamp(maxT(chain, k) + 1, v);
     for (var i = 0; i < chain.length; i++) {
       try {
         chain[i].setItem(k, sv);
@@ -369,7 +373,7 @@
       h("p", { class: "qp" }, [prompt]),
       h("div", { class: "opts", role: "group" }, opts),
       st.i > 0 ? h("button", { class: "prev mono", on: { click: function () { clearTimeout(timer); timer = null; if (C.back(st)) { save(); render(false); } } } }, [L("← 上一题", "← Back")]) : null,
-      PERSIST ? null : h("p", { class: "muted", style: "margin-top:14px" }, [L("这个浏览器不允许保存进度，中途刷新会从头开始。", "This browser won't let the page save progress — refreshing will start over.")])
+      PERSIST ? null : h("p", { class: "muted", style: "margin-top:14px" }, [L("这个浏览器现在不让保存进度，刷新后可能回不到这一题。", "This browser isn't letting the page save progress right now — after a refresh you may not come back to this question.")])
     ])];
   }
   function finishPhase() {
@@ -508,5 +512,6 @@
   var start = window.__gp != null ? window.__gp : sGet("guess_p");
   if (start != null) sSet("guess_p", start);
   load(start);
+  save();                                                                // 打开就实际写一次：存不进去的话，第一屏就能看到提示
   render(false);
 })();

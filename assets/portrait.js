@@ -329,10 +329,13 @@
     });
     var seen = {}; cur.log.forEach(function (e) { seen[e.at + "|" + e.d.f] = 1; });
     inc.s.log.forEach(function (e) { if (!seen[e.at + "|" + e.d.f]) pushLog(cur, e); });
+    // 流水只留最近 LOG_MAX 条：备份里更早的听歌记录放不进来，要如实告诉用户
+    var kept = {}; cur.log.forEach(function (e) { kept[e.at + "|" + e.d.f] = 1; });
+    var expired = inc.s.log.filter(function (e) { return !kept[e.at + "|" + e.d.f]; }).length;
     cur.since = Math.min(cur.since, inc.s.since);
     var res = JSON.stringify(cur) === before ? { ok: true, changed: false } : write(cur);
     if (res.ok && res.changed !== false) res.changed = true;
-    res.kept = inc.stats.kept; res.dropped = inc.stats.dropped; res.conflicts = conflicts;
+    res.kept = inc.stats.kept; res.dropped = inc.stats.dropped; res.conflicts = conflicts; res.expired = expired;
     if (res.changed || !res.ok) emit(res);
     return res;
   }

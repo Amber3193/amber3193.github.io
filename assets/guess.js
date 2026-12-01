@@ -52,14 +52,28 @@
     return { getItem: function (k) { return has(m, k) ? m[k] : null; }, setItem: function (k, v) { m[k] = String(v); }, removeItem: function (k) { delete m[k]; } };
   }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
-  var LS0 = probe("localStorage"), SS0 = probe("sessionStorage");
-  var PERSIST = !!(LS0 || SS0);                 // false = 刷新会丢进度，页面要提示
-  var LS = LS0 || SS0 || memStore(), SS = SS0 || LS;
-  function sGet(k) { try { return SS.getItem(k); } catch (e) { return null; } }
-  function sSet(k, v) { try { SS.setItem(k, v); } catch (e) {} }
-  function sDel(k) { try { SS.removeItem(k); } catch (e) {} }
-  function jGet(k) { try { var v = JSON.parse(LS.getItem(k)); return v && typeof v === "object" && !Array.isArray(v) ? v : null; } catch (e) { return null; } }
-  function jSet(k, v) { try { LS.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  var LS0 = probe("localStorage"), SS0 = probe("sessionStorage"), MEM = memStore();
+  /* 启动时能用不代表一直能用（配额满、权限中途变化）：每次写入都看真实结果，
+   * 写不进就依次换下一种存储，全都写不进就放内存，并把 PERSIST 置为 false，页面立刻提示「刷新会从头开始」 */
+  var PERSIST = !!(LS0 || SS0);
+  var LONG = [LS0, SS0].filter(Boolean), TAB = [SS0, LS0].filter(Boolean);
+  function rd(chain, k) {
+    if (MEM.getItem(k) != null) return MEM.getItem(k);
+    for (var i = 0; i < chain.length; i++) { try { var v = chain[i].getItem(k); if (v != null) return v; } catch (e) {} }
+    return null;
+  }
+  function wr(chain, k, v) {
+    for (var i = 0; i < chain.length; i++) {
+      try { chain[i].setItem(k, v); if (chain[i].getItem(k) === v) { MEM.removeItem(k); return true; } } catch (e) {}
+    }
+    MEM.setItem(k, v); PERSIST = false; return false;
+  }
+  function rm(chain, k) { MEM.removeItem(k); chain.forEach(function (st) { try { st.removeItem(k); } catch (e) {} }); }
+  function sGet(k) { return rd(TAB, k); }
+  function sSet(k, v) { wr(TAB, k, v); }
+  function sDel(k) { rm(TAB, k); }
+  function jGet(k) { try { var v = JSON.parse(rd(LONG, k)); return v && typeof v === "object" && !Array.isArray(v) ? v : null; } catch (e) { return null; } }
+  function jSet(k, v) { var s; try { s = JSON.stringify(v); } catch (e) { return; } wr(LONG, k, s); }
   function prune(m, keep, maxAge) {
     var now = Date.now();
     Object.keys(m).forEach(function (k) { if (!m[k] || typeof m[k] !== "object" || now - (m[k].t || 0) > maxAge) delete m[k]; });
@@ -314,7 +328,8 @@
       return h("button", { class: "opt", "aria-pressed": st.picks[st.i] === k ? "true" : "false", on: { click: function (e) {
         var idx = st.i;
         if (!C.pick(st, idx, k)) return;                                     // 锁定中 / 过期点击：忽略
-        save();
+        var was = PERSIST; save();
+        if (was && !PERSIST) render(false);                                  // 刚发现存不进去：马上提示，不等下一题
         var bs = e.currentTarget.parentNode.children;
         for (var j = 0; j < bs.length; j++) bs[j].setAttribute("aria-pressed", j === k ? "true" : "false");
         clearTimeout(timer);
@@ -515,6 +530,7 @@
     load(raw); render(true);
   });
 
+  if (window.__gleaving) return;                                        // 页头正在换成干净页面，这一页不渲染
   /* 页头脚本取到的链接优先；没有就用这个标签页上次在看的那一局（刷新） */
   var start = window.__gp != null ? window.__gp : sGet("guess_p");
   if (start != null) sSet("guess_p", start);

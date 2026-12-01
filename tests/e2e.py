@@ -64,6 +64,13 @@ async def run():
         print("测试结果写入画像（只存 id）")
         await pg.goto(B + "/tarot/"); await pg.wait_for_timeout(1000)
         await pg.evaluate("openDaily()"); await pg.wait_for_timeout(200)
+        await pg.evaluate("()=>{startRitual(); picked = pool.slice(0, SPREADS[spreadKey].count); revealReading();}"); await pg.wait_for_timeout(600)
+        await pg.evaluate("()=>{setLang('en'); setLang('zh'); setLang('en'); setLang('zh');}"); await pg.wait_for_timeout(400)
+        n = await pg.evaluate("Object.keys(JSON.parse(localStorage.amber_portrait_v2).profile.draws).filter(k=>k[0]==='r').length")
+        check(n == 1, "一次占卜来回切换语言只记一次（%d）" % n)
+        await pg.evaluate("()=>{startRitual(); picked = pool.slice(3, 3 + SPREADS[spreadKey].count); revealReading();}"); await pg.wait_for_timeout(600)
+        n = await pg.evaluate("Object.keys(JSON.parse(localStorage.amber_portrait_v2).profile.draws).filter(k=>k[0]==='r').length")
+        check(n == 2, "新的一次占卜另记一条（%d）" % n)
         await pg.goto(B + "/mbti/"); await pg.wait_for_timeout(800)
         await pg.evaluate("()=>{phase='main';order=buildOrder();answers={};order.forEach((q,i)=>answers[q]=[3,-2,2,-1,1][i%5]);lastTs=Date.now();finish(true)}")
         await pg.evaluate("()=>{finish(true)}")   # 再看一次同一份报告

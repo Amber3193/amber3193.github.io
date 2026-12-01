@@ -322,19 +322,19 @@ I18N.add("zh",{"a.save":"保存完整结果长图","a.saving":"正在生成长�
 /* 百度统计计数：开始测试 / 看到结果 / 保存长图，不发送任何回答 */
 (function(){
   function ev(a){try{(window._hmt=window._hmt||[]).push(['_trackEvent','恋爱安全感',a])}catch(e){}}
-  var started=false,done=false;
+  var started=false,done=false,startTs=0;
   /* 档案只记类型和两个维度的百分比，不记任何回答 */
   function rec(){try{
     var c=document.getElementById('card');if(!c||!window.Portrait)return;
     var ty=c.querySelector('.mono span'),f=c.querySelectorAll('.dim .fill');
     var pc=function(el){var m=el&&/([\d.]+)%/.exec(el.style.width);return m?Math.round(+m[1]):null};
-    Portrait.record('attach',{type:ty?ty.textContent.trim():'',anx:pc(f[0]),avo:pc(f[1])});
+    Portrait.record('attach',{ts:startTs||Date.now(),type:ty?ty.textContent.trim():'',anx:pc(f[0]),avo:pc(f[1])});
   }catch(e){}}
   document.addEventListener('click',function(e){
     var b=e.target&&e.target.closest&&e.target.closest('#startBtn,#retryBtn,#saveBtn');
     if(!b)return;
     if(b.id==='saveBtn'){ev('保存长图');return}
-    started=true;done=false;ev('开始答题');
+    started=true;done=false;startTs=Date.now();ev('开始答题');
   },true);
   var r=document.getElementById('result');
   if(r&&window.MutationObserver)new MutationObserver(function(){

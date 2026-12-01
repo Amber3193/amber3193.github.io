@@ -23,7 +23,7 @@
   function model() {
     var s = P.get(), p = s.profile;
     var mb = p.mbti.length ? p.mbti[p.mbti.length - 1] : null, at = p.attach.length ? p.attach[p.attach.length - 1] : null;
-    var cards = Object.keys(p.cards).map(function (id) { var c = p.cards[id]; return { id: id, n: c.n, rev: c.rev, last: c.last }; })
+    var cards = Object.keys(s.cards).map(function (id) { var c = s.cards[id]; return { id: id, n: c.n, rev: c.rev, last: c.last }; })
       .sort(function (a, b) { return b.last - a.last; });
     var draws = cards.reduce(function (x, c) { return x + c.n; }, 0);
     var moods = Object.keys(p.mood).sort().map(function (k) { return { k: k, v: p.mood[k].v, tags: p.mood[k].tags }; });
@@ -169,15 +169,15 @@
       return '<a href="/tarot/' + lq + '"><img loading="lazy" alt="" src="/tarot/cards/' + esc(t.id) + '.jpg"><span>' + esc(cardName(t.id)) + (t.n > 1 ? " ×" + t.n : "") + "</span></a>";
     }).join("");
 
-    // 时间线：测试结果与每天的牌来自长期档案；占卜和听歌来自最近的流水
+    // 时间线：测试结果和每一次抽牌都来自长期档案；听歌来自最近的流水
     var rows = [];
     p.mbti.forEach(function (r) { rows.push([r.at, L("16 型人格：", "16 Personalities: ") + r.code]); });
     p.attach.forEach(function (r) { rows.push([r.at, L("恋爱安全感：", "Love Security Guide: ") + attName(r.type)]); });
-    s.log.forEach(function (e) {
-      if (e.k === "tarot-daily") rows.push([e.at, L("今日一张牌：", "Card of the day: ") + cardName(e.d.id) + (e.d.rev ? L("（逆位）", " (reversed)") : "")]);
-      else if (e.k === "tarot-reading") rows.push([e.at, L("塔罗：", "Tarot: ") + e.d.cards.map(function (c) { return cardName(c.id); }).join(" · ")]);
-      else if (e.k === "radio") rows.push([e.at, L("听了一首歌", "Played a track") + " · " + e.d.f]);
+    Object.keys(p.draws).forEach(function (id) {
+      var w = p.draws[id], names = w.c.map(function (x) { return cardName(x[0]) + (x[1] ? L("（逆位）", " (reversed)") : ""); }).join(" · ");
+      rows.push([w.at, (id[0] === "d" ? L("今日一张牌：", "Card of the day: ") : L("塔罗：", "Tarot: ")) + names]);
     });
+    s.log.forEach(function (e) { if (e.k === "radio") rows.push([e.at, L("听了一首歌", "Played a track") + " · " + e.d.f]); });
     rows.sort(function (a, b) { return b[0] - a[0]; });
     var items = rows.slice(0, 40).map(function (r) { return '<li><span class="mono">' + fmtDate(r[0]) + "</span><span>" + esc(r[1]) + "</span></li>"; });
     $("tl").innerHTML = items.length ? items.join("")
@@ -207,8 +207,9 @@
   }
   $("bSave").onclick = save;
   /* 每个操作都给出真实结果，失败时说明原因 */
+  P.autoToast = false;
   function say(text, bad) { var e = $("msg"); e.textContent = text; e.className = "msg" + (bad ? " bad" : ""); e.hidden = !text; }
-  function errText(err) { return I18N.t({ "quota": "me.eQuota", "too-large": "me.eLarge", "not-json": "me.bad", "not-portrait": "me.bad" }[err] || "me.eStore"); }
+  function errText(err) { return I18N.t({ "quota": "me.eQuota", "too-large": "me.eLarge", "not-json": "me.bad", "not-portrait": "me.bad", "empty": "me.bad" }[err] || "me.eStore"); }
   $("bExp").onclick = function () {
     var b = new Blob([P["export"]()], { type: "application/json" }), a = document.createElement("a");
     a.href = URL.createObjectURL(b); a.download = "amber-portrait-backup-" + P.day() + ".json"; a.click();
@@ -232,9 +233,11 @@
   $("bClr").onclick = function () {
     if (!confirm(I18N.t("me.confirm"))) return;
     var res = P.clear();
-    say(res.ok ? I18N.t("me.cleared") : I18N.t("me.eClear"), !res.ok);
+    say(res.ok ? I18N.t("me.cleared") : I18N.t(res.err === "partial" ? "me.ePartial" : "me.eClear"), !res.ok);
   };
-  if (P.status() !== "ok") say(I18N.t("me.eStore"), true);
+  var st = P.status();
+  if (st === "unavailable") say(I18N.t("me.eStore"), true);
+  if (st === "recovered") say(I18N.t("me.recovered"), true);
 
   var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { drawScreen(model()); }, 150); });
   window.addEventListener("portraitchange", render);

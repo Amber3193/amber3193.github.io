@@ -114,7 +114,7 @@
     $("insight").textContent = insight(s.profile.mood);
 
     // 牌：从档案里“每天的那张牌”读，不依赖可淘汰的流水
-    var c = s.profile.daily[today], seen = !!c;
+    var c = P.dailyCard(today), seen = !!c;
     $("cardName").textContent = seen ? P.name("card", c.id, I18N.lang) + (c.rev ? L(" · 逆位", " · reversed") : "") : (I18N.en ? "Nocturne" : "夜曲塔罗");
     $("cardGo").textContent = seen ? I18N.t("d.cardSeen") : I18N.t("d.cardGo");
     $("cardTile").href = "/tarot/" + (I18N.en ? "?lang=en" : "") + "#daily";
@@ -151,19 +151,25 @@
   }
 
   // 交互
-  /* 存储不可用 / 写入失败：明确告诉用户，而不是假装存上了 */
-  function warn(res) {
-    var w = $("warn"); if (!w) return;
-    if (res && !res.ok) { w.textContent = I18N.t(res.err === "quota" ? "d.full" : "d.warn"); w.hidden = false; }
-    else if (res && res.ok) w.hidden = true;
+  /* 存储不可用 / 写入失败：明确告诉用户，而不是假装存上了。
+     按来源分别记：回答没存上时，另一次成功的心情操作不会把这条提示抹掉。 */
+  P.autoToast = false;
+  var fails = {};
+  function warn(res, src) {
+    var w = $("warn"); if (!w || !res) return;
+    if (!res.ok && res.err !== "invalid") fails[src] = res.err; else if (res.ok) delete fails[src];
+    var errs = Object.keys(fails).map(function (k) { return fails[k]; });
+    if (errs.length) { w.textContent = I18N.t(errs.indexOf("quota") > -1 ? "d.full" : "d.warn"); w.hidden = false; } else w.hidden = true;
   }
-  if (P.status() !== "ok") warn({ ok: false, err: "unavailable" });
+  var st = P.status();
+  if (st === "unavailable") warn({ ok: false, err: "unavailable" }, "init");
+  if (st === "recovered") { var w0 = $("warn"); w0.textContent = I18N.t("d.recovered"); w0.hidden = false; }
 
   /* 回答：边写边存（最多晚 300ms），离开页面、切走、失焦时立刻补存，快速退出也不丢 */
   var tSave, dirty = false;
   function flushNote() {
     clearTimeout(tSave); if (!dirty) return;
-    var res = P.note(today, $("ans").value); dirty = !res.ok; warn(res);
+    var res = P.note(today, $("ans").value); dirty = !res.ok; warn(res, "note");
     if (res.ok && res.changed) flash();
   }
   $("ans").addEventListener("input", function () { dirty = true; clearTimeout(tSave); tSave = setTimeout(flushNote, 300); });
@@ -177,20 +183,26 @@
     var v = +b.dataset.v, cur = P.get().profile.mood[today], res;
     if (cur && cur.v === v) { res = P.mood(today, null); if (res.ok) state.tags = []; }
     else { res = P.mood(today, { v: v, tags: state.tags }); if (res.ok && res.changed && !cur) P.ev("今天", "记录心情"); }
-    warn(res);
+    warn(res, "mood");
     if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {}
   });
   $("tags").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     var t = b.dataset.t, i = state.tags.indexOf(t);
     if (i > -1) state.tags.splice(i, 1); else if (state.tags.length < 6) state.tags.push(t);
-    var cur = P.get().profile.mood[today]; if (cur) warn(P.mood(today, { v: cur.v, tags: state.tags })); else render();
+    var cur = P.get().profile.mood[today]; if (cur) warn(P.mood(today, { v: cur.v, tags: state.tags }), "mood"); else render();
   });
 
   var au = $("au"), playing = false;
   $("play").addEventListener("click", function () {
     if (!au.src) au.src = "/radio/vol01/" + track.f + ".mp3?v=3";
-    if (playing) au.pause(); else { au.play().catch(function () {}); if (P.record("radio", { f: track.f, from: "today" }).ok) P.ev("今天", "播放今日一首"); }
+    if (playing) au.pause(); else au.play().catch(function () {});
+  });
+  /* 真正开始出声才算一次播放（播放失败不计数）；同一次加载只记一次 */
+  var counted = false;
+  au.addEventListener("playing", function () {
+    if (counted) return; counted = true;
+    if (P.record("radio", { f: track.f, from: "today" }).ok) P.ev("今天", "播放今日一首");
   });
   au.addEventListener("play", function () { playing = true; syncPlay(); });
   au.addEventListener("pause", function () { playing = false; syncPlay(); });

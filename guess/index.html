@@ -13,13 +13,36 @@
 <link rel="alternate" hreflang="en" href="https://amber319.com/guess/?lang=en">
 <script src="/assets/guess-core.js"></script>
 <script>
-/* 隐私边界：先用和页面同一个解析函数把 #p= 取出来并从地址栏去掉，再决定要不要加载统计。
- * 不管链接是好是坏、是空是超长，只要带了 p= 就一律去掉；去不掉（clean=false）就整页不加载第三方统计。
- * 页面开着时又点进一条新链接（只有 # 变了）也一样：这里先去掉，再通知页面。 */
+/* 隐私边界（第三方统计永远不和链接数据处在同一个页面里）：
+ * 1. 打开带 #p= 的链接：先把数据暂存（标签页存储；被禁用就暂放 window.name），再 location.replace 到不带 # 的同一地址，
+ *    得到一个全新的页面 —— 新页面的地址、浏览记录里的导航地址都没有数据，统计只在这样的页面里加载。
+ * 2. 页面开着时又点进新链接（只有 # 变了）：本页最先注册的拦截器截住 popstate/hashchange，
+ *    不让后面任何脚本看到带数据的事件，然后同样暂存并换成干净的新页面。
+ * 3. 合法与否不在这里判断：只要带了 p= 就一律这样处理，交给页面用 decode 统一判定。 */
 (function(){
-  function grab(){var r=GuessCore.takeHash(window);if(r.raw!==null){window.__gp=r.raw;try{sessionStorage.setItem("guess_p",r.raw)}catch(e){}}return r}
-  var r=grab();window.__gclean=r.clean;
-  window.addEventListener("hashchange",function(){var x=grab();if(!x.clean)window.__gclean=false;if(x.raw!==null){try{window.dispatchEvent(new CustomEvent("guess:link",{detail:x.raw}))}catch(e){}}});
+  var G=GuessCore;
+  function clean(){return location.pathname+location.search}
+  function stash(r){var ok=false;try{sessionStorage.setItem("guess_p",r);ok=sessionStorage.getItem("guess_p")===r}catch(e){}if(!ok){try{window.name="guess_p:"+r}catch(e){}}}
+  function hop(r){stash(r);window.__gleaving=true;try{location.replace(clean());return true}catch(e){return false}}
+  function hashOf(u){try{return new URL(u).hash}catch(e){return ""}}
+  var raw=G.fromHash(location.hash);
+  if(raw!==null){
+    if(hop(raw))return;
+    var t=G.takeHash(window);window.__gp=raw;window.__gclean=false;return;          /* 换不了页：本页只去掉地址，不加载统计 */
+  }
+  try{if(String(window.name).indexOf("guess_p:")===0){window.__gp=String(window.name).slice(8);window.name=""}}catch(e){}
+  var dirty=false;
+  try{var n=performance.getEntriesByType("navigation")[0];dirty=!!(n&&G.fromHash(hashOf(n.name))!==null)}catch(e){}
+  window.__gclean=!dirty;
+  function guard(e){
+    var r=G.fromHash(location.hash);
+    if(r===null&&e.newURL)r=G.fromHash(hashOf(e.newURL));
+    if(r===null&&!window.__gleaving)return;
+    e.stopImmediatePropagation();
+    if(!window.__gleaving&&!hop(r)){G.takeHash(window);window.__gp=r;window.__gclean=false;try{window.dispatchEvent(new CustomEvent("guess:link",{detail:r}))}catch(x){}}
+  }
+  window.addEventListener("popstate",guard,true);
+  window.addEventListener("hashchange",guard,true);
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">

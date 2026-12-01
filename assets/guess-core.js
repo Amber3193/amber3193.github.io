@@ -13,7 +13,42 @@
   "use strict";
 
   var FORMAT = 2;
-  var BANKS = { 1: 5 };          // 题库号 → 题数。改题目必须开新题库号，旧链接继续按旧题库算分
+
+  /* 题库（唯一来源）。每道题：self/other 题干 [中, 英]，o 两个选项全文，s 选项短名，tag 场景名。
+   * 规则：已经发出去的题库永远不能改 —— 旧链接里只存了 0/1，改了题目，旧链接的答案就对不上了。
+   * 要改题，必须新开一个题库号，并在 FINGERPRINTS 里登记它的指纹；测试会核对每个题库的指纹。 */
+  var QUESTIONS = {
+    1: [
+      { self: ["吵完架，你更想？", "After an argument, you'd rather…"],
+        other: ["吵完架，{t} 更想？", "After an argument, {t} would rather…"],
+        o: [["当场说清楚", "Talk it out right away"], ["先冷静一晚再聊", "Cool off overnight first"]],
+        s: [["当场说清", "Talk now"], ["先冷静", "Cool off"]],
+        tag: ["吵架后", "After a fight"] },
+      { self: ["消息很久没被回，你会？", "Left on read for hours, you would…"],
+        other: ["消息很久没被回，{t} 会？", "Left on read for hours, {t} would…"],
+        o: [["忍不住再发几条", "Send a few more messages"], ["先等等，忙完会回的", "Wait it out"]],
+        s: [["再发几条", "Text again"], ["先等等", "Wait"]],
+        tag: ["等消息时", "Left on read"] },
+      { self: ["心里有点不舒服，你会？", "When something's bothering you, you…"],
+        other: ["心里有点不舒服，{t} 会？", "When something's bothering {o}, {t} would…"],
+        o: [["直接说出来", "Say it straight out"], ["嘴上说没事", "Say \u201cI'm fine\u201d"]],
+        s: [["直接说", "Say it"], ["说没事", "\u201cI'm fine\u201d"]],
+        tag: ["不开心时", "When upset"] },
+      { self: ["周末空出一整天，你想？", "Given a whole free Saturday, you'd want to…"],
+        other: ["周末空出一整天，{t} 想？", "Given a whole free Saturday, {t} would want to…"],
+        o: [["整天待在一起", "Spend all of it together"], ["留半天给自己", "Keep half the day alone"]],
+        s: [["黏一整天", "Together"], ["留半天", "Half alone"]],
+        tag: ["空出一天时", "A free day"] },
+      { self: ["哪一种在乎，你更吃？", "Which kind of care lands for you?"],
+        other: ["哪一种在乎，{t} 更吃？", "Which kind of care lands for {o}?"],
+        o: [["听到：多说几句想你", "Hearing it said"], ["看到：用行动表示", "Seeing it in actions"]],
+        s: [["听到", "Words"], ["看到", "Actions"]],
+        tag: ["怎样算在乎", "Feeling cared for"] }
+    ]
+  };
+  var FINGERPRINTS = { 1: "9e5343e5" };   // 题库号 → 内容指纹。只允许新增，不允许修改
+  var BANKS = {};                         // 题库号 → 题数（由内容推出，不再单独手写）
+  Object.keys(QUESTIONS).forEach(function (k) { BANKS[k] = QUESTIONS[k].length; });
   var CURRENT_BANK = 1;
   var MAX_RAW = 900;             // 链接数据最长字符数；正常最长约 400
   var NAME_MAX = 12;             // 名字最多 12 个字（按字符算，表情不会被切成乱码）
@@ -105,10 +140,32 @@
     return validate(o);
   }
 
-  /* 从地址里取 #p= 的值 */
+  /* 从地址里取 #p= 的值。
+   * 只要 # 里出现 p= 这个参数，就原样取出（可能是坏的、空的、超长的），交给 decode 统一判断；
+   * 没有 p= 参数才返回 null。页头脚本、换链接、刷新都只用这一个函数，结果不会互相矛盾。 */
   function fromHash(hash) {
-    var m = /(?:^#|&)p=([A-Za-z0-9_-]+)/.exec(String(hash || ""));
-    return m ? m[1] : null;
+    var h = String(hash || "");
+    if (h.charAt(0) === "#") h = h.slice(1);
+    if (!h) return null;
+    var parts = h.split("&");
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i].slice(0, 2) === "p=") return parts[i].slice(2, 2 + MAX_RAW + 1);   // 超长的只留够判定「超长」的长度
+    }
+    return null;
+  }
+
+  /* 把 #p= 从地址栏去掉（在统计脚本加载之前调用）。返回 {raw, clean}：
+   * raw = 取出的原始值（没有则 null）；clean = 地址栏里确实已经没有 p= 了。
+   * clean 为 false 时，页面不加载第三方统计。 */
+  function takeHash(w) {
+    var raw = null;
+    try { raw = fromHash(w.location.hash); } catch (e) { return { raw: null, clean: false }; }
+    if (raw === null) return { raw: null, clean: true };
+    try { w.history.replaceState(w.history.state, "", w.location.pathname + w.location.search); } catch (e) {}
+    try { if (fromHash(w.location.hash) !== null) w.location.hash = ""; } catch (e) {}
+    var clean = false;
+    try { clean = fromHash(w.location.hash) === null; } catch (e) {}
+    return { raw: raw, clean: clean };
   }
 
   /* 双向组合称号（只是好玩的标签，不是关系判断） */
@@ -154,7 +211,76 @@
     return s;
   }
 
+  /* ---------- 题库指纹（FNV-1a 32 位，对题库全部文字取指纹） ---------- */
+  function fingerprint(qs) {
+    var str = JSON.stringify(qs), h = 0x811c9dc5;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return ("0000000" + h.toString(16)).slice(-8);
+  }
+  /* 返回内容与登记指纹不一致的题库号列表；空数组 = 旧题库都没被改过 */
+  function checkBanks() {
+    var bad = [];
+    Object.keys(QUESTIONS).forEach(function (k) { if (FINGERPRINTS[k] !== fingerprint(QUESTIONS[k])) bad.push(Number(k)); });
+    Object.keys(FINGERPRINTS).forEach(function (k) { if (!has(QUESTIONS, k)) bad.push(Number(k)); });
+    return bad;
+  }
+
+  /* ---------- 进度存档（只存在本机，用于刷新后接着答） ----------
+   * 存档格式：{ph:阶段, i:当前题, pk:"01-1-"（每题 0/1，没答是 -）, ag, aa, ba, bg, n:名字}
+   * A 侧阶段：a_guess → a_self；B 侧阶段：b_self → mid → b_guess → final */
+  function pkStr(st) {
+    var s = "";
+    for (var i = 0; i < st.len; i++) s += st.picks[i] === 0 || st.picks[i] === 1 ? String(st.picks[i]) : "-";
+    return s;
+  }
+  function restoreQuiz(len, i, pk) {
+    var st = createQuiz(len);
+    if (typeof pk === "string" && pk.length === len && /^[01-]+$/.test(pk)) {
+      for (var k = 0; k < len; k++) if (pk.charAt(k) !== "-") st.picks[k] = +pk.charAt(k);
+    }
+    var n = typeof i === "number" && i >= 0 && i < len ? Math.floor(i) : 0;
+    for (var j = 0; j < n; j++) if (st.picks[j] !== 0 && st.picks[j] !== 1) { n = j; break; }   // 前面有空题就退回那一题
+    st.i = n;
+    return st;
+  }
+  /* 根据存档决定从哪里接着来。side = "a"（发起人，还没生成链接）或 "b"（作答人）。
+   * 返回 null（存档无效/不完整）或 {view, phase?, quiz?, ag, aa, ba, bg, n} */
+  function resume(d, len, side) {
+    if (!d || typeof d !== "object") return null;
+    var r = { ag: "", aa: "", ba: "", bg: "", n: cleanName(d.n) };
+    function quizAt(ph) { r.view = "q"; r.phase = ph; r.quiz = restoreQuiz(len, d.i, d.pk); return r; }
+    if (side === "a") {
+      if (d.ph === "a_self" && bitsOk(d.ag, len)) { r.ag = d.ag; return quizAt("a_self"); }
+      if (d.ph === "a_guess") return quizAt("a_guess");
+      return null;
+    }
+    if (bitsOk(d.ba, len)) {
+      r.ba = d.ba;
+      if (bitsOk(d.bg, len)) { r.bg = d.bg; r.view = "final"; return r; }
+      if (d.ph === "b_guess") return quizAt("b_guess");
+      r.view = "mid"; return r;
+    }
+    if (d.ph === "b_self") return quizAt("b_self");
+    return null;
+  }
+
+  /* ---------- 身份与查看视角分开 ----------
+   * 身份 roles：这台设备在这局里当过谁（可能两个都当过：同一台手机一起玩）。
+   * 视角 viewer：结果页此刻以谁的角度显示。用户手动切换过就以手动为准；
+   * 否则：只当过一方 → 那一方；两方都当过或都没当过 → 看来源：
+   *   第二条链接本来就是发给发起人的 → "a"；刚在本机答完 / 恢复作答进度 → "b"。
+   * ambiguous 为 true 时页面应该醒目地提供切换。 */
+  function pickViewer(roles, source, preferred) {
+    roles = roles || {};
+    if (preferred === "a" || preferred === "b") return { viewer: preferred, ambiguous: !!(roles.a && roles.b) || (!roles.a && !roles.b) };
+    if (roles.a && !roles.b) return { viewer: "a", ambiguous: false };
+    if (roles.b && !roles.a) return { viewer: "b", ambiguous: false };
+    return { viewer: source === "link2" ? "a" : "b", ambiguous: true };
+  }
+
   return {
+    QUESTIONS: QUESTIONS, FINGERPRINTS: FINGERPRINTS, fingerprint: fingerprint, checkBanks: checkBanks,
+    takeHash: takeHash, pkStr: pkStr, restoreQuiz: restoreQuiz, resume: resume, pickViewer: pickViewer,
     FORMAT: FORMAT, BANKS: BANKS, CURRENT_BANK: CURRENT_BANK, MAX_RAW: MAX_RAW, NAME_MAX: NAME_MAX,
     cleanName: cleanName, bitsOk: bitsOk, hits: hits, scores: scores,
     encode: encode, decode: decode, validate: validate, fromHash: fromHash, newId: newId,

@@ -4,7 +4,12 @@
  *   A：猜 ta 5 道 + 选自己 5 道 → 发链接①
  *   B：选自己 5 道 → 立刻看到 A 猜中几道 → 猜 A 5 道 → 立刻看到双向总账单 → 发链接②
  *   A：打开链接② → 直接看到同一张双向总账单（不用再答题）
- * 不上传服务器：选择只写在链接 # 后面（服务器和统计都收不到）；本机只存进度和「这局是我发的」标记。
+ * 不上传服务器：选择只写在链接 # 后面（服务器和统计都收不到）；本机只存答题进度和「这局我当过谁」。
+ *
+ * 状态分三层，各管各的：
+ *   链接（guess_p）    —— 这个标签页正在看哪一局；刷新后靠它找回来
+ *   存档（guess_drafts）—— 这台设备在某一局里答到哪了；刷新、关掉再开都能接着答
+ *   身份（guess_games） —— 这台设备在某一局里当过谁（a / b / 两个都当过），和「结果页以谁的视角显示」分开
  */
 (function () {
   "use strict";
@@ -12,36 +17,7 @@
   var L = function (zh, en) { return I18N.pick({ zh: zh, en: en }); };
   var app = document.getElementById("app");
 
-  /* 题库。改题目必须新开题库号（guess-core.js 的 BANKS 同步加一项），旧链接继续按旧题库显示 */
-  var BANKS = {
-    1: [
-      { self: ["吵完架，你更想？", "After an argument, you'd rather…"],
-        other: ["吵完架，{t} 更想？", "After an argument, {t} would rather…"],
-        o: [["当场说清楚", "Talk it out right away"], ["先冷静一晚再聊", "Cool off overnight first"]],
-        s: [["当场说清", "Talk now"], ["先冷静", "Cool off"]],
-        tag: ["吵架后", "After a fight"] },
-      { self: ["消息很久没被回，你会？", "Left on read for hours, you would…"],
-        other: ["消息很久没被回，{t} 会？", "Left on read for hours, {t} would…"],
-        o: [["忍不住再发几条", "Send a few more messages"], ["先等等，忙完会回的", "Wait it out"]],
-        s: [["再发几条", "Text again"], ["先等等", "Wait"]],
-        tag: ["等消息时", "Left on read"] },
-      { self: ["心里有点不舒服，你会？", "When something's bothering you, you…"],
-        other: ["心里有点不舒服，{t} 会？", "When something's bothering {o}, {t} would…"],
-        o: [["直接说出来", "Say it straight out"], ["嘴上说没事", "Say “I'm fine”"]],
-        s: [["直接说", "Say it"], ["说没事", "“I'm fine”"]],
-        tag: ["不开心时", "When upset"] },
-      { self: ["周末空出一整天，你想？", "Given a whole free Saturday, you'd want to…"],
-        other: ["周末空出一整天，{t} 想？", "Given a whole free Saturday, {t} would want to…"],
-        o: [["整天待在一起", "Spend all of it together"], ["留半天给自己", "Keep half the day alone"]],
-        s: [["黏一整天", "Together"], ["留半天", "Half alone"]],
-        tag: ["空出一天时", "A free day"] },
-      { self: ["哪一种在乎，你更吃？", "Which kind of care lands for you?"],
-        other: ["哪一种在乎，{t} 更吃？", "Which kind of care lands for {o}?"],
-        o: [["听到：多说几句想你", "Hearing it said"], ["看到：用行动表示", "Seeing it in actions"]],
-        s: [["听到", "Words"], ["看到", "Actions"]],
-        tag: ["怎样算在乎", "Feeling cared for"] }
-    ]
-  };
+  var BANKS = C.QUESTIONS;          // 题库只在 guess-core.js 里维护
 
   /* ---------- 小工具 ---------- */
   function h(tag, attrs, kids) {
@@ -66,54 +42,116 @@
   function full(q, bit) { return L(q.o[+bit][0], q.o[+bit][1]); }
   function short(q, bit) { return L(q.s[+bit][0], q.s[+bit][1]); }
 
-  function sGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
-  function sSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
-  function sDel(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
-  function jGet(store, k) { try { var v = JSON.parse(store.getItem(k)); return v && typeof v === "object" ? v : null; } catch (e) { return null; } }
-  function jSet(store, k, v) { try { store.setItem(k, JSON.stringify(v)); } catch (e) {} }
-
-  /* 本机记住「这局是我发起的 / 我是被猜的一方」，只为了自己点开自己的链接时显示对的页面 */
-  function markGame(id, role) {
-    var m = jGet(localStorage, "guess_games") || {};
-    m[id] = { r: role, t: Date.now() };
-    var ids = Object.keys(m).sort(function (x, y) { return (m[y].t || 0) - (m[x].t || 0); });
-    ids.slice(30).forEach(function (k) { delete m[k]; });
-    jSet(localStorage, "guess_games", m);
+  /* ---------- 本机存储：任何一步被浏览器拦下（无痕模式、禁 Cookie、配额满）都不能让页面崩 ----------
+   * 连「读 window.localStorage 这个属性」本身都可能抛错，所以先试探一次；不能用就退到另一种，再不行就只放在内存里 */
+  function probe(kind) {
+    try { var st = window[kind], k = "__guess_probe"; st.setItem(k, "1"); st.removeItem(k); return st; } catch (e) { return null; }
   }
-  function roleOf(id) { var m = jGet(localStorage, "guess_games"); return m && m[id] && (m[id].r === "a" || m[id].r === "b") ? m[id].r : null; }
+  function memStore() {
+    var m = {};
+    return { getItem: function (k) { return has(m, k) ? m[k] : null; }, setItem: function (k, v) { m[k] = String(v); }, removeItem: function (k) { delete m[k]; } };
+  }
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  var LS0 = probe("localStorage"), SS0 = probe("sessionStorage");
+  var PERSIST = !!(LS0 || SS0);                 // false = 刷新会丢进度，页面要提示
+  var LS = LS0 || SS0 || memStore(), SS = SS0 || LS;
+  function sGet(k) { try { return SS.getItem(k); } catch (e) { return null; } }
+  function sSet(k, v) { try { SS.setItem(k, v); } catch (e) {} }
+  function sDel(k) { try { SS.removeItem(k); } catch (e) {} }
+  function jGet(k) { try { var v = JSON.parse(LS.getItem(k)); return v && typeof v === "object" && !Array.isArray(v) ? v : null; } catch (e) { return null; } }
+  function jSet(k, v) { try { LS.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function prune(m, keep, maxAge) {
+    var now = Date.now();
+    Object.keys(m).forEach(function (k) { if (!m[k] || typeof m[k] !== "object" || now - (m[k].t || 0) > maxAge) delete m[k]; });
+    Object.keys(m).sort(function (x, y) { return (m[y].t || 0) - (m[x].t || 0); }).slice(keep).forEach(function (k) { delete m[k]; });
+    return m;
+  }
+  var DAY = 864e5;
+
+  /* 身份：这台设备在这局里当过谁。两个都当过（同一台手机一起玩）也如实记下，不互相覆盖 */
+  function rolesOf(id) {
+    var m = jGet("guess_games"), g = m && has(m, id) ? m[id] : null;
+    if (!g || typeof g !== "object") return { a: false, b: false, v: null };
+    if (g.r === "a" || g.r === "b") { var o = { a: false, b: false, v: null }; o[g.r] = true; return o; }   // 兼容上一版的存法
+    return { a: g.a === true, b: g.b === true, v: g.v === "a" || g.v === "b" ? g.v : null };
+  }
+  function putRole(id, patch) {
+    var m = prune(jGet("guess_games") || {}, 30, 60 * DAY), cur = rolesOf(id);
+    var g = { a: cur.a, b: cur.b, t: Date.now() };
+    if (cur.v) g.v = cur.v;
+    for (var k in patch) g[k] = patch[k];
+    m[id] = g;
+    jSet("guess_games", m);
+  }
+  function markGame(id, role) { var o = {}; o[role] = true; putRole(id, o); }
+
+  /* 存档：key 是局号；发起人还没生成链接时用 "new" */
+  function draftGet(key) {
+    var m = jGet("guess_drafts"), d = m && has(m, key) ? m[key] : null;
+    if (!d || typeof d !== "object") return null;
+    if (Date.now() - (d.t || 0) > (key === "new" ? DAY / 4 : 14 * DAY)) return null;
+    return d;
+  }
+  function draftPut(key, d) { var m = prune(jGet("guess_drafts") || {}, 30, 14 * DAY); d.t = Date.now(); m[key] = d; jSet("guess_drafts", m); }
+  function draftDel(key) { var m = jGet("guess_drafts"); if (m && has(m, key)) { delete m[key]; jSet("guess_drafts", m); } }
 
   function linkFor(p) { return "https://amber319.com/guess/" + (I18N.lang === "en" ? "?lang=en" : "") + "#p=" + C.encode(p); }
 
   /* ---------- 状态 ---------- */
   var S, timer = null;
-  function fresh() { return { view: "intro", p: null, name: "", quiz: null, phase: null, bank: C.CURRENT_BANK, ag: "", aa: "", ba: "", bg: "", err: null, viewer: "a" }; }
+  function fresh() { return { view: "intro", p: null, name: "", quiz: null, phase: null, bank: C.CURRENT_BANK, ag: "", aa: "", ba: "", bg: "", err: null, viewer: "a", ambiguous: false }; }
 
+  function apply(res) {
+    S.ag = res.ag || S.ag; S.aa = res.aa || S.aa; S.ba = res.ba; S.bg = res.bg; S.name = res.n;
+    if (res.view === "q") { S.phase = res.phase; S.quiz = res.quiz; }
+    S.view = res.view;
+  }
+  function setViewer(source) {
+    var v = C.pickViewer(rolesOf(S.p.id), source, rolesOf(S.p.id).v);
+    S.viewer = v.viewer; S.ambiguous = v.ambiguous;
+  }
+
+  /* raw === null：没有在看任何链接；其余一律交给 decode 判定（空串、坏串都会得到明确的错误页） */
   function load(raw) {
     S = fresh();
-    if (!raw) return;
+    if (raw == null) {
+      var resA = C.resume(draftGet("new"), BANKS[S.bank].length, "a");   // 发起人答到一半刷新了
+      if (resA) apply(resA);
+      return;
+    }
     var r = C.decode(raw);
     if (!r.ok) { S.view = "error"; S.err = r.reason; ev("error_" + r.reason); return; }
-    var p = r.p, role = roleOf(p.id);
+    var p = r.p, roles = rolesOf(p.id);
     S.p = p; S.bank = p.q;
     if (p.round === 1) {
-      var saved = jGet(sessionStorage, "guess_b_" + p.id);               // 刷新后接着上次的进度（先于「自己的链接」判断：同一台手机一起玩时也能续上）
-      if (saved && C.bitsOk(saved.ba, p.len)) {
-        S.ba = saved.ba; S.name = C.cleanName(saved.n);
-        if (C.bitsOk(saved.bg, p.len)) { S.bg = saved.bg; S.view = "final"; S.viewer = "b"; S.p = full2(); }
-        else S.view = "mid";
+      var resB = C.resume(draftGet(p.id), p.len, "b");                  // 作答进度优先于「自己的链接」：同一台手机一起玩时也能续上
+      if (resB) {
+        apply(resB);
+        if (S.view === "final") { S.p = full2(); setViewer("draft"); }
         return;
       }
-      if (role === "a") { S.view = "own"; return; }                     // 发起人点开了自己的链接
+      if (roles.a) { S.view = "own"; return; }                           // 发起人点开了自己的链接
       S.view = "intro1"; ev("b_open"); return;
     }
-    S.view = "final"; S.viewer = role === "b" ? "b" : "a";
+    S.view = "final"; setViewer("link2");
     if (S.viewer === "a") ev("a_final");
+  }
+
+  /* 把当前进度写进本机存档。只在答题、上半场揭晓、答完这几步写；其他页面不动存档 */
+  function save() {
+    if (!S) return;
+    var key = !S.p || (S.phase && S.phase.charAt(0) === "a" && S.view === "q") ? "new" : S.p.id;
+    var d = null;
+    if (S.view === "q" && S.quiz) d = { ph: S.phase, i: S.quiz.i, pk: C.pkStr(S.quiz), ag: S.ag, ba: S.ba, n: S.name };
+    else if (S.view === "mid") d = { ph: "mid", ba: S.ba, n: S.name };
+    else if (S.view === "final" && S.p && S.p.id && C.bitsOk(S.bg, S.p.len) && C.bitsOk(S.ba, S.p.len) && rolesOf(S.p.id).b) d = { ph: "final", ba: S.ba, bg: S.bg, n: S.name };
+    if (d) draftPut(key, d);
   }
   function full2() { var p = S.p; return { v: 2, q: p.q, id: p.id, a: p.a, ag: p.ag, aa: p.aa, n: S.name, bg: S.bg, ba: S.ba, round: 2, len: p.len }; }
 
-  function go(view) { clearTimeout(timer); timer = null; S.view = view; render(true); }
-  function startQuiz(phase) { clearTimeout(timer); timer = null; S.phase = phase; S.quiz = C.createQuiz(BANKS[S.bank].length); S.view = "q"; render(true); }
-  function reset() { clearTimeout(timer); timer = null; sDel("guess_p"); window.__gp = null; S = fresh(); render(true); }
+  function go(view) { clearTimeout(timer); timer = null; S.view = view; save(); render(true); }
+  function startQuiz(phase) { clearTimeout(timer); timer = null; S.phase = phase; S.quiz = C.createQuiz(BANKS[S.bank].length); S.view = "q"; save(); render(true); }
+  function reset() { clearTimeout(timer); timer = null; sDel("guess_p"); draftDel("new"); window.__gp = null; S = fresh(); render(true); }
 
   /* ---------- 通用块 ---------- */
   function hero(eb, title, body) {
@@ -173,6 +211,7 @@
       reintro: L("建议重新认识一下", "Maybe re-introduce yourselves") }[k];
   }
   function teaseLines(b) {
+    if (S.bank !== 1) return ["", ""];                                   // 「大实话」按第 1 题库的题位写的，别的题库不套用
     var one = {
       "00": L("情绪直球选手：有事当场说，说完就翻篇。", "Emotional fastballer: says it now, drops it after."),
       "01": L("嘴上说「没事」，下一秒又想当场聊清楚。", "Says “I'm fine” — then wants to talk it all out, right now."),
@@ -235,7 +274,7 @@
         ])
       ].concat(f.el).concat([
         h("button", { class: "btn pri big", on: { click: function () { S.name = f.get(); ev("start"); startQuiz("a_guess"); } } }, [L("开始猜 →", "Start guessing →")]),
-        h("p", { class: "muted" }, [L("不用注册，选择不上传服务器，只写在链接里。本站只统计访问次数，不记录任何答案。", "No sign-up. Your choices aren't uploaded — they live only in the link. The site counts visits, never answers.")]),
+        h("p", { class: "muted" }, [L("不用注册，选择不上传服务器，只写在链接里；答题进度只存在这台设备上，方便刷新后接着答。本站只统计访问次数，不记录任何答案。", "No sign-up. Your choices aren't uploaded — they live only in the link, and your progress stays on this device so a refresh won't lose it. The site counts visits, never answers.")]),
         justForFun()
       ]))
     ];
@@ -249,7 +288,7 @@
           "Answer 5 as yourself and see how many " + nm(a) + " got right. Then guess " + nm(a) + " back to unlock your two-way tally.")),
       h("section", { class: "blk" }, [
         h("button", { class: "btn pri big", on: { click: function () { ev("b_start"); startQuiz("b_self"); } } }, [L("开始作答 →", "Start →")]),
-        h("p", { class: "muted" }, [L("你的选择不上传服务器。最后要不要把结果发回给 ta，由你决定。", "Your answers aren't uploaded. Whether to send the result back is up to you.")])
+        h("p", { class: "muted" }, [L("你的选择不上传服务器，进度只存在这台设备上。最后要不要把结果发回给 ta，由你决定。", "Your answers aren't uploaded; progress stays on this device. Whether to send the result back is up to you.")])
       ])
     ];
   }
@@ -257,9 +296,7 @@
     return [
       hero(L("这是你发出去的链接", "This is the link you sent"), L("等 ta 来答", "Waiting on them"),
         L("把它发给 ta 就好。你们要是在同一台手机上一起玩，也可以直接让 ta 在这里作答。", "Just send it to them. Playing together on one phone? They can answer right here.")),
-      h("section", { class: "blk" }, [shareBlock(S.p, "a"),
-        h("button", { class: "btn", style: "width:100%;margin-top:6px", on: { click: function () { S.view = "intro1"; render(true); } } }, [L("让 ta 在这台手机上作答", "Let them answer on this phone")]),
-        againBtn()])
+      h("section", { class: "blk" }, [shareBlock(S.p, "a"), sameDeviceBtn(), againBtn()])
     ];
   }
   function vQ() {
@@ -277,6 +314,7 @@
       return h("button", { class: "opt", "aria-pressed": st.picks[st.i] === k ? "true" : "false", on: { click: function (e) {
         var idx = st.i;
         if (!C.pick(st, idx, k)) return;                                     // 锁定中 / 过期点击：忽略
+        save();
         var bs = e.currentTarget.parentNode.children;
         for (var j = 0; j < bs.length; j++) bs[j].setAttribute("aria-pressed", j === k ? "true" : "false");
         clearTimeout(timer);
@@ -284,7 +322,7 @@
           timer = null;
           if (S.quiz !== st || S.view !== "q") return;                        // 已经离开这一轮
           var r = C.advance(st, idx);
-          if (r === "next") render(false); else if (r === "done") finishPhase();
+          if (r === "next") { save(); render(false); } else if (r === "done") finishPhase();
         }, 260);
       } } }, [h("i", {}, [k ? "B" : "A"]), h("span", {}, [L(o[0], o[1])])]);
     });
@@ -294,7 +332,8 @@
       ph === "a_self" && st.i === 0 ? h("p", { class: "lead" }, [L("接下来 5 道选你自己。ta 猜你的时候，拿它们对答案。", "Now 5 about you. They'll be scored against these when they guess you.")]) : null,
       h("p", { class: "qp" }, [prompt]),
       h("div", { class: "opts", role: "group" }, opts),
-      st.i > 0 ? h("button", { class: "prev mono", on: { click: function () { clearTimeout(timer); timer = null; if (C.back(st)) render(false); } } }, [L("← 上一题", "← Back")]) : null
+      st.i > 0 ? h("button", { class: "prev mono", on: { click: function () { clearTimeout(timer); timer = null; if (C.back(st)) { save(); render(false); } } } }, [L("← 上一题", "← Back")]) : null,
+      PERSIST ? null : h("p", { class: "muted", style: "margin-top:14px" }, [L("这个浏览器不允许保存进度，中途刷新会从头开始。", "This browser won't let the page save progress — refreshing will start over.")])
     ])];
   }
   function finishPhase() {
@@ -305,22 +344,26 @@
       S.aa = bits;
       var id = C.newId();
       S.p = { v: 2, q: S.bank, id: id, a: S.name, ag: S.ag, aa: S.aa, round: 1, len: BANKS[S.bank].length };
-      markGame(id, "a"); ev("a_link"); go("share"); return;
+      markGame(id, "a"); draftDel("new");
+      sSet("guess_p", C.encode(S.p));                                       // 刷新后还能回到这条链接
+      ev("a_link"); go("share"); return;
     }
-    if (S.phase === "b_self") { S.ba = bits; jSet(sessionStorage, "guess_b_" + S.p.id, { ba: S.ba }); ev("b_mid"); go("mid"); return; }
+    if (S.phase === "b_self") { S.ba = bits; ev("b_mid"); go("mid"); return; }
     if (S.phase === "b_guess") {
       S.bg = bits;
-      jSet(sessionStorage, "guess_b_" + S.p.id, { ba: S.ba, bg: S.bg, n: S.name });
       markGame(S.p.id, "b");
-      S.p = full2(); S.viewer = "b"; ev("b_final"); go("final");
+      S.p = full2(); S.viewer = "b"; S.ambiguous = rolesOf(S.p.id).a; ev("b_final"); go("final");
     }
   }
   function vShare() {
     return [
       hero(L("链接已生成", "Link ready"), L("发给 ta", "Send it over"),
         L("ta 作答、猜回你之后，你们俩都会看到双向总账单。ta 把结果发回来，你点开就能看到。", "Once they answer and guess you back, you'll both see the two-way tally — open the link they send back to see yours.")),
-      h("section", { class: "blk" }, [shareBlock(S.p, "a"), againBtn()])
+      h("section", { class: "blk" }, [shareBlock(S.p, "a"), sameDeviceBtn(), againBtn()])
     ];
+  }
+  function sameDeviceBtn() {
+    return h("button", { class: "btn", style: "width:100%;margin-top:6px", on: { click: function () { ev("same_device"); go("intro1"); } } }, [L("让 ta 在这台手机上作答", "Let them answer on this phone")]);
   }
   function vMid() {
     var p = S.p, a = nm(p.a), x = C.hits(p.ag, S.ba), f = nameField("nm2");
@@ -372,8 +415,13 @@
       : [h("div", { class: "who" }, [h("div", { class: "mono wl" }, [meLab]), h("p", { class: "tease" }, [tm[0]]), h("p", { class: "tease2" }, [tm[1]])]),
          h("div", { class: "who" }, [h("div", { class: "mono wl" }, [otLab]), h("p", { class: "tease" }, [to[0]]), h("p", { class: "tease2" }, [to[1]])])]
     ).concat([cfoot()]);
+    var otRole = isA ? L("作答的一方", "the one who answered") : L("发起的一方", "the one who started");
+    var swap = h("button", { class: "textlink", style: S.ambiguous ? "color:var(--amber)" : null, on: { click: function () {
+      S.viewer = isA ? "b" : "a"; S.ambiguous = false; putRole(p.id, { v: S.viewer }); ev("swap_view"); render(true);
+    } } }, [L("我其实是 " + (ot.name || otRole) + "，换成我的视角", "I'm actually " + (ot.name || otRole) + " — show my side")]);
     var out = [
       hero(L("双向总账单", "The two-way tally"), L("你懂 " + on + " " + x + "/" + len + " · " + on + " 懂你 " + y + "/" + len, "You know " + on + " " + x + "/" + len + " · " + cap(on) + " knows you " + y + "/" + len), null),
+      swap,
       card(front, back)
     ];
     if (!isA) out.push(h("section", { class: "blk" }, [
@@ -393,6 +441,7 @@
     var t = {
       old_format: [L("这是测试版的旧链接", "This is an old test link"), L("请对方用新版重新发一条。", "Ask them to send a new one.")],
       newer_version: [L("这条链接来自更新的版本", "This link is from a newer version"), L("刷新一下页面再试；还不行，就请对方重发一条。", "Refresh and try again. If it still won't open, ask them to resend it.")],
+      empty: [L("这条链接是空的", "This link is empty"), L("可能复制时少了一截。请对方重新复制完整的链接发给你。", "Part of it may have been lost when copying. Ask them to copy the full link again.")],
       malformed: [L("这条链接好像不完整", "This link looks incomplete"), L("可能复制时少了一截。请对方重新复制完整的链接发给你。", "Part of it may have been lost when copying. Ask them to copy the full link again.")]
     }[S.err] || [L("这条链接打不开", "This link can't be opened"), L("请对方重新发一条。", "Ask them to resend it.")];
     return [hero(L("出了点小状况", "Something's off"), t[0], t[1]),
@@ -410,16 +459,18 @@
   }
 
   document.addEventListener("langchange", function () { render(false); });
-  /* 页面开着时又点了一条新链接（只有 # 变了，页面不会重新加载） */
-  window.addEventListener("hashchange", function () {
-    var raw = C.fromHash(location.hash);
-    if (!raw) return;
+  /* 页面开着时又点了一条新链接（只有 # 变了）：页头脚本已经先把 # 去掉，再通知这里 */
+  window.addEventListener("guess:link", function (e) {
+    var raw = e && e.detail != null ? String(e.detail) : null;
+    if (raw === null) return;
     sSet("guess_p", raw);
-    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     clearTimeout(timer); timer = null;
     load(raw); render(true);
   });
 
-  load(sGet("guess_p") || window.__gp || null);
+  /* 页头脚本取到的链接优先；没有就用这个标签页上次在看的那一局（刷新） */
+  var start = window.__gp != null ? window.__gp : sGet("guess_p");
+  if (start != null) sSet("guess_p", start);
+  load(start);
   render(false);
 })();

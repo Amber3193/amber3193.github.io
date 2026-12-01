@@ -1,0 +1,31 @@
+/* 统计事件白名单：页面能发出的每一个事件都在白名单里；页面、统计页、测试三处白名单逐字一致；名字之类的东西进不去 */
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs"), path = require("path");
+const R = (p) => fs.readFileSync(path.join(__dirname, "../..", p), "utf8");
+const js = R("assets/guess.js"), stat = R("guess/stat.html"), core = R("assets/guess-core.js");
+const pageRe = /var EV = \/(.+?)\/;/.exec(js)[1], statRe = /var OK = \/(.+?)\/;/.exec(stat)[1];
+
+test("白名单：游戏页与统计页逐字一致，并且没有开放式通配", () => {
+  assert.equal(pageRe, statRe);
+  assert.ok(!/\{\d|\[a-z/.test(pageRe.replace("[ab]", "")), "不应有 [a-z]{…} 这类开放式匹配：" + pageRe);
+});
+
+test("页面能发出的每一个事件都在白名单里（包括 error_ + 链接校验的每一种原因、copy_/share_ + a/b）", () => {
+  const re = new RegExp(pageRe);
+  const lits = [...js.matchAll(/\bev\("([a-z_]+)"\)/g)].map((m) => m[1]);
+  assert.ok(lits.length >= 15);
+  // 校验原因：每个 reason: 后面（到本对象结束）出现的字符串常量，去掉 typeof 比较用的类型名
+  const reasons = [...new Set([...core.matchAll(/reason: *([^}]*)\}/g)].flatMap((m) => [...m[1].matchAll(/"([a-z_]+)"/g)].map((x) => x[1]))
+    .filter((r) => !["number", "string", "object", "boolean"].includes(r)))];
+  assert.ok(reasons.includes("malformed") && reasons.includes("newer_version"), "应解析出全部校验原因：" + reasons);
+  assert.match(js, /ev\("error_" \+ r\.reason\)/);
+  const all = lits.concat(reasons.map((r) => "error_" + r), ["copy_a", "copy_b", "share_a", "share_b"]);
+  for (const e of all) assert.match(e, re, "事件不在白名单里：" + e);
+});
+
+test("白名单拒绝任何夹带内容的事件名", () => {
+  const re = new RegExp(pageRe);
+  for (const bad of ["error_alice", "error_", "flip 01101", "copy_c", "share_ab", "start\n", "名字", "save_小林", "error_malformed_x", ""]) assert.doesNotMatch(bad, re, bad);
+});

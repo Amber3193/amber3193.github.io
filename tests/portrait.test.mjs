@@ -231,6 +231,14 @@ test("部分重叠的两份备份合并后精确（审查里的复现用例）",
   assert.equal(A.import(B.export()).changed, false);
 });
 
+test("同一次答题在备份里内容不同：保留本机并报告冲突", () => {
+  const P = load(fakeStorage());
+  P.record("mbti", { ts: T0, code: "INTJ" });
+  const b = JSON.parse(P.export()); b.profile.mbti[0].code = "ENFP";
+  const r = P.import(JSON.stringify(b));
+  assert.equal(r.conflicts, 1); assert.equal(P.get().profile.mbti[0].code, "INTJ");
+});
+
 test("另一台设备：同日心情以本机为准并报告冲突", () => {
   const A = load(fakeStorage()), B = load(fakeStorage());
   A.mood("2026-05-01", { v: 2 });

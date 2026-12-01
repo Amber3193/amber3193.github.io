@@ -27,6 +27,7 @@ MUTANTS = [
     ("清空留下副本", '.concat(all.filter(function (k) { return k && k.indexOf(BAD_PREFIX) === 0; }))', ''),
     ("继承属性当字段", 'var want = Object.prototype.hasOwnProperty.call(SHAPE, k) ? SHAPE[k] : null;', 'var want = SHAPE[k];'),
     ("列键失败照样清空", 'if (!all) { var rb = { ok: false, err: "blocked" }; emit(rb); return rb; }', 'all = all || [];'),
+    ("结果冲突不报", 'else if (JSON.stringify(mine) !== JSON.stringify(r)) conflicts++;', ''),
     ("清洗放过未知字段", 'var out = { id: r.id, at: time(r.at) }; Object.keys(d).forEach(function (k) { if (k !== "ts") out[k] = d[k]; });', 'var out = Object.assign({}, r);'),
 ]
 orig = open(P, encoding="utf-8").read()

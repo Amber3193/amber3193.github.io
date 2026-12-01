@@ -308,7 +308,11 @@
     if (!inc.stats.kept && inc.stats.dropped) return { ok: false, err: "empty", dropped: inc.stats.dropped };   // 全是读不懂的内容
     var cur = read(), before = JSON.stringify(cur), conflicts = 0, P = cur.profile, Q = inc.s.profile;
     ["mbti", "attach"].forEach(function (k) {
-      Q[k].forEach(function (r) { if (!P[k].some(function (y) { return y.id === r.id; })) P[k].push(r); });
+      Q[k].forEach(function (r) {
+        var mine = null; P[k].forEach(function (y) { if (y.id === r.id) mine = y; });
+        if (!mine) P[k].push(r);
+        else if (JSON.stringify(mine) !== JSON.stringify(r)) conflicts++;   // 同一次答题、内容却不同：保留本机，并告诉用户
+      });
       P[k].sort(byAt);
     });
     Object.keys(Q.draws).forEach(function (id) {

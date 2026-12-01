@@ -216,7 +216,8 @@
 
   var au = $("au"), playing = false;
   $("play").addEventListener("click", function () {
-    if (!au.src) au.src = "/radio/vol01/" + track.f + ".mp3?v=3";
+    var want = "/radio/vol01/" + track.f + ".mp3?v=3";
+    if (!playing && au.getAttribute("src") !== want) { au.src = want; counted = false; }   // 换天后再按播放：放的就是页面上显示的那首
     if (playing) au.pause(); else au.play().catch(function () {});
   });
   /* 真正开始出声才算一次播放（播放失败不计数）；同一次加载只记一次 */

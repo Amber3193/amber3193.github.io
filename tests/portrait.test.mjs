@@ -241,6 +241,15 @@ test("同一次答题在备份里内容不同：保留本机并报告冲突", ()
   assert.equal(P.import(JSON.stringify(same)).conflicts, 0);
 });
 
+test("备份里的旧听歌记录超出保留范围时，如实报告", () => {
+  const P = load(fakeStorage());
+  P.record("radio", { f: "01" });
+  const old = P.export();
+  for (let i = 0; i < 400; i++) P.record("radio", { f: "02" });
+  const r = P.import(old);
+  assert.equal(r.expired, 1); assert.equal(r.changed, false);
+});
+
 test("另一台设备：同日心情以本机为准并报告冲突", () => {
   const A = load(fakeStorage()), B = load(fakeStorage());
   A.mood("2026-05-01", { v: 2 });

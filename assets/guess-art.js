@@ -471,7 +471,6 @@
     if (on) this.holds[reason] = true; else delete this.holds[reason];
     this.kick();
   };
-  Card.prototype.setPaused = function (p) { this.hold("flip", !!p); };
   /* 固定导出：第 0 秒、满精度、等字体，画在一块独立画布上，不碰屏幕上正在动的那一张 */
   Card.prototype.exportImage = function () {
     var self = this;

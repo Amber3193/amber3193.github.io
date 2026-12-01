@@ -160,6 +160,7 @@
     var v = C.pickViewer(rolesOf(S.p.id), source, rolesOf(S.p.id).v);
     S.viewer = v.viewer; S.ambiguous = v.ambiguous;
   }
+  function navType() { try { var n = performance.getEntriesByType("navigation")[0]; return n ? n.type : ""; } catch (e) { return ""; } }
   function bKey(id) { return id; }
   function aKey(id) { return "a:" + id; }
   function next2() {
@@ -174,8 +175,12 @@
   function load(raw) {
     S = fresh();
     if (raw == null) {
-      var r0 = C.resume(draftGet("new"), BANKS[S.bank].length);              // 出题出到一半刷新了
-      if (r0 && r0.phase === "mk") { S.view = "q"; S.phase = "mk"; S.quiz = r0.quiz; S.name = r0.n; }
+      /* 出题出到一半：只有「刷新」才直接接着答；从首页、收藏、新标签页进来一律是开始页，页上给「继续刚才没出完的题」 */
+      var r0 = C.resume(draftGet("new"), BANKS[S.bank].length);
+      if (r0 && r0.phase === "mk") {
+        if (navType() === "reload") { S.view = "q"; S.phase = "mk"; S.quiz = r0.quiz; S.name = r0.n; }
+        else S.pending = r0;
+      }
       return;
     }
     var r = C.decode(raw);
@@ -321,23 +326,23 @@
     { o: [["吵完想马上说开", "wants to talk it out right away"], ["吵完要先缓一缓", "needs time to cool off first"]],
       same: [["你们都想当场说开。说的时候慢一点，先听完对方。", "You both want to talk it out now. Slow down and hear each other first."],
              ["你们都要先缓一缓。约好什么时候再聊，别让冷静变成冷战。", "You both need to cool off. Agree when you'll talk again so it doesn't turn into silence."]],
-      diff: ["一个想马上聊，一个要先缓缓。研究发现，情绪上头时先停 20 分钟左右再聊效果更好——关键是说一句「我会回来聊」。", "One wants to talk now, one needs a pause. Research suggests a ~20-minute break helps when feelings run hot — just say you'll come back to it."] },
+      diff: ["一个想马上聊，一个要先缓缓。研究建议，情绪上头时可以先停 20 分钟左右再聊——关键是说一句「我会回来聊」。", "One wants to talk now, one needs a pause. Researchers suggest a ~20-minute break when feelings run hot — just say you'll come back to it."] },
     { o: [["没回消息会忍不住再发几条", "texts again when there's no reply"], ["没回消息也能先等等", "can wait when there's no reply"]],
       same: [["你们都爱热热闹闹地聊。也给对方留点忙的时间。", "You both love a lively chat. Leave room for each other's busy hours too."],
              ["你们都不催。很自在，重要的事记得直接说。", "Neither of you chases. Easygoing — just say the important things directly."]],
-      diff: ["一个等不住，一个不着急。研究里，回复慢对更在意的一方影响更大——忙的时候回一句「在忙，晚点说」就够了。", "One can't wait, one's in no hurry. Slow replies weigh more on the one who cares about timing — a quick “busy, talk later” goes a long way."] },
+      diff: ["一个等不住，一个不着急。研究提示，回复慢可能更容易让在意的一方不安——忙的时候回一句「在忙，晚点说」就好。", "One can't wait, one's in no hurry. Research suggests slow replies may unsettle the one who cares about timing — a quick “busy, talk later” helps."] },
     { o: [["不舒服会直接说", "says it when something's off"], ["不舒服时嘴上说没事", "says “I'm fine” when something's off"]],
       same: [["你们都有话直说，省掉很多猜来猜去。", "You both say it straight — a lot less guessing."],
-             ["你们都习惯说「没事」。研究发现长期把情绪藏起来会让两个人慢慢变远，试着多说一句真实感受。", "You both tend to say “I'm fine”. Hiding feelings over time can pull people apart — try saying one more honest sentence."]],
-      diff: ["一个直说，一个说「没事」。研究发现藏起情绪会让双方都觉得没那么亲近——听到「没事」时，可以再温柔地问一句。", "One says it, one says “I'm fine”. Hidden feelings can leave both feeling less close — when you hear “fine”, gently ask once more."] },
+             ["你们都习惯说「没事」。研究提示，长期把情绪藏起来，可能会让人觉得没那么亲近——可以试着多说一句真实感受。", "You both tend to say “I'm fine”. Research suggests that hiding feelings over time may leave people feeling less close — try one more honest sentence."]],
+      diff: ["一个直说，一个说「没事」。研究提示，藏起情绪可能让双方都觉得没那么亲近——听到「没事」时，可以再温柔地问一句。", "One says it, one says “I'm fine”. Research suggests hidden feelings may leave both feeling less close — when you hear “fine”, gently ask once more."] },
     { o: [["空出一天想整天待在一起", "wants the whole free day together"], ["空出一天想留半天给自己", "wants half the day to themselves"]],
       same: [["你们都想黏一整天。好好享受，也别冷落了各自的朋友和爱好。", "You both want the whole day together. Enjoy it — and keep your own friends and hobbies too."],
-             ["你们都需要自己的时间。各自充好电再见面，反而更好。", "You both need some time alone. Recharge, then meet — it's better that way."]],
-      diff: ["一个想黏一天，一个想留点自己的时间。研究发现在关系里能做自己的人满意度更高——留半天不是不爱。", "One wants the whole day, one wants some time alone. Feeling free to be yourself goes with happier relationships — wanting half a day isn't loving less."] },
+             ["你们都需要自己的时间。各自充好电再见面，也许会更有精神。", "You both need some time alone. Recharging first may make your time together better."]],
+      diff: ["一个想黏一天，一个想留点自己的时间。研究提示，在关系里能做自己，往往和更高的满意度有关——想留半天不等于不爱。", "One wants the whole day, one wants some time alone. Research links feeling free to be yourself with higher satisfaction — wanting half a day isn't loving less."] },
     { o: [["在乎要「听到」：多说几句想你", "feels cared for by hearing it"], ["在乎要「看到」：用行动表示", "feels cared for by seeing it done"]],
       same: [["你们都爱听。那就别吝啬多说几句想你。", "You both love hearing it. Say it often."],
              ["你们都看行动。做比说更打动你们。", "You both watch what's done. Actions speak loudest for you two."]],
-      diff: ["一个要听到，一个要看到。研究提醒：多数人其实各种表达都需要，不只一种——说和做都别落下。", "One wants to hear it, one wants to see it. Research says most people value all kinds of care — keep both words and actions coming."] }
+      diff: ["一个要听到，一个要看到。研究提示：多数人其实各种表达都看重，不只一种——说和做都可以多一点。", "One wants to hear it, one wants to see it. Research suggests most people value many kinds of care — words and actions both count."] }
   ];
   function pairNotes(p, an, bn) {
     if (S.bank !== 1) return [];                                         // 按第 1 题库逐题写的，别的题库不套用
@@ -373,15 +378,7 @@
     }[k];
   }
   function cfoot() { return h("div", { class: "cfoot mono" }, [h("span", {}, ["amber319.com/guess"]), h("span", {}, [L("趣味小游戏 · 不作判断", "Just for fun")])]); }
-  function card(front, back) {
-    var c = h("div", { class: "flip", role: "button", tabindex: "0", "aria-label": L("点一下翻面", "Tap to flip") }, [
-      h("div", { class: "inner" }, [h("div", { class: "face" }, front), h("div", { class: "face face-back" }, back)])
-    ]);
-    function t() { c.classList.toggle("on"); if (c.classList.contains("on")) ev("flip"); }
-    c.addEventListener("click", t);
-    c.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } });
-    return h("div", { class: "cardwrap" }, [c, h("p", { class: "muted hint" }, [L("点卡片翻面 · 截图就能收藏和分享", "Tap to flip · screenshot to keep or share")])]);
-  }
+
   function compareList(title, rows) {
     var Q = BANKS[S.bank];
     return h("section", { class: "blk" }, [
@@ -400,7 +397,7 @@
   }
 
   /* ---------- 页面 ---------- */
-  var PRIV = function () { return h("p", { class: "muted" }, [L("不用注册。答案不上传服务器，只写在你们互发的链接里；本站只统计访问量、界面语言和用到了哪些步骤，不记录名字和答案。", "No sign-up. Answers aren't uploaded — they live only in the links you send each other. The site counts visits, the interface language and which steps get used — never names or answers.")]); };
+  var PRIV = function () { return h("p", { class: "muted" }, [L("不用注册。答案不上传服务器：写在你们互发的链接里；答到一半的进度只暂存在这台设备上，方便刷新后接着答。本站只统计访问量、界面语言和用到了哪些步骤，不记录名字和答案。", "No sign-up. Answers aren't uploaded: they travel in the links you send each other, and unfinished progress is kept only on this device so a refresh won't lose it. The site counts visits, the interface language and which steps get used — never names or answers.")]); };
 
   /* A：开始页 */
   function vIntro() {
@@ -419,7 +416,8 @@
         ])
       ].concat(f.el).concat([
         h("button", { class: "btn pri big", on: { click: function () { S.name = f.get(); ev("start"); startQuiz("mk"); } } }, [L("开始出题 →", "Start →")]),
-        lastOk ? h("button", { class: "textlink", style: "margin:0 0 12px", on: { click: function () { load(last); render(true); } } }, [L("回到刚才那一局 →", "Back to my last game →")]) : null,
+        S.pending ? h("button", { class: "textlink", style: "margin:0 0 12px", on: { click: function () { var r0 = S.pending; S.pending = null; S.view = "q"; S.phase = "mk"; S.quiz = r0.quiz; S.name = r0.n; render(true); } } }, [L("继续刚才没出完的题 →", "Continue the questions I started →")])
+          : lastOk ? h("button", { class: "textlink", style: "margin:0 0 12px", on: { click: function () { load(last); render(true); } } }, [L("回到刚才那一局 →", "Back to my last game →")]) : null,
         PRIV(), justForFun()
       ]))
     ];
@@ -504,7 +502,7 @@
       compareList(L("逐题揭晓", "Question by question"), [{ who: L(a + " 选", cap(a)), ans: p.aa, guess: S.bg, gw: L("你猜", "You guessed") }]),
       h("section", { class: "blk turn" }, [
         h("div", { class: "bh" }, [h("h2", {}, [L("轮到你出题", "Your turn")])]),
-        h("p", { class: "muted", style: "margin:-6px 0 16px;font-size:14px;line-height:1.7" }, [L("答 5 道关于你自己的题，发回给 " + a + "，看 ta 能猜中你几道。两边都猜完，你们会拿到同一张光绘卡。", "Answer 5 about yourself and send them back — see how many " + a + " gets right. When you've both guessed, you get the same light-painting card.")])
+        h("p", { class: "muted", style: "margin:-6px 0 16px;font-size:14px;line-height:1.7" }, [L("答 5 道关于你自己的题，发回给 " + a + "，看 ta 能猜中你几道。ta 猜完会把你们俩的光绘卡发给你。", "Answer 5 about yourself and send them back — see how many " + a + " gets right. When they finish, they'll send you your light-painting card.")])
       ].concat(f.el).concat([
         h("button", { class: "btn pri big", on: { click: function () { S.name = f.get(); ev("b_mid"); startQuiz("mk2"); } } }, [L("轮到我出题 →", "My turn →")]),
         justForFun()
@@ -516,7 +514,7 @@
     var p = S.p, a = nm(p.a), x = C.hits(p.bg, p.aa);
     return [
       hero(L("出好了 · 最后一步", "Done · last step"), L("发回给 " + a, "Send it back to " + a),
-        L(a + " 点开会先看到你猜中了 ta 几道（" + x + " / " + p.len + "），再来猜你。ta 猜完，你们俩就拿到同一张光绘卡。", cap(a) + " will first see how you did on them (" + x + " of " + p.len + "), then guess you. Once they're done, you both get the same card.")),
+        L(a + " 点开会先看到你猜中了 ta 几道（" + x + " / " + p.len + "），再来猜你。ta 猜完会得到你们俩的光绘卡，再发给你。", cap(a) + " will first see how you did on them (" + x + " of " + p.len + "), then guess you. When they finish they get your card and send it to you.")),
       h("section", { class: "blk" }, [shareBlock(p, "b"), handOver(L(a + " 就在旁边？把手机递给 ta →", cap(a) + " is right here? Hand them the phone →"), "rev2"), againBtn()])
     ];
   }

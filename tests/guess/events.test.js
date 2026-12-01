@@ -29,3 +29,15 @@ test("白名单拒绝任何夹带内容的事件名", () => {
   const re = new RegExp(pageRe);
   for (const bad of ["error_alice", "error_", "flip 01101", "copy_c", "share_ab", "start\n", "名字", "save_小林", "error_malformed_x", ""]) assert.doesNotMatch(bad, re, bad);
 });
+
+/* 文案：说到「研究」的每一句都要留余地（提示/建议/可能/往往），不能写成定论；分享预览要和现在的流程一致 */
+test("相处说明里提到研究的句子都留有余地；分享预览描述的是现在的流程", () => {
+  const notes = js.slice(js.indexOf("var NOTES = ["), js.indexOf("function pairNotes"));
+  const zh = [...notes.matchAll(/\["([^"]*研究[^"]*)"/g)].map((m) => m[1]);
+  assert.ok(zh.length >= 5, "应找到每题的研究句：" + zh.length);
+  for (const t of zh) assert.match(t, /研究(提示|建议)|可能|往往/, "研究句要留余地：" + t);
+  const html = R("guess/index.html");
+  const og = /property="og:description" content="([^"]+)"/.exec(html)[1];
+  assert.doesNotMatch(og, /我猜了你/, "预览不能再说「我已经猜了你」：现在第一条链接是出题");
+  assert.match(og, /出了 5 道/);
+});

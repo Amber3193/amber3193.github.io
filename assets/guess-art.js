@@ -308,10 +308,21 @@
    *   4. 收藏卡的导出规则固定：同一局的数据 + 第 0 秒的画面 + 满精度 + 等字体就绪，与谁在看、看到第几秒无关。
    *   5. destroy() 之后不再画任何东西，所有监听器、画布内存都释放。
    */
-  var stat = { live: 0, loops: 0, frames: 0 };
+  var stat = { live: 0, loops: 0, frames: 0, made: 0 };
   function now() { return (root.performance && performance.now()) || Date.now(); }
+  /* 网页字体的样式表是异步加载的：它到之前，fonts.load() 找不到字体会立刻返回，等于没等。
+   * 所以先等样式表本身（加载成功 media 变成 all；失败页头会打上 data-f），再等字体文件。 */
+  function sheetReady(ms) {
+    var l = document.querySelector('link[rel="stylesheet"][href*="fonts.googleapis.com"]');
+    if (!l || l.media === "all" || l.getAttribute("data-f")) return Promise.resolve();
+    return new Promise(function (r) { l.addEventListener("load", r); l.addEventListener("error", r); setTimeout(r, ms); });
+  }
   function fontsReady(t, ms) {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    var t0 = now();
+    return sheetReady(ms || 2500).then(function () { return facesReady(t, Math.max(0, (ms || 2500) - (now() - t0))); });
+  }
+  function facesReady(t, ms) {
     var sample = [t.title, t.en, t.who, t.med1, t.med2, t.s1l, t.s2l, t.kn].join("");
     return Promise.race([
       Promise.all([
@@ -320,7 +331,7 @@
         document.fonts.load("400 25px " + F.disp.split(",")[0]),
         document.fonts.load("400 7px " + F.mono.split(",")[0])
       ]),
-      new Promise(function (r) { setTimeout(r, ms || 2500); })
+      new Promise(function (r) { setTimeout(r, ms); })
     ]).then(function () {}, function () {});
   }
 
@@ -337,17 +348,23 @@
     this.dead = false; this.failed = false; this.wall = null; this.gen = 0; this.refT = 0;
     this.mq = root.matchMedia ? root.matchMedia("(prefers-reduced-motion: reduce)") : null;
     this.reduce = !!(this.mq && this.mq.matches);
-    stat.live++;
+    stat.live++; stat.made++;
     var self = this;
-    // 第一个任务只挂上墙面（很便宜），页面先出来；光绘在下一个任务里点亮，不和整页渲染挤在同一段里
-    this.safe(function () { this.drawStatic(); var c = this.ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(this.wall, 0, 0); });
+    // 构造时不画任何东西，整页渲染那一段任务里没有画布开销。之后分两个小任务：先挂墙面，再点亮光绘
     this.bootT = setTimeout(function () {
       self.bootT = 0;
       if (self.dead || self.failed) return;
-      if (!self.running) self.safe(self.paintStill);
-      self.kick();
+      self.wallStale = false;
+      self.safe(function () { this.drawStatic(); var c = this.ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(this.wall, 0, 0); });
+      self.bootT = setTimeout(function () {
+        self.bootT = 0;
+        if (self.dead || self.failed) return;
+        if (self.wallStale) { self.wallStale = false; self.safe(self.drawStatic); }
+        if (!self.running) self.safe(self.paintStill);
+        self.kick();
+      }, 0);
     }, 0);
-    this.ready = fontsReady(texts).then(function () { self.safe(function () { this.drawStatic(); if (!this.running && !this.bootT) this.paintStill(); }); });
+    this.ready = fontsReady(texts).then(function () { if (self.bootT) { self.wallStale = true; return; } self.safe(function () { this.drawStatic(); if (!this.running) this.paintStill(); }); });
     this.onMQ = function () {
       self.reduce = !!self.mq.matches;
       if (self.reduce && self.time !== 0) { self.time = 0; if (!self.running && !self.bootT) self.safe(self.paintStill); }   // 已经停着（比如翻到背面）也要换成第 0 秒
@@ -401,7 +418,7 @@
   };
   Card.prototype.cancelRefine = function () { this.gen++; if (this.refT) { clearTimeout(this.refT); this.refT = 0; } };
   Card.prototype.canAnimate = function () {
-    if (this.dead || this.failed || this.reduce || !this.visible || document.hidden || this.slow >= 3) return false;
+    if (this.dead || this.failed || !this.wall || this.bootT || this.reduce || !this.visible || document.hidden || this.slow >= 3) return false;
     for (var k in this.holds) if (this.holds[k]) return false;
     return true;
   };
@@ -495,6 +512,6 @@
 
   root.GuessArt = {
     Card: Card, plan: plan, size: { w: W, h: H, scale: S },
-    stats: function () { return { live: stat.live, loops: stat.loops, frames: stat.frames }; }   // 只读计数，测试用来证明「只有一个循环、销毁后归零」
+    stats: function () { return { live: stat.live, loops: stat.loops, frames: stat.frames, made: stat.made }; }   // 只读计数，测试用来证明「只有一个循环、销毁后归零」
   };
 })(window);

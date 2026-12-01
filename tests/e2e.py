@@ -61,6 +61,17 @@ async def run():
         check(s["profile"]["notes"].get(today) == "马上离开也要存住", "快速退出不丢回答")
         check(s["profile"]["mood"][today]["v"] == 5 and s["profile"]["mood"][today]["tags"] == ["love"], "心情与标签已存")
 
+        print("跨过午夜")
+        await pg.goto(B + "/today/?lang=zh"); await pg.wait_for_timeout(300)
+        check(await pg.get_attribute("#ans", "maxlength") == "600", "回答框最多 600 字（不会静默截断）")
+        await pg.fill("#ans", "前一天的回答"); await pg.evaluate("document.getElementById('ans').blur()"); await pg.wait_for_timeout(500)
+        yday = await pg.evaluate("Portrait.day()")
+        await pg.evaluate("(()=>{const D=Date, off=86400000; window.Date=class extends D{constructor(...a){a.length?super(...a):super(D.now()+off)} static now(){return D.now()+off}}})()")
+        await pg.click('#wx button[data-v="2"]'); await pg.wait_for_timeout(200)   # 第一次点击：页面切到新的一天
+        await pg.click('#wx button[data-v="2"]'); await pg.wait_for_timeout(200)
+        s3 = await pg.evaluate("JSON.parse(localStorage.amber_portrait_v2).profile")
+        tday = await pg.evaluate("Portrait.day()")
+        check(tday != yday and s3["notes"].get(yday) == "前一天的回答" and s3["mood"].get(tday, {}).get("v") == 2 and s3["mood"].get(yday, {}).get("v") == 5, "跨午夜：旧的一天不被改动，新的心情记在新的一天")
         print("测试结果写入画像（只存 id）")
         await pg.goto(B + "/tarot/"); await pg.wait_for_timeout(1000)
         await pg.evaluate("openDaily()"); await pg.wait_for_timeout(200)

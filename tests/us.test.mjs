@@ -105,11 +105,22 @@ test("说明书：不出现分数、匹配度或预测；每种组合都有完�
     assert.equal(out.sections.find(s => s.k === "dims").items.length, 4);
     // 关于依恋的判断必须是可以一起核对的可能性，不能是断言
     const att = out.sections.find(s => s.k === "att");
-    for (const t of [att.pattern, att.you.tip]) {
+    const dims = out.sections.find(s => s.k === "dims").items.map(i => i.t);
+    const manuals = out.sections.filter(s => s.k === "manual" || s.k === "mine").flatMap(s => s.items);
+    for (const t of [att.pattern, att.you.tip, ...dims, ...manuals]) {
       assert.ok(/可能|也许|如果|往往|通常|有时|不一定|试试|可以/.test(t.zh), "zh 需要留有余地：" + t.zh);
       assert.ok(/\b(may|might|if|often|usually|sometimes|necessarily|try|can|could)\b/i.test(t.en), "en needs hedging: " + t.en);
     }
   }
+});
+
+test("伪造的类型（数组、数字代替字符串）一律拒绝，不会让报告崩溃", async () => {
+  const enc = o => "p." + Buffer.from(JSON.stringify(o)).toString("base64url");
+  const exp = C.summarize(PROFILE, { mbti: true }, "love", "").exp;
+  for (const o of [{ v: 1, rel: "love", exp, m: { c: ["INFP"], s: [1, 1, 1, 1] } }, { v: 1, rel: "love", exp, a: { t: ["TYPE-01"], x: 1, y: 1 } },
+    { v: 1, rel: ["love"], exp, m: { c: "INFP", s: [1, 1, 1, 1] } }, { v: 1, rel: "love", exp, nick: ["x"], m: { c: "INFP", s: [1, 1, 1, 1] } },
+    { v: 1, rel: "love", exp, m: { c: "INFP", s: ["1", 1, 1, 1] } }, { v: 1, rel: "love", exp, m: [] }])
+    assert.equal((await C.decode(enc(o))).ok, false, JSON.stringify(o));
 });
 
 test("只有一方做了某个测试时，不生成那一节", () => {

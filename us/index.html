@@ -2,11 +2,10 @@
 <html lang="zh-CN">
 <head>
 <script>
-/* 第一件事：把 # 后面的分享内容收进本标签页、立刻从地址栏抹掉。
-   之后加载的任何脚本（包括统计）都看不到它；浏览器本来也不会把 # 发给服务器。 */
+/* 第一件事：把 # 后面的分享内容收进这个页面的内存、立刻从地址栏抹掉。
+   不写进任何存储（sessionStorage/localStorage），所以其他页面上的第三方脚本也读不到。 */
 (function(){var h=location.hash;if(!h||!/^#[pk]\./.test(h))return;window.__usInvite=h.slice(1);
-try{history.replaceState(null,"",location.pathname+location.search)}catch(e){location.hash=""}
-try{sessionStorage.setItem("us_invite",h.slice(1));sessionStorage.removeItem("us_code")}catch(e){}})();
+try{history.replaceState(null,"",location.pathname+location.search)}catch(e){location.hash=""}})();
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

@@ -193,8 +193,29 @@
   function reset() { clearTimeout(timer); timer = null; sDel("guess_p"); draftDel("new"); window.__gp = null; S = fresh(); render(true); }
 
   /* ---------- 通用块 ---------- */
-  function hero(eb, title, body) {
-    return h("header", { class: "hero" }, [h("div", { class: "eyebrow mono" }, [eb]), h("h1", { class: "t" }, [title]), body ? h("p", {}, [body]) : null]);
+  function hero(eb, title, body, en) {
+    return h("header", { class: "hero" }, [h("div", { class: "eyebrow mono" }, [eb]), h("h1", { class: "t" }, [title]), en ? h("p", { class: "en" }, [en]) : null, body ? h("p", {}, [body]) : null]);
+  }
+  /* 入口展品：用结果卡同一套画法挂一幅示意作品（固定的示例答案），让人一进来就看到「玩完会拿到什么」。
+   * 和结果卡走同一个生命周期（artCard）：换页即销毁，画不出来就整块隐藏。 */
+  function exhibit() {
+    var cv = h("canvas", { class: "art", role: "img", "aria-label": L("示例作品：两束光在彼此猜中的地方交汇。玩完你们会得到一幅只属于你们俩的光绘。", "Sample piece: two beams of light meet where you guessed each other right. Finish a game to get one that's only yours.") });
+    var box = h("figure", { class: "exhibit" }, [cv, h("figcaption", { class: "muted" }, [L("每一局都会生成一幅只属于你们俩的光绘", "Every game makes a light piece that's only yours")])]);
+    var texts = {
+      topL: "AMBER — ROOM 02", topR: "趣味小游戏 · JUST FOR FUN",
+      who: "你 & TA", title: "我猜你怎么选", en: "Guess Me",
+      med1: "光，十个选择，两个人。", med2: "Light, ten choices, two people.", kn: "懂 · KNOWS",
+      s1: "?/5", s1l: "你 → TA", s2: "?/5", s2l: "TA → 你",
+      edL: "ROOM 02 / ∞", edR: "AMBER319.COM/GUESS"
+    };
+    after.push(function () {
+      if (!window.GuessArt) { box.hidden = true; return; }
+      var card = null;
+      try { card = new GuessArt.Card(cv, { id: "room0002", ag: "10110", aa: "01001", bg: "01011", ba: "10111" }, texts, { onFail: function () { box.hidden = true; if (card) { card.destroy(); if (artCard === card) artCard = null; } } }); }
+      catch (e) { box.hidden = true; card = null; }
+      if (card) artCard = card;
+    });
+    return box;
   }
   function nameField(id) {
     var inp = h("input", { type: "text", id: id, maxlength: "24", autocomplete: "off", enterkeyhint: "done", placeholder: L("会显示给对方看", "They'll see this") });
@@ -301,9 +322,11 @@
   function vIntro() {
     var f = nameField("nm");
     return [
-      hero(L("双人小游戏 · 约 2 分钟", "A two-player game · about 2 min"), L("我猜你怎么选", "Guess Me"),
+      hero(L("ROOM 02 · 双人小游戏 · 约 2 分钟", "ROOM 02 · A two-player game · about 2 min"), L("我猜你怎么选", "Guess Me"),
         L("在 5 个相处场景里，猜猜 ta 会怎么选，再选出你自己的。把链接发给 ta，ta 作答、猜回你，你们俩会拿到同一张双向总账单。",
-          "Guess how they'd choose in 5 everyday moments, then pick your own answers. Send the link — they answer and guess you back, and you both get the same two-way tally.")),
+          "Guess how they'd choose in 5 everyday moments, then pick your own answers. Send the link — they answer and guess you back, and you both get the same two-way tally."),
+        L("Guess Me", "我猜你怎么选")),
+      exhibit(),
       h("section", { class: "blk" }, [
         h("ol", { class: "steps" }, [
           h("li", {}, [L("猜 ta 的 5 个选择，再选你自己的 5 个", "Guess their 5 choices, then pick your own 5")]),

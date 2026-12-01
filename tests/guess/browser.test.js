@@ -752,3 +752,22 @@ test("字体样式表等待不泄漏监听器：样式表还在加载时反复�
   assert.deepEqual(D.log.errors, []);
   await D.ctx.close();
 });
+
+test("入口展品：开场页挂 1 张示例卡；开始答题后销毁归零；设备画不了画布时整块隐藏、页面照常", async () => {
+  const D = await device();
+  await D.page.goto(base + "/guess/");
+  await D.page.waitForFunction(() => window.GuessArt && GuessArt.stats().live === 1);
+  assert.ok(await D.page.locator(".exhibit canvas").isVisible());
+  await D.page.getByRole("button", { name: /开始猜/ }).click();
+  await D.page.waitForFunction(() => GuessArt.stats().live === 0);
+  assert.deepEqual(D.log.errors, []);
+  await D.ctx.close();
+  const N = await device({ noCanvas: true });
+  await N.page.goto(base + "/guess/");
+  await N.page.waitForTimeout(400);
+  assert.equal(await N.page.locator(".exhibit").isVisible(), false);
+  await N.page.getByRole("button", { name: /开始猜/ }).click();
+  assert.equal(await counter(N.page), "01 / 10");
+  assert.deepEqual(N.log.errors, []);
+  await N.ctx.close();
+});

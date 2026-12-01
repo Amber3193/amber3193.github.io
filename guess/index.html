@@ -10,7 +10,7 @@
 <meta property="og:title" content="我猜你怎么选 · Amber 不按剧本">
 <meta property="og:description" content="我猜了你 5 个相处习惯，点开看看我猜对了几道，再猜回我。">
 <meta property="og:image" content="https://amber319.com/share/attachment.jpg">
-<meta name="theme-color" content="#0c0b0a">
+<meta name="theme-color" content="#ECEAE5">
 <link rel="alternate" hreflang="en" href="https://amber319.com/guess/?lang=en">
 <script src="/assets/guess-core.js"></script>
 <script>
@@ -145,6 +145,69 @@ html[lang="en"] .face-back.gal .tease{font-size:clamp(18px,5vw,21px);line-height
 .artfb .fben{font-family:var(--disp);font-style:italic;font-size:20px;color:rgba(29,28,26,.7);margin-top:4px}
 .artfb .fbs p{font-family:var(--disp);font-size:22px;line-height:1.5}
 [hidden]{display:none!important}
+/* ===== 画廊白墙（只用于这一页；全站统一的是设计语言，不是颜色）=====
+ * 参考：白墙画廊结果卡、COSMOS / WePresent 的白底图录、Designnina 展签式界面。
+ * 暖灰白墙 + 墨色字 + 衬线标题 + 加宽字距的等宽展签；点缀色取自「恋爱 · 时尚与感性」色板：酒红 #732B47、玫瑰 #CB829D。
+ * 只改外观：不改任何结构、文案和交互。 */
+:root{color-scheme:light;--bg:#ECEAE5;--tile:#F7F5F0;--paper:#161514;--soft:rgba(22,21,20,.74);--dim:rgba(22,21,20,.6);--line:rgba(22,21,20,.14);--amber:#732B47;--rose:#CB829D;--ink:#161514;--mat:#F7F5F0}
+html,body{background:var(--bg);color:var(--paper)}
+body{background:radial-gradient(95% 46vh at 50% -8%,rgba(255,253,247,.95),rgba(255,253,247,0) 72%),linear-gradient(#EFEDE8,#E7E5DF 80vh,#E4E2DC);background-repeat:no-repeat}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .24 0 0 0 0 .2 0 0 0 0 .16 0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.page{position:relative;z-index:1}
+::selection{background:rgba(203,130,157,.32);color:var(--ink)}
+:focus-visible{outline:1px solid var(--amber)}
+nav b{color:var(--ink)}
+nav .lang{color:var(--ink);border-color:rgba(22,21,20,.22);border-radius:2px}
+/* 展签式标题 */
+.hero .eyebrow{color:var(--dim);letter-spacing:.26em}
+.hero h1.t{color:var(--ink);font-weight:500;font-size:clamp(32px,8.8vw,52px);letter-spacing:.05em;line-height:1.22}
+html[lang="en"] .hero h1.t{font-weight:400;letter-spacing:-.005em}
+.hero .en{font-family:var(--disp);font-style:italic;font-weight:400;font-size:clamp(22px,6vw,30px);color:var(--soft);margin-top:4px}
+.hero p{color:var(--soft)}
+section.blk{border-top-color:rgba(22,21,20,.22)}
+.bh h2{color:var(--ink);font-weight:500}
+/* 按钮：墨色实底 = 主要动作；细墨框 = 次要动作。直角，像展签 */
+.btn{border-radius:2px;border-color:rgba(22,21,20,.3);color:var(--ink);letter-spacing:.04em;transition:border-color .25s,background .25s,transform .15s}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:#F7F5F0}
+.btn.pri:hover{background:#2c2926}
+.btn:active{transform:translateY(1px)}
+.btn.big{font-family:var(--serif);font-size:15px;letter-spacing:.16em;min-height:54px}
+html[lang="en"] .btn.big{font-family:var(--disp);font-size:19px;letter-spacing:.03em}
+.textlink{color:var(--soft)}
+.steps li{color:var(--soft)}
+.steps li::before{color:var(--amber)}
+.fld{color:var(--dim)}
+input[type=text]{background:var(--mat);color:var(--ink);border-color:rgba(22,21,20,.22)}
+input[type=text]::placeholder{color:rgba(22,21,20,.4)}
+input[type=text]:focus,.sharebox:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(115,43,71,.12)}
+.sharebox{background:var(--mat);color:var(--ink);border-color:rgba(22,21,20,.22);font:12.5px/1.7 var(--mono)}
+.status{color:var(--amber)}
+/* 答题：题目是展签，两个选项是两张挂在墙上的卡 */
+.qhead{color:var(--dim)}
+.qhead span:first-child{letter-spacing:.14em}
+.prog i{background:rgba(22,21,20,.13)}
+.prog i.on{background:var(--ink)}
+.qp{color:var(--ink);font-weight:400}
+.opt{background:var(--mat);border-color:rgba(22,21,20,.16);color:var(--ink);border-radius:2px;box-shadow:0 1px 0 rgba(22,21,20,.04),0 16px 28px -24px rgba(30,24,16,.55)}
+.opt i{color:var(--dim)}
+.opt[aria-pressed="true"]{border-color:var(--amber);background:#FCF8F7;box-shadow:inset 0 0 0 1px var(--amber),0 16px 28px -24px rgba(115,43,71,.6)}
+.opt[aria-pressed="true"] i{color:var(--amber)}
+.prev{color:var(--soft)}
+.lead{color:var(--amber)}
+/* 揭晓与对照 */
+.badge{background:var(--amber);color:#F8EFF2;font-weight:500;letter-spacing:.06em;border-radius:2px;box-shadow:0 12px 24px -14px rgba(115,43,71,.7)}
+.cmp li{border-bottom-color:rgba(22,21,20,.12)}
+.cmp .hit .mark{color:var(--amber)}
+.cmp .miss .mark{color:rgba(22,21,20,.35)}
+.more{border-color:rgba(22,21,20,.18)}
+.more .go{color:var(--amber)}
+footer{border-top-color:rgba(22,21,20,.18)}
+/* 入口展品：和结果卡同一幅光绘，挂在墙上 */
+.exhibit{max-width:432px;margin:4px auto 6px}
+.exhibit canvas{display:block;width:100%;aspect-ratio:4/5;height:auto}
+.exhibit .muted{text-align:center;margin-top:10px}
+.cardwrap .hint,.savenote{color:var(--dim)}
 .savenote{min-height:20px;margin-top:10px;text-align:center}
 </style>
 <script src="/assets/i18n.js"></script>

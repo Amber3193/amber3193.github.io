@@ -141,6 +141,10 @@
       if (r.ok) { current = r.p; return received(r.p); }
       if (r.err === "locked") return renderUnlock(token);
       if (r.err === "wrong-code") return renderUnlock(token, L("口令不对，再核对一下（不区分大小写）。", "That code doesn't match. Check it again (not case-sensitive)."));
+      if (r.err === "no-crypto") return mount([h("div", { class: "card" }, [
+        h("h3", { text: L("这个浏览器打不开加锁的链接", "This browser can't open locked links") }),
+        h("p", { class: "muted", text: L("链接本身没问题。请用手机自带的浏览器或最新版的 Safari、Chrome 打开同一个链接（微信里可以点右上角，选「在浏览器打开」）。", "The link itself is fine. Open the same link in your phone's own browser or an up-to-date Safari or Chrome.") }),
+        h("div", { class: "row2" }, [forgetBtn()])])]);
       mount([h("div", { class: "card" }, [
         h("h3", { text: r.err === "expired" ? L("这个链接已经过期", "This link has expired") : L("这个链接打不开", "This link can't be opened") }),
         h("p", { class: "muted", text: r.err === "expired" ? L("邀请只在 30 天内有效。请 TA 重新发一份，或者由你来发起。", "Invites last 30 days. Ask them for a new one, or start one yourself.") : L("链接可能复制得不完整。请 TA 重新发一份。", "The link may have been cut off. Ask them to send it again.") }),

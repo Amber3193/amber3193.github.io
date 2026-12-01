@@ -113,8 +113,9 @@
     }
     var raw; try { raw = unb64u(token.slice(2)); } catch (e) { return Promise.resolve({ ok: false, err: "bad" }); }
     if (token[0] === "p") { try { return Promise.resolve(done(dec.decode(raw))); } catch (e) { return Promise.resolve({ ok: false, err: "bad" }); } }
+    if (!subtle()) return Promise.resolve({ ok: false, err: "no-crypto" });   // 是浏览器的问题，不是链接的问题
     if (!code) return Promise.resolve({ ok: false, err: "locked" });
-    if (raw.length < 29 || !subtle()) return Promise.resolve({ ok: false, err: "bad" });
+    if (raw.length < 29) return Promise.resolve({ ok: false, err: "bad" });
     return key(code, raw.slice(0, 16)).then(function (k) { return subtle().decrypt({ name: "AES-GCM", iv: raw.slice(16, 28) }, k, raw.slice(28)); })
       .then(function (pt) { return done(dec.decode(pt)); }, function () { return { ok: false, err: "wrong-code" }; });
   }

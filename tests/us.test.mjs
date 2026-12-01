@@ -130,6 +130,9 @@ test("没有加密能力时，生成加锁链接会明确失败（不会卡住�
   vm.runInContext(fs.readFileSync(path.join(ROOT, "assets/us-core.js"), "utf8"), ctx);
   const p = ctx.UsCore.summarize(PROFILE, { mbti: true }, "love", "");
   await assert.rejects(ctx.UsCore.encode(p, "ABCDE-23456"));
+  const locked = await C.encode(p, "ABCDE-23456");
+  assert.equal((await ctx.UsCore.decode(locked, "ABCDE-23456")).err, "no-crypto");
+  assert.equal((await ctx.UsCore.decode(locked)).err, "no-crypto");
   assert.ok((await ctx.UsCore.encode(p)).startsWith("p."));
 });
 

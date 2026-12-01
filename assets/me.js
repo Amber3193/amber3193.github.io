@@ -229,7 +229,8 @@
       if (!res.ok) { say(errText(res.err), true); return; }
       if (res.changed) P.ev("画像", "恢复");
       /* 提示要和实际结果一致：有新内容 / 只有冲突 / 完全一样 */
-      var head = res.changed ? I18N.t("me.ok") : res.conflicts ? "" : I18N.t("me.same");
+      // 完全一致才说“都有了”；有冲突或被跳过的内容时，只说“没有恢复新的内容”，再逐项说明
+      var head = res.changed ? I18N.t("me.ok") : (res.conflicts || res.dropped) ? I18N.t("me.nothing") : I18N.t("me.same");
       say([head, res.conflicts ? I18N.t("me.conf", { c: res.conflicts }) : "", res.dropped ? I18N.t("me.dropped", { d: res.dropped }) : ""].filter(Boolean).join(" "));
     };
     r.readAsText(f);

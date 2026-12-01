@@ -35,7 +35,7 @@
     });
     return el;
   }
-  function ev(action) { try { (window._hmt = window._hmt || []).push(["_trackEvent", "guess", action, I18N.lang]); } catch (e) {} }   // 只记步骤，不记答案
+  function ev(action) {}                                                // 这一页不加载任何统计（隐私边界），步骤打点保留为空操作
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
   function nm(n) { return n || L("ta", "your friend"); }
@@ -62,11 +62,21 @@
     for (var i = 0; i < chain.length; i++) { try { var v = chain[i].getItem(k); if (v != null) return v; } catch (e) {} }
     return null;
   }
+  /* 写成功的那一份是唯一的一份：其余存储里同名的旧值一并删掉，否则读取时会先读到旧的（刷新后倒退） */
   function wr(chain, k, v) {
     for (var i = 0; i < chain.length; i++) {
-      try { chain[i].setItem(k, v); if (chain[i].getItem(k) === v) { MEM.removeItem(k); return true; } } catch (e) {}
+      try {
+        chain[i].setItem(k, v);
+        if (chain[i].getItem(k) === v) {
+          MEM.removeItem(k);
+          for (var j = 0; j < chain.length; j++) if (j !== i) { try { chain[j].removeItem(k); } catch (e) {} }
+          return true;
+        }
+      } catch (e) {}
     }
-    MEM.setItem(k, v); PERSIST = false; return false;
+    MEM.setItem(k, v); PERSIST = false;
+    chain.forEach(function (st) { try { st.removeItem(k); } catch (e) {} });   // 内存里是最新的，别让存储里的旧值在刷新后冒出来
+    return false;
   }
   function rm(chain, k) { MEM.removeItem(k); chain.forEach(function (st) { try { st.removeItem(k); } catch (e) {} }); }
   function sGet(k) { return rd(TAB, k); }
@@ -288,7 +298,7 @@
         ])
       ].concat(f.el).concat([
         h("button", { class: "btn pri big", on: { click: function () { S.name = f.get(); ev("start"); startQuiz("a_guess"); } } }, [L("开始猜 →", "Start guessing →")]),
-        h("p", { class: "muted" }, [L("不用注册，选择不上传服务器，只写在链接里；答题进度只存在这台设备上，方便刷新后接着答。本站只统计访问次数，不记录任何答案。", "No sign-up. Your choices aren't uploaded — they live only in the link, and your progress stays on this device so a refresh won't lose it. The site counts visits, never answers.")]),
+        h("p", { class: "muted" }, [L("不用注册，选择不上传服务器，只写在链接里；答题进度只存在这台设备上，方便刷新后接着答。这个页面不加载任何第三方统计。", "No sign-up. Your choices aren't uploaded — they live only in the link, and your progress stays on this device so a refresh won't lose it. This page loads no third-party analytics.")]),
         justForFun()
       ]))
     ];
@@ -483,7 +493,6 @@
     load(raw); render(true);
   });
 
-  if (window.__gleaving) return;                                        // 页头正在换成干净页面，这一页不渲染
   /* 页头脚本取到的链接优先；没有就用这个标签页上次在看的那一局（刷新） */
   var start = window.__gp != null ? window.__gp : sGet("guess_p");
   if (start != null) sSet("guess_p", start);

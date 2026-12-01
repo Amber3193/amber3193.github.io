@@ -179,6 +179,7 @@
     if (P.day() === today) return false;
     if (document.activeElement === $("ans")) return false;
     flushNote();
+    if (dirty) return false;   // 旧的一天还没存上：不换天、不清空，留着字等存储恢复后再存
     today = P.day(); noteDay = today; pickDay();
     state.tags = []; dirty = false; $("ans").value = "";
     if (!playing) { au.removeAttribute("src"); counted = false; }
@@ -187,7 +188,7 @@
   setInterval(rollover, 30000);
   window.addEventListener("focus", rollover);
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") rollover(); });
-  function count() { var n = Array.from($("ans").value).length, c = $("cnt"); if (c) c.textContent = n > 480 ? n + " / 600" : ""; }
+  function count() { var n = $("ans").value.length, c = $("cnt"); if (c) c.textContent = n > 480 ? n + " / 600" : ""; }
   $("ans").addEventListener("input", function () { dirty = true; count(); clearTimeout(tSave); tSave = setTimeout(flushNote, 300); });
   $("ans").addEventListener("blur", function () { setTimeout(rollover, 0); });
   $("ans").addEventListener("blur", flushNote);

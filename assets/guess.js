@@ -340,7 +340,7 @@
           "Answer 5 as yourself and see how many " + nm(a) + " got right. Then guess " + nm(a) + " back to unlock your two-way tally.")),
       h("section", { class: "blk" }, [
         h("button", { class: "btn pri big", on: { click: function () { ev("b_start"); startQuiz("b_self"); } } }, [L("开始作答 →", "Start →")]),
-        h("p", { class: "muted" }, [L("你的选择不上传服务器，进度只存在这台设备上。最后要不要把结果发回给 ta，由你决定。", "Your answers aren't uploaded; progress stays on this device. Whether to send the result back is up to you.")])
+        h("p", { class: "muted" }, [L("你的选择不上传服务器，进度只存在这台设备上。最后要不要把结果发回给 ta，由你决定。本站只统计访问量、界面语言和用到了哪些步骤，不记录名字和答案。", "Your answers aren't uploaded; progress stays on this device. Whether to send the result back is up to you. The site counts visits, the interface language and which steps get used — never names or answers.")])
       ])
     ];
   }

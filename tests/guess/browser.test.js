@@ -63,6 +63,13 @@ async function device(opts = {}) {
       return o.call(this, k, v);
     };
   });
+  if (opts.trackLinkListeners) await ctx.addInitScript(() => {           // 记下字体样式表 <link> 上 load/error 监听器的增减
+    window.__ll = { active: 0, peak: 0 };
+    const isFont = (t) => t && t.tagName === "LINK" && /fonts\.googleapis/.test(t.href || "");
+    const add = EventTarget.prototype.addEventListener, rem = EventTarget.prototype.removeEventListener;
+    EventTarget.prototype.addEventListener = function (type, fn, o) { if (isFont(this) && (type === "load" || type === "error")) { window.__ll.active++; window.__ll.peak = Math.max(window.__ll.peak, window.__ll.active); } return add.call(this, type, fn, o); };
+    EventTarget.prototype.removeEventListener = function (type, fn, o) { if (isFont(this) && (type === "load" || type === "error")) window.__ll.active--; return rem.call(this, type, fn, o); };
+  });
   if (opts.failDraftWrites) await ctx.addInitScript(() => {
     const orig = Storage.prototype.setItem;                                  // 试探能过，但真正写存档时配额满
     Storage.prototype.setItem = function (k, v) { if (String(k).startsWith("guess_")) throw new DOMException("full", "QuotaExceededError"); return orig.call(this, k, v); };
@@ -717,4 +724,26 @@ test("保存时等字体样式表：样式表晚到 2 秒，导出也要等它�
   assert.ok(Date.now() - t1 < 4000, "样式表失败时不应白等 6 秒，实际 " + (Date.now() - t1) + "ms（t0 " + (tImg - t0) + "ms）");
   assert.deepEqual(F.log.errors, []);
   await F.ctx.close();
+});
+
+/* ---------- GPT 第 3 轮独立复核（60d1caf）指出的问题 ---------- */
+test("字体样式表等待不泄漏监听器：样式表还在加载时反复重建卡片 8 次，整页始终只有一对监听器，样式表一到全部摘掉", async () => {
+  const A = await device(), B = await device();
+  const link2 = await playToEnd(A, B);
+  await A.ctx.close(); await B.ctx.close();
+  const D = await device({ fontCss: 3000, trackLinkListeners: true });
+  await D.page.goto(link2, { waitUntil: "domcontentloaded" });
+  await D.page.waitForSelector("canvas.art");
+  for (let i = 0; i < 8; i++) { await D.page.evaluate(() => document.querySelector("button.lang").click()); await D.page.waitForTimeout(80); }
+  const mid = await D.page.evaluate(() => window.__ll);
+  assert.ok(mid.peak <= 2, "最多一对 load/error 监听器，实际峰值 " + mid.peak);
+  await D.page.waitForFunction(() => document.querySelector('link[rel="stylesheet"][href*="fonts.googleapis"]').media === "all", null, { timeout: 8000 });
+  await D.page.waitForTimeout(300);
+  const end = await D.page.evaluate(() => window.__ll);
+  assert.equal(end.active, 0, "样式表到达后监听器应全部摘掉");
+  for (let i = 0; i < 3; i++) { await D.page.evaluate(() => document.querySelector("button.lang").click()); await D.page.waitForTimeout(80); }
+  assert.equal((await D.page.evaluate(() => window.__ll)).active, 0, "样式表已到，之后建卡不再挂监听器");
+  assert.equal((await stats(D.page)).live, 1);
+  assert.deepEqual(D.log.errors, []);
+  await D.ctx.close();
 });

@@ -312,11 +312,22 @@
   function now() { return (root.performance && performance.now()) || Date.now(); }
   /* 网页字体的样式表是异步加载的：它到之前，fonts.load() 找不到字体会立刻返回，等于没等。
    * 所以先等样式表本身（加载成功 media 变成 all；失败页头会打上 data-f），再等字体文件。 */
-  function sheetReady(ms) {
+  /* 整个页面只挂一对监听器（不论建过多少张卡），样式表一有结果就摘掉；每个调用方各自限时，到点清掉自己的计时器 */
+  var sheetP = null;
+  function sheetSettled() {
     var l = document.querySelector('link[rel="stylesheet"][href*="fonts.googleapis.com"]');
     if (!l || l.media === "all" || l.getAttribute("data-f")) return Promise.resolve();
-    return new Promise(function (r) { l.addEventListener("load", r); l.addEventListener("error", r); setTimeout(r, ms); });
+    if (!sheetP) sheetP = new Promise(function (r) {
+      function done() { l.removeEventListener("load", done); l.removeEventListener("error", done); r(); }
+      l.addEventListener("load", done); l.addEventListener("error", done);
+    });
+    return sheetP;
   }
+  function within(p, ms) {
+    var t = 0;
+    return Promise.race([p, new Promise(function (r) { t = setTimeout(r, ms); })]).then(function () { clearTimeout(t); }, function () { clearTimeout(t); });
+  }
+  function sheetReady(ms) { return within(sheetSettled(), ms); }
   function fontsReady(t, ms) {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
     var t0 = now();
@@ -324,15 +335,13 @@
   }
   function facesReady(t, ms) {
     var sample = [t.title, t.en, t.who, t.med1, t.med2, t.s1l, t.s2l, t.kn].join("");
-    return Promise.race([
+    return within(
       Promise.all([
         document.fonts.load("500 16px " + F.serif.split(",")[0], sample),
         document.fonts.load("italic 400 14px " + F.disp.split(",")[0]),
         document.fonts.load("400 25px " + F.disp.split(",")[0]),
         document.fonts.load("400 7px " + F.mono.split(",")[0])
-      ]),
-      new Promise(function (r) { setTimeout(r, ms); })
-    ]).then(function () {}, function () {});
+      ]), ms);
   }
 
   function Card(canvas, model, texts, opts) {
@@ -466,7 +475,7 @@
   /* 固定导出：第 0 秒、满精度、等字体，画在一块独立画布上，不碰屏幕上正在动的那一张 */
   Card.prototype.exportImage = function () {
     var self = this;
-    return this.ready.then(function () { return fontsReady(self.texts, 6000); }).then(function () {
+    return fontsReady(self.texts, 6000).then(function () {                 // 导出只等一次字体（最多 6 秒），不先等屏幕那一次
       return new Promise(function (resolve, reject) {
         if (self.dead || self.failed) { reject(new Error("card unavailable")); return; }
         var art = new Art(self.art.pl), J = art.job(S, 0, true), wall = null, out = null;   // 独立缓冲区：不碰屏幕上那一张

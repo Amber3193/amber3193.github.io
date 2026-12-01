@@ -83,7 +83,8 @@
   var state = { tags: [] };
 
   function render() {
-    var d = new Date(), s = P.get();
+    // 页面显示的日期 = 页面正在记录的那一天（跨午夜但还没换天时，不会显示成新的一天）
+    var d = new Date(+today.slice(0, 4), +today.slice(5, 7) - 1, +today.slice(8, 10), new Date().getHours()), s = P.get();
     var fmt = I18N.en ? d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })
       : (d.getMonth() + 1) + "月" + d.getDate() + "日 · 星期" + "日一二三四五六"[d.getDay()];
     $("date").textContent = fmt;
@@ -198,7 +199,7 @@
 
   $("wx").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    if (rollover()) return;   // 已经是新的一天：先让用户看到新的一天，再点
+    if (P.day() !== today) { rollover(); return; }   // 日期变了：先换到新的一天再点；换不了（旧回答没存上）就什么都不改
     var v = +b.dataset.v, cur = P.get().profile.mood[today], res;
     if (cur && cur.v === v) { res = P.mood(today, null); if (res.ok) state.tags = []; }
     else { res = P.mood(today, { v: v, tags: state.tags }); if (res.ok && res.changed && !cur) P.ev("今天", "记录心情"); }
@@ -207,7 +208,7 @@
   });
   $("tags").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    if (rollover()) return;
+    if (P.day() !== today) { rollover(); return; }
     var t = b.dataset.t, i = state.tags.indexOf(t);
     if (i > -1) state.tags.splice(i, 1); else if (state.tags.length < 6) state.tags.push(t);
     var cur = P.get().profile.mood[today]; if (cur) warn(P.mood(today, { v: cur.v, tags: state.tags }), "mood"); else render();

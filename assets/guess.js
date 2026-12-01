@@ -35,7 +35,32 @@
     });
     return el;
   }
-  function ev(action) { try { (window._hmt = window._hmt || []).push(["_trackEvent", "guess", action, I18N.lang]); } catch (e) {} }   // 只记步骤，不记答案
+  /* 统计隔离：第三方统计只在 /guess/stat.html 里运行，那一页装在 sandbox="allow-scripts" 的 iframe 里（没有 allow-same-origin，
+   * 是独立的「不透明来源」）——读不到这个页面的地址、存储、页面内容和画布。这里只能发白名单里的步骤名和语言。 */
+  var EV = /^(start|b_open|b_start|b_mid|b_guess|b_final|a_link|a_final|copy_[ab]|share_[ab]|flip|save|again|same_device|swap_view|error_[a-z_]{1,24})$/;
+  var statFrame = null, statReady = false, statQ = [];
+  function ev(action) {
+    if (!EV.test(action) || !statFrame) return;
+    var msg = { t: "guess-ev", a: action, l: I18N.lang === "en" ? "en" : "zh" };
+    if (!statReady) { if (statQ.length < 20) statQ.push(msg); return; }
+    try { statFrame.contentWindow.postMessage(msg, "*"); } catch (e) {}
+  }
+  function mountStat() {
+    if (statFrame || !window.__gclean || window.__gleaving || !document.body) return;
+    var f = document.createElement("iframe");
+    f.src = "/guess/stat.html";
+    f.setAttribute("sandbox", "allow-scripts");
+    f.setAttribute("aria-hidden", "true");
+    f.tabIndex = -1; f.title = "";
+    f.style.cssText = "position:absolute;width:0;height:0;border:0;visibility:hidden";
+    f.addEventListener("load", function () {
+      statReady = true;
+      var q = statQ; statQ = [];
+      q.forEach(function (m) { try { f.contentWindow.postMessage(m, "*"); } catch (e) {} });
+    });
+    statFrame = f;
+    document.body.appendChild(f);
+  }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
   function nm(n) { return n || L("ta", "your friend"); }
@@ -403,35 +428,32 @@
     var ot = isA ? { name: p.n, ans: p.ba, guess: p.bg } : { name: p.a, ans: p.aa, guess: p.ag };
     var on = nm(ot.name), x = isA ? sc.aKnowsB : sc.bKnowsA, y = isA ? sc.bKnowsA : sc.aKnowsB;
     var cb = comboText(C.comboKey(x, y, len), on);
-    var meLab = me.name || L("你", "You"), otLab = ot.name || L("ta", "Them");
-    var blueN = p.a || L("ta", "them"), warmN = p.n || L("ta", "them");
-    if (isA) blueN = L("你", "you"); else warmN = L("你", "you");
-    var names = comboNames(C.comboKey(x, y, len));
+    /* 收藏卡（正面画布 + 背面手记）与「谁在看」无关：固定 A 在前、B 在后，正面文字双语固定，同一局双方得到同一件作品。
+     * 只有页面顶部的标题和下面的逐题对照，按当前视角显示（可随时切换）。 */
+    var an = p.a || "A", bn = p.n || "B";
+    var names = comboNames(C.comboKey(sc.aKnowsB, sc.bKnowsA, len));
     var no = editionNo(p.id);
     var cv = h("canvas", { class: "art", role: "img",
-      "aria-label": L("双向总账单：" + cb[0] + "。你懂 " + on + " " + x + "/" + len + "，" + on + " 懂你 " + y + "/" + len + "。",
-        "Two-way tally: " + cb[0] + ". You know " + on + " " + x + "/" + len + ", " + on + " knows you " + y + "/" + len + ".") });
+      "aria-label": L("双向总账单：" + names[0] + "。" + an + " 懂 " + bn + " " + sc.aKnowsB + "/" + len + "，" + bn + " 懂 " + an + " " + sc.bKnowsA + "/" + len + "。",
+        "Two-way tally: " + names[1] + ". " + an + " knows " + bn + " " + sc.aKnowsB + "/" + len + "; " + bn + " knows " + an + " " + sc.bKnowsA + "/" + len + ".") });
     var texts = {
-      topL: "AMBER — ROOM 02", topR: L("趣味小游戏 · JUST FOR FUN", "JUST FOR FUN · A GAME FOR TWO"),
-      who: meLab + " & " + otLab,
-      title: cb[0], year: ", " + new Date().getFullYear(),
-      en: I18N.lang === "en" ? names[0] : names[1],
-      med1: L("光，十个选择，两个人。", "Light, ten choices, two people."),
-      med2: L("两束光，在你们猜中彼此的地方交汇。", "They meet where you read each other."),
-      s1: x + "/" + len, s1l: L("你懂 " + on, "You know " + on),
-      s2: y + "/" + len, s2l: L(on + " 懂你", cap(on) + " knows you"),
+      topL: "AMBER — ROOM 02", topR: "趣味小游戏 · JUST FOR FUN",
+      who: an + " & " + bn, title: names[0], en: names[1],
+      med1: "光，十个选择，两个人。", med2: "Light, ten choices, two people.", kn: "懂 · KNOWS",
+      s1: sc.aKnowsB + "/" + len, s1l: an + " → " + bn,
+      s2: sc.bKnowsA + "/" + len, s2l: bn + " → " + an,
       edL: "EDITION " + no + " / ∞", edR: "AMBER319.COM/GUESS"
     };
-    var tm = teaseLines(me.ans), to = teaseLines(ot.ans);
-    var same = tm[0] === to[0] && tm[1] === to[1];
+    var ta = teaseLines(p.aa), tb = teaseLines(p.ba);
+    var same = ta[0] === tb[0] && ta[1] === tb[1];
     var back = [
       h("div", { class: "gtop" }, [h("span", {}, ["AMBER — ROOM 02"]), h("span", {}, [L("背面 · 策展人手记", "BACK · CURATOR'S NOTE")])]),
       h("h3", { class: "cn" }, [L("策展人手记", "Curator's note")]),
-      h("p", { class: "legend" }, [L("蓝光是" + blueN + "，暖光是" + warmN + "。", "The blue light is " + blueN + "; the warm light is " + warmN + ".")])
+      h("p", { class: "legend" }, [L("蓝光是 " + an + "，暖光是 " + bn + "。", "Blue light: " + an + ". Warm light: " + bn + ".")])
     ].concat(same
-      ? [h("div", { class: "who" }, [h("div", { class: "mono wl" }, [L("你们俩，一模一样", "You two, identical")]), h("p", { class: "tease" }, [tm[0]]), h("p", { class: "tease2" }, [tm[1]])])]
-      : [h("div", { class: "who" }, [h("div", { class: "mono wl" }, [meLab]), h("p", { class: "tease" }, [tm[0]]), h("p", { class: "tease2" }, [tm[1]])]),
-         h("div", { class: "who" }, [h("div", { class: "mono wl" }, [otLab]), h("p", { class: "tease" }, [to[0]]), h("p", { class: "tease2" }, [to[1]])])]
+      ? [h("div", { class: "who" }, [h("div", { class: "mono wl" }, [L("你们俩，一模一样", "You two, identical")]), h("p", { class: "tease" }, [ta[0]]), h("p", { class: "tease2" }, [ta[1]])])]
+      : [h("div", { class: "who" }, [h("div", { class: "mono wl" }, [an]), h("p", { class: "tease" }, [ta[0]]), h("p", { class: "tease2" }, [ta[1]])]),
+         h("div", { class: "who" }, [h("div", { class: "mono wl" }, [bn]), h("p", { class: "tease" }, [tb[0]]), h("p", { class: "tease2" }, [tb[1]])])]
     ).concat([h("div", { class: "ged" }, [h("span", {}, ["EDITION " + no + " / ∞"]), h("span", {}, [L("趣味小游戏 · 不作判断", "Just for fun · not a verdict")])])]);
     var model = { id: p.id, ag: p.ag, aa: p.aa, bg: p.bg, ba: p.ba };
     var otRole = isA ? L("作答的一方", "the one who answered") : L("发起的一方", "the one who started");
@@ -475,39 +497,100 @@
     }[k];
   }
   function editionNo(id) { var x = 0; for (var i = 0; i < id.length; i++) x = (x * 31 + id.charCodeAt(i)) % 997; return ("00" + (x + 1)).slice(-3); }
-  var artCard = null, after = [];
+  /* ---------- 结果卡的生命周期：画卡、降级、保存浮层（画面本身在 guess-art.js） ----------
+   * 不变量：页面上最多一张活着的卡（artCard）、最多一个保存浮层（overlay）；每次 render() 先把它们都收掉。 */
+  var artCard = null, after = [], overlay = null, saving = false;
+  function artFallback(texts) {
+    return h("div", { class: "artfb", role: "img", "aria-label": texts.title + " — " + texts.s1l + " " + texts.s1 + ", " + texts.s2l + " " + texts.s2 }, [
+      h("div", { class: "fbt mono" }, [texts.topL]),
+      h("div", {}, [h("p", { class: "fbh" }, [texts.title]), h("p", { class: "fben" }, [texts.en])]),
+      h("div", { class: "fbs" }, [h("p", {}, [texts.s1l + "　" + texts.s1]), h("p", {}, [texts.s2l + "　" + texts.s2])]),
+      h("div", { class: "fbt mono" }, [texts.edL])
+    ]);
+  }
   function galleryCard(cv, back, model, texts, no) {
     var c = h("div", { class: "flip", role: "button", tabindex: "0", "aria-label": L("点一下翻面", "Tap to flip") }, [
       h("div", { class: "inner" }, [h("div", { class: "face gal" }, [cv]), h("div", { class: "face face-back gal" }, back)])
     ]);
-    function t() { c.classList.toggle("on"); var flipped = c.classList.contains("on"); if (flipped) ev("flip"); if (artCard) artCard.setPaused(flipped); }
+    function t() { c.classList.toggle("on"); var flipped = c.classList.contains("on"); if (flipped) ev("flip"); if (artCard) artCard.hold("flip", flipped); }
     c.addEventListener("click", t);
     c.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } });
-    after.push(function () { if (window.GuessArt) { try { artCard = new GuessArt.Card(cv, model, texts); } catch (e) { ev("error_art"); } } });
-    var save = h("button", { class: "btn big save", on: { click: function () { saveCard(no); } } }, [L("保存这张卡片", "Save this card")]);
-    return h("div", { class: "cardwrap" }, [c, h("p", { class: "muted hint" }, [L("点卡片翻面，看背面的策展人手记", "Tap the card to read the curator's note")]), save]);
+    var note = h("p", { class: "muted savenote", "aria-live": "polite" });
+    var save = h("button", { class: "btn big save", on: { click: function () { saveCard(no, save, note); } } }, [L("保存这张卡片", "Save this card")]);
+    var degraded = false;
+    function degrade() {
+      if (degraded) return; degraded = true;
+      if (cv.parentNode) cv.parentNode.replaceChild(artFallback(texts), cv);
+      save.hidden = true;
+      note.textContent = L("这台设备画不出光绘，先显示文字版；截图就能保存。", "This device couldn't draw the light piece, so here's the text version — a screenshot saves it.");
+      ev("error_art");
+    }
+    after.push(function () {
+      if (!window.GuessArt) { degrade(); return; }
+      var card = null, failed = false;
+      try {
+        card = new GuessArt.Card(cv, model, texts, { onFail: function () {
+          failed = true; degrade();
+          if (card) { card.destroy(); if (artCard === card) artCard = null; }
+        } });
+      } catch (e) { failed = true; degrade(); }
+      if (card && !failed) artCard = card; else if (card) card.destroy();
+    });
+    return h("div", { class: "cardwrap" }, [c, h("p", { class: "muted hint" }, [L("点卡片翻面，看背面的策展人手记", "Tap the card to read the curator's note")]), save, note]);
   }
-  function saveCard(no) {
-    if (!artCard) return;
-    var url;
-    try { url = artCard.toDataURL(); } catch (e) { ev("error_save"); return; }
-    ev("save");
-    var prev = document.activeElement;
-    var close = h("button", { class: "textlink", on: { click: function () { done(); } } }, [L("关闭", "Close")]);
+  /* 保存：生成期间按钮不可再点、底层动画暂停；图片按固定规则导出（与谁在看、看到第几秒无关） */
+  function saveCard(no, btn, note) {
+    if (!artCard || saving || overlay) return;
+    var card = artCard, label = btn.textContent;
+    saving = true; btn.disabled = true; btn.textContent = L("正在生成…", "Preparing…"); note.textContent = "";
+    card.hold("save", true);
+    function reset() { saving = false; btn.disabled = false; btn.textContent = label; }
+    card.exportImage().then(function (url) {
+      reset();
+      if (card !== artCard) return;                                         // 生成期间页面已经换了：不弹浮层
+      openOverlay(url, no, card); ev("save");
+    }, function () {
+      reset();
+      if (card === artCard) card.hold("save", false);
+      note.textContent = L("这台设备生成图片失败，直接截图也能保存。", "Couldn't create the image on this device — a screenshot works too.");
+      ev("error_save");
+    });
+  }
+  function openOverlay(url, no, card) {
+    var prev = document.activeElement, bodyOverflow = document.body.style.overflow, api = {};
+    var close = h("button", { class: "textlink", on: { click: function () { done(true); } } }, [L("关闭", "Close")]);
+    var dl = h("a", { class: "btn", href: url, download: "guess-me-" + no + ".jpg" }, [L("或者下载图片", "Or download it")]);
     var ov = h("div", { class: "saveov", role: "dialog", "aria-modal": "true", "aria-label": L("保存卡片", "Save the card") }, [
       h("img", { src: url, alt: L("双向总账单卡片", "Two-way tally card") }),
       h("p", {}, [L("长按图片，保存到相册", "Long-press the image to save it")]),
-      h("a", { class: "btn", href: url, download: "guess-me-" + no + ".jpg" }, [L("或者下载图片", "Or download it")]),
-      close
+      dl, close
     ]);
-    function done() { if (ov.parentNode) ov.parentNode.removeChild(ov); if (prev && prev.focus) prev.focus(); }
-    ov.addEventListener("keydown", function (e) { if (e.key === "Escape") done(); });
-    ov.addEventListener("click", function (e) { if (e.target === ov) done(); });
+    function done(restore) {
+      if (overlay !== api) return;
+      overlay = null;
+      if (ov.parentNode) ov.parentNode.removeChild(ov);
+      document.body.style.overflow = bodyOverflow;
+      if (card && !card.dead) card.hold("save", false);
+      if (restore && prev && prev.focus && document.contains(prev)) prev.focus();
+    }
+    api.close = done;
+    ov.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { e.preventDefault(); done(true); }
+      else if (e.key === "Tab") {                                           // 焦点只在浮层里的两个按钮之间循环
+        e.preventDefault();
+        var f = [dl, close], i = f.indexOf(document.activeElement);
+        f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+      }
+    });
+    ov.addEventListener("click", function (e) { if (e.target === ov) done(true); });
+    overlay = api;
     document.body.appendChild(ov);
+    document.body.style.overflow = "hidden";
     close.focus();
   }
 
   function render(top) {
+    if (overlay) overlay.close(false);
     if (artCard) { artCard.destroy(); artCard = null; }
     after = [];
     var map = { intro: vIntro, intro1: vIntro1, own: vOwn, q: vQ, share: vShare, mid: vMid, final: vFinal, error: vError };
@@ -534,6 +617,7 @@
   /* 页头脚本取到的链接优先；没有就用这个标签页上次在看的那一局（刷新） */
   var start = window.__gp != null ? window.__gp : sGet("guess_p");
   if (start != null) sSet("guess_p", start);
+  mountStat();
   load(start);
   render(false);
 })();

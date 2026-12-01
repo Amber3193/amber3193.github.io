@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<title>我猜你怎么选 · 统计</title>
+<script>
+/* 「我猜你怎么选」的统计专用页。
+ * 它被 /guess/ 以 sandbox="allow-scripts"（不含 allow-same-origin）的 iframe 装载，是独立的「不透明来源」：
+ * 读不到游戏页面的地址、本机存储、页面内容和画布。游戏页只会发来白名单里的步骤名和语言，这里再校验一遍。 */
+var _hmt = _hmt || [];
+(function () {
+  var OK = /^(start|b_open|b_start|b_mid|b_guess|b_final|a_link|a_final|copy_[ab]|share_[ab]|flip|save|again|same_device|swap_view|error_[a-z_]{1,24})$/;
+  window.addEventListener("message", function (e) {
+    if (e.source !== window.parent) return;
+    var d = e.data;
+    if (!d || typeof d !== "object" || d.t !== "guess-ev" || typeof d.a !== "string" || !OK.test(d.a)) return;
+    _hmt.push(["_trackEvent", "guess", d.a, d.l === "en" ? "en" : "zh"]);
+  });
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?9387b5eb6ae265e030af4c2337022430";
+  document.head.appendChild(hm);
+})();
+</script>
+</head>
+<body></body>
+</html>

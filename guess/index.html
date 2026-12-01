@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title data-i18n="g.title">我猜你怎么选 · Amber</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="双人小游戏：猜猜 ta 在 5 个相处场景里会怎么选，ta 作答再猜回你，两个人都拿到双向总账单。不用注册，选择不上传服务器。">
 <meta property="og:title" content="我猜你怎么选 · Amber 不按剧本">
 <meta property="og:description" content="我猜了你 5 个相处习惯，点开看看我猜对了几道，再猜回我。">
@@ -161,6 +162,13 @@ html[lang="en"] .face-back.gal .tease{font-size:clamp(18px,5vw,21px);line-height
 .saveov{position:fixed;inset:0;z-index:100;background:rgba(8,8,8,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;overflow:auto}
 .saveov img{width:min(84vw,420px);height:auto;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .saveov p{color:var(--soft);font-size:13px}
+.artfb{width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:26px 24px;color:#1d1c1a;background:radial-gradient(70% 46% at 50% 4%,rgba(255,253,247,.95),rgba(255,253,247,0) 70%),linear-gradient(#ebe9e4,#dfddd7)}
+.artfb .fbt{font-size:8px;letter-spacing:.22em;color:rgba(29,28,26,.55)}
+.artfb .fbh{font-family:var(--serif);font-weight:500;font-size:30px;line-height:1.2}
+.artfb .fben{font-family:var(--disp);font-style:italic;font-size:20px;color:rgba(29,28,26,.7);margin-top:4px}
+.artfb .fbs p{font-family:var(--disp);font-size:22px;line-height:1.5}
+[hidden]{display:none!important}
+.savenote{min-height:20px;margin-top:10px;text-align:center}
 </style>
 <script src="/assets/i18n.js"></script>
 <script>
@@ -169,7 +177,7 @@ I18N.add("en",{
  "nav.today":"Today","nav.me":"Portrait"
 });
 </script>
-<script>var _hmt=_hmt||[];window.__gclean&&(function(){var hm=document.createElement("script");hm.src="https://hm.baidu.com/hm.js?9387b5eb6ae265e030af4c2337022430";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(hm,s)})();</script>
+<!-- 统计不在这一页加载：guess.js 会把 /guess/stat.html 放进沙盒 iframe（见 mountStat） -->
 </head>
 <body>
 <div class="page">

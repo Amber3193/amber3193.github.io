@@ -35,33 +35,7 @@
     });
     return el;
   }
-  /* 统计隔离：第三方统计只在 /guess/stat.html 里运行，那一页装在 sandbox="allow-scripts" 的 iframe 里（没有 allow-same-origin，
-   * 是独立的「不透明来源」）——读不到这个页面的地址、存储、页面内容和画布。
-   * 发过去的只有两样：白名单里的步骤名，和界面语言（只能是 "zh" / "en"）。介绍页的说明文字与此一致。 */
-  var EV = /^(start|b_open|b_start|b_mid|b_guess|b_final|a_link|a_final|copy_[ab]|share_[ab]|flip|save|again|same_device|swap_view|error_(empty|malformed|old_format|newer_version|art|save|render))$/;   // 与 guess/stat.html、测试里的白名单逐字一致
-  var statFrame = null, statReady = false, statQ = [];
-  function ev(action) {
-    if (!EV.test(action) || !statFrame) return;
-    var msg = { t: "guess-ev", a: action, l: I18N.lang === "en" ? "en" : "zh" };
-    if (!statReady) { if (statQ.length < 20) statQ.push(msg); return; }
-    try { statFrame.contentWindow.postMessage(msg, "*"); } catch (e) {}
-  }
-  function mountStat() {
-    if (statFrame || !window.__gclean || window.__gleaving || !document.body) return;
-    var f = document.createElement("iframe");
-    f.src = "/guess/stat.html";
-    f.setAttribute("sandbox", "allow-scripts");
-    f.setAttribute("aria-hidden", "true");
-    f.tabIndex = -1; f.title = "";
-    f.style.cssText = "position:absolute;width:0;height:0;border:0;visibility:hidden";
-    f.addEventListener("load", function () {
-      statReady = true;
-      var q = statQ; statQ = [];
-      q.forEach(function (m) { try { f.contentWindow.postMessage(m, "*"); } catch (e) {} });
-    });
-    statFrame = f;
-    document.body.appendChild(f);
-  }
+  function ev(action) {}                                                // 这一页不加载任何统计（隐私边界），步骤打点保留为空操作
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
   function nm(n) { return n || L("ta", "your friend"); }
@@ -83,28 +57,41 @@
    * 写不进就依次换下一种存储，全都写不进就放内存，并把 PERSIST 置为 false，页面立刻提示「刷新会从头开始」 */
   var PERSIST = !!(LS0 || SS0);
   var LONG = [LS0, SS0].filter(Boolean), TAB = [SS0, LS0].filter(Boolean);
-  function rd(chain, k) {
-    if (MEM.getItem(k) != null) return MEM.getItem(k);
-    for (var i = 0; i < chain.length; i++) { try { var v = chain[i].getItem(k); if (v != null) return v; } catch (e) {} }
-    return null;
+  /* 每份存档都带一个递增序号；读取时从所有存储（含内存）里挑序号最大的一份 ——
+   * 不依赖「旧值能删掉」，也不依赖系统时钟（时钟回拨不影响）：新序号 = 各处已有的最大序号 + 1 */
+  function stamp(t, v) { return "\u0001" + t + "\u0001" + v; }
+  function unstamp(x) {
+    if (typeof x !== "string") return null;
+    if (x.charAt(0) !== "\u0001") return { t: 0, v: x };                 // 没有时间戳的旧数据：最旧
+    var j = x.indexOf("\u0001", 1);
+    return j < 0 ? { t: 0, v: x } : { t: Number(x.slice(1, j)) || 0, v: x.slice(j + 1) };
   }
-  /* 写进第 i 种存储后，排在它前面的存储里可能还留着旧值（比如本地存储满了、改写进了标签页存储），
-   * 读的时候会先读到旧值、刷新就回退。所以：删掉前面的旧值，再按「读」的顺序核对一遍读出来的就是新值；
-   * 核对不上就当作没存住（放内存、提示刷新会丢）。 */
-  function rdStores(chain, k) {
-    for (var i = 0; i < chain.length; i++) { try { var v = chain[i].getItem(k); if (v != null) return v; } catch (e) {} }
-    return null;
+  function maxT(chain, k) {
+    var m = 0, all = [MEM].concat(chain);
+    for (var i = 0; i < all.length; i++) { try { var x = unstamp(all[i].getItem(k)); if (x && x.t > m) m = x.t; } catch (e) {} }
+    return m;
+  }
+  function rd(chain, k) {
+    var best = null, all = [MEM].concat(chain);
+    for (var i = 0; i < all.length; i++) {
+      try { var x = unstamp(all[i].getItem(k)); if (x && (!best || x.t > best.t)) best = x; } catch (e) {}
+    }
+    return best ? best.v : null;
   }
   function wr(chain, k, v) {
+    var sv = stamp(maxT(chain, k) + 1, v);
     for (var i = 0; i < chain.length; i++) {
-      var ok = false;
-      try { chain[i].setItem(k, v); ok = chain[i].getItem(k) === v; } catch (e) {}
-      if (!ok) continue;
-      for (var j = 0; j < i; j++) { try { chain[j].removeItem(k); } catch (e) {} }
-      if (rdStores(chain, k) === v) { MEM.removeItem(k); return true; }
-      break;
+      try {
+        chain[i].setItem(k, sv);
+        if (chain[i].getItem(k) === sv) {
+          MEM.removeItem(k);
+          for (var j = 0; j < chain.length; j++) if (j !== i) { try { chain[j].removeItem(k); } catch (e) {} }   // 能删就顺手删，删不掉也无妨
+          return true;
+        }
+      } catch (e) {}
     }
-    MEM.setItem(k, v); PERSIST = false; return false;
+    MEM.setItem(k, sv); PERSIST = false;
+    return false;
   }
   function rm(chain, k) { MEM.removeItem(k); chain.forEach(function (st) { try { st.removeItem(k); } catch (e) {} }); }
   function sGet(k) { return rd(TAB, k); }
@@ -326,7 +313,7 @@
         ])
       ].concat(f.el).concat([
         h("button", { class: "btn pri big", on: { click: function () { S.name = f.get(); ev("start"); startQuiz("a_guess"); } } }, [L("开始猜 →", "Start guessing →")]),
-        h("p", { class: "muted" }, [L("不用注册，选择不上传服务器，只写在链接里；答题进度只存在这台设备上，方便刷新后接着答。本站只统计访问量、界面语言和用到了哪些步骤（比如开始、复制链接、翻面、保存卡片），不记录名字和答案。", "No sign-up. Your choices aren't uploaded — they live only in the link, and your progress stays on this device so a refresh won't lose it. The site counts visits, the interface language and which steps get used (like starting, copying the link, flipping or saving the card) — never names or answers.")]),
+        h("p", { class: "muted" }, [L("不用注册，选择不上传服务器，只写在链接里；答题进度只存在这台设备上，方便刷新后接着答。这个页面不加载任何第三方统计。", "No sign-up. Your choices aren't uploaded — they live only in the link, and your progress stays on this device so a refresh won't lose it. This page loads no third-party analytics.")]),
         justForFun()
       ]))
     ];
@@ -340,7 +327,7 @@
           "Answer 5 as yourself and see how many " + nm(a) + " got right. Then guess " + nm(a) + " back to unlock your two-way tally.")),
       h("section", { class: "blk" }, [
         h("button", { class: "btn pri big", on: { click: function () { ev("b_start"); startQuiz("b_self"); } } }, [L("开始作答 →", "Start →")]),
-        h("p", { class: "muted" }, [L("你的选择不上传服务器，进度只存在这台设备上。最后要不要把结果发回给 ta，由你决定。本站只统计访问量、界面语言和用到了哪些步骤，不记录名字和答案。", "Your answers aren't uploaded; progress stays on this device. Whether to send the result back is up to you. The site counts visits, the interface language and which steps get used — never names or answers.")])
+        h("p", { class: "muted" }, [L("你的选择不上传服务器，进度只存在这台设备上。最后要不要把结果发回给 ta，由你决定。", "Your answers aren't uploaded; progress stays on this device. Whether to send the result back is up to you.")])
       ])
     ];
   }
@@ -386,7 +373,7 @@
       h("p", { class: "qp" }, [prompt]),
       h("div", { class: "opts", role: "group" }, opts),
       st.i > 0 ? h("button", { class: "prev mono", on: { click: function () { clearTimeout(timer); timer = null; if (C.back(st)) { save(); render(false); } } } }, [L("← 上一题", "← Back")]) : null,
-      PERSIST ? null : h("p", { class: "muted", style: "margin-top:14px" }, [L("这个浏览器不允许保存进度，中途刷新会从头开始。", "This browser won't let the page save progress — refreshing will start over.")])
+      PERSIST ? null : h("p", { class: "muted", style: "margin-top:14px" }, [L("这个浏览器现在不让保存进度，刷新后可能回不到这一题。", "This browser isn't letting the page save progress right now — after a refresh you may not come back to this question.")])
     ])];
   }
   function finishPhase() {
@@ -628,11 +615,10 @@
     load(raw); render(true);
   });
 
-  if (window.__gleaving) return;                                        // 页头正在换成干净页面，这一页不渲染
   /* 页头脚本取到的链接优先；没有就用这个标签页上次在看的那一局（刷新） */
   var start = window.__gp != null ? window.__gp : sGet("guess_p");
   if (start != null) sSet("guess_p", start);
-  mountStat();
   load(start);
+  save();                                                                // 打开就实际写一次：存不进去的话，第一屏就能看到提示
   render(false);
 })();

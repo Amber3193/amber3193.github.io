@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title data-i18n="g.title">我猜你怎么选 · Amber</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="双人小游戏：猜猜 ta 在 5 个相处场景里会怎么选，ta 作答再猜回你，两个人都拿到双向总账单。不用注册，选择不上传服务器。">
 <meta property="og:title" content="我猜你怎么选 · Amber 不按剧本">
 <meta property="og:description" content="我猜了你 5 个相处习惯，点开看看我猜对了几道，再猜回我。">
@@ -14,36 +14,13 @@
 <link rel="alternate" hreflang="en" href="https://amber319.com/guess/?lang=en">
 <script src="/assets/guess-core.js"></script>
 <script>
-/* 隐私边界（第三方统计永远不和链接数据处在同一个页面里）：
- * 1. 打开带 #p= 的链接：先把数据暂存（标签页存储；被禁用就暂放 window.name），再 location.replace 到不带 # 的同一地址，
- *    得到一个全新的页面 —— 新页面的地址、浏览记录里的导航地址都没有数据，统计只在这样的页面里加载。
- * 2. 页面开着时又点进新链接（只有 # 变了）：本页最先注册的拦截器截住 popstate/hashchange，
- *    不让后面任何脚本看到带数据的事件，然后同样暂存并换成干净的新页面。
- * 3. 合法与否不在这里判断：只要带了 p= 就一律这样处理，交给页面用 decode 统一判定。 */
+/* 隐私边界：这个页面不运行任何第三方脚本（上面的 CSP 只允许本站脚本，外部脚本一律被浏览器拦下）。
+ * 同一页面里的脚本能读到页面的一切（存储、变量、屏幕上的结果），所以「藏好数据」不够，只能让第三方根本不在这页运行。
+ * 链接数据：用和页面同一个解析函数取出，再从地址栏去掉（截图、复制地址栏都不会带出数据）；合法与否交给 decode 统一判断。 */
 (function(){
-  var G=GuessCore;
-  function clean(){return location.pathname+location.search}
-  function stash(r){var ok=false;try{sessionStorage.setItem("guess_p",r);ok=sessionStorage.getItem("guess_p")===r}catch(e){}if(!ok){try{window.name="guess_p:"+r}catch(e){}}}
-  function hop(r){stash(r);window.__gleaving=true;try{location.replace(clean());return true}catch(e){return false}}
-  function hashOf(u){try{return new URL(u).hash}catch(e){return ""}}
-  var raw=G.fromHash(location.hash);
-  if(raw!==null){
-    if(hop(raw))return;
-    var t=G.takeHash(window);window.__gp=raw;window.__gclean=false;return;          /* 换不了页：本页只去掉地址，不加载统计 */
-  }
-  try{if(String(window.name).indexOf("guess_p:")===0){window.__gp=String(window.name).slice(8);window.name=""}}catch(e){}
-  var dirty=false;
-  try{var n=performance.getEntriesByType("navigation")[0];dirty=!!(n&&G.fromHash(hashOf(n.name))!==null)}catch(e){}
-  window.__gclean=!dirty;
-  function guard(e){
-    var r=G.fromHash(location.hash);
-    if(r===null&&e.newURL)r=G.fromHash(hashOf(e.newURL));
-    if(r===null&&!window.__gleaving)return;
-    e.stopImmediatePropagation();
-    if(!window.__gleaving&&!hop(r)){G.takeHash(window);window.__gp=r;window.__gclean=false;try{window.dispatchEvent(new CustomEvent("guess:link",{detail:r}))}catch(x){}}
-  }
-  window.addEventListener("popstate",guard,true);
-  window.addEventListener("hashchange",guard,true);
+  function grab(){var r=GuessCore.takeHash(window);if(r.raw!==null){window.__gp=r.raw;try{sessionStorage.setItem("guess_p","\u0001"+Date.now()*1000+"\u0001"+r.raw)}catch(e){}}return r}
+  grab();
+  window.addEventListener("hashchange",function(){var x=grab();if(x.raw!==null){try{window.dispatchEvent(new CustomEvent("guess:link",{detail:x.raw}))}catch(e){}}});
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -177,7 +154,6 @@ I18N.add("en",{
  "nav.today":"Today","nav.me":"Portrait"
 });
 </script>
-<!-- 统计不在这一页加载：guess.js 会把 /guess/stat.html 放进沙盒 iframe（见 mountStat） -->
 </head>
 <body>
 <div class="page">

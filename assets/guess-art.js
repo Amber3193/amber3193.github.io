@@ -119,16 +119,30 @@
   function Art(pl) {
     this.pl = pl;
     this.grain = null;
+    this.bufs = {};                                      // 每种分辨率一套画布，每帧复用（避免手机上频繁回收内存）
   }
+  Art.prototype.buf = function (scale) {
+    var k = String(scale), b = this.bufs[k];
+    if (!b) {
+      var w = ART.w * scale, h = ART.h * scale;
+      b = this.bufs[k] = { out: mk(w, h), off: mk(w, h), small: mk(w / 10, h / 10), mid: mk(w / 4, h / 4) };
+    }
+    return b;
+  };
   Art.prototype.render = function (scale, time, full) {
     var w = ART.w, h = ART.h, pl = this.pl;
-    var out = mk(w * scale, h * scale), ctx = out.getContext("2d");
+    var B = this.buf(scale), out = B.out, ctx = out.getContext("2d");
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, out.width, out.height);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     var bg = ctx.createLinearGradient(0, 0, w, h);
     bg.addColorStop(0, "#04060c"); bg.addColorStop(1, "#090b14");
     ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
 
-    var off = mk(w * scale, h * scale), og = off.getContext("2d");
+    var off = B.off, og = off.getContext("2d");
+    og.setTransform(1, 0, 0, 1, 0, 0);
+    og.globalCompositeOperation = "source-over"; og.clearRect(0, 0, off.width, off.height);
     og.setTransform(scale, 0, 0, scale, 0, 0);
     og.globalCompositeOperation = "lighter";
     var step = full ? 1 : 3;
@@ -147,8 +161,9 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = "lighter";
     ctx.imageSmoothingEnabled = true;
-    var small = mk(off.width / 10, off.height / 10); small.getContext("2d").drawImage(off, 0, 0, small.width, small.height);
-    var mid = mk(off.width / 4, off.height / 4); mid.getContext("2d").drawImage(off, 0, 0, mid.width, mid.height);
+    var small = B.small, mid = B.mid, sc = small.getContext("2d"), mc = mid.getContext("2d");
+    sc.clearRect(0, 0, small.width, small.height); sc.drawImage(off, 0, 0, small.width, small.height);
+    mc.clearRect(0, 0, mid.width, mid.height); mc.drawImage(off, 0, 0, mid.width, mid.height);
     ctx.globalAlpha = 0.9; ctx.drawImage(small, 0, 0, out.width, out.height);
     ctx.globalAlpha = 0.55; ctx.drawImage(mid, 0, 0, out.width, out.height);
     ctx.globalAlpha = 1; ctx.drawImage(off, 0, 0);
@@ -158,14 +173,14 @@
     var vg = ctx.createRadialGradient(w / 2, h / 2, h * 0.2, w / 2, h / 2, h * 0.75);
     vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.55)");
     ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
-    if (!this.grain || this.grain.width !== out.width) {
-      this.grain = mk(out.width, out.height);
-      var gc = this.grain.getContext("2d"), gr = rng(pl.seed + 9);
+    if (!B.grain) {
+      B.grain = mk(out.width, out.height);
+      var gc = B.grain.getContext("2d"), gr = rng(pl.seed + 9);
       gc.setTransform(scale, 0, 0, scale, 0, 0);
       for (var m = 0; m < 14000; m++) { var v = gr() < 0.5 ? 255 : 0; gc.fillStyle = "rgba(" + v + "," + v + "," + v + "," + (gr() * 0.05).toFixed(3) + ")"; gc.fillRect(gr() * w, gr() * h, 0.4, 0.4); }
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(this.grain, 0, 0);
+    ctx.drawImage(B.grain, 0, 0);
     return out;
   };
 
@@ -325,6 +340,8 @@
   };
   Card.prototype.destroy = function () {
     this.running = false;
+    if (this.art) { var bs = this.art.bufs; for (var k in bs) for (var n in bs[k]) { bs[k][n].width = 0; bs[k][n].height = 0; } this.art.bufs = {}; }
+    if (this.wall) { this.wall.width = 0; this.wall.height = 0; this.wall = null; }
     if (this.io) this.io.disconnect();
     document.removeEventListener("visibilitychange", this.onVis);
     this.canvas = null;

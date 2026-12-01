@@ -38,7 +38,7 @@ test.after(async () => { if (browser) await browser.close(); if (server) server.
 
 /* 每个上下文 = 一台设备。记录：页面报错、所有发往外部的请求、统计脚本加载时看到的地址 */
 async function device(opts = {}) {
-  const ctx = await browser.newContext({ locale: "zh-CN" });
+  const ctx = await browser.newContext({ locale: "zh-CN", reducedMotion: opts.reduce ? "reduce" : "no-preference" });
   const log = { errors: [], external: [], hm: [] };
   if (opts.blockStorage) await ctx.addInitScript(() => {
     for (const k of ["localStorage", "sessionStorage"]) Object.defineProperty(window, k, { configurable: true, get() { throw new DOMException("blocked", "SecurityError"); } });
@@ -253,4 +253,75 @@ test("连点和返回：同一题连点两下只前进一题；选完立刻返�
   assert.equal(await counter(D.page), "01 / 10");
   assert.deepEqual(D.log.errors, []);
   await D.ctx.close();
+});
+
+
+/* ---------- 白墙光绘结果卡（assets/guess-art.js） ---------- */
+const ART_RECT = [270, 195, 540, 685];          // 画作在 1080×1350 画布上的区域
+async function artSig(page) {
+  return page.evaluate((r) => {
+    const c = document.querySelector("canvas.art"), d = c.getContext("2d").getImageData(r[0], r[1], r[2], r[3]).data;
+    let h = 2166136261;
+    for (let i = 0; i < d.length; i += 7) { h ^= d[i]; h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }, ART_RECT);
+}
+async function playToEnd(A, B) {
+  const link1 = await aCreates(A.page);
+  await B.page.goto(link1);
+  await B.page.getByRole("button", { name: /开始作答/ }).click();
+  await answer(B.page, BA);
+  await B.page.fill("#nm2", "阿柏");
+  await B.page.getByRole("button", { name: /猜回/ }).click();
+  await answer(B.page, BG);
+  await B.page.waitForSelector("canvas.art");
+  return linkFrom(B.page);
+}
+
+test("结果卡：两个人看到同一幅画；画布 1080×1350；保存出 1080×1350 图片；页面零报错", async () => {
+  const A = await device({ reduce: true }), B = await device({ reduce: true });   // 减少动态效果 = 静止画面，才能逐像素比对
+  const link2 = await playToEnd(A, B);
+  await A.page.goto(link2);
+  await A.page.waitForSelector("canvas.art");
+  await A.page.waitForTimeout(600); await B.page.waitForTimeout(600);
+  const size = await A.page.evaluate(() => { const c = document.querySelector("canvas.art"); return [c.width, c.height]; });
+  assert.deepEqual(size, [1080, 1350]);
+  assert.equal(await artSig(A.page), await artSig(B.page), "同一局，两个人的画面应该完全一样");
+  // 静止画面不应变化
+  const s1 = await artSig(A.page); await A.page.waitForTimeout(800);
+  assert.equal(await artSig(A.page), s1, "减少动态效果时画面应静止");
+  // 保存
+  await A.page.getByRole("button", { name: /保存这张卡片/ }).click();
+  const img = await A.page.waitForSelector(".saveov img");
+  const dim = await img.evaluate((el) => new Promise((r) => { const done = () => r([el.naturalWidth, el.naturalHeight, el.src.slice(0, 15)]); el.complete ? done() : (el.onload = done); }));
+  assert.deepEqual(dim, [1080, 1350, "data:image/jpeg"]);
+  assert.equal(await A.page.evaluate(() => document.activeElement && document.activeElement.textContent), "关闭", "打开浮层后焦点应在「关闭」");
+  await A.page.keyboard.press("Escape");
+  assert.equal(await A.page.locator(".saveov").count(), 0, "按 Esc 应关闭浮层");
+  for (const d of [A, B]) { assert.deepEqual(d.log.errors, []); noLeak(d.log); }
+  await A.ctx.close(); await B.ctx.close();
+});
+
+test("结果卡：会动；翻到背面就停；翻回来继续；切换语言不会留下多余的画布或报错", async () => {
+  const A = await device(), B = await device();
+  const link2 = await playToEnd(A, B);
+  await A.page.goto(link2);
+  await A.page.waitForSelector("canvas.art");
+  await A.page.waitForTimeout(800);
+  const a1 = await artSig(A.page); await A.page.waitForTimeout(700);
+  assert.notEqual(await artSig(A.page), a1, "正面朝上时光丝应在流动");
+  await A.page.locator(".flip").click();
+  await A.page.waitForTimeout(500);
+  const p1 = await artSig(A.page); await A.page.waitForTimeout(700);
+  assert.equal(await artSig(A.page), p1, "翻到背面后动画应停下");
+  await A.page.locator(".flip").click();
+  await A.page.waitForTimeout(500);
+  const r1 = await artSig(A.page); await A.page.waitForTimeout(700);
+  assert.notEqual(await artSig(A.page), r1, "翻回正面后应继续流动");
+  await A.page.locator("button.lang").click();
+  await A.page.waitForTimeout(600);
+  assert.equal(await A.page.locator("canvas.art").count(), 1, "切换语言后只应有一张卡");
+  assert.match(await A.page.locator("canvas.art").getAttribute("aria-label"), /Two-way tally/);
+  for (const d of [A, B]) assert.deepEqual(d.log.errors, []);
+  await A.ctx.close(); await B.ctx.close();
 });

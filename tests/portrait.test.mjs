@@ -237,6 +237,8 @@ test("同一次答题在备份里内容不同：保留本机并报告冲突", ()
   const b = JSON.parse(P.export()); b.profile.mbti[0].code = "ENFP";
   const r = P.import(JSON.stringify(b));
   assert.equal(r.conflicts, 1); assert.equal(P.get().profile.mbti[0].code, "INTJ");
+  const same = JSON.parse(P.export()); same.profile.mbti[0].at += 5000;   // 只有写入时间不同
+  assert.equal(P.import(JSON.stringify(same)).conflicts, 0);
 });
 
 test("另一台设备：同日心情以本机为准并报告冲突", () => {

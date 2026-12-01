@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /next/
+Disallow: /radio/live/
+Disallow: /radio/compare/
+Disallow: /tests/

@@ -498,7 +498,6 @@
       { who: L(on + " 选", cap(on)), ans: ot.ans, guess: me.guess, gw: L("你猜", "You guessed") }
     ]));
     out.push(h("section", { class: "blk" }, [justForFun(), isA ? h("button", { class: "btn pri big", on: { click: function () { ev("again"); reset(); } } }, [L("再来一局 →", "Play again →")]) : againBtn()]));
-    out.push(moreLink());
     return out;
   }
   function vError() {
@@ -614,6 +613,7 @@
 
   function render(top) {
     shownLang = I18N.lang;
+    try { document.body.setAttribute("data-view", S.view); } catch (e) {}
     if (overlay) overlay.close(false);
     if (artCard) { artCard.destroy(); artCard = null; }
     after = [];

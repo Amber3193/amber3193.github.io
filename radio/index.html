@@ -148,10 +148,42 @@ I18N.add("en",{
 });
 I18N.add("zh",{"r.artist":"不按剧本听歌台","r.ticker":"一听就沉下去，慢慢被点燃","r.err.play":"这首没能播放，点一下播放键再试一次。","r.err.load":"音频没加载出来，检查一下网络后再点播放。","r.t.shufOn":"已开启随机播放","r.t.shufOff":"已关闭随机，按顺序播放","r.t.repOn":"已开启单曲循环","r.t.repOff":"已关闭单曲循环","r.play":"播放","r.pause":"暂停","r.loading":"加载中","r.mute":"静音","r.muted":"已静音","r.unmuted":"已取消静音"});
 </script>
+<style>
+/* 「音乐 · 电影与唱片美学」——唱片内页（Liner notes）
+ * 色板：墨 #17191C · 夜蓝 #354963 · 胶木棕 #927762 · 银灰 #ADB7BC · 封套纸 #E0D7C8
+ * 整页是一张唱片封套的内页：米色纸 + 印刷墨；唱片和封面画是放在纸上的「实物」，所以保留深色。
+ * 只改颜色与质感，结构、文字、播放逻辑都不动。 */
+:root{color-scheme:light;
+  --ink:#E0D7C8;--panel:#EAE3D6;--line:rgba(23,25,28,.16);--paper:#17191C;--soft:rgba(23,25,28,.74);--dim:rgba(23,25,28,.58);
+  --warm:#8A6E58;--cool:#354963}
+html,body{background:var(--ink)}
+body{background:
+  radial-gradient(90% 55% at 50% -6%,rgba(255,252,244,.75),rgba(255,252,244,0) 70%),
+  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+  var(--ink);background-attachment:scroll}
+.card{background:var(--panel);border:1px solid rgba(23,25,28,.12);border-radius:4px;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 22px 40px -30px rgba(40,32,22,.5)}
+.meta,.list h3{border-bottom-style:solid}
+.brand h1{font-weight:500;color:var(--paper)}
+.dice{background:var(--paper);color:#EDE6DA;border-color:var(--paper)}
+.dice.lang{background:transparent;color:var(--paper);border-color:rgba(23,25,28,.3)}
+.air{border-color:rgba(23,25,28,.2);background:rgba(255,255,255,.25)}
+.air b{border-color:rgba(23,25,28,.2)}
+.cover{border-color:rgba(23,25,28,.25);box-shadow:0 2px 0 rgba(255,255,255,.4) inset,0 24px 40px -18px rgba(30,24,16,.55)}
+.cover .cap{color:rgba(246,242,236,.8)}
+.disc{border-color:#0f1012;box-shadow:0 20px 40px -20px rgba(30,24,16,.6)}
+.ctl .play{color:#EDE6DA;box-shadow:0 14px 28px -16px rgba(23,25,28,.6)}
+.ctl .play.loading::after{border-color:rgba(237,230,218,.3);border-top-color:#EDE6DA}
+input[type=range]::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(23,25,28,.08)}
+.toast{color:#EDE6DA}
+.list li button{border-bottom-color:rgba(23,25,28,.1)}
+.list .t{font-weight:400}
+.err{color:#8a4a33}
+</style>
 </head>
 <body>
 <img src="https://amber319.com/share/radio.jpg" alt="" aria-hidden="true" width="300" height="300" style="position:absolute;left:-9999px;top:0;width:300px;height:300px">
 <div class="wrap" id="app">
+  <a data-site-back href="/" style="display:inline-block;font-size:12px;letter-spacing:.1em;color:inherit;opacity:.62;text-decoration:none;margin:0 0 -6px"></a>
   <header>
     <div class="brand">
       <h1 data-i18n="r.h1">不按剧本</h1>
@@ -201,6 +233,7 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.ticker":"一听就沉下去
     <h3 data-i18n="r.list">歌单 · 4 首纯音乐</h3>
     <ol id="list"></ol>
   </section>
+  <div data-site-more style="margin:18px 0 0;font-size:15px;line-height:1.5;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif"></div>
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
 <script src="env-vol01.js?v=1"></script>
@@ -339,5 +372,6 @@ document.addEventListener("langchange",()=>{
 });
 </script>
 <script src="/radio/browse.js?v=5"></script>
+<script src="/assets/site.js" defer></script>
 </body>
 </html>

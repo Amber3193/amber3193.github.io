@@ -322,6 +322,22 @@ test("从首页或收藏直接进来：一律是新的开始页，并能回到�
   await D.ctx.close();
 });
 
+test("出题出到一半：刷新直接接着答；从首页重新进来不自动接，开始页给「继续刚才没出完的题」", async () => {
+  const D = await device();
+  await D.page.goto(base + "/guess/");
+  await D.page.fill("#nm", "小林");
+  await D.page.getByRole("button", { name: /开始出题/ }).click();
+  await answer(D.page, AA.slice(0, 2));
+  await D.page.goto(base + "/guess/");                            // 不是刷新，是重新进来
+  assert.equal(await h1(D.page), "我猜你怎么选", "重新进来应是开始页，而不是直接掉进题目里");
+  await D.page.getByRole("button", { name: /继续刚才没出完的题/ }).click();
+  assert.equal(await counter(D.page), "03 / 05");
+  await D.page.reload();                                          // 刷新：直接接着答
+  assert.equal(await counter(D.page), "03 / 05");
+  assert.deepEqual(D.log.errors, []);
+  await D.ctx.close();
+});
+
 test("坏链接：页头和页面判定一致，一律显示错误页、去掉地址栏数据、不回落到上一局", async () => {
   const D = await device();
   const good = C.encode({ q: 1, id: "abcd2345", a: "小林", aa: AA });

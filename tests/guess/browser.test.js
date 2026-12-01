@@ -298,3 +298,21 @@ test("中途 localStorage 写满、改存到 sessionStorage：刷新后读到的
   assert.deepEqual(D.log.errors, []);
   await D.ctx.close();
 });
+
+test("旧存档写不进、也删不掉（故障注入）：刷新后仍读最新进度", async () => {
+  const D = await device();
+  await D.page.goto(base + "/guess/");
+  await D.page.getByRole("button", { name: /开始猜/ }).click();
+  await answer(D.page, "0");
+  await D.page.evaluate(() => {
+    const set = Storage.prototype.setItem, del = Storage.prototype.removeItem;
+    Storage.prototype.setItem = function (k, v) { if (this === localStorage && String(k).startsWith("guess_")) throw new DOMException("full", "QuotaExceededError"); return set.call(this, k, v); };
+    Storage.prototype.removeItem = function (k) { if (this === localStorage && String(k).startsWith("guess_")) throw new DOMException("no", "SecurityError"); return del.call(this, k); };
+  });
+  await answer(D.page, "1");
+  assert.equal(await counter(D.page), "03 / 10");
+  await D.page.reload();
+  assert.equal(await counter(D.page), "03 / 10", "旧值删不掉时，也要按时间戳读到最新的");
+  assert.deepEqual(D.log.errors, []);
+  await D.ctx.close();
+});

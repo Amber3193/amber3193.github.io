@@ -18,7 +18,7 @@
  * 同一页面里的脚本能读到页面的一切（存储、变量、屏幕上的结果），所以「藏好数据」不够，只能让第三方根本不在这页运行。
  * 链接数据：用和页面同一个解析函数取出，再从地址栏去掉（截图、复制地址栏都不会带出数据）；合法与否交给 decode 统一判断。 */
 (function(){
-  function grab(){var r=GuessCore.takeHash(window);if(r.raw!==null){window.__gp=r.raw;try{sessionStorage.setItem("guess_p",r.raw)}catch(e){}}return r}
+  function grab(){var r=GuessCore.takeHash(window);if(r.raw!==null){window.__gp=r.raw;try{sessionStorage.setItem("guess_p","\u0001"+Date.now()*1000+"\u0001"+r.raw)}catch(e){}}return r}
   grab();
   window.addEventListener("hashchange",function(){var x=grab();if(x.raw!==null){try{window.dispatchEvent(new CustomEvent("guess:link",{detail:x.raw}))}catch(e){}}});
 })();

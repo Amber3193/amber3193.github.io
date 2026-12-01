@@ -1,38 +1,49 @@
-/*! 我猜你怎么选 · Guess Me · amber319.com/guess/
- * 纯前端：所有选择只写在链接的 #p= 里（# 后面的部分不会发给服务器），页面加载时先读出再从地址栏去掉，统计脚本看不到答案。
- * 这是编码（base64url），不是加密：懂技术的人能解出来，所以只说「不存数据」，不说「加密」。
- * 链接数据：{v:1, a:A的名字, g:A猜B, b:B的真实选择, n:B的名字, h:B猜A}
+/*! 我猜你怎么选 · Guess Me · 页面逻辑（数据与计分在 guess-core.js）
+ *
+ * 只要两条链接，双方都拿到完整的双向总账单：
+ *   A：猜 ta 5 道 + 选自己 5 道 → 发链接①
+ *   B：选自己 5 道 → 立刻看到 A 猜中几道 → 猜 A 5 道 → 立刻看到双向总账单 → 发链接②
+ *   A：打开链接② → 直接看到同一张双向总账单（不用再答题）
+ * 不上传服务器：选择只写在链接 # 后面（服务器和统计都收不到）；本机只存进度和「这局是我发的」标记。
  */
 (function () {
   "use strict";
+  var C = window.GuessCore;
   var L = function (zh, en) { return I18N.pick({ zh: zh, en: en }); };
   var app = document.getElementById("app");
 
-  /* 5 道具体场景二选一（从恋爱安全感说明书的几个维度里提炼：冲突、等回复、表达不满、独处、被在乎） */
-  var Q = [
-    { self: ["吵完架，你更想？", "After an argument, you'd rather…"],
-      other: ["吵完架，{t} 更想？", "After an argument, {t} would rather…"],
-      o: [["当场说清楚", "Talk it out right away"], ["先冷静一晚再聊", "Cool off overnight first"]],
-      tag: ["吵架后", "After a fight"] },
-    { self: ["消息很久没被回，你会？", "Left on read for hours, you would…"],
-      other: ["消息很久没被回，{t} 会？", "Left on read for hours, {t} would…"],
-      o: [["忍不住再发几条", "Send a few more messages"], ["先等等，忙完会回的", "Wait it out"]],
-      tag: ["等消息时", "Left on read"] },
-    { self: ["心里有点不舒服，你会？", "When something's bothering you, you…"],
-      other: ["心里有点不舒服，{t} 会？", "When something's bothering {o}, {t} would…"],
-      o: [["直接说出来", "Say it straight out"], ["嘴上说没事", "Say “I'm fine”"]],
-      tag: ["不开心时", "When upset"] },
-    { self: ["周末空出一整天，你想？", "Given a whole free Saturday, you'd want to…"],
-      other: ["周末空出一整天，{t} 想？", "Given a whole free Saturday, {t} would want to…"],
-      o: [["整天待在一起", "Spend all of it together"], ["留半天给自己", "Keep half the day alone"]],
-      tag: ["空出一天时", "A free day"] },
-    { self: ["哪一种在乎，你更吃？", "Which kind of care lands for you?"],
-      other: ["哪一种在乎，{t} 更吃？", "Which kind of care lands for {o}?"],
-      o: [["听到：多说几句想你", "Hearing it said"], ["看到：用行动表示", "Seeing it in actions"]],
-      tag: ["怎样算在乎", "Feeling cared for"] }
-  ];
+  /* 题库。改题目必须新开题库号（guess-core.js 的 BANKS 同步加一项），旧链接继续按旧题库显示 */
+  var BANKS = {
+    1: [
+      { self: ["吵完架，你更想？", "After an argument, you'd rather…"],
+        other: ["吵完架，{t} 更想？", "After an argument, {t} would rather…"],
+        o: [["当场说清楚", "Talk it out right away"], ["先冷静一晚再聊", "Cool off overnight first"]],
+        s: [["当场说清", "Talk now"], ["先冷静", "Cool off"]],
+        tag: ["吵架后", "After a fight"] },
+      { self: ["消息很久没被回，你会？", "Left on read for hours, you would…"],
+        other: ["消息很久没被回，{t} 会？", "Left on read for hours, {t} would…"],
+        o: [["忍不住再发几条", "Send a few more messages"], ["先等等，忙完会回的", "Wait it out"]],
+        s: [["再发几条", "Text again"], ["先等等", "Wait"]],
+        tag: ["等消息时", "Left on read"] },
+      { self: ["心里有点不舒服，你会？", "When something's bothering you, you…"],
+        other: ["心里有点不舒服，{t} 会？", "When something's bothering {o}, {t} would…"],
+        o: [["直接说出来", "Say it straight out"], ["嘴上说没事", "Say “I'm fine”"]],
+        s: [["直接说", "Say it"], ["说没事", "“I'm fine”"]],
+        tag: ["不开心时", "When upset"] },
+      { self: ["周末空出一整天，你想？", "Given a whole free Saturday, you'd want to…"],
+        other: ["周末空出一整天，{t} 想？", "Given a whole free Saturday, {t} would want to…"],
+        o: [["整天待在一起", "Spend all of it together"], ["留半天给自己", "Keep half the day alone"]],
+        s: [["黏一整天", "Together"], ["留半天", "Half alone"]],
+        tag: ["空出一天时", "A free day"] },
+      { self: ["哪一种在乎，你更吃？", "Which kind of care lands for you?"],
+        other: ["哪一种在乎，{t} 更吃？", "Which kind of care lands for {o}?"],
+        o: [["听到：多说几句想你", "Hearing it said"], ["看到：用行动表示", "Seeing it in actions"]],
+        s: [["听到", "Words"], ["看到", "Actions"]],
+        tag: ["怎样算在乎", "Feeling cared for"] }
+    ]
+  };
 
-  /* ---------- 工具 ---------- */
+  /* ---------- 小工具 ---------- */
   function h(tag, attrs, kids) {
     var el = document.createElement(tag);
     if (attrs) for (var k in attrs) {
@@ -44,224 +55,96 @@
     }
     (kids || []).forEach(function (c) {
       if (c == null || c === false) return;
-      el.appendChild(typeof c === "string" || typeof c === "number" ? document.createTextNode(String(c)) : c);   // 名字等用户输入一律当纯文字，不当 HTML
+      el.appendChild(typeof c === "string" || typeof c === "number" ? document.createTextNode(String(c)) : c);   // 名字一律当纯文字
     });
     return el;
   }
   function ev(action) { try { (window._hmt = window._hmt || []).push(["_trackEvent", "guess", action, I18N.lang]); } catch (e) {} }   // 只记步骤，不记答案
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
-  function cleanName(n) { return typeof n === "string" ? n.replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 12) : ""; }
   function nm(n) { return n || L("ta", "your friend"); }
-  function hits(x, y) { var c = 0; for (var i = 0; i < 5; i++) if (x.charAt(i) === y.charAt(i)) c++; return c; }
-  function optText(q, bit) { return L(q.o[+bit][0], q.o[+bit][1]); }
+  function full(q, bit) { return L(q.o[+bit][0], q.o[+bit][1]); }
+  function short(q, bit) { return L(q.s[+bit][0], q.s[+bit][1]); }
 
-  var BITS = /^[01]{5}$/;
-  function enc(o) {
-    var b = btoa(unescape(encodeURIComponent(JSON.stringify(o))));
-    return b.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  function sGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function sSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  function sDel(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+  function jGet(store, k) { try { var v = JSON.parse(store.getItem(k)); return v && typeof v === "object" ? v : null; } catch (e) { return null; } }
+  function jSet(store, k, v) { try { store.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  /* 本机记住「这局是我发起的 / 我是被猜的一方」，只为了自己点开自己的链接时显示对的页面 */
+  function markGame(id, role) {
+    var m = jGet(localStorage, "guess_games") || {};
+    m[id] = { r: role, t: Date.now() };
+    var ids = Object.keys(m).sort(function (x, y) { return (m[y].t || 0) - (m[x].t || 0); });
+    ids.slice(30).forEach(function (k) { delete m[k]; });
+    jSet(localStorage, "guess_games", m);
   }
-  function dec(s) {
-    try {
-      s = String(s).replace(/-/g, "+").replace(/_/g, "/");
-      while (s.length % 4) s += "=";
-      var o = JSON.parse(decodeURIComponent(escape(atob(s))));
-      if (!o || o.v !== 1 || !BITS.test(o.g)) return null;
-      o.a = cleanName(o.a);
-      if (o.b != null) { if (!BITS.test(o.b) || !BITS.test(o.h)) return null; o.n = cleanName(o.n); }
-      return o;
-    } catch (e) { return null; }
-  }
-  function linkFor(p) { return "https://amber319.com/guess/" + (I18N.lang === "en" ? "?lang=en" : "") + "#p=" + enc(p); }
+  function roleOf(id) { var m = jGet(localStorage, "guess_games"); return m && m[id] && (m[id].r === "a" || m[id].r === "b") ? m[id].r : null; }
+
+  function linkFor(p) { return "https://amber319.com/guess/" + (I18N.lang === "en" ? "?lang=en" : "") + "#p=" + C.encode(p); }
 
   /* ---------- 状态 ---------- */
-  var S;
-  function fresh() { return { view: "intro", p: null, mode: null, i: 0, picks: [], name: "", mine: "", round: 1, p2: null }; }
-  S = fresh();
-  var raw = null;
-  try { raw = sessionStorage.getItem("guess_p"); } catch (e) {}
-  raw = raw || window.__gp;
-  if (raw) { var got = dec(raw); if (got) { S.p = got; S.view = got.b ? "intro2" : "intro1"; } }
+  var S, timer = null;
+  function fresh() { return { view: "intro", p: null, name: "", quiz: null, phase: null, bank: C.CURRENT_BANK, ag: "", aa: "", ba: "", bg: "", err: null, viewer: "a" }; }
 
-  function go(view, top) { S.view = view; render(top !== false); }
-  function startQ(mode) { S.mode = mode; S.i = 0; S.picks = []; go("q"); }
-  function reset() { try { sessionStorage.removeItem("guess_p"); } catch (e) {} window.__gp = null; S = fresh(); render(true); }
+  function load(raw) {
+    S = fresh();
+    if (!raw) return;
+    var r = C.decode(raw);
+    if (!r.ok) { S.view = "error"; S.err = r.reason; ev("error_" + r.reason); return; }
+    var p = r.p, role = roleOf(p.id);
+    S.p = p; S.bank = p.q;
+    if (p.round === 1) {
+      var saved = jGet(sessionStorage, "guess_b_" + p.id);               // 刷新后接着上次的进度（先于「自己的链接」判断：同一台手机一起玩时也能续上）
+      if (saved && C.bitsOk(saved.ba, p.len)) {
+        S.ba = saved.ba; S.name = C.cleanName(saved.n);
+        if (C.bitsOk(saved.bg, p.len)) { S.bg = saved.bg; S.view = "final"; S.viewer = "b"; S.p = full2(); }
+        else S.view = "mid";
+        return;
+      }
+      if (role === "a") { S.view = "own"; return; }                     // 发起人点开了自己的链接
+      S.view = "intro1"; ev("b_open"); return;
+    }
+    S.view = "final"; S.viewer = role === "b" ? "b" : "a";
+    if (S.viewer === "a") ev("a_final");
+  }
+  function full2() { var p = S.p; return { v: 2, q: p.q, id: p.id, a: p.a, ag: p.ag, aa: p.aa, n: S.name, bg: S.bg, ba: S.ba, round: 2, len: p.len }; }
+
+  function go(view) { clearTimeout(timer); timer = null; S.view = view; render(true); }
+  function startQuiz(phase) { clearTimeout(timer); timer = null; S.phase = phase; S.quiz = C.createQuiz(BANKS[S.bank].length); S.view = "q"; render(true); }
+  function reset() { clearTimeout(timer); timer = null; sDel("guess_p"); window.__gp = null; S = fresh(); render(true); }
 
   /* ---------- 通用块 ---------- */
   function hero(eb, title, body) {
-    return h("header", { class: "hero" }, [
-      h("div", { class: "eyebrow mono" }, [eb]),
-      h("h1", { class: "t" }, [title]),
-      body ? h("p", {}, [body]) : null
-    ]);
+    return h("header", { class: "hero" }, [h("div", { class: "eyebrow mono" }, [eb]), h("h1", { class: "t" }, [title]), body ? h("p", {}, [body]) : null]);
   }
   function nameField(id) {
-    var inp = h("input", { type: "text", id: id, maxlength: "12", autocomplete: "off", enterkeyhint: "go",
-      placeholder: L("会显示给对方看", "They'll see this") });
+    var inp = h("input", { type: "text", id: id, maxlength: "24", autocomplete: "off", enterkeyhint: "done", placeholder: L("会显示给对方看", "They'll see this") });
     inp.value = S.name;
-    return { el: [h("label", { class: "fld", for: id }, [L("你的名字（选填）", "Your name (optional)")]), inp], get: function () { return cleanName(inp.value); } };
+    return { el: [h("label", { class: "fld", for: id }, [L("你的名字（选填）", "Your name (optional)")]), inp], get: function () { return C.cleanName(inp.value); } };
   }
+  function justForFun() { return h("p", { class: "muted fun" }, [L("5 道趣味题，只是好玩，说明不了你们合不合适。", "Five playful questions — just for fun, not a verdict on your relationship.")]); }
   function moreLink() {
     return h("a", { class: "more", href: "/attachment/" }, [
-      h("span", {}, [h("span", { class: "mono", style: "color:var(--dim);display:block;margin-bottom:6px" }, [L("想看完整版", "Want the full picture?")]),
+      h("span", {}, [h("span", { class: "mono", style: "color:var(--dim);display:block;margin-bottom:6px" }, [L("想多了解一点自己", "Curious about yourself?")]),
         h("span", { class: "t" }, [L("恋爱安全感说明书", "Your Love Security Guide")])]),
-      h("span", { class: "go mono" }, [L("去测 →", "Take it →")])
+      h("span", { class: "go mono" }, [L("去看看 →", "Take a look →")])
     ]);
   }
+  function againBtn() { return h("button", { class: "textlink", on: { click: function () { ev("again"); reset(); } } }, [L("自己开一局新的", "Start a new game of my own")]); }
 
-  /* ---------- 结果卡（正面 + 背面，点一下翻面） ---------- */
-  function sticker(n) {
-    var t = n === 5 ? L("你是我肚子里的蛔虫吧", "Are you living in my head?")
-      : n === 4 ? L("就差一题", "One away from perfect")
-      : n === 3 ? L("懂一半，猜一半", "Half known, half guessed")
-      : n === 2 ? L("还有很多可以了解", "Plenty left to learn")
-      : L("建议重新认识一下", "Maybe re-introduce yourselves");
-    return h("div", { class: "sticker" }, [t]);
-  }
-  function tease(b) {
-    var one = {
-      "00": L("情绪直球选手：有事当场说，说完就翻篇。", "Emotional fastballer: says it now, drops it after."),
-      "01": L("嘴上说「没事」，下一秒又想当场聊清楚。", "Says “I'm fine” — then wants to talk it all out, right now."),
-      "10": L("要先冷静一晚，冷静完会递上一篇小作文。", "Needs a night to cool off, then comes back with an essay."),
-      "11": L("表面云淡风轻，心里已经开了三次会。", "Calm on the outside. Three meetings already held on the inside.")
-    }[b.charAt(0) + b.charAt(2)];
-    var two = b.charAt(3) === "0"
-      ? L("周末的日程表上，只写了一个名字。", "Only one name on the weekend schedule.")
-      : L("很爱你，但周六下午请勿打扰。", "Loves you — but Saturday afternoon is do-not-disturb.");
-    return [h("p", { class: "tease" }, [one]), h("p", { class: "tease" }, [two])];
-  }
-  function manual(bits) {
-    return h("div", { class: "manual" }, [
-      h("div", { class: "mh mono" }, [L("我的相处说明书 · 使用须知", "My manual · read before use")]),
-      h("ul", {}, Q.map(function (q, i) {
-        return h("li", {}, [h("span", { class: "k" }, [L(q.tag[0], q.tag[1])]), h("span", {}, [optText(q, bits.charAt(i))])]);
-      }))
-    ]);
-  }
-  function cfoot() { return h("div", { class: "cfoot mono" }, [h("span", {}, ["amber319.com/guess"]), h("span", {}, [L("我猜你怎么选", "Guess Me")])]); }
-  function card(front, back) {
-    var c = h("div", { class: "flip", role: "button", tabindex: "0", "aria-label": L("点一下翻面", "Tap to flip") }, [
-      h("div", { class: "inner" }, [h("div", { class: "face" }, front), h("div", { class: "face face-back" }, back)])
-    ]);
-    function t() { c.classList.toggle("on"); if (c.classList.contains("on")) ev("flip"); }
-    c.addEventListener("click", t);
-    c.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } });
-    return h("div", { class: "cardwrap" }, [c, h("p", { class: "muted hint" }, [L("点卡片翻面 · 截图就能发", "Tap the card to flip · screenshot to share")])]);
-  }
-  function backFace(bits) {
-    return [h("div", { class: "ce mono" }, [L("背面 · 大实话", "The back · honestly")])].concat(tease(bits)).concat([cfoot()]);
-  }
-  function compare(mine, guess, l1, l2) {
-    return h("section", { class: "blk" }, [
-      h("div", { class: "bh" }, [h("h2", {}, [L("逐题对照", "Side by side")]), h("span", { class: "mono" }, [hits(mine, guess) + " / 5"])]),
-      h("ol", { class: "cmp" }, Q.map(function (q, i) {
-        var ok = mine.charAt(i) === guess.charAt(i);
-        return h("li", { class: ok ? "hit" : "miss" }, [
-          h("div", { class: "k mono" }, [pad(i + 1) + " · " + L(q.tag[0], q.tag[1])]),
-          h("div", { class: "r" }, [h("span", { class: "lab" }, [l1]), h("span", {}, [optText(q, mine.charAt(i))])]),
-          h("div", { class: "r" }, [h("span", { class: "lab" }, [l2]), h("span", {}, [optText(q, guess.charAt(i))])]),
-          h("span", { class: "mark", "aria-label": ok ? L("猜中", "match") : L("没猜中", "miss") }, [ok ? "✓" : "✕"])
-        ]);
-      }))
-    ]);
-  }
-
-  /* ---------- 各个页面 ---------- */
-  function vIntro() {
-    var f = nameField("nm");
-    return [
-      hero(L("双人小游戏 · 约 1 分钟", "A two-player game · about a minute"), L("我猜你怎么选", "Guess Me"),
-        L("你先猜 ta 在 5 个相处场景里会怎么选，把链接发过去。ta 按真实的自己作答，当场揭晓你猜中几道。然后轮到 ta 猜你。",
-          "Guess how they'd choose in 5 everyday relationship moments, then send them the link. They answer as themselves and instantly see how many you got right. Then it's their turn to guess you.")),
-      h("section", { class: "blk" }, [
-        h("ol", { class: "steps" }, [
-          h("li", {}, [L("你猜 ta 的 5 个选择", "You guess their 5 choices")]),
-          h("li", {}, [L("把链接发给 ta", "Send them the link")]),
-          h("li", {}, [L("ta 作答，揭晓你猜中几道", "They answer — your score is revealed")]),
-          h("li", {}, [L("ta 反过来猜你", "They guess you back")])
-        ])
-      ].concat(f.el).concat([
-        h("button", { class: "btn pri big", on: { click: function () { S.name = f.get(); ev("start"); startQ("guess1"); } } }, [L("开始猜 →", "Start guessing →")]),
-        h("p", { class: "muted" }, [L("不用注册，也不存任何数据：你们的选择只写在链接里。", "No sign-up, nothing stored: your choices live only inside the link.")])
-      ]))
-    ];
-  }
-  function vIntro1() {
-    var a = S.p.a;
-    return [
-      hero(L("有人在猜你", "Someone's guessing you"),
-        a ? L(a + " 猜了你 5 道题", a + " made 5 guesses about you") : L("有人猜了你 5 道题", "Someone made 5 guesses about you"),
-        L("先别想 ta 猜了什么，按真实的你来选。选完马上揭晓 ta 猜中几道。",
-          "Don't think about what they guessed — just answer as yourself. You'll see how many they got right as soon as you finish.")),
-      h("section", { class: "blk" }, [
-        h("button", { class: "btn pri big", on: { click: function () { ev("answer1"); startQ("answer1"); } } }, [L("开始作答 →", "Start →")]),
-        h("p", { class: "muted" }, [L("你的选择只显示在你自己的屏幕上；要不要发回给 ta，由你决定。", "Your answers only show on your own screen. Sending anything back is up to you.")])
-      ])
-    ];
-  }
-  function vIntro2() {
-    var n = S.p.n;
-    return [
-      hero(L("第二回合", "Round two"),
-        n ? L(n + " 也猜了你", n + " guessed you back") : L("ta 也猜了你", "They guessed you back"),
-        L("你猜 ta 的结果，ta 已经看过了。现在 ta 也猜了你 5 道，按真实的你来选，看看谁更懂谁。",
-          "They've seen how well you guessed them. Now they've guessed you too — answer as yourself and find out who knows who better.")),
-      h("section", { class: "blk" }, [
-        h("button", { class: "btn pri big", on: { click: function () { ev("answer2"); startQ("answer2"); } } }, [L("开始作答 →", "Start →")]),
-        h("button", { class: "textlink", on: { click: reset } }, [L("不玩这局，自己从头开一局", "Skip this — start a new game of my own")])
-      ])
-    ];
-  }
-  function vQ() {
-    var q = Q[S.i];
-    var self = S.mode === "answer1" || S.mode === "answer2";
-    var tgt = S.mode === "guess2" ? S.p.a : "";
-    var prompt = self ? L(q.self[0], q.self[1])
-      : L(q.other[0].replace("{t}", tgt || "ta"), q.other[1].replace("{t}", tgt || "they").replace("{o}", tgt || "them"));
-    var head = self ? L("按真实的你来选", "Answer as yourself")
-      : L("猜猜 " + (tgt || "ta") + " 会选哪个", "Guess what " + (tgt || "they") + " would pick");
-    var prog = h("div", { class: "prog", "aria-hidden": "true" }, Q.map(function (_, i) { return h("i", { class: i <= S.i ? "on" : "" }); }));
-    var opts = q.o.map(function (o, k) {
-      return h("button", { class: "opt", "aria-pressed": S.picks[S.i] === String(k) ? "true" : "false", on: { click: function (e) {
-        S.picks[S.i] = String(k);
-        var bs = e.currentTarget.parentNode.children;
-        for (var j = 0; j < bs.length; j++) bs[j].setAttribute("aria-pressed", j === k ? "true" : "false");
-        setTimeout(next, 260);
-      } } }, [h("i", {}, [k ? "B" : "A"]), h("span", {}, [L(o[0], o[1])])]);
-    });
-    return [
-      h("section", { class: "qwrap fade" }, [
-        h("div", { class: "qhead mono" }, [h("span", {}, [head]), h("span", {}, [pad(S.i + 1) + " / 05"])]),
-        prog,
-        h("p", { class: "qp" }, [prompt]),
-        h("div", { class: "opts", role: "group" }, opts),
-        S.i > 0 ? h("button", { class: "prev mono", on: { click: function () { S.i--; render(false); } } }, [L("← 上一题", "← Back")]) : null
-      ])
-    ];
-  }
-  var busy = false;
-  function next() {
-    if (busy) return; busy = true; setTimeout(function () { busy = false; }, 200);
-    if (S.picks[S.i] == null) return;
-    if (S.i < 4) { S.i++; render(false); return; }
-    var bits = S.picks.join("");
-    if (S.mode === "guess1") { S.p = { v: 1, a: S.name, g: bits }; S.round = 1; ev("link1"); go("share"); }
-    else if (S.mode === "answer1") { S.mine = bits; ev("reveal1"); go("reveal1"); }
-    else if (S.mode === "guess2") { S.p2 = { v: 1, a: S.p.a, g: S.p.g, b: S.mine, n: S.name, h: bits }; S.round = 2; ev("link2"); go("share"); }
-    else { S.mine = bits; ev("reveal2"); go("reveal2"); }
-  }
-  function vShare() {
-    var p = S.round === 1 ? S.p : S.p2;
+  /* 复制 + 系统分享 */
+  function shareBlock(p, kind) {
     var url = linkFor(p);
-    var to = S.round === 2 ? S.p.a : "";
-    var msg = S.round === 1
+    var msg = kind === "a"
       ? L("我刚盲猜了你 5 个相处习惯，敢不敢点开看看我猜对了几道？👉 ", "I just bet on 5 of your relationship habits — let's see how well I actually know you 👀 ")
-      : L("你猜我的结果我看完了。现在轮到我猜你了，点开看看谁更懂谁 👉 ", "Saw how well you know me. Now I've guessed you back — let's see who knows who better 👀 ");
+      : L("我也猜完你了，我们俩的双向总账单出来了，点开看看 👉 ", "I guessed you back — our two-way tally is ready 👀 ");
     var text = msg + url;
     var box = h("textarea", { class: "sharebox", readonly: true, rows: "5", "aria-label": L("要发出去的文字", "The message to send") });
     box.value = text;
     var status = h("p", { class: "status", "aria-live": "polite" });
-    function ok() { status.textContent = L("已复制，去微信粘贴给 ta", "Copied — paste it to them"); ev("copy"); }
+    function ok() { status.textContent = L("已复制，去微信粘贴给 ta", "Copied — now paste it to them"); ev("copy_" + kind); }
     function manualCopy() {
       box.focus(); box.select();
       try { box.setSelectionRange(0, text.length); } catch (e) {}
@@ -273,88 +156,270 @@
       if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(ok, manualCopy);
       else manualCopy();
     }
-    var acts = [h("button", { class: "btn pri big", on: { click: copy } }, [L("复制，发给 ta", "Copy & send")])];
-    if (navigator.share) acts.push(h("button", { class: "btn", on: { click: function () { navigator.share({ text: msg, url: url }).then(function () { ev("share"); }, function () {}); } } }, [L("用系统分享", "Share via…")]));
+    var acts = [h("button", { class: "btn pri big", on: { click: copy } }, [kind === "a" ? L("复制，发给 ta", "Copy & send") : L("复制，发回给 ta", "Copy & send it back")])];
+    if (navigator.share) acts.push(h("button", { class: "btn", on: { click: function () { navigator.share({ text: msg, url: url }).then(function () { ev("share_" + kind); }, function () {}); } } }, [L("用系统分享", "Share via…")]));
+    return h("div", { class: "shareblk" }, [box, status, h("div", { class: "acts" }, acts),
+      h("p", { class: "muted", style: "margin-top:14px" }, [kind === "a"
+        ? L("链接里有你猜的和你自己的选择。页面会等 ta 先猜完你，才揭晓你的答案。选择不上传服务器，但链接没有加密，只发给 ta。",
+            "The link holds your guesses and your own answers. The page only reveals your answers after they've guessed you. Nothing is uploaded, but the link isn't encrypted — send it only to them.")
+        : L("这条链接里有你们俩的选择，不上传服务器，但没有加密，只发给 ta。", "This link holds both of your choices. Nothing is uploaded, but it isn't encrypted — send it only to them.")])
+    ]);
+  }
+
+  /* ---------- 结果卡 ---------- */
+  function stickerText(k) {
+    return { perfect: L("你是我肚子里的蛔虫吧", "Are you living in my head?"), one_off: L("就差一题", "One away from perfect"),
+      half: L("懂一半，猜一半", "Half known, half guessed"), learn: L("还有很多可以了解", "Plenty left to learn"),
+      reintro: L("建议重新认识一下", "Maybe re-introduce yourselves") }[k];
+  }
+  function teaseLines(b) {
+    var one = {
+      "00": L("情绪直球选手：有事当场说，说完就翻篇。", "Emotional fastballer: says it now, drops it after."),
+      "01": L("嘴上说「没事」，下一秒又想当场聊清楚。", "Says “I'm fine” — then wants to talk it all out, right now."),
+      "10": L("要先冷静一晚，冷静完会递上一篇小作文。", "Needs a night to cool off, then comes back with an essay."),
+      "11": L("表面云淡风轻，心里已经开了三次会。", "Calm on the outside. Three meetings already held inside.")
+    }[b.charAt(0) + b.charAt(2)];
+    var two = b.charAt(3) === "0" ? L("周末的日程表上，只写了一个名字。", "Only one name on the weekend schedule.")
+      : L("很爱你，但周六下午请勿打扰。", "Loves you — but Saturday afternoon is do-not-disturb.");
+    return [one, two];
+  }
+  function comboText(k, on) {
+    return {
+      both_high: [L("双向透视眼", "Mutual X-ray vision"), L("你们几乎能替对方答题。", "You could almost answer for each other.")],
+      both_low: [L("互相开盲盒", "Two mystery boxes"), L("还有很多可以拆开看看。", "Plenty left to unwrap.")],
+      you_ahead: [L("单向透视眼", "One-way mirror"), L("这一局，你更懂 " + on + "。", "This round, you read " + on + " better.")],
+      they_ahead: [L("单向透视眼", "One-way mirror"), L("这一局，" + on + " 更懂你。", "This round, " + on + " read you better.")],
+      even: [L("半熟搭档", "Half-known duo"), L("懂得差不多，各有各的盲区。", "Pretty even — each with a few blind spots.")]
+    }[k];
+  }
+  function cfoot() { return h("div", { class: "cfoot mono" }, [h("span", {}, ["amber319.com/guess"]), h("span", {}, [L("趣味小游戏 · 不作判断", "Just for fun")])]); }
+  function card(front, back) {
+    var c = h("div", { class: "flip", role: "button", tabindex: "0", "aria-label": L("点一下翻面", "Tap to flip") }, [
+      h("div", { class: "inner" }, [h("div", { class: "face" }, front), h("div", { class: "face face-back" }, back)])
+    ]);
+    function t() { c.classList.toggle("on"); if (c.classList.contains("on")) ev("flip"); }
+    c.addEventListener("click", t);
+    c.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } });
+    return h("div", { class: "cardwrap" }, [c, h("p", { class: "muted hint" }, [L("点卡片翻面 · 截图就能收藏和分享", "Tap to flip · screenshot to keep or share")])]);
+  }
+  function compareList(title, rows) {
+    var Q = BANKS[S.bank];
+    return h("section", { class: "blk" }, [
+      h("div", { class: "bh" }, [h("h2", {}, [title])]),
+      h("ol", { class: "cmp" }, Q.map(function (q, i) {
+        return h("li", {}, [h("div", { class: "k mono" }, [pad(i + 1) + " · " + L(q.tag[0], q.tag[1])])].concat(rows.map(function (r) {
+          var ok = r.ans.charAt(i) === r.guess.charAt(i);
+          return h("div", { class: "r " + (ok ? "hit" : "miss") }, [
+            h("span", { class: "lab" }, [r.who]), h("span", { class: "v" }, [full(q, r.ans.charAt(i))]),
+            h("span", { class: "g" }, [r.gw + "：" + short(q, r.guess.charAt(i))]),
+            h("span", { class: "mark", "aria-label": ok ? L("猜中", "match") : L("没猜中", "miss") }, [ok ? "✓" : "✕"])
+          ]);
+        })));
+      }))
+    ]);
+  }
+
+  /* ---------- 页面 ---------- */
+  function vIntro() {
+    var f = nameField("nm");
     return [
-      hero(L("链接已生成", "Link ready"),
-        S.round === 1 ? L("发给 ta", "Send it over") : L("发回给 " + nm(to), "Send it back to " + nm(to)),
-        S.round === 1 ? L("ta 点开作答完，就能看到你猜中几道。", "Once they answer, they'll see how many you got right.")
-          : L("ta 作答完，会看到你们俩的双向总账单。", "Once they answer, they'll get the two-way tally for you both.")),
-      h("section", { class: "blk" }, [box, status, h("div", { class: "acts" }, acts),
-        h("p", { class: "muted", style: "margin-top:14px" }, [S.round === 1
-          ? L("你的猜测只写在这条链接里，我们不存任何数据。", "Your guesses live only in this link. Nothing is stored.")
-          : L("这条链接里带着你们两个人的选择，只发给 ta 一个人。", "This link carries both of your choices — send it only to them.")]),
-        h("button", { class: "textlink", on: { click: reset } }, [L("重新开一局", "Start over")])
+      hero(L("双人小游戏 · 约 2 分钟", "A two-player game · about 2 min"), L("我猜你怎么选", "Guess Me"),
+        L("在 5 个相处场景里，猜猜 ta 会怎么选，再选出你自己的。把链接发给 ta，ta 作答、猜回你，你们俩会拿到同一张双向总账单。",
+          "Guess how they'd choose in 5 everyday moments, then pick your own answers. Send the link — they answer and guess you back, and you both get the same two-way tally.")),
+      h("section", { class: "blk" }, [
+        h("ol", { class: "steps" }, [
+          h("li", {}, [L("猜 ta 的 5 个选择，再选你自己的 5 个", "Guess their 5 choices, then pick your own 5")]),
+          h("li", {}, [L("把链接发给 ta", "Send them the link")]),
+          h("li", {}, [L("ta 作答，再猜回你", "They answer, then guess you back")]),
+          h("li", {}, [L("你们俩都拿到双向总账单", "You both get the two-way tally")])
+        ])
+      ].concat(f.el).concat([
+        h("button", { class: "btn pri big", on: { click: function () { S.name = f.get(); ev("start"); startQuiz("a_guess"); } } }, [L("开始猜 →", "Start guessing →")]),
+        h("p", { class: "muted" }, [L("不用注册，选择不上传服务器，只写在链接里。本站只统计访问次数，不记录任何答案。", "No sign-up. Your choices aren't uploaded — they live only in the link. The site counts visits, never answers.")]),
+        justForFun()
+      ]))
+    ];
+  }
+  function vIntro1() {
+    var a = S.p.a;
+    return [
+      hero(L("有人在猜你", "Someone's guessing you"),
+        a ? L(a + " 猜了你 5 道题", a + " made 5 guesses about you") : L("有人猜了你 5 道题", "Someone made 5 guesses about you"),
+        L("先按真实的你选 5 道，马上揭晓 " + nm(a) + " 猜中几道。再猜回 " + nm(a) + "，解锁你们俩的双向总账单。",
+          "Answer 5 as yourself and see how many " + nm(a) + " got right. Then guess " + nm(a) + " back to unlock your two-way tally.")),
+      h("section", { class: "blk" }, [
+        h("button", { class: "btn pri big", on: { click: function () { ev("b_start"); startQuiz("b_self"); } } }, [L("开始作答 →", "Start →")]),
+        h("p", { class: "muted" }, [L("你的选择不上传服务器。最后要不要把结果发回给 ta，由你决定。", "Your answers aren't uploaded. Whether to send the result back is up to you.")])
       ])
     ];
   }
-  function vReveal1() {
-    var a = S.p.a, x = hits(S.p.g, S.mine), f = nameField("nm2");
-    var front = [
-      h("div", { class: "ce mono" }, ["AMBER · " + L("我猜你怎么选", "Guess Me")]),
-      h("div", { class: "score" }, [String(x), h("small", {}, ["/5"])]),
-      h("p", { class: "cap" }, [L(nm(a) + " 懂你几分", "How well " + nm(a) + " knows you")]),
-      sticker(x), manual(S.mine), cfoot()
-    ];
+  function vOwn() {
     return [
-      hero(L("揭晓", "The reveal"), a ? L(a + " 猜中了 " + x + " / 5", a + " got " + x + " of 5") : L("ta 猜中了 " + x + " / 5", "They got " + x + " of 5"), null),
-      card(front, backFace(S.mine)),
-      compare(S.mine, S.p.g, L("你选", "You"), L(nm(a) + " 猜", cap(nm(a)) + " guessed")),
+      hero(L("这是你发出去的链接", "This is the link you sent"), L("等 ta 来答", "Waiting on them"),
+        L("把它发给 ta 就好。你们要是在同一台手机上一起玩，也可以直接让 ta 在这里作答。", "Just send it to them. Playing together on one phone? They can answer right here.")),
+      h("section", { class: "blk" }, [shareBlock(S.p, "a"),
+        h("button", { class: "btn", style: "width:100%;margin-top:6px", on: { click: function () { S.view = "intro1"; render(true); } } }, [L("让 ta 在这台手机上作答", "Let them answer on this phone")]),
+        againBtn()])
+    ];
+  }
+  function vQ() {
+    var st = S.quiz, Q = BANKS[S.bank], q = Q[st.i], ph = S.phase;
+    var self = ph === "a_self" || ph === "b_self";
+    var tgt = ph === "b_guess" ? S.p.a : "";
+    var prompt = self ? L(q.self[0], q.self[1])
+      : L(q.other[0].replace("{t}", tgt || "ta"), q.other[1].replace("{t}", tgt || "they").replace("{o}", tgt || "them"));
+    var head = self ? L("按真实的你来选", "Answer as yourself") : L("猜猜 " + (tgt || "ta") + " 会选哪个", "Guess what " + (tgt || "they") + " would pick");
+    var total = ph.charAt(0) === "a" ? Q.length * 2 : Q.length;
+    var at = (ph === "a_self" ? Q.length : 0) + st.i;
+    var prog = h("div", { class: "prog", style: "grid-template-columns:repeat(" + total + ",1fr)", "aria-hidden": "true" },
+      Array.apply(null, Array(total)).map(function (_, i) { return h("i", { class: i <= at ? "on" : "" }); }));
+    var opts = q.o.map(function (o, k) {
+      return h("button", { class: "opt", "aria-pressed": st.picks[st.i] === k ? "true" : "false", on: { click: function (e) {
+        var idx = st.i;
+        if (!C.pick(st, idx, k)) return;                                     // 锁定中 / 过期点击：忽略
+        var bs = e.currentTarget.parentNode.children;
+        for (var j = 0; j < bs.length; j++) bs[j].setAttribute("aria-pressed", j === k ? "true" : "false");
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          timer = null;
+          if (S.quiz !== st || S.view !== "q") return;                        // 已经离开这一轮
+          var r = C.advance(st, idx);
+          if (r === "next") render(false); else if (r === "done") finishPhase();
+        }, 260);
+      } } }, [h("i", {}, [k ? "B" : "A"]), h("span", {}, [L(o[0], o[1])])]);
+    });
+    return [h("section", { class: "qwrap fade" }, [
+      h("div", { class: "qhead mono" }, [h("span", {}, [head]), h("span", {}, [pad(at + 1) + " / " + pad(total)])]),
+      prog,
+      ph === "a_self" && st.i === 0 ? h("p", { class: "lead" }, [L("接下来 5 道选你自己。ta 猜你的时候，拿它们对答案。", "Now 5 about you. They'll be scored against these when they guess you.")]) : null,
+      h("p", { class: "qp" }, [prompt]),
+      h("div", { class: "opts", role: "group" }, opts),
+      st.i > 0 ? h("button", { class: "prev mono", on: { click: function () { clearTimeout(timer); timer = null; if (C.back(st)) render(false); } } }, [L("← 上一题", "← Back")]) : null
+    ])];
+  }
+  function finishPhase() {
+    var bits = C.quizBits(S.quiz);
+    if (!bits) return;
+    if (S.phase === "a_guess") { S.ag = bits; startQuiz("a_self"); return; }
+    if (S.phase === "a_self") {
+      S.aa = bits;
+      var id = C.newId();
+      S.p = { v: 2, q: S.bank, id: id, a: S.name, ag: S.ag, aa: S.aa, round: 1, len: BANKS[S.bank].length };
+      markGame(id, "a"); ev("a_link"); go("share"); return;
+    }
+    if (S.phase === "b_self") { S.ba = bits; jSet(sessionStorage, "guess_b_" + S.p.id, { ba: S.ba }); ev("b_mid"); go("mid"); return; }
+    if (S.phase === "b_guess") {
+      S.bg = bits;
+      jSet(sessionStorage, "guess_b_" + S.p.id, { ba: S.ba, bg: S.bg, n: S.name });
+      markGame(S.p.id, "b");
+      S.p = full2(); S.viewer = "b"; ev("b_final"); go("final");
+    }
+  }
+  function vShare() {
+    return [
+      hero(L("链接已生成", "Link ready"), L("发给 ta", "Send it over"),
+        L("ta 作答、猜回你之后，你们俩都会看到双向总账单。ta 把结果发回来，你点开就能看到。", "Once they answer and guess you back, you'll both see the two-way tally — open the link they send back to see yours.")),
+      h("section", { class: "blk" }, [shareBlock(S.p, "a"), againBtn()])
+    ];
+  }
+  function vMid() {
+    var p = S.p, a = nm(p.a), x = C.hits(p.ag, S.ba), f = nameField("nm2");
+    return [
+      hero(L("揭晓 · 上半场", "The reveal · first half"),
+        p.a ? L(p.a + " 猜中了你 " + x + " / " + p.len, p.a + " got " + x + " of " + p.len + " about you") : L("ta 猜中了你 " + x + " / " + p.len, "They got " + x + " of " + p.len + " about you"),
+        null),
+      h("div", { class: "badge" }, [stickerText(C.stickerKey(x, p.len))]),
+      compareList(L("逐题对照", "Side by side"), [{ who: L("你选", "You"), ans: S.ba, guess: p.ag, gw: L(a + " 猜", cap(a) + " guessed") }]),
       h("section", { class: "blk" }, [
-        h("div", { class: "bh" }, [h("h2", {}, [L("轮到你了", "Your turn")])]),
-        h("p", { class: "muted", style: "margin:-6px 0 16px;font-size:14px" }, [L("反过来猜猜 " + nm(a) + " 会怎么选，生成链接发回去。", "Now guess how " + nm(a) + " would choose, and send it back.")])
+        h("div", { class: "bh" }, [h("h2", {}, [L("下半场：猜回去", "Second half: guess back")])]),
+        h("p", { class: "muted", style: "margin:-6px 0 16px;font-size:14px" }, [L("猜猜 " + a + " 的 5 个选择，解锁你们俩的双向总账单。", "Guess " + a + "'s 5 choices to unlock your two-way tally.")])
       ].concat(f.el).concat([
-        h("button", { class: "btn pri big", on: { click: function () { S.name = f.get(); ev("reverse"); startQ("guess2"); } } }, [L("反过来猜 " + nm(a) + " →", "Guess " + nm(a) + " back →")])
-      ])),
-      moreLink()
+        h("button", { class: "btn pri big", on: { click: function () { S.name = f.get(); ev("b_guess"); startQuiz("b_guess"); } } }, [L("猜回 " + a + " →", "Guess " + a + " back →")]),
+        justForFun()
+      ]))
     ];
   }
-  function combo(x, y, n) {
-    if (x >= 4 && y >= 4) return [L("双向透视眼", "Mutual X-ray vision"), L("你们几乎能替对方答题。", "You could answer for each other.")];
-    if (x <= 2 && y <= 2) return [L("互相开盲盒", "Two mystery boxes"), L("还有很多可以拆开看看。", "Plenty left to unwrap.")];
-    if (x - y >= 2) return [L("单向透视眼", "One-way mirror"), L("你更懂 " + n + "，" + n + " 还在努力。", "You read " + n + " better than they read you.")];
-    if (y - x >= 2) return [L("单向透视眼", "One-way mirror"), L(n + " 更懂你，你还得多看看 ta。", cap(n) + " reads you better than you read them.")];
-    return [L("半熟搭档", "Half-known duo"), L("懂得差不多，各有各的盲区。", "Pretty even — each with a few blind spots.")];
-  }
-  function vReveal2() {
-    var p = S.p, n = nm(p.n), x = hits(p.g, p.b), y = hits(p.h, S.mine), c = combo(x, y, n);
+  function vFinal() {
+    var p = S.p, Q = BANKS[S.bank], len = p.len, sc = C.scores(p), isA = S.viewer === "a";
+    var me = isA ? { name: p.a, ans: p.aa, guess: p.ag } : { name: p.n, ans: p.ba, guess: p.bg };
+    var ot = isA ? { name: p.n, ans: p.ba, guess: p.bg } : { name: p.a, ans: p.aa, guess: p.ag };
+    var on = nm(ot.name), x = isA ? sc.aKnowsB : sc.bKnowsA, y = isA ? sc.bKnowsA : sc.aKnowsB;
+    var cb = comboText(C.comboKey(x, y, len), on);
+    var meLab = me.name || L("你", "You"), otLab = ot.name || L("ta", "Them");
     var front = [
-      h("div", { class: "ce mono" }, ["AMBER · " + L("双向总账单", "The two-way tally")]),
-      h("div", { class: "combo" }, [c[0]]),
-      h("p", { class: "cap" }, [c[1]]),
+      h("div", { class: "ce mono" }, ["AMBER · " + L("双向总账单", "Two-way tally")]),
+      h("div", { class: "combo" }, [cb[0]]),
+      h("p", { class: "cap" }, [cb[1]]),
       h("div", { class: "duo2" }, [
-        h("div", {}, [h("b", {}, [x + "/5"]), h("span", {}, [L("你懂 " + n, "You know " + n)])]),
-        h("div", {}, [h("b", {}, [y + "/5"]), h("span", {}, [L(n + " 懂你", cap(n) + " knows you")])])
+        h("div", {}, [h("b", {}, [x + "/" + len]), h("span", {}, [L("你懂 " + on, "You know " + on)])]),
+        h("div", {}, [h("b", {}, [y + "/" + len]), h("span", {}, [L(on + " 懂你", cap(on) + " knows you")])])
       ]),
-      manual(S.mine), cfoot()
-    ];
-    return [
-      hero(L("双向总账单", "The two-way tally"), L("你懂 " + n + " " + x + "/5 · " + n + " 懂你 " + y + "/5", "You know " + n + " " + x + "/5 · " + cap(n) + " knows you " + y + "/5"), null),
-      card(front, backFace(S.mine)),
-      compare(S.mine, p.h, L("你选", "You"), L(n + " 猜", cap(n) + " guessed")),
-      h("section", { class: "blk" }, [
-        h("button", { class: "btn pri big", on: { click: function () { ev("again"); reset(); } } }, [L("再来一局 →", "Play again →")])
+      h("div", { class: "manual" }, [
+        h("div", { class: "mh mono" }, [L("你们的相处说明书", "Your two manuals")]),
+        h("table", { class: "pair" }, [
+          h("thead", {}, [h("tr", {}, [h("th", {}, [""]), h("th", {}, [meLab]), h("th", {}, [otLab])])]),
+          h("tbody", {}, Q.map(function (q, i) {
+            return h("tr", {}, [h("td", { class: "k" }, [L(q.tag[0], q.tag[1])]), h("td", {}, [short(q, me.ans.charAt(i))]), h("td", {}, [short(q, ot.ans.charAt(i))])]);
+          }))
+        ])
       ]),
-      moreLink()
+      cfoot()
     ];
+    var tm = teaseLines(me.ans), to = teaseLines(ot.ans);
+    var same = tm[0] === to[0] && tm[1] === to[1];
+    var back = [h("div", { class: "ce mono" }, [L("背面 · 大实话", "The back · honestly")])].concat(same
+      ? [h("div", { class: "who" }, [h("div", { class: "mono wl" }, [L("你们俩，一模一样", "You two, identical")]), h("p", { class: "tease" }, [tm[0]]), h("p", { class: "tease2" }, [tm[1]])])]
+      : [h("div", { class: "who" }, [h("div", { class: "mono wl" }, [meLab]), h("p", { class: "tease" }, [tm[0]]), h("p", { class: "tease2" }, [tm[1]])]),
+         h("div", { class: "who" }, [h("div", { class: "mono wl" }, [otLab]), h("p", { class: "tease" }, [to[0]]), h("p", { class: "tease2" }, [to[1]])])]
+    ).concat([cfoot()]);
+    var out = [
+      hero(L("双向总账单", "The two-way tally"), L("你懂 " + on + " " + x + "/" + len + " · " + on + " 懂你 " + y + "/" + len, "You know " + on + " " + x + "/" + len + " · " + cap(on) + " knows you " + y + "/" + len), null),
+      card(front, back)
+    ];
+    if (!isA) out.push(h("section", { class: "blk" }, [
+      h("div", { class: "bh" }, [h("h2", {}, [L("发回给 " + on, "Send it back to " + on)])]),
+      h("p", { class: "muted", style: "margin:-6px 0 14px;font-size:14px" }, [L(on + " 点开就能看到同一张总账单，不用再答题。", cap(on) + " will see this same tally — no more questions to answer.")]),
+      shareBlock(p, "b")
+    ]));
+    out.push(compareList(L("逐题对照", "Side by side"), [
+      { who: L("你选", "You"), ans: me.ans, guess: ot.guess, gw: L(on + " 猜", cap(on) + " guessed") },
+      { who: L(on + " 选", cap(on)), ans: ot.ans, guess: me.guess, gw: L("你猜", "You guessed") }
+    ]));
+    out.push(h("section", { class: "blk" }, [justForFun(), isA ? h("button", { class: "btn pri big", on: { click: function () { ev("again"); reset(); } } }, [L("再来一局 →", "Play again →")]) : againBtn()]));
+    out.push(moreLink());
+    return out;
+  }
+  function vError() {
+    var t = {
+      old_format: [L("这是测试版的旧链接", "This is an old test link"), L("请对方用新版重新发一条。", "Ask them to send a new one.")],
+      newer_version: [L("这条链接来自更新的版本", "This link is from a newer version"), L("刷新一下页面再试；还不行，就请对方重发一条。", "Refresh and try again. If it still won't open, ask them to resend it.")],
+      malformed: [L("这条链接好像不完整", "This link looks incomplete"), L("可能复制时少了一截。请对方重新复制完整的链接发给你。", "Part of it may have been lost when copying. Ask them to copy the full link again.")]
+    }[S.err] || [L("这条链接打不开", "This link can't be opened"), L("请对方重新发一条。", "Ask them to resend it.")];
+    return [hero(L("出了点小状况", "Something's off"), t[0], t[1]),
+      h("section", { class: "blk" }, [h("button", { class: "btn pri big", on: { click: reset } }, [L("自己开一局 →", "Start my own game →")])])];
   }
 
   function render(top) {
-    var map = { intro: vIntro, intro1: vIntro1, intro2: vIntro2, q: vQ, share: vShare, reveal1: vReveal1, reveal2: vReveal2 };
-    var nodes = (map[S.view] || vIntro)();
+    var map = { intro: vIntro, intro1: vIntro1, own: vOwn, q: vQ, share: vShare, mid: vMid, final: vFinal, error: vError };
+    var nodes;
+    try { nodes = (map[S.view] || vIntro)(); }
+    catch (e) { S.view = "error"; S.err = "render"; nodes = vError(); ev("error_render"); }
     app.textContent = "";
     nodes.forEach(function (n) { if (n) app.appendChild(n); });
     if (top) window.scrollTo(0, 0);
   }
+
   document.addEventListener("langchange", function () { render(false); });
-  /* 已经开着这个页面时又点了一条新链接（只有 # 后面变了，页面不会重新加载） */
+  /* 页面开着时又点了一条新链接（只有 # 变了，页面不会重新加载） */
   window.addEventListener("hashchange", function () {
-    var m = location.hash.match(/[#&]p=([A-Za-z0-9_-]+)/);
-    if (!m) return;
-    try { sessionStorage.setItem("guess_p", m[1]); } catch (e) {}
+    var raw = C.fromHash(location.hash);
+    if (!raw) return;
+    sSet("guess_p", raw);
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
-    var g = dec(m[1]);
-    if (g) { S = fresh(); S.p = g; S.view = g.b ? "intro2" : "intro1"; render(true); }
+    clearTimeout(timer); timer = null;
+    load(raw); render(true);
   });
+
+  load(sGet("guess_p") || window.__gp || null);
   render(false);
 })();

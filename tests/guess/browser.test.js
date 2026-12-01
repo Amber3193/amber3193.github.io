@@ -181,7 +181,7 @@ test("浏览器禁用本机存储（连读属性都报错）：整局照常玩�
   const link1 = await aCreates(A.page);
   await B.page.goto(link1);
   await B.page.getByRole("button", { name: /开始作答/ }).click();
-  assert.ok(await B.page.getByText("这个浏览器不允许保存进度").isVisible());
+  assert.ok(await B.page.getByText("这个浏览器现在不让保存进度").isVisible());
   await answer(B.page, BA);
   await B.page.fill("#nm2", "阿柏");
   await B.page.getByRole("button", { name: /猜回/ }).click();
@@ -263,9 +263,9 @@ test("存储试探能过、但真正写存档时失败：立刻提示，不让�
   await D.page.goto(base + "/guess/");
   await D.page.getByRole("button", { name: /开始猜/ }).click();
   await D.page.locator(".opt").nth(0).click();
-  await D.page.waitForFunction(() => /不允许保存进度/.test(document.body.textContent));
+  await D.page.waitForFunction(() => /不让保存进度/.test(document.body.textContent));
   await answer(D.page, "1");
-  assert.ok(await D.page.getByText("这个浏览器不允许保存进度").isVisible());
+  assert.ok(await D.page.getByText("这个浏览器现在不让保存进度").isVisible());
   assert.deepEqual(D.log.errors, []);
   await D.ctx.close();
 });
@@ -313,6 +313,42 @@ test("旧存档写不进、也删不掉（故障注入）：刷新后仍读最�
   assert.equal(await counter(D.page), "03 / 10");
   await D.page.reload();
   assert.equal(await counter(D.page), "03 / 10", "旧值删不掉时，也要按时间戳读到最新的");
+  assert.deepEqual(D.log.errors, []);
+  await D.ctx.close();
+});
+
+test("旧存档写不进、删不掉，同时系统时钟回拨 60 秒：刷新后仍读最新进度（不依赖时钟）", async () => {
+  const D = await device();
+  await D.page.goto(base + "/guess/");
+  await D.page.getByRole("button", { name: /开始猜/ }).click();
+  await answer(D.page, "0");
+  await D.page.evaluate(() => {
+    const set = Storage.prototype.setItem, del = Storage.prototype.removeItem, now = Date.now;
+    Storage.prototype.setItem = function (k, v) { if (this === localStorage && String(k).startsWith("guess_")) throw new DOMException("full", "QuotaExceededError"); return set.call(this, k, v); };
+    Storage.prototype.removeItem = function (k) { if (this === localStorage && String(k).startsWith("guess_")) throw new DOMException("no", "SecurityError"); return del.call(this, k); };
+    Date.now = () => now() - 60000;
+  });
+  await answer(D.page, "1");
+  await D.page.reload();
+  assert.equal(await counter(D.page), "03 / 10");
+  assert.deepEqual(D.log.errors, []);
+  await D.ctx.close();
+});
+
+test("两种存储都写不进、刷新后仍写不进：刷新后的第一屏就有如实的提示", async () => {
+  const D = await device();
+  await D.ctx.addInitScript(() => {
+    if (window.name !== "FAIL_WRITES") return;                             // 故障从这一刻起一直存在（刷新后也在）
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) { if (String(k).startsWith("guess_")) throw new DOMException("full", "QuotaExceededError"); return set.call(this, k, v); };
+  });
+  await D.page.goto(base + "/guess/");
+  await D.page.getByRole("button", { name: /开始猜/ }).click();
+  await answer(D.page, "0");
+  await D.page.evaluate(() => { window.name = "FAIL_WRITES"; });
+  await D.page.reload();
+  await D.page.waitForFunction(() => /不让保存进度/.test(document.body.textContent));
+  assert.ok(await D.page.getByText("刷新后可能回不到这一题").isVisible());
   assert.deepEqual(D.log.errors, []);
   await D.ctx.close();
 });

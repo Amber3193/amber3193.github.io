@@ -77,7 +77,9 @@
   ];
   window.AMBER_WX = WX;
 
-  var qi = hash("q|" + today) % QS.length, track = TRACKS[hash("s|" + today) % TRACKS.length];
+  var qi, track;
+  function pickDay() { qi = hash("q|" + today) % QS.length; track = TRACKS[hash("s|" + today) % TRACKS.length]; }
+  pickDay();
   var state = { tags: [] };
 
   function render() {
@@ -166,13 +168,28 @@
   if (st === "recovered") { var w0 = $("warn"); w0.textContent = I18N.t("d.recovered"); w0.hidden = false; }
 
   /* 回答：边写边存（最多晚 300ms），离开页面、切走、失焦时立刻补存，快速退出也不丢 */
-  var tSave, dirty = false;
+  var tSave, dirty = false, noteDay = today;   // 输入框里的字属于哪一天（就是当时显示的那个问题的那一天）
   function flushNote() {
     clearTimeout(tSave); if (!dirty) return;
-    var res = P.note(today, $("ans").value); dirty = !res.ok; warn(res, "note");
+    var res = P.note(noteDay, $("ans").value); dirty = !res.ok; warn(res, "note");
     if (res.ok && res.changed) flash();
   }
-  $("ans").addEventListener("input", function () { dirty = true; clearTimeout(tSave); tSave = setTimeout(flushNote, 300); });
+  /* 页面跨过午夜：先把旧的一天存好，再换成新的一天（正在打字时不打断，等离开输入框再换） */
+  function rollover() {
+    if (P.day() === today) return false;
+    if (document.activeElement === $("ans")) return false;
+    flushNote();
+    today = P.day(); noteDay = today; pickDay();
+    state.tags = []; dirty = false; $("ans").value = "";
+    if (!playing) { au.removeAttribute("src"); counted = false; }
+    render(); return true;
+  }
+  setInterval(rollover, 30000);
+  window.addEventListener("focus", rollover);
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") rollover(); });
+  function count() { var n = Array.from($("ans").value).length, c = $("cnt"); if (c) c.textContent = n > 480 ? n + " / 600" : ""; }
+  $("ans").addEventListener("input", function () { dirty = true; count(); clearTimeout(tSave); tSave = setTimeout(flushNote, 300); });
+  $("ans").addEventListener("blur", function () { setTimeout(rollover, 0); });
   $("ans").addEventListener("blur", flushNote);
   window.addEventListener("pagehide", flushNote);
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") flushNote(); });
@@ -180,6 +197,7 @@
 
   $("wx").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
+    if (rollover()) return;   // 已经是新的一天：先让用户看到新的一天，再点
     var v = +b.dataset.v, cur = P.get().profile.mood[today], res;
     if (cur && cur.v === v) { res = P.mood(today, null); if (res.ok) state.tags = []; }
     else { res = P.mood(today, { v: v, tags: state.tags }); if (res.ok && res.changed && !cur) P.ev("今天", "记录心情"); }
@@ -188,6 +206,7 @@
   });
   $("tags").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
+    if (rollover()) return;
     var t = b.dataset.t, i = state.tags.indexOf(t);
     if (i > -1) state.tags.splice(i, 1); else if (state.tags.length < 6) state.tags.push(t);
     var cur = P.get().profile.mood[today]; if (cur) warn(P.mood(today, { v: cur.v, tags: state.tags }), "mood"); else render();

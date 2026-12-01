@@ -298,6 +298,8 @@
   }
   function exp() { var s = read(); if (problem) return null; s.app = "amber-portrait"; s.exported = Date.now(); return JSON.stringify(s); }
 
+  function resultBody(r) { var o = {}; Object.keys(r).sort().forEach(function (k) { if (k !== "at") o[k] = r[k]; }); return JSON.stringify(o); }
+
   /* 导入：整份校验 → 按事实 id 求并集 → 一次写入。并集天然精确：同一次抽牌/答题永远只算一次。 */
   function imp(json) {
     if (typeof json !== "string") return { ok: false, err: "not-json" };
@@ -311,7 +313,7 @@
       Q[k].forEach(function (r) {
         var mine = null; P[k].forEach(function (y) { if (y.id === r.id) mine = y; });
         if (!mine) P[k].push(r);
-        else if (JSON.stringify(mine) !== JSON.stringify(r)) conflicts++;   // 同一次答题、内容却不同：保留本机，并告诉用户
+        else if (resultBody(mine) !== resultBody(r)) conflicts++;   // 同一次答题、结果却不同：保留本机，并告诉用户（写入时间不算）
       });
       P[k].sort(byAt);
     });

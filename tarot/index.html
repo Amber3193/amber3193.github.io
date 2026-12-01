@@ -1272,8 +1272,9 @@ document.getElementById("question").addEventListener("input", updateDetected);
 /* =========================================================
    5. 仪式：洗牌 → 选牌 → 翻牌
    ========================================================= */
+let readingTs = 0;   // 这次占卜的身份（画像去重用），在开始仪式时确定
 function startRitual() {
-  picked = []; chat = []; followCount = 0; readingSeq++;
+  picked = []; chat = []; followCount = 0; readingSeq++; readingTs = Date.now();
   track("start");
   pool = shuffle(DECK).map(c => ({ ...c, rev: rand() < 0.3 }));
   show("stageShuffle");
@@ -1414,7 +1415,7 @@ function buildReading(q, cards) {
 
   lastReading = { q, tp, answer, cards };
   /* 档案只记牌面，不记问题 */
-  try { if (!cards._pt) cards._pt = Date.now(); window.Portrait && Portrait.record("tarot-reading", { ts: cards._pt, cards: cards.map(c => ({ id: c.id, rev: !!c.rev })) }); } catch (e) {}
+  try { if (!readingTs) readingTs = Date.now(); window.Portrait && Portrait.record("tarot-reading", { ts: readingTs, cards: cards.map(c => ({ id: c.id, rev: !!c.rev })) }); } catch (e) {}
   return h;
 }
 

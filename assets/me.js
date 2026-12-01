@@ -219,7 +219,7 @@
   $("bImp").onclick = function () { $("file").click(); };
   $("file").onchange = function () {
     var f = this.files[0]; this.value = ""; if (!f) return;
-    if (f.size > 2 * 1024 * 1024) { say(errText("too-large"), true); return; }
+    if (f.size > 36 * 1024 * 1024) { say(errText("too-large"), true); return; }   // 12M 字符 × 最多 3 字节
     var r = new FileReader();
     r.onerror = function () { say(errText("not-json"), true); };
     r.onload = function () {

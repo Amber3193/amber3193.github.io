@@ -201,8 +201,9 @@
   /* 真正开始出声才算一次播放（播放失败不计数）；同一次加载只记一次 */
   var counted = false;
   au.addEventListener("playing", function () {
-    if (counted) return; counted = true;
-    if (P.record("radio", { f: track.f, from: "today" }).ok) P.ev("今天", "播放今日一首");
+    if (counted) return;
+    var res = P.record("radio", { f: track.f, from: "today" }); warn(res, "radio");
+    if (res.ok) { counted = true; P.ev("今天", "播放今日一首"); }
   });
   au.addEventListener("play", function () { playing = true; syncPlay(); });
   au.addEventListener("pause", function () { playing = false; syncPlay(); });

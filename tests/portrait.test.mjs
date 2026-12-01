@@ -249,7 +249,8 @@ test("恢复校验：坏文件、超大文件、错结构、伪造字段都被�
   assert.equal(P.import(JSON.stringify({ v: 2, profile: [] })).err, "not-portrait");
   assert.equal(P.import(JSON.stringify({ v: 2, profile: {} })).changed, false);
   assert.equal(P.import(JSON.stringify({ v: 2, profile: { mbti: [{ id: "x" }] } })).err, "empty");
-  assert.equal(P.import("x".repeat(2 * 1024 * 1024 + 1)).err, "too-large");
+  assert.equal(P.import("x".repeat(12 * 1024 * 1024 + 1)).err, "too-large");
+  assert.equal(P.import(JSON.stringify({ v: 2, profile: { mbti: "invalid", draws: [1], notes: ["lost"] } })).err, "empty");
   const forged = { v: 2, since: T0, profile: {
     mbti: [{ id: "t" + T0, at: T0, code: "ENFP", pct: [1, 2, 3, 4], secret: "x" }, { id: "secret-hiv", at: T0, code: "ENFP" }, { id: "t1800000000001", at: T0, code: "ZZZZ" }],
     attach: [{ id: "t" + (T0 + 5), at: T0, type: "TYPE-02", anx: 50, avo: 50, q: "隐私" }],
@@ -266,6 +267,46 @@ test("恢复校验：坏文件、超大文件、错结构、伪造字段都被�
   assert.equal(s.profile.notes["2026-04-01"].length, 600);
   assert.deepEqual(Object.keys(s.profile.draws), ["d2026-01-01"]);
   assertOnlyWhitelisted(P);
+});
+
+test("内部结构损坏（容器类型不对、旧格式字段）：原文另存，能读懂的部分保留", () => {
+  const cases = [
+    { v: 2, since: T0, profile: { mbti: [{ id: "t" + T0, at: T0, code: "INFP", pct: [1, 2, 3, 4] }], draws: [], notes: { "2026-01-01": "留下" } } },
+    { v: 2, since: T0, profile: { mbti: [], attach: [], cards: { m00: { n: 3 } }, daily: { "2026-01-01": { id: "m00" } }, notes: { "2026-01-01": "留下" } }, log: [] }   // d90b526 分支的旧格式
+  ];
+  for (const bad of cases) {
+    const ls = fakeStorage(), raw = JSON.stringify(bad); ls.setItem("amber_portrait_v2", raw);
+    const P = load(ls);
+    assert.equal(P.status(), "recovered");
+    assert.equal(P.get().profile.notes["2026-01-01"], "留下");
+    P.note("2026-01-02", "新的一天");
+    const saved = [...ls.m.keys()].filter(k => k.startsWith(P.BAD_PREFIX));
+    assert.equal(saved.length, 1); assert.equal(ls.m.get(saved[0]), raw);
+    assert.equal(P.get().profile.notes["2026-01-02"], "新的一天");
+  }
+});
+
+test("v1 读不出来时不写入，免得新档案遮住旧历史", () => {
+  const ls = fakeStorage();
+  ls.setItem("amber_portrait_v1", JSON.stringify({ v: 1, events: [{ k: "attach", t: T0, d: { type: "TYPE-01", anx: 1, avo: 1 } }] }));
+  const real = ls.getItem; let first = true;
+  ls.getItem = k => { if (k === "amber_portrait_v1" && first) { first = false; throw new Error("SecurityError"); } return real(k); };
+  const P = load(ls);
+  assert.equal(P.note("2026-01-01", "x").ok, false);
+  assert.equal(ls.m.has("amber_portrait_v2"), false);
+  const Q = load(ls);
+  assert.equal(Q.get().profile.attach.length, 1);
+});
+
+test("自己的备份一定能恢复：接近存储上限的档案也能导入", () => {
+  const P = load(fakeStorage());
+  const big = { v: 2, since: T0, profile: { mbti: [], attach: [], draws: {}, mood: {}, notes: {} }, log: [] };
+  const d = new Date(2017, 0, 1);
+  for (let i = 0; i < 7800; i++) { d.setDate(d.getDate() + 1); const k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); big.profile.notes[k] = "长".repeat(600); }
+  const json = JSON.stringify(big);
+  assert.ok(json.length > 4.5e6, "size " + json.length);
+  const r = P.import(json);
+  assert.equal(r.ok, true); assert.equal(r.dropped, 0);
 });
 
 /* ---------- 属性测试：随机操作序列 vs. 独立的参考模型 ---------- */

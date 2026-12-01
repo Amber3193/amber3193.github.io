@@ -17,7 +17,9 @@
 (function (root) {
   "use strict";
   var KEY = "amber_portrait_v2", V1_KEY = "amber_portrait_v1", BAD_PREFIX = "amber_portrait_v2_damaged_";
-  var LOG_MAX = 300, NOTE_MAX = 600, IMPORT_MAX_BYTES = 2 * 1024 * 1024, READING_MAX_CARDS = 10;
+  var LOG_MAX = 300, NOTE_MAX = 600, READING_MAX_CARDS = 10;
+  // 导入上限要大于任何能存进 localStorage 的档案（约 5M 字符），保证“自己的备份一定能恢复”
+  var IMPORT_MAX_CHARS = 12 * 1024 * 1024;
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function day(d) { d = d || new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
@@ -118,7 +120,12 @@
       eachKey(x.mood, function (k, v) { keep(put(s, "mood", k, v)); });
       eachKey(x.notes, function (k, v) { keep(put(s, "notes", k, v)); });
     } else if (x.v === 2 && plainObj(x.profile)) {
-      var p = x.profile;
+      var p = x.profile, SHAPE = { mbti: "a", attach: "a", draws: "o", mood: "o", notes: "o" };
+      Object.keys(p).forEach(function (k) {
+        var want = SHAPE[k];
+        if (!want || (want === "a" ? !Array.isArray(p[k]) : !plainObj(p[k]))) keep(false);   // 不认识的字段或容器类型不对
+      });
+      if (x.log !== undefined && !Array.isArray(x.log)) keep(false);
       ["mbti", "attach"].forEach(function (k) {
         (Array.isArray(p[k]) ? p[k] : []).forEach(function (r) {
           var c = cleanResult(k, r);
@@ -165,15 +172,27 @@
     var raw; try { raw = ls.getItem(KEY); } catch (e) { problem = "unreadable"; return blank(); }
     if (raw) {
       var x = null; try { x = JSON.parse(raw); } catch (e) {}
-      if (plainObj(x) && x.v === 2 && plainObj(x.profile)) return normalize(x).s;
-      // 损坏：先把原文另存，再从空档案继续；原文永远找得回来
-      try { ls.setItem(BAD_PREFIX + Date.now(), raw); ls.removeItem(KEY); problem = "recovered"; }
-      catch (e) { problem = "unreadable"; }
-      return blank();
+      var n = (plainObj(x) && x.v === 2 && plainObj(x.profile)) ? normalize(x) : null;
+      if (n && !n.stats.dropped) return n.s;
+      // 有任何读不懂、会被丢掉的内容：先把原文完整另存，再用能读懂的部分继续。原文永远找得回来。
+      if (!keepDamaged(ls, raw)) { problem = "unreadable"; return n ? n.s : blank(); }
+      problem = "recovered";
+      if (n) write(n.s); else { try { ls.removeItem(KEY); } catch (e) {} }
+      return n ? n.s : blank();
     }
-    var old = null; try { old = ls.getItem(V1_KEY); } catch (e) {}
-    if (old) { var m = null; try { m = JSON.parse(old); } catch (e) {} if (plainObj(m) && m.v === 1) { var s = normalize(m).s; write(s); return s; } }
+    var old; try { old = ls.getItem(V1_KEY); } catch (e) { problem = "unreadable"; return blank(); }   // v1 读不出：不写，免得新档案遮住旧历史
+    if (old) {
+      var m = null; try { m = JSON.parse(old); } catch (e) {}
+      if (plainObj(m) && m.v === 1) { var s = normalize(m).s; if (write(s).ok) return s; problem = "unreadable"; return s; }
+      problem = "recovered";   // v1 坏了：v1 原文本来就保留着，不动它
+    }
     return blank();
+  }
+  /* 原文按内容哈希另存：同一份坏数据只存一次 */
+  function keepDamaged(ls, raw) {
+    var h = 2166136261; for (var i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
+    var k = BAD_PREFIX + (h >>> 0).toString(36) + "_" + raw.length;
+    try { if (ls.getItem(k) !== raw) ls.setItem(k, raw); return ls.getItem(k) === raw; } catch (e) { return false; }
   }
   function write(s) {
     var ls = store();
@@ -193,8 +212,9 @@
   }
 
   function record(kind, data) {
-    if (!SCHEMA.hasOwnProperty(kind)) return { ok: false, err: "invalid" };
-    var d = SCHEMA[kind](data); if (!d) return { ok: false, err: "invalid" };
+    if (!SCHEMA.hasOwnProperty(kind)) { try { console.error("[portrait] unknown record kind " + kind); } catch (e) {} return { ok: false, err: "invalid" }; }
+    var d = SCHEMA[kind](data);
+    if (!d) { try { root.console && console.error("[portrait] invalid " + kind + " record — page passed data the schema rejects"); } catch (e) {} return { ok: false, err: "invalid" }; }
     return commit(function (s) {
       var now = Date.now();
       if (kind === "mbti" || kind === "attach") return addResult(s, kind, d, now);
@@ -260,7 +280,7 @@
   /* 导入：整份校验 → 按事实 id 求并集 → 一次写入。并集天然精确：同一次抽牌/答题永远只算一次。 */
   function imp(json) {
     if (typeof json !== "string") return { ok: false, err: "not-json" };
-    if (json.length > IMPORT_MAX_BYTES) return { ok: false, err: "too-large" };
+    if (json.length > IMPORT_MAX_CHARS) return { ok: false, err: "too-large" };
     var x; try { x = JSON.parse(json); } catch (e) { return { ok: false, err: "not-json" }; }
     if (!plainObj(x) || (x.v === 1 && !Array.isArray(x.events)) || (x.v === 2 && !plainObj(x.profile)) || (x.v !== 1 && x.v !== 2)) return { ok: false, err: "not-portrait" };
     var inc = normalize(x);

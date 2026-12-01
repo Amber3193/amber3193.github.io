@@ -515,6 +515,7 @@ var _hmt = _hmt || [];
   </div>
 </div>
 
+<script src="/assets/portrait.js"></script>
 <script>window.CARD_IMG={"cups01":"cards/cups01.jpg?v=777713d1","cups02":"cards/cups02.jpg?v=9db76330","cups03":"cards/cups03.jpg?v=3ceb95a2","cups04":"cards/cups04.jpg?v=e03cc7ee","cups05":"cards/cups05.jpg?v=aaff27dc","cups06":"cards/cups06.jpg?v=061bdb1f","cups07":"cards/cups07.jpg?v=fa02c4dd","cups08":"cards/cups08.jpg?v=a3a991c0","cups09":"cards/cups09.jpg?v=632cac7f","cups10":"cards/cups10.jpg?v=bb3a26d9","cups11":"cards/cups11.jpg?v=4d490aea","cups12":"cards/cups12.jpg?v=a69191c4","cups13":"cards/cups13.jpg?v=1feef4a7","cups14":"cards/cups14.jpg?v=96cf277a","m00":"cards/m00.jpg?v=5145a702","m01":"cards/m01.jpg?v=3d448648","m02":"cards/m02.jpg?v=376ada84","m03":"cards/m03.jpg?v=5996cd05","m04":"cards/m04.jpg?v=9103d169","m05":"cards/m05.jpg?v=b59d88ad","m06":"cards/m06.jpg?v=216c0a3b","m07":"cards/m07.jpg?v=8792071f","m08":"cards/m08.jpg?v=557550b1","m09":"cards/m09.jpg?v=95c04369","m10":"cards/m10.jpg?v=a596ab6f","m11":"cards/m11.jpg?v=c81dfdbb","m12":"cards/m12.jpg?v=127d2abc","m13":"cards/m13.jpg?v=93bc9d3a","m14":"cards/m14.jpg?v=d2b9a6ae","m15":"cards/m15.jpg?v=f6b73fd5","m16":"cards/m16.jpg?v=7894b7ae","m17":"cards/m17.jpg?v=13a25a6d","m18":"cards/m18.jpg?v=dd7c6b01","m19":"cards/m19.jpg?v=b64ffe50","m20":"cards/m20.jpg?v=730297d7","m21":"cards/m21.jpg?v=4a1961bc","pents01":"cards/pents01.jpg?v=9d6e7d5f","pents02":"cards/pents02.jpg?v=c1f5825a","pents03":"cards/pents03.jpg?v=5c171545","pents04":"cards/pents04.jpg?v=73b15a75","pents05":"cards/pents05.jpg?v=0695c00c","pents06":"cards/pents06.jpg?v=ee34414f","pents07":"cards/pents07.jpg?v=7680d4f5","pents08":"cards/pents08.jpg?v=482d7017","pents09":"cards/pents09.jpg?v=81d03e7f","pents10":"cards/pents10.jpg?v=4a941780","pents11":"cards/pents11.jpg?v=fd7e65f2","pents12":"cards/pents12.jpg?v=930cfbb1","pents13":"cards/pents13.jpg?v=894e7ea8","pents14":"cards/pents14.jpg?v=2701f3f5","swords01":"cards/swords01.jpg?v=c378b4d9","swords02":"cards/swords02.jpg?v=b80c3dff","swords03":"cards/swords03.jpg?v=7cce966d","swords04":"cards/swords04.jpg?v=e5e1b508","swords05":"cards/swords05.jpg?v=2df4ee30","swords06":"cards/swords06.jpg?v=4e5649d3","swords07":"cards/swords07.jpg?v=b740a80d","swords08":"cards/swords08.jpg?v=9b4bfc29","swords09":"cards/swords09.jpg?v=43256a42","swords10":"cards/swords10.jpg?v=0eef025e","swords11":"cards/swords11.jpg?v=d00a852a","swords12":"cards/swords12.jpg?v=b3361ec0","swords13":"cards/swords13.jpg?v=69c4c7fd","swords14":"cards/swords14.jpg?v=c62257d1","wands01":"cards/wands01.jpg?v=3d67bcbf","wands02":"cards/wands02.jpg?v=86a5c229","wands03":"cards/wands03.jpg?v=3f486f64","wands04":"cards/wands04.jpg?v=01520a91","wands05":"cards/wands05.jpg?v=b14ffb24","wands06":"cards/wands06.jpg?v=1d0376d1","wands07":"cards/wands07.jpg?v=a30c3078","wands08":"cards/wands08.jpg?v=ab4e1712","wands09":"cards/wands09.jpg?v=15e3b34f","wands10":"cards/wands10.jpg?v=7139ba58","wands11":"cards/wands11.jpg?v=dd8af921","wands12":"cards/wands12.jpg?v=3b96a835","wands13":"cards/wands13.jpg?v=a22807e3","wands14":"cards/wands14.jpg?v=d01b3fa1"};</script>
 <script>
 /* =========================================================
@@ -1412,6 +1413,8 @@ function buildReading(q, cards) {
   <p class="end-note">${T.endNote}</p>`;
 
   lastReading = { q, tp, answer, cards };
+  /* 档案只记牌面，不记问题 */
+  try { window.Portrait && Portrait.record("tarot-reading", { cards: cards.map(c => ({ id: c.id, name: EN ? null : c.name, en: c.en, rev: !!c.rev })) }); } catch (e) {}
   return h;
 }
 
@@ -1554,6 +1557,7 @@ function openDaily(silent) {
   document.getElementById("dailyBody").innerHTML = `<h2>${T.dailyTitle}</h2><div class="d-name">${nameOri(c)}</div><p>${c.rev ? c.rv : c.up}</p><p class="d-do">${T.dailyDo(c.rev ? c.rdo : c.do)}</p>`;
   if (silent === true) return;
   try { localStorage.setItem("nocturne_daily", todayKey()); } catch (e) {}
+  try { window.Portrait && Portrait.record("tarot-daily", { id: c.id, name: EN ? null : c.name, en: c.en, rev: !!c.rev }); } catch (e) {}
   track("daily_open");
 }
 

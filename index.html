@@ -14,7 +14,8 @@
 <script>
 I18N.add("en",{
  "home.title":"Amber · Not by the Script",
- "nav.works":"Works","nav.radio":"Radio",
+ "nav.works":"Works","nav.radio":"Radio","nav.today":"Today","nav.me":"Portrait",
+ "home.today":"Today","home.todayQ":"One minute a day: a question, your inner weather, a card, a song",
  "home.cn":"Not by the Script","home.it":"tests & original music",
  "home.intro":"I turn my curiosity into small creations — I hope they bring you a little joy and inspiration, too.",
  "home.fTests":"Tests","home.fTracks":"Original tracks","home.fUpdated":"Updated",
@@ -147,6 +148,12 @@ section{scroll-margin-top:16px}
   html[lang="en"] .cap .ti{font-size:16px}
 }
 
+.daily{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;border-top:1px solid var(--line);padding:16px 0 18px;margin:0 0 22px}
+.daily .dk{color:var(--amber)}
+.daily .dq{font-family:var(--serif);font-weight:300;font-size:15px;line-height:1.55;color:var(--soft)}
+html[lang="en"] .daily .dq{font-family:var(--disp);font-size:18px}
+.daily .dg{color:var(--dim);transition:transform .3s}
+.daily:hover .dg{transform:translateX(4px);color:var(--paper)}
 footer{margin-top:72px;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:11px;color:var(--dim);line-height:1.6}
 @media (max-width:759px){footer{margin-top:42px}}
 @media (prefers-reduced-motion:reduce){.frame canvas{transition:none}.frame .tag i{animation:none}}
@@ -164,7 +171,7 @@ var _hmt = _hmt || [];
 <body>
 <img src="https://amber319.com/share/home.jpg" alt="" aria-hidden="true" width="300" height="300" style="position:absolute;left:-9999px;top:0;width:300px;height:300px">
 <div class="page">
-  <nav class="mono"><b>AMBER</b><span class="links"><a href="#works" data-i18n="nav.works">作品</a><a href="#radio" data-i18n="nav.radio">听歌台</a><button class="lang" data-i18n-switch>English</button></span></nav>
+  <nav class="mono"><b>AMBER</b><span class="links"><a href="/today/" data-i18n="nav.today">今天</a><a href="#works" data-i18n="nav.works">作品</a><a href="#radio" data-i18n="nav.radio">听歌台</a><a href="/me/" data-i18n="nav.me">画像</a><button class="lang" data-i18n-switch>English</button></span></nav>
 
   <header class="hero">
     <h1>Amber</h1>
@@ -172,6 +179,11 @@ var _hmt = _hmt || [];
     <p class="intro" data-i18n="home.intro">我把好奇心做成了一些小作品，希望它们也能给你带来一点快乐和启发。</p>
   </header>
 
+  <a class="daily" href="/today/" id="dailyLink">
+    <span class="mono dk" data-i18n="home.today">今天</span>
+    <span class="dq" id="dailyQ" data-i18n="home.todayQ">每天一分钟：一个问题、一种心情天气、一张牌、一首歌</span>
+    <span class="mono dg">→</span>
+  </a>
   <section id="works">
     <div class="sh"><h2><span data-i18n="home.tests">测试</span><i class="zh-only" lang="en">Tests</i></h2><span class="mono">01 — 04</span></div>
     <div class="grid">

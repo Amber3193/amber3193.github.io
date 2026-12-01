@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n="me.title">我的画像 · Amber</title>
+<meta name="description" content="把人格、依恋、心情天气和抽过的牌，慢慢画成一幅只属于你的画像。只存在你的设备里。">
+<meta property="og:title" content="我的画像 · Amber 不按剧本">
+<meta property="og:description" content="每做一个测试、记一次心情，你的画像就多一笔。">
+<meta property="og:image" content="https://amber319.com/share/home.jpg">
+<meta name="theme-color" content="#0c0b0a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Noto+Serif+SC:wght@300;500&family=DM+Mono&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/assets/daily.css">
+<style>
+.art{position:relative;aspect-ratio:4/5;background:var(--tile);border:1px solid var(--line);overflow:hidden}
+.art canvas{position:absolute;inset:0;width:100%;height:100%}
+.art .cap{position:absolute;left:14px;right:14px;bottom:12px;display:flex;justify-content:space-between;color:var(--soft);pointer-events:none}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid var(--line)}
+.fact{padding:14px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-width:0}
+.fact:nth-child(odd){padding-right:14px;border-right:1px solid var(--line)}
+.fact:nth-child(even){padding-left:14px}
+.fact .k{color:var(--dim)}
+.fact .v{font-family:var(--disp);font-size:30px;line-height:1.05;font-weight:300;overflow-wrap:anywhere}
+.fact .v.cn{font-family:var(--serif);font-size:20px;line-height:1.35}
+.fact .s{font-size:12.5px;color:var(--soft);line-height:1.5}
+.fact a.s{color:var(--amber)}
+.cal{display:grid;grid-template-rows:repeat(7,auto);grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin-top:6px}
+.cal i{aspect-ratio:1;border-radius:2px;background:rgba(236,230,220,.05)}
+.cal i.f{background:transparent}
+.cards{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.cards a{flex:0 0 auto;width:72px}
+.cards img{width:72px;height:120px;object-fit:cover;border:1px solid var(--line);display:block;background:var(--tile)}
+.cards img.rev{transform:rotate(180deg)}
+.cards span{display:block;margin-top:6px;font-size:11px;color:var(--soft);line-height:1.35}
+.tl{list-style:none}
+.tl li{display:grid;grid-template-columns:86px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.55}
+.tl li span:first-child{color:var(--dim)}
+.empty{padding:22px 0;color:var(--soft);font-size:14px;line-height:1.75}
+.empty a{color:var(--amber)}
+.priv{font-size:12.5px;line-height:1.7;color:var(--dim);margin-top:10px}
+#file{display:none}
+</style>
+<script src="/assets/i18n.js"></script>
+<script src="/assets/portrait.js"></script>
+<script>
+I18N.add("en",{
+ "me.title":"My Portrait · Amber",
+ "nav.today":"Today","nav.me":"Portrait",
+ "me.lead":"Every test you take, every mood you note, every card you draw adds a stroke. It grows slowly — and it is only yours.",
+ "me.save":"Save image","me.export":"Back up","me.import":"Restore","me.clear":"Erase everything",
+ "me.facts":"What it's made of","me.wx":"Inner weather","me.cards":"Cards you've drawn","me.tl":"Timeline",
+ "me.priv":"Everything here lives only in this browser on this device. Nothing is uploaded, and there is no account. Back it up if you switch phones.",
+ "me.confirm":"Erase your portrait on this device? Test results inside each test are kept. This cannot be undone.",
+ "me.bad":"That file doesn't look like a portrait backup.","me.ok":"Restored."
+});
+I18N.add("zh",{"me.confirm":"清空这台设备上的画像？各测试自己保存的结果不受影响。清空后无法恢复。","me.bad":"这个文件看起来不是画像备份。","me.ok":"已恢复。"});
+</script>
+<script>var _hmt=_hmt||[];(function(){var hm=document.createElement("script");hm.src="https://hm.baidu.com/hm.js?9387b5eb6ae265e030af4c2337022430";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(hm,s)})();</script>
+</head>
+<body>
+<div class="page">
+  <nav class="mono"><a href="/"><b>AMBER</b></a><span class="links"><a href="/today/" data-i18n="nav.today">今天</a><a href="/me/" aria-current="page" data-i18n="nav.me">画像</a><button class="lang" data-i18n-switch>English</button></span></nav>
+
+  <header class="hero">
+    <div class="eyebrow mono" id="since">My Portrait</div>
+    <h1>Portrait</h1>
+    <p data-i18n="me.lead">每做一个测试、记一次心情、抽一张牌，它就多一笔。它长得很慢，而且只属于你。</p>
+  </header>
+
+  <div class="art fade"><canvas id="art" role="img" aria-label="Portrait"></canvas><div class="cap mono"><span id="artL">AMBER · PORTRAIT</span><span id="artR"></span></div></div>
+  <div class="acts">
+    <button class="btn pri" id="bSave" data-i18n="me.save">保存图片</button>
+    <button class="btn" id="bExp" data-i18n="me.export">备份</button>
+    <button class="btn" id="bImp" data-i18n="me.import">恢复</button>
+    <input type="file" id="file" accept="application/json,.json">
+  </div>
+
+  <section class="blk" style="margin-top:30px">
+    <div class="bh"><h2 data-i18n="me.facts">它由什么组成</h2></div>
+    <div id="facts"></div>
+  </section>
+
+  <section class="blk">
+    <div class="bh"><h2 data-i18n="me.wx">心情天气</h2><span class="mono" id="calHead"></span></div>
+    <div id="cal"></div>
+  </section>
+
+  <section class="blk" id="cardsBlk">
+    <div class="bh"><h2 data-i18n="me.cards">抽过的牌</h2><span class="mono" id="cardsN"></span></div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section class="blk">
+    <div class="bh"><h2 data-i18n="me.tl">时间线</h2></div>
+    <ul class="tl" id="tl"></ul>
+    <p class="priv" data-i18n="me.priv">这里的一切只存在这台设备的浏览器里，不会上传，也没有账号。换手机前记得先备份。</p>
+    <div class="acts"><button class="btn" id="bClr" data-i18n="me.clear">全部清空</button></div>
+  </section>
+
+  <footer><span>© 2026 Amber</span><span data-i18n="site.share">欢迎分享；商用或改编请先取得书面授权</span></footer>
+</div>
+<script src="/assets/me.js"></script>
+</body>
+</html>

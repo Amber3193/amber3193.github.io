@@ -119,6 +119,9 @@ async def run():
         conflict = await pg.evaluate("(()=>{const b=JSON.parse(Portrait.export());b.profile.mbti[0].code=b.profile.mbti[0].code==='ENFP'?'INTJ':'ENFP';return JSON.stringify(b)})()")
         m = await import_text(conflict)
         check("条记录两边不一样" in m and "没有新内容" not in m, "只有冲突时，提示准确：" + m)
+        skipped = await pg.evaluate("(()=>{const b=JSON.parse(Portrait.export());b.profile.mbti.push({id:'bad',at:1});return JSON.stringify(b)})()")
+        m = await import_text(skipped)
+        check("已经都有了" not in m and "跳过" in m, "有内容被跳过时，不说“都有了”：" + m)
 
         print("存储不可用时的反馈")
         ctx2 = await b.new_context(viewport={"width": 390, "height": 844})

@@ -7,21 +7,27 @@
  * 数据最小化：链接里只有对方主动勾选的“粗粒度摘要”——
  *   人格四个字母 + 每项偏好强弱（3 档），依恋类型 + 两个维度（3 档），关系类型，可选昵称，有效期。
  *   没有答题、没有精确百分比、没有时间、没有设备信息。
- * 加锁（默认开）：用口令派生密钥（PBKDF2-SHA256 21 万次）做 AES-GCM 加密；链接和口令分开发，
- *   别人只拿到链接也看不到内容。
- * 无法撤回：没有服务器就没有“删除链接”，所以有效期写在内容里，过期后页面拒绝显示。
+ * 加锁（默认开）：10 位随机口令（约 49.5 bit）→ PBKDF2-SHA256 60 万次 → AES-256-GCM。
+ *   只拿到链接的人很难打开，但这不是绝对保密：口令最好用另一种方式给（当面、电话）。
+ * 无法撤回：没有服务器就没有“删除链接”。有效期是页面遵守的显示期限，不能阻止收到的人自己保存内容。
  */
 (function (root) {
   "use strict";
-  var V = 1, TTL_DAYS = 30, ITER = 210000;
+  var V = 1, TTL_DAYS = 30, ITER = 600000;   // OWASP 2023 对 PBKDF2-SHA256 的建议值
   var RELS = ["love", "crush", "friend", "family", "work"];
   var RE_CODE = /^[EI][SN][TF][JP]$/, RE_TYPE = /^TYPE-0[1-4]$/, RE_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
   function lvl(x) { return x === 0 || x === 1 || x === 2 ? x : null; }
-  function strength(p) { var d = Math.abs((+p || 50) - 50); return d < 7.5 ? 0 : d < 22.5 ? 1 : 2; }
-  function band(p) { p = +p; return p < 35 ? 0 : p < 65 ? 1 : 2; }
+  function num(p) { p = +p; return isFinite(p) ? Math.max(0, Math.min(100, p)) : 50; }
+  function strength(p) { var d = Math.abs(num(p) - 50); return d < 7.5 ? 0 : d < 22.5 ? 1 : 2; }
+  function band(p) { p = num(p); return p < 35 ? 0 : p < 65 ? 1 : 2; }
   function day(d) { d = d || new Date(); var z = function (n) { return (n < 10 ? "0" : "") + n; }; return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()); }
   function addDays(n) { var d = new Date(); d.setDate(d.getDate() + n); return day(d); }
+  function realDate(k) {
+    if (!RE_DAY.test(k)) return false;
+    var y = +k.slice(0, 4), m = +k.slice(5, 7), dd = +k.slice(8, 10), t = new Date(y, m - 1, dd);
+    return t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === dd;
+  }
   function cleanNick(s) {
     s = typeof s === "string" ? s.replace(/<[^>]*>/g, "").replace(/[\u0000-\u001f\u007f<>&"'`\\]/g, "").replace(/\s+/g, " ").trim() : "";
     return Array.from(s).slice(0, 12).join("");
@@ -43,7 +49,8 @@
     if (!o || typeof o !== "object" || Array.isArray(o)) return null;
     var keys = Object.keys(o), ok = ["v", "rel", "exp", "nick", "m", "a", "re"];
     if (keys.some(function (k) { return ok.indexOf(k) < 0; })) return null;
-    if (o.v !== V || RELS.indexOf(o.rel) < 0 || !RE_DAY.test(o.exp)) return null;
+    // 到期日必须是真实日期，且不能超过“今天 + 有效期”（伪造的远期日期一律拒绝）
+    if (o.v !== V || RELS.indexOf(o.rel) < 0 || !realDate(o.exp) || o.exp > addDays(TTL_DAYS + 1)) return null;
     var out = { v: V, rel: o.rel, exp: o.exp };
     if (o.re !== undefined) { if (o.re !== 1) return null; out.re = 1; }
     if (o.nick !== undefined) { var n = cleanNick(o.nick); if (!n || n !== o.nick) return null; out.nick = n; }
@@ -68,15 +75,18 @@
   var enc = new TextEncoder(), dec = new TextDecoder();
   function subtle() { return (root.crypto && root.crypto.subtle) || null; }
   function key(code, salt) {
-    return subtle().importKey("raw", enc.encode(String(code).trim().toUpperCase()), "PBKDF2", false, ["deriveKey"]).then(function (k) {
+    return subtle().importKey("raw", enc.encode(normCode(code)), "PBKDF2", false, ["deriveKey"]).then(function (k) {
       return subtle().deriveKey({ name: "PBKDF2", salt: salt, iterations: ITER, hash: "SHA-256" }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
     });
   }
-  /* 口令：6 位，去掉容易看错的字符（0/O、1/I/L） */
+  /* 口令：10 位（约 49.5 bit），去掉容易看错的字符；拒绝采样避免取模偏差。显示成 XXXXX-XXXXX。 */
+  var ALPH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
   function newCode() {
-    var A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", b = new Uint8Array(6), s = "";
-    root.crypto.getRandomValues(b); for (var i = 0; i < 6; i++) s += A[b[i] % A.length]; return s;
+    var s = "", b = new Uint8Array(1);
+    while (s.length < 10) { root.crypto.getRandomValues(b); if (b[0] < 248) s += ALPH[b[0] % 31]; }   // 248 = 31 × 8
+    return s.slice(0, 5) + "-" + s.slice(5);
   }
+  function normCode(code) { return String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
   function encode(payload, code) {
     var p = validate(payload); if (!p) return Promise.reject(new Error("invalid"));
     var bytes = enc.encode(JSON.stringify(p));
@@ -105,5 +115,5 @@
       .then(function (pt) { return done(dec.decode(pt)); }, function () { return { ok: false, err: "wrong-code" }; });
   }
 
-  root.UsCore = { summarize: summarize, validate: validate, encode: encode, decode: decode, newCode: newCode, expired: expired, strength: strength, band: band, RELS: RELS, TTL_DAYS: TTL_DAYS };
+  root.UsCore = { normCode: normCode, realDate: realDate, summarize: summarize, validate: validate, encode: encode, decode: decode, newCode: newCode, expired: expired, strength: strength, band: band, RELS: RELS, TTL_DAYS: TTL_DAYS };
 })(typeof window !== "undefined" ? window : globalThis);

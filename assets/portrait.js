@@ -123,7 +123,7 @@
       var p = x.profile, SHAPE = { mbti: "a", attach: "a", draws: "o", mood: "o", notes: "o" }, TOP = ["v", "since", "profile", "log", "app", "exported"];
       Object.keys(x).forEach(function (k) { if (TOP.indexOf(k) < 0) keep(false); });   // 顶层不认识的字段也算丢失
       Object.keys(p).forEach(function (k) {
-        var want = SHAPE[k];
+        var want = Object.prototype.hasOwnProperty.call(SHAPE, k) ? SHAPE[k] : null;   // 不能被 constructor 这类继承属性骗过
         if (!want || (want === "a" ? !Array.isArray(p[k]) : !plainObj(p[k]))) keep(false);   // 不认识的字段或容器类型不对
       });
       if (x.log !== undefined && !Array.isArray(x.log)) keep(false);
@@ -332,14 +332,19 @@
   }
 
   /* 清空：只清画像，不碰各测试自己的数据；逐个回读确认，部分成功也如实报告 */
+  /* 列出所有键；列不出来时返回 null（清空就不能说成功） */
   function allKeys(ls) {
-    var out = [];
-    try { if (typeof ls.length === "number" && ls.key) { for (var i = 0; i < ls.length; i++) out.push(ls.key(i)); } else if (ls.m) out = Array.from(ls.m.keys()); } catch (e) {}
-    return out;
+    try {
+      if (typeof ls.length === "number" && typeof ls.key === "function") { var out = []; for (var i = 0; i < ls.length; i++) out.push(ls.key(i)); return out; }
+      if (ls.m) return Array.from(ls.m.keys());
+    } catch (e) {}
+    return null;
   }
   function clear() {
     var ls = store(); if (!ls) return { ok: false, err: "unavailable" };
-    var keys = [KEY, V1_KEY].concat(allKeys(ls).filter(function (k) { return k && k.indexOf(BAD_PREFIX) === 0; }));
+    var all = allKeys(ls);
+    if (!all) { var rb = { ok: false, err: "blocked" }; emit(rb); return rb; }
+    var keys = [KEY, V1_KEY].concat(all.filter(function (k) { return k && k.indexOf(BAD_PREFIX) === 0; }));
     var had = keys.filter(function (k) { try { return ls.getItem(k) != null; } catch (e) { return true; } });
     had.forEach(function (k) { try { ls.removeItem(k); } catch (e) {} });
     var left = had.filter(function (k) { try { return ls.getItem(k) != null; } catch (e) { return true; } });

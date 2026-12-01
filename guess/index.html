@@ -109,6 +109,27 @@ html[lang="en"] .tease2{font-family:var(--disp);font-size:18px;line-height:1.3}
 .more .t{font-family:var(--serif);font-size:17px}
 html[lang="en"] .more .t{font-family:var(--disp);font-size:21px}
 .more .go{color:var(--amber)}
+/* 白墙光绘结果卡 */
+.cardwrap{max-width:432px;margin-left:auto;margin-right:auto}
+.face.gal{padding:0;border:0;min-height:0;aspect-ratio:4/5;background:#e9e7e2}
+.face.gal::after{display:none}
+.face.gal canvas.art{display:block;width:100%;height:100%}
+.face-back.gal{color:#1d1c1a;padding:22px 24px 40px;justify-content:flex-start;background:radial-gradient(70% 46% at 50% 4%,rgba(255,253,247,.95),rgba(255,253,247,0) 70%),linear-gradient(#ebe9e4,#dfddd7)}
+.gtop{display:flex;justify-content:space-between;font:400 7px/1 var(--mono);letter-spacing:.24em;color:rgba(40,38,34,.55)}
+.cn{font-family:var(--serif);font-weight:500;font-size:21px;margin-top:30px;letter-spacing:.08em}
+html[lang="en"] .cn{font-family:var(--disp);font-style:italic;font-weight:400;font-size:27px;letter-spacing:0}
+.legend{font-size:11.5px;line-height:1.6;color:rgba(29,28,26,.62);margin-top:6px}
+.face-back.gal .who{margin-top:20px}
+.face-back.gal .who+.who{margin-top:16px}
+.face-back.gal .wl{color:#8a6a4a;font-size:9px}
+.face-back.gal .tease{color:#1d1c1a;font-size:clamp(15px,4.4vw,18px);line-height:1.55;margin:4px 0 0}
+html[lang="en"] .face-back.gal .tease{font-size:clamp(18px,5vw,21px);line-height:1.25}
+.face-back.gal .tease2{color:rgba(29,28,26,.62);font-size:13px;margin-top:4px}
+.ged{position:absolute;left:24px;right:24px;bottom:16px;display:flex;justify-content:space-between;gap:8px;font:400 7px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(29,28,26,.5);border-top:.5px solid rgba(29,28,26,.35);padding-top:8px}
+.btn.save{margin:14px 0 0}
+.saveov{position:fixed;inset:0;z-index:100;background:rgba(8,8,8,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;overflow:auto}
+.saveov img{width:min(84vw,420px);height:auto;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.saveov p{color:var(--soft);font-size:13px}
 </style>
 <script src="/assets/i18n.js"></script>
 <script>
@@ -126,6 +147,7 @@ I18N.add("en",{
   <footer><span data-i18n="site.rights">© 2026 Amber · 保留所有权利</span><span data-i18n="site.share">欢迎分享；如需商用或改编，请先取得书面授权。</span></footer>
 </div>
 <script src="/assets/guess-core.js"></script>
+<script src="/assets/guess-art.js"></script>
 <script src="/assets/guess.js"></script>
 </body>
 </html>

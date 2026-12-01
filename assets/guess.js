@@ -346,35 +346,39 @@
     var on = nm(ot.name), x = isA ? sc.aKnowsB : sc.bKnowsA, y = isA ? sc.bKnowsA : sc.aKnowsB;
     var cb = comboText(C.comboKey(x, y, len), on);
     var meLab = me.name || L("你", "You"), otLab = ot.name || L("ta", "Them");
-    var front = [
-      h("div", { class: "ce mono" }, ["AMBER · " + L("双向总账单", "Two-way tally")]),
-      h("div", { class: "combo" }, [cb[0]]),
-      h("p", { class: "cap" }, [cb[1]]),
-      h("div", { class: "duo2" }, [
-        h("div", {}, [h("b", {}, [x + "/" + len]), h("span", {}, [L("你懂 " + on, "You know " + on)])]),
-        h("div", {}, [h("b", {}, [y + "/" + len]), h("span", {}, [L(on + " 懂你", cap(on) + " knows you")])])
-      ]),
-      h("div", { class: "manual" }, [
-        h("div", { class: "mh mono" }, [L("你们的相处说明书", "Your two manuals")]),
-        h("table", { class: "pair" }, [
-          h("thead", {}, [h("tr", {}, [h("th", {}, [""]), h("th", {}, [meLab]), h("th", {}, [otLab])])]),
-          h("tbody", {}, Q.map(function (q, i) {
-            return h("tr", {}, [h("td", { class: "k" }, [L(q.tag[0], q.tag[1])]), h("td", {}, [short(q, me.ans.charAt(i))]), h("td", {}, [short(q, ot.ans.charAt(i))])]);
-          }))
-        ])
-      ]),
-      cfoot()
-    ];
+    var blueN = p.a || L("ta", "them"), warmN = p.n || L("ta", "them");
+    if (isA) blueN = L("你", "you"); else warmN = L("你", "you");
+    var names = comboNames(C.comboKey(x, y, len));
+    var no = editionNo(p.id);
+    var cv = h("canvas", { class: "art", role: "img",
+      "aria-label": L("双向总账单：" + cb[0] + "。你懂 " + on + " " + x + "/" + len + "，" + on + " 懂你 " + y + "/" + len + "。",
+        "Two-way tally: " + cb[0] + ". You know " + on + " " + x + "/" + len + ", " + on + " knows you " + y + "/" + len + ".") });
+    var texts = {
+      topL: "AMBER — ROOM 02", topR: L("趣味小游戏 · JUST FOR FUN", "JUST FOR FUN · A GAME FOR TWO"),
+      who: meLab + " & " + otLab,
+      title: cb[0], year: ", " + new Date().getFullYear(),
+      en: I18N.lang === "en" ? names[0] : names[1],
+      med1: L("光，十个选择，两个人。", "Light, ten choices, two people."),
+      med2: L("两束光，在你们猜中彼此的地方交汇。", "They meet where you read each other."),
+      s1: x + "/" + len, s1l: L("你懂 " + on, "You know " + on),
+      s2: y + "/" + len, s2l: L(on + " 懂你", cap(on) + " knows you"),
+      edL: "EDITION " + no + " / ∞", edR: "AMBER319.COM/GUESS"
+    };
     var tm = teaseLines(me.ans), to = teaseLines(ot.ans);
     var same = tm[0] === to[0] && tm[1] === to[1];
-    var back = [h("div", { class: "ce mono" }, [L("背面 · 大实话", "The back · honestly")])].concat(same
+    var back = [
+      h("div", { class: "gtop" }, [h("span", {}, ["AMBER — ROOM 02"]), h("span", {}, [L("背面 · 策展人手记", "BACK · CURATOR'S NOTE")])]),
+      h("h3", { class: "cn" }, [L("策展人手记", "Curator's note")]),
+      h("p", { class: "legend" }, [L("蓝光是" + blueN + "，暖光是" + warmN + "。", "The blue light is " + blueN + "; the warm light is " + warmN + ".")])
+    ].concat(same
       ? [h("div", { class: "who" }, [h("div", { class: "mono wl" }, [L("你们俩，一模一样", "You two, identical")]), h("p", { class: "tease" }, [tm[0]]), h("p", { class: "tease2" }, [tm[1]])])]
       : [h("div", { class: "who" }, [h("div", { class: "mono wl" }, [meLab]), h("p", { class: "tease" }, [tm[0]]), h("p", { class: "tease2" }, [tm[1]])]),
          h("div", { class: "who" }, [h("div", { class: "mono wl" }, [otLab]), h("p", { class: "tease" }, [to[0]]), h("p", { class: "tease2" }, [to[1]])])]
-    ).concat([cfoot()]);
+    ).concat([h("div", { class: "ged" }, [h("span", {}, ["EDITION " + no + " / ∞"]), h("span", {}, [L("趣味小游戏 · 不作判断", "Just for fun · not a verdict")])])]);
+    var model = { id: p.id, ag: p.ag, aa: p.aa, bg: p.bg, ba: p.ba };
     var out = [
       hero(L("双向总账单", "The two-way tally"), L("你懂 " + on + " " + x + "/" + len + " · " + on + " 懂你 " + y + "/" + len, "You know " + on + " " + x + "/" + len + " · " + cap(on) + " knows you " + y + "/" + len), null),
-      card(front, back)
+      galleryCard(cv, back, model, texts, no)
     ];
     if (!isA) out.push(h("section", { class: "blk" }, [
       h("div", { class: "bh" }, [h("h2", {}, [L("发回给 " + on, "Send it back to " + on)])]),
@@ -399,13 +403,56 @@
       h("section", { class: "blk" }, [h("button", { class: "btn pri big", on: { click: reset } }, [L("自己开一局 →", "Start my own game →")])])];
   }
 
+  /* ---------- 白墙光绘结果卡（画面在 guess-art.js） ---------- */
+  function comboNames(k) {
+    return {
+      both_high: ["双向透视眼", "Mutual X-ray Vision"], both_low: ["互相开盲盒", "Two Mystery Boxes"],
+      you_ahead: ["单向透视眼", "One-way Mirror"], they_ahead: ["单向透视眼", "One-way Mirror"], even: ["半熟搭档", "Half-known Duo"]
+    }[k];
+  }
+  function editionNo(id) { var x = 0; for (var i = 0; i < id.length; i++) x = (x * 31 + id.charCodeAt(i)) % 997; return ("00" + (x + 1)).slice(-3); }
+  var artCard = null, after = [];
+  function galleryCard(cv, back, model, texts, no) {
+    var c = h("div", { class: "flip", role: "button", tabindex: "0", "aria-label": L("点一下翻面", "Tap to flip") }, [
+      h("div", { class: "inner" }, [h("div", { class: "face gal" }, [cv]), h("div", { class: "face face-back gal" }, back)])
+    ]);
+    function t() { c.classList.toggle("on"); var flipped = c.classList.contains("on"); if (flipped) ev("flip"); if (artCard) artCard.setPaused(flipped); }
+    c.addEventListener("click", t);
+    c.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } });
+    after.push(function () { if (window.GuessArt) { try { artCard = new GuessArt.Card(cv, model, texts); } catch (e) { ev("error_art"); } } });
+    var save = h("button", { class: "btn big save", on: { click: function () { saveCard(no); } } }, [L("保存这张卡片", "Save this card")]);
+    return h("div", { class: "cardwrap" }, [c, h("p", { class: "muted hint" }, [L("点卡片翻面，看背面的策展人手记", "Tap the card to read the curator's note")]), save]);
+  }
+  function saveCard(no) {
+    if (!artCard) return;
+    var url;
+    try { url = artCard.toDataURL(); } catch (e) { ev("error_save"); return; }
+    ev("save");
+    var prev = document.activeElement;
+    var close = h("button", { class: "textlink", on: { click: function () { done(); } } }, [L("关闭", "Close")]);
+    var ov = h("div", { class: "saveov", role: "dialog", "aria-modal": "true", "aria-label": L("保存卡片", "Save the card") }, [
+      h("img", { src: url, alt: L("双向总账单卡片", "Two-way tally card") }),
+      h("p", {}, [L("长按图片，保存到相册", "Long-press the image to save it")]),
+      h("a", { class: "btn", href: url, download: "guess-me-" + no + ".jpg" }, [L("或者下载图片", "Or download it")]),
+      close
+    ]);
+    function done() { if (ov.parentNode) ov.parentNode.removeChild(ov); if (prev && prev.focus) prev.focus(); }
+    ov.addEventListener("keydown", function (e) { if (e.key === "Escape") done(); });
+    ov.addEventListener("click", function (e) { if (e.target === ov) done(); });
+    document.body.appendChild(ov);
+    close.focus();
+  }
+
   function render(top) {
+    if (artCard) { artCard.destroy(); artCard = null; }
+    after = [];
     var map = { intro: vIntro, intro1: vIntro1, own: vOwn, q: vQ, share: vShare, mid: vMid, final: vFinal, error: vError };
     var nodes;
     try { nodes = (map[S.view] || vIntro)(); }
     catch (e) { S.view = "error"; S.err = "render"; nodes = vError(); ev("error_render"); }
     app.textContent = "";
     nodes.forEach(function (n) { if (n) app.appendChild(n); });
+    after.forEach(function (f) { f(); }); after = [];
     if (top) window.scrollTo(0, 0);
   }
 

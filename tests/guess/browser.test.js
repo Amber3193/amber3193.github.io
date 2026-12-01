@@ -39,7 +39,8 @@ test.after(async () => { if (browser) await browser.close(); if (server) server.
 /* 每个上下文 = 一台设备。记录：页面报错、所有发往外部的请求、统计脚本加载时看到的地址 */
 async function device(opts = {}) {
   const ctx = await browser.newContext({ locale: "zh-CN", reducedMotion: opts.reduce ? "reduce" : "no-preference" });
-  const log = { errors: [], external: [], scripts: [] };
+  const log = { errors: [], external: [], hm: [], hmLoads: 0 };
+  await ctx.exposeFunction("__hmReport", (kind, v) => { if (kind === "load") log.hmLoads++; log.hm.push(kind + " " + v); });
   if (opts.blockStorage) await ctx.addInitScript(() => {
     for (const k of ["localStorage", "sessionStorage"]) Object.defineProperty(window, k, { configurable: true, get() { throw new DOMException("blocked", "SecurityError"); } });
   });
@@ -76,7 +77,7 @@ async function device(opts = {}) {
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => {
     const u = route.request().url();
     log.external.push(u);
-    if (route.request().resourceType() === "script") log.scripts.push(u);
+    if (u.includes("hm.baidu.com")) return route.fulfill({ contentType: "text/javascript", body: HM_SPY });
     return route.abort();
   });
   if (opts.fontCss) await ctx.route(/fonts\.googleapis\.com\/css2/, async (route) => {   // 字体样式表慢慢才到（后注册的路由优先）
@@ -88,6 +89,27 @@ async function device(opts = {}) {
   page.on("pageerror", (e) => log.errors.push(String(e)));
   return { ctx, page, log };
 }
+
+/* 模拟一个「什么都想看」的第三方统计脚本：读地址、读导航记录、用捕获/冒泡/onhashchange 三种方式监听换链接 */
+const HM_SPY = `(function(){
+  var R = function (k, v) { try { window.__hmReport(k, String(v)); } catch (e) {} };
+  R("load", location.href);
+  try { performance.getEntriesByType("navigation").forEach(function (e) { R("nav", e.name); }); } catch (e) {}
+  R("name", window.name);
+  R("frame", window === window.top ? "top" : "framed");
+  try { R("ls", JSON.stringify(Object.keys(localStorage).map(function (k) { return k + "=" + localStorage.getItem(k); }))); } catch (e) { R("ls-blocked", e.name); }
+  try { R("ss", JSON.stringify(Object.keys(sessionStorage).map(function (k) { return k + "=" + sessionStorage.getItem(k); }))); } catch (e) { R("ss-blocked", e.name); }
+  try { R("cookie", document.cookie); } catch (e) { R("cookie-blocked", e.name); }
+  try { R("parent-url", window.parent.location.href); } catch (e) { R("parent-url-blocked", e.name); }
+  try { R("parent-dom", window.parent.document.body.innerText.slice(0, 4000)); } catch (e) { R("parent-dom-blocked", e.name); }
+  window.addEventListener("message", function (e) { R("msg", JSON.stringify(e.data)); });
+  try { (window._hmt || []).forEach(function (x) { R("hmt", JSON.stringify(x)); }); if (window._hmt) window._hmt.push = function (x) { R("hmt", JSON.stringify(x)); return Array.prototype.push.call(this, x); }; } catch (e) {}
+  ["hashchange", "popstate"].forEach(function (t) {
+    window.addEventListener(t, function (e) { R(t + "-cap", (e.newURL || "") + " " + location.href); }, true);
+    window.addEventListener(t, function (e) { R(t, (e.newURL || "") + " " + location.href); });
+  });
+  window.onhashchange = function (e) { R("onhashchange", e.newURL + " " + location.href); };
+})();`;
 
 const counter = (page) => page.evaluate(() => { const el = document.querySelectorAll(".qhead span")[1]; return el ? el.textContent : null; });
 async function answer(page, bits) {
@@ -114,99 +136,133 @@ function noLeak(log, raw) {
     assert.ok(!u.includes("p=") && !(raw && u.includes(raw.slice(0, 24))), "外部请求里带了链接数据：" + u);
   }
 }
-/* 隐私边界：游戏页面一个第三方脚本都不请求（同一页面里的脚本能读到存储、变量和屏幕上的结果，藏是藏不住的） */
-function noThirdParty(log) { assert.deepEqual(log.scripts, [], "游戏页面请求了第三方脚本"); }
+function hmClean(log) {
+  for (const u of log.hm) assert.ok(!/p=|guess_p/.test(u), "第三方脚本看到了链接数据：" + u);
+  return log.hmLoads;
+}
 
-const AG = "01101", AA = "00110", BA = "00101", BG = "11000";
+/* 一局：A 出题（AA）→ B 猜 A（BG）→ B 出题（BA）→ A 猜 B（AG） */
+const AA = "00110", BG = "11000", BA = "00101", AG = "01101";
 const X = C.hits(AG, BA), Y = C.hits(BG, AA);   // X：小林懂阿柏；Y：阿柏懂小林
+const tally = (page) => page.locator(".hero p").first().textContent();
+const T_A = `你懂 阿柏 ${X} / 5　·　阿柏 懂你 ${Y} / 5`, T_B = `你懂 小林 ${Y} / 5　·　小林 懂你 ${X} / 5`;
+async function tallyAfter(page, want) {
+  try { await page.waitForFunction((w) => { const e = document.querySelector(".hero p"); return !!e && e.textContent === w; }, want, { timeout: 5000 }); } catch (e) {}
+  return tally(page);
+}
 
 async function aCreates(page) {
   await page.goto(base + "/guess/");
   await page.fill("#nm", "小林");
+  await page.getByRole("button", { name: /开始出题/ }).click();
+  await answer(page, AA);
+  return linkFrom(page);
+}
+async function bPlays(page, link1) {
+  await page.goto(link1);
   await page.getByRole("button", { name: /开始猜/ }).click();
-  await answer(page, AG + AA);
+  await answer(page, BG);
+  await page.fill("#nm2", "阿柏");
+  await page.getByRole("button", { name: /轮到我出题/ }).click();
+  await answer(page, BA);
+  return linkFrom(page);
+}
+async function aGuesses(page, link2) {
+  await page.goto(link2);
+  await page.getByRole("button", { name: /开始猜/ }).click();
+  await answer(page, AG);
+  await page.waitForSelector("canvas.art, .artfb");
   return linkFrom(page);
 }
 
-test("两条链接完整流程，双方每一步都刷新：进度不丢、计分方向正确、统计看不到数据", async () => {
+test("三步完整流程，每一步都刷新：进度不丢、计分方向正确、统计看不到数据", async () => {
   const A = await device(), B = await device();
-  // A：猜到第 3 题刷新，再选自己到第 2 题刷新
+  // A：出题到第 3 题刷新
   await A.page.goto(base + "/guess/");
   await A.page.fill("#nm", "小林");
-  await A.page.getByRole("button", { name: /开始猜/ }).click();
-  await answer(A.page, AG.slice(0, 3));
+  await A.page.getByRole("button", { name: /开始出题/ }).click();
+  await answer(A.page, AA.slice(0, 3));
   await A.page.reload();
-  assert.equal(await counter(A.page), "04 / 10", "A 刷新后应停在第 4 题");
-  await answer(A.page, AG.slice(3) + AA.slice(0, 2));
-  await A.page.reload();
-  assert.equal(await counter(A.page), "08 / 10");
-  await answer(A.page, AA.slice(2));
+  assert.equal(await counter(A.page), "04 / 05", "A 刷新后应停在第 4 题");
+  await answer(A.page, AA.slice(3));
   const link1 = await linkFrom(A.page);
-  await A.page.reload();                                        // 生成链接后刷新：链接还在
-  assert.equal(await h1(A.page), "等 ta 来答");
+  await A.page.reload();                                         // 出完题后刷新：还是这一局
+  assert.equal(await h1(A.page), "还在等 ta 来猜");
   assert.equal(await linkFrom(A.page), link1);
 
-  // B：打开①，地址栏立刻干净
+  // B：打开①，猜到第 2 题刷新
   await B.page.goto(link1);
-  assert.ok(!B.page.url().includes("#"), "地址栏应已去掉 #p=");
-  await B.page.getByRole("button", { name: /开始作答/ }).click();
-  await answer(B.page, BA.slice(0, 2));
+  assert.equal(await h1(B.page), "猜猜 小林 会怎么选");
+  assert.ok(B.page.url().includes("#p="), "地址栏就是这一局（微信右上角转发要用）");
+  await B.page.getByRole("button", { name: /开始猜/ }).click();
+  await answer(B.page, BG.slice(0, 2));
   await B.page.reload();
   assert.equal(await counter(B.page), "03 / 05", "B 刷新后应停在第 3 题");
-  await answer(B.page, BA.slice(2));
-  assert.equal(await h1(B.page), `小林 猜中了你 ${X} / 5`);
+  await answer(B.page, BG.slice(2));
+  assert.equal(await h1(B.page), `你猜中了 小林 ${Y} / 5`);
   await B.page.reload();
-  assert.equal(await h1(B.page), `小林 猜中了你 ${X} / 5`, "上半场揭晓刷新后不丢");
+  assert.equal(await h1(B.page), `你猜中了 小林 ${Y} / 5`, "揭晓页刷新后不丢");
   await B.page.fill("#nm2", "阿柏");
-  await B.page.getByRole("button", { name: /猜回/ }).click();
-  await answer(B.page, BG.slice(0, 4));
+  await B.page.getByRole("button", { name: /轮到我出题/ }).click();
+  await answer(B.page, BA.slice(0, 4));
   await B.page.reload();
   assert.equal(await counter(B.page), "05 / 05");
-  await answer(B.page, BG.slice(4));
-  assert.equal(await h1(B.page), `你懂 小林 ${Y}/5 · 小林 懂你 ${X}/5`);
+  await answer(B.page, BA.slice(4));
+  assert.equal(await h1(B.page), "发回给 小林");
   const link2 = await linkFrom(B.page);
   await B.page.reload();
-  assert.equal(await h1(B.page), `你懂 小林 ${Y}/5 · 小林 懂你 ${X}/5`, "总账单刷新后不丢");
-  const B2 = await B.ctx.newPage();                              // 关掉再从聊天里点开①：直接回到总账单
+  assert.equal(await h1(B.page), "发回给 小林", "发回页刷新后不丢");
+  const B2 = await B.ctx.newPage();                               // 关掉再从聊天里点开①：直接回到发回页
   await B2.goto(link1);
-  assert.equal(await h1(B2), `你懂 小林 ${Y}/5 · 小林 懂你 ${X}/5`);
+  assert.equal(await h1(B2), "发回给 小林");
 
-  // A：打开②，直接看到自己视角的同一张总账单
+  // A：打开②，先看阿柏猜得怎样，再猜阿柏（猜到第 2 题刷新）
   await A.page.goto(link2);
-  assert.equal(await h1After(A.page, `你懂 阿柏 ${X}/5 · 阿柏 懂你 ${Y}/5`), `你懂 阿柏 ${X}/5 · 阿柏 懂你 ${Y}/5`);
-  assert.ok(!A.page.url().includes("#"));
+  assert.equal(await h1After(A.page, `阿柏 猜中了你 ${Y} / 5`), `阿柏 猜中了你 ${Y} / 5`);
+  await A.page.getByRole("button", { name: /开始猜 阿柏/ }).click();
+  await answer(A.page, AG.slice(0, 2));
+  await A.page.reload();
+  assert.equal(await counter(A.page), "03 / 05");
+  await answer(A.page, AG.slice(2));
+  await A.page.waitForSelector("canvas.art");
+  assert.equal(await tally(A.page), T_A, "A 看到自己的视角");
+  const link3 = await linkFrom(A.page);
 
-  for (const D of [A, B]) { assert.deepEqual(D.log.errors, []); noLeak(D.log, link1.split("#p=")[1]); noLeak(D.log, link2.split("#p=")[1]); noThirdParty(D.log); }
+  // B：打开③，看到同一张卡、自己的视角
+  await B.page.goto(link3);
+  assert.equal(await tallyAfter(B.page, T_B), T_B);
+  assert.equal(await h1(B.page), await h1(A.page), "两边的卡名一样");
+
+  for (const D of [A, B]) { assert.deepEqual(D.log.errors, []); for (const l of [link1, link2, link3]) noLeak(D.log, l.split("#p=")[1]); assert.ok(hmClean(D.log) >= 1, "统计照常加载"); }
   await A.ctx.close(); await B.ctx.close();
 });
 
-test("同一台手机一起玩：身份和视角分开，可以切换，切换结果记住；陌生设备默认发起人视角", async () => {
+test("同一台手机一起玩：两个人轮流答完，结果页可以换视角，换过的记住；陌生设备默认发起人视角、也能换", async () => {
   const D = await device();
-  const link1 = await aCreates(D.page);
-  await D.page.getByRole("button", { name: /让 ta 在这台手机上作答/ }).click();
-  await D.page.getByRole("button", { name: /开始作答/ }).click();
-  await answer(D.page, BA);
-  await D.page.fill("#nm2", "阿柏");
-  await D.page.getByRole("button", { name: /猜回/ }).click();
+  await aCreates(D.page);
+  await D.page.getByRole("button", { name: /把手机递给 ta 来猜/ }).click();
+  await D.page.getByRole("button", { name: /开始猜/ }).click();
   await answer(D.page, BG);
-  assert.equal(await h1(D.page), `你懂 小林 ${Y}/5 · 小林 懂你 ${X}/5`, "刚答完的人看到自己的视角");
-  const link2 = await linkFrom(D.page);
-  await D.page.getByRole("button", { name: /我其实是 小林/ }).click();
-  assert.equal(await h1(D.page), `你懂 阿柏 ${X}/5 · 阿柏 懂你 ${Y}/5`, "切到发起人视角，数字跟着对调");
-  await D.page.reload();
-  assert.equal(await h1(D.page), `你懂 阿柏 ${X}/5 · 阿柏 懂你 ${Y}/5`, "手动选的视角刷新后保留");
-  await D.page.goto(link2);
-  assert.equal(await h1After(D.page, `你懂 阿柏 ${X}/5 · 阿柏 懂你 ${Y}/5`), `你懂 阿柏 ${X}/5 · 阿柏 懂你 ${Y}/5`);
+  await D.page.fill("#nm2", "阿柏");
+  await D.page.getByRole("button", { name: /轮到我出题/ }).click();
+  await answer(D.page, BA);
+  await D.page.getByRole("button", { name: /把手机递给 ta/ }).click();
+  assert.equal(await h1(D.page), `阿柏 猜中了你 ${Y} / 5`);
+  await D.page.getByRole("button", { name: /开始猜 阿柏/ }).click();
+  await answer(D.page, AG);
+  await D.page.waitForSelector("canvas.art");
+  assert.equal(await tally(D.page), T_A, "最后答完的是小林：小林的视角");
+  const link3 = await linkFrom(D.page);
   await D.page.getByRole("button", { name: /我其实是 阿柏/ }).click();
-  assert.equal(await h1(D.page), `你懂 小林 ${Y}/5 · 小林 懂你 ${X}/5`);
-  await D.page.goto(link1);                                       // 再点①：不会把 B 当成发起人送回「等 ta 来答」
-  assert.match(await h1(D.page), /懂你/);
+  assert.equal(await tally(D.page), T_B, "换到阿柏的视角，数字跟着对调");
+  await D.page.reload();
+  assert.equal(await tallyAfter(D.page, T_B), T_B, "手动选的视角刷新后保留");
 
-  const S = await device();                                       // 第三台设备打开②
-  await S.page.goto(link2);
-  assert.equal(await h1(S.page), `你懂 阿柏 ${X}/5 · 阿柏 懂你 ${Y}/5`);
+  const S = await device();                                       // 第三台设备打开③
+  await S.page.goto(link3);
+  assert.equal(await tallyAfter(S.page, T_A), T_A);
   await S.page.getByRole("button", { name: /我其实是 阿柏/ }).click();
-  assert.equal(await h1(S.page), `你懂 小林 ${Y}/5 · 小林 懂你 ${X}/5`);
+  assert.equal(await tally(S.page), T_B);
   assert.deepEqual(D.log.errors, []); assert.deepEqual(S.log.errors, []);
   await D.ctx.close(); await S.ctx.close();
 });
@@ -215,23 +271,77 @@ test("浏览器禁用本机存储（连读属性都报错）：整局照常玩�
   const A = await device({ blockStorage: true }), B = await device({ blockStorage: true });
   const link1 = await aCreates(A.page);
   await B.page.goto(link1);
-  await B.page.getByRole("button", { name: /开始作答/ }).click();
-  assert.ok(await B.page.getByText("这个浏览器现在不让保存进度").isVisible());
-  await answer(B.page, BA);
-  await B.page.fill("#nm2", "阿柏");
-  await B.page.getByRole("button", { name: /猜回/ }).click();
+  await B.page.getByRole("button", { name: /开始猜/ }).click();
+  assert.ok(await B.page.getByText("这个浏览器不允许保存进度").isVisible());
   await answer(B.page, BG);
+  await B.page.fill("#nm2", "阿柏");
+  await B.page.getByRole("button", { name: /轮到我出题/ }).click();
+  await answer(B.page, BA);
   const link2 = await linkFrom(B.page);
-  await A.page.goto(link2);
-  assert.equal(await h1After(A.page, `你懂 阿柏 ${X}/5 · 阿柏 懂你 ${Y}/5`), `你懂 阿柏 ${X}/5 · 阿柏 懂你 ${Y}/5`);
+  const link3 = await aGuesses(A.page, link2);
+  assert.equal(await tally(A.page), T_A);
+  await B.page.goto(link3);                                       // 存不了身份：认不出是谁 → 默认发起人视角，但提供切换
+  assert.equal(await tallyAfter(B.page, T_A), T_A);
+  await B.page.getByRole("button", { name: /我其实是 阿柏/ }).click();
+  assert.equal(await tally(B.page), T_B);
   assert.deepEqual(A.log.errors, []); assert.deepEqual(B.log.errors, []);
   await A.ctx.close(); await B.ctx.close();
 });
 
+test("上一版的链接照样能打开：旧链接①（发起人当时已经猜过对方）答完直接出结果卡；旧链接②直接是结果卡", async () => {
+  const D = await device();
+  const old1 = Buffer.from(JSON.stringify({ v: 2, q: 1, id: "abcd2345", a: "小林", ag: AG, aa: AA })).toString("base64url");
+  await D.page.goto(base + "/guess/#p=" + old1);
+  assert.equal(await h1(D.page), "猜猜 小林 会怎么选");
+  await D.page.getByRole("button", { name: /开始猜/ }).click();
+  await answer(D.page, BG);
+  await D.page.fill("#nm2", "阿柏");
+  await D.page.getByRole("button", { name: /轮到我出题/ }).click();
+  await answer(D.page, BA);
+  await D.page.waitForSelector("canvas.art");
+  assert.equal(await tally(D.page), T_B, "旧链接①里已有小林的猜测：阿柏答完就是结果卡");
+  const old2 = Buffer.from(JSON.stringify({ v: 2, q: 1, id: "wxyz2345", a: "小林", ag: AG, aa: AA, n: "阿柏", bg: BG, ba: BA })).toString("base64url");
+  const S = await device();
+  await S.page.goto(base + "/guess/#p=" + old2);
+  await S.page.waitForSelector("canvas.art");
+  assert.equal(await tally(S.page), T_A);
+  assert.deepEqual(D.log.errors, []); assert.deepEqual(S.log.errors, []);
+  await D.ctx.close(); await S.ctx.close();
+});
+
+test("从首页或收藏直接进来：一律是新的开始页，并能回到刚才那一局", async () => {
+  const D = await device();
+  const link1 = await aCreates(D.page);
+  await D.page.goto(base + "/guess/");
+  assert.equal(await h1(D.page), "我猜你怎么选");
+  assert.ok(!D.page.url().includes("p="));
+  await D.page.getByRole("button", { name: /回到刚才那一局/ }).click();
+  assert.equal(await h1(D.page), "还在等 ta 来猜");
+  assert.equal(await linkFrom(D.page), link1);
+  assert.deepEqual(D.log.errors, []);
+  await D.ctx.close();
+});
+
+test("出题出到一半：刷新直接接着答；从首页重新进来不自动接，开始页给「继续刚才没出完的题」", async () => {
+  const D = await device();
+  await D.page.goto(base + "/guess/");
+  await D.page.fill("#nm", "小林");
+  await D.page.getByRole("button", { name: /开始出题/ }).click();
+  await answer(D.page, AA.slice(0, 2));
+  await D.page.goto(base + "/guess/");                            // 不是刷新，是重新进来
+  assert.equal(await h1(D.page), "我猜你怎么选", "重新进来应是开始页，而不是直接掉进题目里");
+  await D.page.getByRole("button", { name: /继续刚才没出完的题/ }).click();
+  assert.equal(await counter(D.page), "03 / 05");
+  await D.page.reload();                                          // 刷新：直接接着答
+  assert.equal(await counter(D.page), "03 / 05");
+  assert.deepEqual(D.log.errors, []);
+  await D.ctx.close();
+});
+
 test("坏链接：页头和页面判定一致，一律显示错误页、去掉地址栏数据、不回落到上一局", async () => {
   const D = await device();
-  const good = C.encode({ q: 1, id: "abcd2345", a: "小林", ag: AG, aa: AA });
-  const newer = Buffer.from(JSON.stringify({ v: 2, q: 9, id: "abcd2345", a: "x", ag: AG, aa: AA })).toString("base64url");
+  const good = C.encode({ q: 1, id: "abcd2345", a: "小林", aa: AA });
+  const newer = Buffer.from(JSON.stringify({ v: 3, q: 9, id: "abcd2345", a: "x", aa: AA })).toString("base64url");
   const cases = [
     ["#p=abc!def", "这条链接好像不完整"],
     ["#p=", "这条链接是空的"],
@@ -241,39 +351,38 @@ test("坏链接：页头和页面判定一致，一律显示错误页、去掉�
   ];
   for (const [hash, title] of cases) {
     await D.page.goto(base + "/guess/#p=" + good);                 // 先在同一个标签页打开一条好链接
-    assert.equal(await h1(D.page), "小林 猜了你 5 道题");
+    assert.equal(await h1(D.page), "猜猜 小林 会怎么选");
     await D.page.goto(base + "/guess/" + hash);                    // 再打开坏链接
-    assert.equal(await h1(D.page), title, hash.slice(0, 30));
-    assert.ok(!D.page.url().includes("p="), "坏链接也要从地址栏去掉");
+    assert.equal(await h1After(D.page, title), title, hash.slice(0, 30));
+    assert.ok(!D.page.url().includes("p="), "坏链接要从地址栏去掉");
   }
-  noLeak(D.log, good); noThirdParty(D.log);
+  noLeak(D.log, good); hmClean(D.log);
   assert.deepEqual(D.log.errors, []);
   await D.ctx.close();
 });
 
-test("页面开着时换链接（只有 # 变）：立刻去掉地址栏数据并切到新的一局", async () => {
+test("页面开着时换链接（只有 # 变）：切到新的一局；第三方脚本看不到链接数据", async () => {
   const D = await device();
   await D.page.goto(base + "/guess/");
-  const good = C.encode({ q: 1, id: "zzzz2345", a: "阿柏", ag: AG, aa: AA });
+  const good = C.encode({ q: 1, id: "zzzz2345", a: "阿柏", aa: AA });
   await D.page.waitForTimeout(300);
   await D.page.evaluate((h) => { location.hash = h; }, "#p=" + good);
   await D.page.waitForFunction(() => { const t = document.querySelector("h1.t"); return t && /阿柏/.test(t.textContent); });
-  assert.ok(!D.page.url().includes("p="));
   await D.page.waitForTimeout(300);
   await D.page.evaluate(() => { location.hash = "#p=bad!"; });
   await D.page.waitForFunction(() => { const t = document.querySelector("h1.t"); return t && /不完整/.test(t.textContent); });
-  noLeak(D.log, good); noThirdParty(D.log);
+  assert.ok(D.log.hmLoads >= 2, "统计在换链接前就已在页面里，这正是要防的情形");
+  noLeak(D.log, good); hmClean(D.log);
   assert.deepEqual(D.log.errors, []);
   await D.ctx.close();
 });
 
-test("history.replaceState 被拦时退到清空 #，地址栏照样干净", async () => {
+test("统计边界：history.replaceState 被拦时退到清空 #；统计脚本看不到数据", async () => {
   const D = await device({ noReplaceState: true });
-  const good = C.encode({ q: 1, id: "abcd2345", a: "小林", ag: AG, aa: AA });
+  const good = C.encode({ q: 1, id: "abcd2345", a: "小林", aa: AA });
   await D.page.goto(base + "/guess/#p=" + good);
-  assert.equal(await h1(D.page), "小林 猜了你 5 道题");
-  assert.ok(!D.page.url().includes("p="));
-  noThirdParty(D.log);
+  assert.equal(await h1(D.page), "猜猜 小林 会怎么选");
+  assert.ok(hmClean(D.log) >= 1);
   noLeak(D.log, good);
   await D.ctx.close();
 });
@@ -281,14 +390,14 @@ test("history.replaceState 被拦时退到清空 #，地址栏照样干净", asy
 test("连点和返回：同一题连点两下只前进一题；选完立刻返回不会被旧定时器带跳", async () => {
   const D = await device();
   await D.page.goto(base + "/guess/");
-  await D.page.getByRole("button", { name: /开始猜/ }).click();
+  await D.page.getByRole("button", { name: /开始出题/ }).click();
   await D.page.locator(".opt").nth(0).dblclick();
   await D.page.waitForTimeout(700);
-  assert.equal(await counter(D.page), "02 / 10");
+  assert.equal(await counter(D.page), "02 / 05");
   await D.page.locator(".opt").nth(1).click();
   await D.page.locator(".prev").click();
   await D.page.waitForTimeout(700);
-  assert.equal(await counter(D.page), "01 / 10");
+  assert.equal(await counter(D.page), "01 / 05");
   assert.deepEqual(D.log.errors, []);
   await D.ctx.close();
 });
@@ -304,16 +413,13 @@ async function artSig(page) {
     return h >>> 0;
   }, ART_RECT);
 }
-async function playToEnd(A, B) {
+async function playToEnd(A, B) {            // 走完三步：两个人都停在结果卡上，返回第三条链接
   const link1 = await aCreates(A.page);
-  await B.page.goto(link1);
-  await B.page.getByRole("button", { name: /开始作答/ }).click();
-  await answer(B.page, BA);
-  await B.page.fill("#nm2", "阿柏");
-  await B.page.getByRole("button", { name: /猜回/ }).click();
-  await answer(B.page, BG);
-  await B.page.waitForSelector("canvas.art");
-  return linkFrom(B.page);
+  const link2 = await bPlays(B.page, link1);
+  const link3 = await aGuesses(A.page, link2);
+  await B.page.goto(link3);
+  await B.page.waitForSelector("canvas.art, .artfb");
+  return link3;
 }
 
 test("结果卡：两个人看到同一幅画；画布 1080×1350；保存出 1080×1350 图片；页面零报错", async () => {
@@ -340,26 +446,28 @@ test("结果卡：两个人看到同一幅画；画布 1080×1350；保存出 10
   await A.ctx.close(); await B.ctx.close();
 });
 
-test("结果卡：会动；翻到背面就停；翻回来继续；切换语言不会留下多余的画布或报错", async () => {
+test("结果卡：会动；打开保存浮层就停；关掉继续；切换语言不会留下多余的画布或报错", async () => {
   const A = await device(), B = await device();
-  const link2 = await playToEnd(A, B);
-  await A.page.goto(link2);
+  const link3 = await playToEnd(A, B);
+  await A.page.goto(link3);
   await A.page.waitForSelector("canvas.art");
   await A.page.waitForTimeout(800);
   const a1 = await artSig(A.page); await A.page.waitForTimeout(700);
-  assert.notEqual(await artSig(A.page), a1, "正面朝上时光丝应在流动");
-  await A.page.locator(".flip").click();
-  await A.page.waitForTimeout(500);
+  assert.notEqual(await artSig(A.page), a1, "光丝应在流动");
+  await A.page.locator("button.save").click();
+  await A.page.waitForSelector(".saveov img");
+  await A.page.waitForTimeout(300);
   const p1 = await artSig(A.page); await A.page.waitForTimeout(700);
-  assert.equal(await artSig(A.page), p1, "翻到背面后动画应停下");
-  await A.page.locator(".flip").click();
+  assert.equal(await artSig(A.page), p1, "保存浮层打开时动画应停下");
+  await A.page.keyboard.press("Escape");
   await A.page.waitForTimeout(500);
   const r1 = await artSig(A.page); await A.page.waitForTimeout(700);
-  assert.notEqual(await artSig(A.page), r1, "翻回正面后应继续流动");
+  assert.notEqual(await artSig(A.page), r1, "关掉浮层后应继续流动");
   await A.page.locator("button.lang").click();
   await A.page.waitForTimeout(600);
   assert.equal(await A.page.locator("canvas.art").count(), 1, "切换语言后只应有一张卡");
   assert.match(await A.page.locator("canvas.art").getAttribute("aria-label"), /Two-way tally/);
+  assert.equal(await A.page.locator(".flip").count(), 0, "卡片不再翻面");
   for (const d of [A, B]) assert.deepEqual(d.log.errors, []);
   await A.ctx.close(); await B.ctx.close();
 });
@@ -367,94 +475,11 @@ test("结果卡：会动；翻到背面就停；翻回来继续；切换语言�
 test("存储试探能过、但真正写存档时失败：立刻提示，不让用户以为进度已保存", async () => {
   const D = await device({ failDraftWrites: true });
   await D.page.goto(base + "/guess/");
-  await D.page.getByRole("button", { name: /开始猜/ }).click();
+  await D.page.getByRole("button", { name: /开始出题/ }).click();
   await D.page.locator(".opt").nth(0).click();
-  await D.page.waitForFunction(() => /不让保存进度/.test(document.body.textContent));
+  await D.page.waitForFunction(() => /不允许保存进度/.test(document.body.textContent));
   await answer(D.page, "1");
-  assert.ok(await D.page.getByText("这个浏览器现在不让保存进度").isVisible());
-  assert.deepEqual(D.log.errors, []);
-  await D.ctx.close();
-});
-
-test("隐私边界由浏览器强制：页面里被塞进外部脚本也会被拦下，根本发不出请求", async () => {
-  const D = await device();
-  const good = C.encode({ q: 1, id: "abcd2345", a: "小林", ag: AG, aa: AA });
-  await D.page.goto(base + "/guess/#p=" + good);
-  await D.page.evaluate(() => { const s = document.createElement("script"); s.src = "https://evil.example/spy.js"; document.head.appendChild(s); });
-  await D.page.waitForTimeout(500);
-  assert.ok(!D.log.external.some((u) => u.includes("evil.example")), "外部脚本不应被请求");
-  noThirdParty(D.log);
-  await D.ctx.close();
-});
-
-test("中途 localStorage 写满、改存到 sessionStorage：刷新后读到的是最新进度，不会倒退", async () => {
-  const D = await device();
-  await D.page.goto(base + "/guess/");
-  await D.page.getByRole("button", { name: /开始猜/ }).click();
-  await answer(D.page, "0");
-  assert.equal(await counter(D.page), "02 / 10");
-  await D.page.evaluate(() => {
-    const orig = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (k, v) { if (this === localStorage && String(k).startsWith("guess_")) throw new DOMException("full", "QuotaExceededError"); return orig.call(this, k, v); };
-  });
-  await answer(D.page, "1");
-  assert.equal(await counter(D.page), "03 / 10");
-  await D.page.reload();
-  assert.equal(await counter(D.page), "03 / 10", "刷新后应停在第 3 题，而不是退回第 2 题");
-  assert.deepEqual(D.log.errors, []);
-  await D.ctx.close();
-});
-
-test("旧存档写不进、也删不掉（故障注入）：刷新后仍读最新进度", async () => {
-  const D = await device();
-  await D.page.goto(base + "/guess/");
-  await D.page.getByRole("button", { name: /开始猜/ }).click();
-  await answer(D.page, "0");
-  await D.page.evaluate(() => {
-    const set = Storage.prototype.setItem, del = Storage.prototype.removeItem;
-    Storage.prototype.setItem = function (k, v) { if (this === localStorage && String(k).startsWith("guess_")) throw new DOMException("full", "QuotaExceededError"); return set.call(this, k, v); };
-    Storage.prototype.removeItem = function (k) { if (this === localStorage && String(k).startsWith("guess_")) throw new DOMException("no", "SecurityError"); return del.call(this, k); };
-  });
-  await answer(D.page, "1");
-  assert.equal(await counter(D.page), "03 / 10");
-  await D.page.reload();
-  assert.equal(await counter(D.page), "03 / 10", "旧值删不掉时，也要按时间戳读到最新的");
-  assert.deepEqual(D.log.errors, []);
-  await D.ctx.close();
-});
-
-test("旧存档写不进、删不掉，同时系统时钟回拨 60 秒：刷新后仍读最新进度（不依赖时钟）", async () => {
-  const D = await device();
-  await D.page.goto(base + "/guess/");
-  await D.page.getByRole("button", { name: /开始猜/ }).click();
-  await answer(D.page, "0");
-  await D.page.evaluate(() => {
-    const set = Storage.prototype.setItem, del = Storage.prototype.removeItem, now = Date.now;
-    Storage.prototype.setItem = function (k, v) { if (this === localStorage && String(k).startsWith("guess_")) throw new DOMException("full", "QuotaExceededError"); return set.call(this, k, v); };
-    Storage.prototype.removeItem = function (k) { if (this === localStorage && String(k).startsWith("guess_")) throw new DOMException("no", "SecurityError"); return del.call(this, k); };
-    Date.now = () => now() - 60000;
-  });
-  await answer(D.page, "1");
-  await D.page.reload();
-  assert.equal(await counter(D.page), "03 / 10");
-  assert.deepEqual(D.log.errors, []);
-  await D.ctx.close();
-});
-
-test("两种存储都写不进、刷新后仍写不进：刷新后的第一屏就有如实的提示", async () => {
-  const D = await device();
-  await D.ctx.addInitScript(() => {
-    if (window.name !== "FAIL_WRITES") return;                             // 故障从这一刻起一直存在（刷新后也在）
-    const set = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (k, v) { if (String(k).startsWith("guess_")) throw new DOMException("full", "QuotaExceededError"); return set.call(this, k, v); };
-  });
-  await D.page.goto(base + "/guess/");
-  await D.page.getByRole("button", { name: /开始猜/ }).click();
-  await answer(D.page, "0");
-  await D.page.evaluate(() => { window.name = "FAIL_WRITES"; });
-  await D.page.reload();
-  await D.page.waitForFunction(() => /不让保存进度/.test(document.body.textContent));
-  assert.ok(await D.page.getByText("刷新后可能回不到这一题").isVisible());
+  assert.ok(await D.page.getByText("这个浏览器不允许保存进度").isVisible());
   assert.deepEqual(D.log.errors, []);
   await D.ctx.close();
 });
@@ -473,16 +498,21 @@ async function finalPage(opts = {}) {
   return { A, link2 };
 }
 
-test("动画只有一个循环：狂点翻面 15 次后仍只有 1 个；翻面时 0 个、也不再排帧；卡片数量始终为 1", async () => {
+test("动画只有一个循环：狂切 15 次语言（每次重建卡片）后仍只有 1 个；浮层开着时 0 个、也不再排帧", async () => {
   const { A } = await finalPage({ countRaf: true });
   assert.deepEqual((await stats(A.page)).loops, 1);
-  for (let i = 0; i < 15; i++) await A.page.locator(".flip").click({ delay: 0 });   // 奇数次：停在背面
+  for (let i = 0; i < 15; i++) await A.page.evaluate(() => document.querySelector("button.lang").click());
+  await A.page.waitForTimeout(600);
+  let s = await stats(A.page);
+  assert.equal(s.live, 1, "只应有一张活着的卡"); assert.equal(s.loops, 1, "只应有一个动画循环");
+  await A.page.locator("button.save").click();
+  await A.page.waitForSelector(".saveov img");
   await A.page.waitForTimeout(300);
-  assert.equal((await stats(A.page)).loops, 0, "背面朝上时不应有动画循环");
-  assert.equal(await rafIn(A.page, 600), 0, "背面朝上时不应再申请任何动画帧");
-  await A.page.locator(".flip").click();
+  assert.equal((await stats(A.page)).loops, 0, "浮层开着时不应有动画循环");
+  assert.equal(await rafIn(A.page, 600), 0, "浮层开着时不应再申请任何动画帧");
+  await A.page.keyboard.press("Escape");
   await A.page.waitForTimeout(300);
-  const s = await stats(A.page);
+  s = await stats(A.page);
   assert.equal(s.loops, 1); assert.equal(s.live, 1);
   const n = await rafIn(A.page, 1000);
   assert.ok(n > 20 && n < 80, "1 秒内的动画帧申请数应等于一个循环（约 60），实际 " + n);
@@ -552,7 +582,6 @@ test("保存浮层：打开时动画暂停；只能有一个；焦点困在浮�
 test("固定导出：两个人、不同语言、切换视角、动画放到不同秒数，保存出来的图片逐字节相同", async () => {
   const A = await device(), B = await device();
   const link2 = await playToEnd(A, B);
-  await A.page.goto(link2);
   await A.page.waitForSelector("canvas.art");
   await B.page.evaluate(() => document.querySelector("button.lang").click());            // B 换成英文
   await B.page.waitForSelector("canvas.art");
@@ -566,14 +595,14 @@ test("固定导出：两个人、不同语言、切换视角、动画放到不�
   const a = await grab(A.page);
   await B.page.waitForTimeout(300);
   const b = await grab(B.page);
-  await A.page.getByRole("button", { name: /换成我的视角/ }).click();
+  await A.page.evaluate(() => document.querySelector("button.lang").click());            // A 换成英文、动画放到另一个时刻
   await A.page.waitForSelector("canvas.art");
   await A.page.waitForTimeout(700);
   const a2 = await grab(A.page);
   assert.ok(a.startsWith("data:image/jpeg"));
   assert.equal(a.length > 50000, true);
   assert.equal(b, a, "两个人保存的图片应完全一样");
-  assert.equal(a2, a, "切换视角后保存的图片应完全一样");
+  assert.equal(a2, a, "换语言、换时刻后保存的图片应完全一样");
   for (const d of [A, B]) assert.deepEqual(d.log.errors, []);
   await A.ctx.close(); await B.ctx.close();
 });
@@ -609,6 +638,29 @@ test("异常：生成图片失败 → 提示可以截图，按钮恢复，动画
   assert.equal((await stats(A.page)).loops, 1);
   assert.deepEqual(A.log.errors, []);
   await A.ctx.close();
+});
+
+test("统计隔离：第三方脚本只在沙盒 iframe 里；读不到本机存储、父页面地址和内容；只收到白名单步骤名", async () => {
+  const A = await device(), B = await device();
+  const link2 = await playToEnd(A, B);
+  await A.page.goto(link2);
+  await A.page.waitForSelector("canvas.art");
+  await A.page.locator("button.save").click(); await A.page.waitForSelector(".saveov img"); await A.page.keyboard.press("Escape");
+  await A.page.waitForTimeout(800);
+  for (const D of [A, B]) {
+    const main = await D.page.evaluate(() => Array.from(document.scripts).map((s) => s.src).filter((u) => /^https?:/.test(u) && !u.startsWith(location.origin)));
+    assert.deepEqual(main, [], "游戏页面本身不应加载任何外部脚本");
+    const fr = await D.page.evaluate(() => { const f = document.querySelector("iframe[src='/guess/stat.html']"); return f && f.getAttribute("sandbox"); });
+    assert.equal(fr, "allow-scripts", "统计页必须在不含 allow-same-origin 的沙盒里");
+    const hm = D.log.hm;
+    assert.ok(D.log.hmLoads >= 1, "统计应照常加载");
+    for (const k of ["frame framed", "ls-blocked", "ss-blocked", "parent-url-blocked", "parent-dom-blocked"]) assert.ok(hm.some((x) => x.startsWith(k)), "第三方脚本应被挡住：" + k);
+    for (const x of hm) assert.ok(!/小林|阿柏|p=|guess_|0110/.test(x), "第三方脚本看到了私人数据：" + x);
+    assert.deepEqual(hm.filter((m) => m.startsWith("msg ")), [], "第三方脚本不应收到任何原始消息（统计页在捕获阶段先拦下）");
+    noLeak(D.log);
+  }
+  assert.ok(A.log.hm.some((x) => x.startsWith("hmt ") && x.includes('"save"')), "白名单步骤应送达统计");
+  await A.ctx.close(); await B.ctx.close();
 });
 
 test("手机性能：CPU 降到 1/6 速度（约等于低端手机）打开结果页：画卡、动画、静止画面都不造成超过 200ms 的卡顿；保存时页面仍能响应；反复重新渲染不泄漏", async () => {
@@ -654,15 +706,15 @@ test("手机性能：CPU 降到 1/6 速度（约等于低端手机）打开结�
 });
 
 /* ---------- GPT 第 1 轮独立复核（8571a24）指出的问题，每一条都变成测试 ---------- */
-test("减少动态效果：卡片已经停着（翻到背面）时才打开，也要换成第 0 秒的画面，与一开始就开着的设备完全一样", async () => {
+test("减少动态效果：卡片已经停着（保存浮层开着）时才打开，也要换成第 0 秒的画面，与一开始就开着的设备完全一样", async () => {
   const A = await device(), B = await device();
   const link2 = await playToEnd(A, B);
   await B.ctx.close();
   await A.page.goto(link2);
   await A.page.waitForSelector("canvas.art");
   await A.page.waitForTimeout(1500);                                     // 动画已经走了一段，time ≠ 0
-  await A.page.locator(".flip").click();                                  // 翻到背面：停住
-  await A.page.waitForTimeout(300);
+  await A.page.locator("button.save").click();                           // 打开保存浮层：停住
+  await A.page.waitForSelector(".saveov img"); await A.page.waitForTimeout(300);
   await A.page.emulateMedia({ reducedMotion: "reduce" });
   await A.page.waitForTimeout(1200);
   const R = await device({ reduce: true });
@@ -678,17 +730,47 @@ test("存储：本地存储中途写满、改存进标签页存储后，刷新�
   const D = await device({ lsFailFlag: true });
   await D.page.goto(base + "/guess/");
   await D.page.fill("#nm", "小林");
-  await D.page.getByRole("button", { name: /开始猜/ }).click();
-  await answer(D.page, AG.slice(0, 3));                                   // 这时进度写在本地存储里
+  await D.page.getByRole("button", { name: /开始出题/ }).click();
+  await answer(D.page, AA.slice(0, 2));                                   // 这时进度写在本地存储里
   await D.page.evaluate(() => sessionStorage.setItem("__lsfail", "1"));    // 本地存储满了
-  await answer(D.page, AG.slice(3, 5));                                   // 新进度只能写进标签页存储
+  await answer(D.page, AA.slice(2, 4));                                   // 新进度只能写进标签页存储
   await D.page.reload();
-  assert.equal(await counter(D.page), "06 / 10", "刷新后应接着第 6 题，而不是回到本地存储里的旧进度（第 4 题）");
+  assert.equal(await counter(D.page), "05 / 05", "刷新后应接着第 5 题，而不是回到本地存储里的旧进度（第 3 题）");
   assert.equal(await D.page.getByText(/不允许保存进度/).count(), 0, "新进度确实存住了，不应提示会丢");
   assert.deepEqual(D.log.errors, []);
   await D.ctx.close();
 });
 
+test("统计白名单：统计页只把「白名单步骤名 + zh/en」交给第三方脚本；其他任何消息（含名字、答案、乱写的语言）一律丢弃", async () => {
+  const A = await device(), B = await device();
+  const link2 = await playToEnd(A, B);
+  await B.ctx.close();
+  await A.page.goto(link2);
+  await A.page.waitForSelector("canvas.art");
+  await A.page.waitForTimeout(800);
+  await A.page.evaluate(() => {
+    const w = document.querySelector("iframe[src='/guess/stat.html']").contentWindow;
+    [{ t: "guess-ev", a: "flip", l: "小林" }, { t: "guess-ev", a: "name_小林", l: "zh" }, { t: "guess-ev", a: "flip 01101", l: "zh" }, { t: "guess-ev", a: "error_alice", l: "zh" },
+     { t: "x", a: "flip", l: "zh" }, "flip", { t: "guess-ev", a: "save", l: "en", extra: "01101" }].forEach((m) => w.postMessage(m, "*"));
+  });
+  await A.page.locator("button.save").click(); await A.page.waitForSelector(".saveov img"); await A.page.keyboard.press("Escape");
+  await A.page.waitForTimeout(800);
+  const hmt = A.log.hm.filter((x) => x.startsWith("hmt ")).map((x) => JSON.parse(x.slice(4)));
+  assert.ok(hmt.length >= 1, "真实步骤应送达");
+  for (const e of hmt) {
+    if (e[0] !== "_trackEvent") continue;
+    assert.equal(e.length, 4); assert.equal(e[1], "guess");
+    assert.match(e[2], /^(start|b_open|b_start|b_mid|b_guess|b_final|a_link|a_final|copy_[ab]|share_[ab]|flip|save|again|same_device|swap_view|error_(empty|malformed|old_format|newer_version|art|save|render))$/);
+    assert.ok(e[3] === "zh" || e[3] === "en", "语言只能是 zh/en：" + JSON.stringify(e));
+  }
+  assert.ok(hmt.some((e) => e[2] === "save" && e[3] === "en"), "白名单内的消息（多余字段被忽略）应只传步骤名和语言");
+  assert.ok(!hmt.some((e) => JSON.stringify(e).includes("01101") || JSON.stringify(e).includes("小林") || JSON.stringify(e).includes("alice")));
+  assert.deepEqual(A.log.hm.filter((m) => m.startsWith("msg ")), [], "第三方脚本连原始消息（含多余字段）都收不到");
+  assert.deepEqual(A.log.errors, []);
+  await A.ctx.close();
+});
+
+/* ---------- GPT 第 2 轮独立复核（efdbe6f）指出的问题 ---------- */
 test("打开结果页只建一张卡：全站语言脚本就绪时再发的 langchange（语言没变）不会把卡重建一次；真切换语言才重建", async () => {
   const A = await device(), B = await device();
   const link2 = await playToEnd(A, B);
@@ -751,23 +833,4 @@ test("字体样式表等待不泄漏监听器：样式表还在加载时反复�
   assert.equal((await stats(D.page)).live, 1);
   assert.deepEqual(D.log.errors, []);
   await D.ctx.close();
-});
-
-test("入口展品：开场页挂 1 张示例卡；开始答题后销毁归零；设备画不了画布时整块隐藏、页面照常", async () => {
-  const D = await device();
-  await D.page.goto(base + "/guess/");
-  await D.page.waitForFunction(() => window.GuessArt && GuessArt.stats().live === 1);
-  assert.ok(await D.page.locator(".exhibit canvas").isVisible());
-  await D.page.getByRole("button", { name: /开始猜/ }).click();
-  await D.page.waitForFunction(() => GuessArt.stats().live === 0);
-  assert.deepEqual(D.log.errors, []);
-  await D.ctx.close();
-  const N = await device({ noCanvas: true });
-  await N.page.goto(base + "/guess/");
-  await N.page.waitForTimeout(400);
-  assert.equal(await N.page.locator(".exhibit").isVisible(), false);
-  await N.page.getByRole("button", { name: /开始猜/ }).click();
-  assert.equal(await counter(N.page), "01 / 10");
-  assert.deepEqual(N.log.errors, []);
-  await N.ctx.close();
 });

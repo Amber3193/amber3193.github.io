@@ -1601,6 +1601,8 @@ function addBubble(role, html) {
 }
 function ruleFollow(text) {
   const c = pool[SPREADS[spreadKey].count + followCount - 1], tp = lastReading.tp;
+  /* 画像：补牌也是一次抽牌；身份 = 这次占卜的开始时间 + 第几次追问（重渲染不变） */
+  try { if (readingTs && window.Portrait) Portrait.record("tarot-reading", { ts: readingTs + followCount, cards: [{ id: c.id, rev: !!c.rev }] }); } catch (e) {}
   const core = c.rev ? c.rv : c.up, act = c.rev ? c.rdo : c.do, kw = kwInline(c);
   let body;
   if (/怎么做|怎么办|该做|行动|下一步|what (exactly )?should i|what do i do|how do i|next step/i.test(text)) body = T.fDo(core, act);

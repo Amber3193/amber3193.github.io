@@ -10,7 +10,7 @@ MUTANTS = [
     ("流水不淘汰", ['function pushLog(s, e) { s.log.push(e); s.log.sort(byAt); if (s.log.length > LOG_MAX) s.log = s.log.slice(-LOG_MAX); }', 's.log.sort(byAt); if (s.log.length > LOG_MAX) s.log = s.log.slice(-LOG_MAX);\n'], ['function pushLog(s, e) { s.log.push(e); s.log.sort(byAt); }', 's.log.sort(byAt);\n']),
     ("写入失败也说成功", 'return { ok: false, err: /quota/i', 'return { ok: true, err: /quota/i'),
     ("假日期放行", 'return y >= 2017 && y <= 2100 && t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d;', 'return true;'),
-    ("损坏数据不另存", 'try { if (ls.getItem(k) !== raw) ls.setItem(k, raw); return ls.getItem(k) === raw; } catch (e) { return false; }', 'return true;'),
+    ("损坏数据不另存", 'if (cur === raw) return true;', 'return true;'),
     ("读不出也照写", 'if (problem === "unreadable") return { ok: false, err: "unreadable" };', ''),
     ("导入合并漏抽牌", 'if (!P.draws[id]) P.draws[id] = Q.draws[id];', 'if (!P.draws[id] && Math.random() < 2) {}'),
     ("清空不回读", 'var res = !left.length ?', 'var res = true ?'),
@@ -18,6 +18,10 @@ MUTANTS = [
     ("v1 读不出也照写", 'var old; try { old = ls.getItem(V1_KEY); } catch (e) { problem = "unreadable"; return blank(); }', 'var old; try { old = ls.getItem(V1_KEY); } catch (e) { old = null; }'),
     ("容器类型不检查", 'if (!want || (want === "a" ? !Array.isArray(p[k]) : !plainObj(p[k]))) keep(false);', ''),
     ("导入上限过小", 'var IMPORT_MAX_CHARS = 12 * 1024 * 1024;', 'var IMPORT_MAX_CHARS = 2 * 1024 * 1024;'),
+    ("字段级损失不计", 'return covers(c, val);   // 截断、过滤掉的标签都算“有损”', 'return true;'),
+    ("读状态不重置", '    problem = null;\n    var ls = store(); if (!ls) { problem = "unavailable"; return blank(); }', '    var ls = store(); if (!ls) { problem = "unavailable"; return blank(); }'),
+    ("读不出也导出", 'function exp() { var s = read(); if (problem) return null;', 'function exp() { var s = read();'),
+    ("碰撞时覆盖", 'if (cur == null) { ls.setItem(k, raw); return ls.getItem(k) === raw; }', 'ls.setItem(k, raw); return true;'),
     ("清洗放过未知字段", 'var out = { id: r.id, at: time(r.at) }; Object.keys(d).forEach(function (k) { if (k !== "ts") out[k] = d[k]; });', 'var out = Object.assign({}, r);'),
 ]
 orig = open(P, encoding="utf-8").read()

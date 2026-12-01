@@ -286,6 +286,55 @@ test("内部结构损坏（容器类型不对、旧格式字段）：原文另�
   }
 });
 
+test("单个字段会被清洗掉（超长回答、未知标签、多余字段）也先另存原文", () => {
+  const variants = [
+    p => { p.notes["2026-01-01"] = "长".repeat(900); },
+    p => { p.mood["2026-01-01"] = { v: 3, tags: ["work", "mystery"], at: T0 }; },
+    p => { p.mbti[0].extra = "x"; },
+    p => { p.draws["d2026-01-01"].c[0].push(9); }
+  ];
+  for (const mut of variants) {
+    const base = { v: 2, since: T0, profile: { mbti: [{ id: "t" + T0, at: T0, code: "INFP", pct: [1, 2, 3, 4] }], attach: [], draws: { "d2026-01-01": { at: T0, c: [["m00", 0]] } }, mood: {}, notes: {} }, log: [] };
+    mut(base.profile);
+    const ls = fakeStorage(), raw = JSON.stringify(base); ls.setItem("amber_portrait_v2", raw);
+    const P = load(ls);
+    P.note("2026-02-02", "新");
+    const saved = [...ls.m.keys()].filter(k => k.startsWith(P.BAD_PREFIX));
+    assert.equal(saved.length, 1, "backup for " + mut); assert.equal(ls.m.get(saved[0]), raw);
+  }
+  // 干净的数据不误报
+  const ls = fakeStorage(); const P = load(ls);
+  P.record("mbti", { code: "INFP", ts: T0 }); P.mood("2026-01-01", { v: 2, tags: ["work"] }); P.note("2026-01-01", "x".repeat(600));
+  for (let i = 0; i < 400; i++) P.record("radio", { f: "01" });
+  const Q = load(ls); Q.note("2026-01-02", "y");
+  assert.equal([...ls.m.keys()].filter(k => k.startsWith(P.BAD_PREFIX)).length, 0);
+  assert.equal(Q.status(), "ok");
+});
+
+test("暂时读不出来之后恢复：同一个页面能继续写；读不出时不给空备份", () => {
+  const ls = fakeStorage(); const P = load(ls);
+  P.note("2026-01-01", "原来的");
+  ls.opts.unreadable = true;
+  assert.equal(P.export(), null);
+  assert.equal(P.note("2026-01-02", "x").ok, false);
+  ls.opts.unreadable = false;
+  assert.equal(P.note("2026-01-02", "恢复后").ok, true);
+  assert.equal(P.get().profile.notes["2026-01-01"], "原来的");
+  assert.equal(P.status(), "ok");
+});
+
+test("损坏原文另存时，不同内容即使撞上同一个键也不会互相覆盖", () => {
+  const ls = fakeStorage();
+  const raw = JSON.stringify({ v: 2, profile: { draws: [] } });
+  // 抢先占住它会用到的键，模拟哈希碰撞
+  const P0 = load(fakeStorage()); const probe = fakeStorage(); probe.setItem("amber_portrait_v2", raw); load(probe).status();
+  const key = [...probe.m.keys()].find(k => k.startsWith(P0.BAD_PREFIX));
+  ls.setItem(key, "别人的原文"); ls.setItem("amber_portrait_v2", raw);
+  const P = load(ls); P.status();
+  assert.equal(ls.getItem(key), "别人的原文");
+  assert.ok([...ls.m.entries()].some(([k, v]) => k.startsWith(P.BAD_PREFIX) && k !== key && v === raw));
+});
+
 test("v1 读不出来时不写入，免得新档案遮住旧历史", () => {
   const ls = fakeStorage();
   ls.setItem("amber_portrait_v1", JSON.stringify({ v: 1, events: [{ k: "attach", t: T0, d: { type: "TYPE-01", anx: 1, avo: 1 } }] }));

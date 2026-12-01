@@ -157,7 +157,7 @@
   var fails = {};
   function warn(res, src) {
     var w = $("warn"); if (!w || !res) return;
-    if (!res.ok && res.err !== "invalid") fails[src] = res.err; else if (res.ok) delete fails[src];
+    if (!res.ok && res.err !== "invalid") fails[src] = res.err; else if (res.ok) { delete fails[src]; if (res.changed) delete fails.init; }
     var errs = Object.keys(fails).map(function (k) { return fails[k]; });
     if (errs.length) { w.textContent = I18N.t(errs.indexOf("quota") > -1 ? "d.full" : "d.warn"); w.hidden = false; } else w.hidden = true;
   }

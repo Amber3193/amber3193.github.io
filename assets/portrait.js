@@ -129,27 +129,35 @@
       ["mbti", "attach"].forEach(function (k) {
         (Array.isArray(p[k]) ? p[k] : []).forEach(function (r) {
           var c = cleanResult(k, r);
-          if (c && !s.profile[k].some(function (y) { return y.id === c.id; })) { s.profile[k].push(c); keep(true); } else keep(false);
+          if (c && !s.profile[k].some(function (y) { return y.id === c.id; })) { s.profile[k].push(c); keep(covers(c, r)); } else keep(false);
         });
         s.profile[k].sort(byAt);
       });
-      eachKey(p.draws, function (id, w) { var c = cleanDraw(id, w); if (c) s.profile.draws[id] = c; keep(!!c); });
+      eachKey(p.draws, function (id, w) { var c = cleanDraw(id, w); if (c) s.profile.draws[id] = c; keep(!!c && covers(c, w)); });
       eachKey(p.mood, function (k, v) { keep(put(s, "mood", k, v)); });
       eachKey(p.notes, function (k, v) { keep(put(s, "notes", k, v)); });
       (Array.isArray(x.log) ? x.log : []).forEach(function (e) {
         var d = plainObj(e) && e.k === "radio" ? SCHEMA.radio(e.d) : null, at = plainObj(e) ? time(e.at) : null;
-        if (d && at) s.log.push({ k: "radio", at: at, d: d }); keep(!!(d && at));
+        var le = d && at ? { k: "radio", at: at, d: d } : null;
+        if (le) s.log.push(le); keep(!!le && covers(le, e));
       });
       s.log.sort(byAt); if (s.log.length > LOG_MAX) s.log = s.log.slice(-LOG_MAX);
     }
     return { s: s, stats: st };
+  }
+  /* 清洗后的 b 是否完整保留了原文 a 的每个字段（多出来的派生字段不算丢失） */
+  function covers(b, a) {
+    if (a === b) return true;
+    if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every(function (x, i) { return covers(b[i], x); });
+    if (plainObj(a)) return plainObj(b) && Object.keys(a).every(function (k) { return covers(b[k], a[k]); });
+    return typeof a === "number" && typeof b === "number" ? Math.abs(a - b) < 1e-9 : false;
   }
   function eachKey(o, fn) { if (plainObj(o)) Object.keys(o).forEach(function (k) { fn(k, o[k]); }); }
   function put(s, field, k, val) {
     if (!realDate(k)) return false;
     var c = field === "mood" ? cleanMood(val) : cleanNote(val);
     if (c === null) return false;
-    s.profile[field][k] = c; return true;
+    s.profile[field][k] = c; return covers(c, val);   // 截断、过滤掉的标签都算“有损”
   }
   function addResult(s, kind, d, at) {
     if (!d) return false;
@@ -166,8 +174,10 @@
   function pushLog(s, e) { s.log.push(e); s.log.sort(byAt); if (s.log.length > LOG_MAX) s.log = s.log.slice(-LOG_MAX); }
 
   /* ---------- 读写 ---------- */
-  var problem = null;   // null | "unavailable" | "unreadable" | "recovered"
+  var problem = null;     // 这一次读取的状态：null | "unavailable" | "unreadable"
+  var recovered = false;  // 这次打开页面期间是否从损坏数据中恢复过（只用于提示）
   function read() {
+    problem = null;
     var ls = store(); if (!ls) { problem = "unavailable"; return blank(); }
     var raw; try { raw = ls.getItem(KEY); } catch (e) { problem = "unreadable"; return blank(); }
     if (raw) {
@@ -176,7 +186,7 @@
       if (n && !n.stats.dropped) return n.s;
       // 有任何读不懂、会被丢掉的内容：先把原文完整另存，再用能读懂的部分继续。原文永远找得回来。
       if (!keepDamaged(ls, raw)) { problem = "unreadable"; return n ? n.s : blank(); }
-      problem = "recovered";
+      recovered = true;
       if (n) write(n.s); else { try { ls.removeItem(KEY); } catch (e) {} }
       return n ? n.s : blank();
     }
@@ -184,15 +194,23 @@
     if (old) {
       var m = null; try { m = JSON.parse(old); } catch (e) {}
       if (plainObj(m) && m.v === 1) { var s = normalize(m).s; if (write(s).ok) return s; problem = "unreadable"; return s; }
-      problem = "recovered";   // v1 坏了：v1 原文本来就保留着，不动它
+      recovered = true;   // v1 坏了：v1 原文本来就保留着，不动它
     }
     return blank();
   }
-  /* 原文按内容哈希另存：同一份坏数据只存一次 */
+  /* 原文按内容另存：同一份坏数据只存一次；不同内容即使哈希相同也不会互相覆盖 */
   function keepDamaged(ls, raw) {
-    var h = 2166136261; for (var i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
-    var k = BAD_PREFIX + (h >>> 0).toString(36) + "_" + raw.length;
-    try { if (ls.getItem(k) !== raw) ls.setItem(k, raw); return ls.getItem(k) === raw; } catch (e) { return false; }
+    var a = 2166136261, b = 5381;
+    for (var i = 0; i < raw.length; i++) { var c = raw.charCodeAt(i); a ^= c; a = Math.imul(a, 16777619); b = (Math.imul(b, 33) ^ c) | 0; }
+    var base = BAD_PREFIX + (a >>> 0).toString(36) + (b >>> 0).toString(36) + "_" + raw.length;
+    try {
+      for (var n = 0; n < 50; n++) {
+        var k = n ? base + "_" + n : base, cur = ls.getItem(k);
+        if (cur === raw) return true;
+        if (cur == null) { ls.setItem(k, raw); return ls.getItem(k) === raw; }
+      }
+    } catch (e) {}
+    return false;
   }
   function write(s) {
     var ls = store();
@@ -271,11 +289,11 @@
   }
   function status() {
     var ls = store(); if (!ls) return "unavailable";
-    read(); if (problem === "unreadable") return "unavailable";
+    read(); if (problem) return "unavailable";
     try { ls.setItem("__portrait_probe", "1"); ls.removeItem("__portrait_probe"); } catch (e) { return "unavailable"; }
-    return problem === "recovered" ? "recovered" : "ok";
+    return recovered ? "recovered" : "ok";
   }
-  function exp() { var s = read(); s.app = "amber-portrait"; s.exported = Date.now(); return JSON.stringify(s); }
+  function exp() { var s = read(); if (problem) return null; s.app = "amber-portrait"; s.exported = Date.now(); return JSON.stringify(s); }
 
   /* 导入：整份校验 → 按事实 id 求并集 → 一次写入。并集天然精确：同一次抽牌/答题永远只算一次。 */
   function imp(json) {
@@ -317,7 +335,7 @@
     had.forEach(function (k) { try { ls.removeItem(k); } catch (e) {} });
     var left = had.filter(function (k) { try { return ls.getItem(k) != null; } catch (e) { return true; } });
     var res = !left.length ? { ok: true, changed: true } : { ok: false, err: left.length < had.length ? "partial" : "blocked" };
-    problem = null; emit(res); return res;
+    emit(res); return res;
   }
 
   function name(kind, id, lang) {

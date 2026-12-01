@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<script>
+/* 第一件事：把 # 后面的分享内容收进本标签页、立刻从地址栏抹掉。
+   之后加载的任何脚本（包括统计）都看不到它；浏览器本来也不会把 # 发给服务器。 */
+(function(){try{var h=location.hash;if(h&&h.length>3&&/^#[pk]\./.test(h)){sessionStorage.setItem("us_invite",h.slice(1));sessionStorage.removeItem("us_code");history.replaceState(null,"",location.pathname+location.search);}}catch(e){}})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title data-i18n="us.title">我们的说明书 · Amber</title>
+<meta name="description" content="两个人各自做完测试，生成一份只属于你们的相处说明书。不打分、不预测，也不需要注册。">
+<meta property="og:title" content="我们的说明书 · Amber 不按剧本">
+<meta property="og:description" content="邀请 TA 一起，生成一份只属于你们的相处说明书。">
+<meta property="og:image" content="https://amber319.com/share/home.jpg">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c0b0a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Noto+Serif+SC:wght@300;500&family=DM+Mono&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/assets/daily.css">
+<style>
+.card{border:1px solid var(--line);background:var(--tile);padding:16px;margin-top:14px}
+.card h3{font-family:var(--serif);font-weight:300;font-size:18px;letter-spacing:.06em;margin-bottom:10px}
+html[lang="en"] .card h3{font-family:var(--disp);font-size:22px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.opt:first-of-type{border-top:0}
+.opt input{margin-top:3px;accent-color:#c9a27a;width:18px;height:18px;flex:0 0 auto}
+.opt b{font-weight:500;display:block}
+.opt span{font-size:12.5px;color:var(--soft);line-height:1.55}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px;color:var(--soft);min-height:36px}
+.chips button[aria-pressed="true"]{border-color:var(--amber);color:var(--paper);background:rgba(201,162,122,.10)}
+input[type=text]{width:100%;background:transparent;border:1px solid var(--line);color:var(--paper);padding:11px 12px;font:15px var(--sans);border-radius:2px}
+input[type=text]:focus{outline:none;border-color:rgba(201,162,122,.6)}
+.code{font-family:var(--mono);font-size:26px;letter-spacing:.3em;color:var(--amber)}
+.preview{font-family:var(--mono);font-size:12px;line-height:1.7;color:var(--soft);white-space:pre-wrap;word-break:break-all}
+.row2{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.lab{font-size:12.5px;color:var(--dim);margin:16px 0 8px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.who{border:1px solid var(--line);padding:14px;background:var(--tile)}
+.who .n{color:var(--dim)}
+.who .c{font-family:var(--disp);font-size:34px;font-weight:300;line-height:1.1;margin-top:6px}
+.who .a{font-family:var(--serif);font-size:15px;margin-top:4px}
+html[lang="en"] .who .a{font-family:var(--disp);font-size:18px}
+.sec{border-top:1px solid var(--line);padding:18px 0 6px;margin-top:18px}
+.sec h2{font-family:var(--serif);font-weight:300;font-size:19px;letter-spacing:.2em;margin-bottom:12px}
+html[lang="en"] .sec h2{font-family:var(--disp);letter-spacing:.04em;font-size:24px}
+.it{padding:12px 0;border-bottom:1px solid var(--line)}
+.it .h{display:flex;justify-content:space-between;gap:10px;color:var(--dim)}
+.it p{margin-top:6px;font-size:14.5px;line-height:1.75}
+.it .note{font-size:12.5px;color:var(--soft);margin-top:4px}
+ul.man{list-style:none}
+ul.man li{padding:10px 0 10px 18px;border-bottom:1px solid var(--line);position:relative;font-size:14.5px;line-height:1.7}
+ul.man li:before{content:"";position:absolute;left:0;top:19px;width:6px;height:6px;border-radius:50%;background:var(--amber)}
+.fine{font-size:12px;line-height:1.7;color:var(--dim);margin-top:18px}
+.err{color:#e9b49a;font-size:13.5px;line-height:1.6;margin-top:10px}
+[hidden]{display:none!important}
+</style>
+<script src="/assets/i18n.js"></script>
+<script src="/assets/portrait-names.js"></script>
+<script src="/assets/portrait.js"></script>
+<script src="/assets/us-core.js"></script>
+<script src="/assets/us-report.js"></script>
+<script>
+I18N.add("en",{
+ "us.title":"Our Guide · Amber","nav.today":"Today","nav.me":"Portrait",
+ "us.lead":"Take the tests separately, then put them together into a guide that's only about the two of you. No scores, no predictions, no sign-up."
+});
+</script>
+</head>
+<body>
+<div class="page">
+  <nav class="mono"><a href="/"><b>AMBER</b></a><span class="links"><a href="/today/" data-i18n="nav.today">今天</a><a href="/me/" data-i18n="nav.me">画像</a><button class="lang" data-i18n-switch>English</button></span></nav>
+  <header class="hero">
+    <div class="eyebrow mono">Our Portrait</div>
+    <h1>Us</h1>
+    <p data-i18n="us.lead">两个人各自做完测试，拼成一份只属于你们的相处说明书。不打分、不预测，也不用注册。</p>
+  </header>
+  <main id="app" aria-live="polite"></main>
+  <footer><span>© 2026 Amber</span><span data-i18n="site.share">欢迎分享；商用或改编请先取得书面授权</span></footer>
+</div>
+<script src="/assets/us.js"></script>
+<script>
+/* 统计最后加载：此时地址栏里已经没有分享内容 */
+var _hmt=_hmt||[];(function(){var hm=document.createElement("script");hm.src="https://hm.baidu.com/hm.js?9387b5eb6ae265e030af4c2337022430";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(hm,s)})();
+</script>
+</body>
+</html>

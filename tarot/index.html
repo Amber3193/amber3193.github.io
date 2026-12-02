@@ -466,7 +466,7 @@ var _hmt = _hmt || [];
   </div>
   <div class="question-box">
     <h2>此刻，你最想知道什么？</h2>
-    <textarea id="question" placeholder="例如：接下来这段时间，我该把心思放在哪里？"></textarea>
+    <textarea id="question" placeholder="例如：这段感情，接下来会怎样？"></textarea>
     <div class="detected" id="detected"></div>
 
     <div class="step-label">问题类型</div>
@@ -1196,7 +1196,7 @@ function applyStatic() {
   STATIC_EN.forEach(([sel, i, en], k) => { const el = at(sel, i); if (el) el.innerHTML = EN ? en : staticZh.html[k]; });
   document.documentElement.lang = EN ? "en" : "zh";
   document.title = EN ? "Nocturne Tarot" : staticZh.title;
-  qEl.placeholder = EN ? "e.g. Where should I put my energy in the weeks ahead?" : staticZh.ph;
+  qEl.placeholder = EN ? "e.g. Where is this relationship heading?" : staticZh.ph;
   gImg.alt = EN ? "Group chat QR code" : staticZh.alt;
   document.getElementById("dailyBtn").setAttribute("aria-label", EN ? "Turn over today's card" : "翻开今天的牌");
   const link = document.getElementById("langLink");

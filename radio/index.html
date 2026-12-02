@@ -9,12 +9,12 @@
 <title data-i18n="r.title">不按剧本听歌台</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="不按剧本听歌台">
-<meta property="og:description" content="6 首纯音乐：星尘、胶片、点燃三个面，点开就能听。">
+<meta property="og:description" content="5 首纯音乐：星尘、胶片、点燃三个面，点开就能听。">
 <meta property="og:image" content="https://amber319.com/share/radio.jpg">
 <meta property="og:url" content="https://amber319.com/radio/">
 <meta name="twitter:card" content="summary">
 <link rel="image_src" href="https://amber319.com/share/radio.jpg">
-<meta name="description" content="6 首纯音乐：星尘、胶片、点燃三个面，点开就能听。Six instrumental tracks curated by Amber.">
+<meta name="description" content="5 首纯音乐：星尘、胶片、点燃三个面，点开就能听。Five instrumental tracks curated by Amber.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;500&family=Lora:ital@1&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
@@ -141,7 +141,7 @@ I18N.add("en",{
  "r.title":"Not by the Script Radio","r.h1":"Not by the Script","r.tag":"Amber · Instrumental radio","r.dice":"Random","r.lang":"中文",
  "r.seek":"Playback position","r.shufA":"Shuffle","r.shuf":"Shuffle","r.prev":"Previous","r.play":"Play","r.pause":"Pause","r.next":"Next","r.loading":"Loading",
  "r.repA":"Repeat this track","r.rep":"Repeat one","r.vol":"Volume","r.mute":"Mute","r.muted":"Muted","r.unmuted":"Sound on","r.iosVol":"Use your phone's side buttons for volume",
- "r.list":"Playlist · 6 tracks",
+ "r.list":"Playlist · 5 tracks",
  "r.ticker":"Sink in slowly, then catch fire",
  "r.err.play":"This track couldn't be played. Tap play to try again.","r.err.load":"The audio didn't load. Check your connection, then tap play.",
  "r.t.shufOn":"Shuffle on","r.t.shufOff":"Shuffle off — playing in order","r.t.repOn":"Track repeat on","r.t.repOff":"Track repeat off",
@@ -200,7 +200,7 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.ticker":"一听就沉下去
   </main>
 
   <section class="card list">
-    <h3 data-i18n="r.list">歌单 · 6 首纯音乐</h3>
+    <h3 data-i18n="r.list">歌单 · 5 首纯音乐</h3>
     <ol id="list"></ol>
   </section>
   <div data-site-more style="margin:18px 0 0;font-size:15px;line-height:1.5;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif"></div>
@@ -214,7 +214,7 @@ const SIDES_I18N={A:{zh:["A 面 · 星尘","A 面"],en:["Side A · Stardust","SI
 const SIDES={A:{c:["#f2c496","#a4c4ec"]},B:{c:["#e9a9a0","#7e9bd6"]},C:{c:["#f2a56b","#8fa6f0"]}};
 function sideName(k,short){const v=I18N.pick(SIDES_I18N[k]);return v[short?1:0]}
 const _=I18N.t;let _lastErr="";
-const TRACKS=[{"f":"06","t":"星尘自取","en":"Stardust, Help Yourself","s":"A","bpm":72,"d":138,"n":"柔和的叮、铺底和弦、一串星光","ne":"Soft chimes, warm pad chords, a trail of starlight"},{"f":"05","t":"纸上的光","en":"Light on Paper","s":"A","bpm":84,"d":130,"n":"钢琴、心跳一样的轻鼓点","ne":"Piano over a light, heartbeat-like pulse"},{"f":"01","t":"静谧轨道","en":"Quiet Orbit","s":"A","bpm":66,"d":147,"n":"毛毡钢琴、柔和弦乐","ne":"Felt piano and soft strings"},{"f":"02","t":"丝绒胶片","en":"Velvet Frames","s":"B","bpm":78,"d":147,"n":"温暖爵士、电影氛围","ne":"Warm cinematic jazz"},{"f":"03","t":"金色暗流","en":"Golden Current","s":"C","bpm":104,"d":142,"n":"柔和电子、沉稳律动","ne":"Mellow electronic groove"},{"f":"04","t":"失重之外","en":"Beyond Gravity","s":"C","bpm":132,"d":146,"n":"氛围电子、深邃碎拍","ne":"Atmospheric electronic breakbeats"}];
+const TRACKS=[{"f":"05","t":"纸上的光","en":"Light on Paper","s":"A","bpm":84,"d":130,"n":"钢琴、心跳一样的轻鼓点","ne":"Piano over a light, heartbeat-like pulse"},{"f":"01","t":"静谧轨道","en":"Quiet Orbit","s":"A","bpm":66,"d":147,"n":"毛毡钢琴、柔和弦乐","ne":"Felt piano and soft strings"},{"f":"02","t":"丝绒胶片","en":"Velvet Frames","s":"B","bpm":78,"d":147,"n":"温暖爵士、电影氛围","ne":"Warm cinematic jazz"},{"f":"03","t":"金色暗流","en":"Golden Current","s":"C","bpm":104,"d":142,"n":"柔和电子、沉稳律动","ne":"Mellow electronic groove"},{"f":"04","t":"失重之外","en":"Beyond Gravity","s":"C","bpm":132,"d":146,"n":"氛围电子、深邃碎拍","ne":"Atmospheric electronic breakbeats"}];
 /* f 是文件名和画像记录用的固定编号，不随顺序变；页面上显示的序号按歌单位置算 */
 const no=i=>String(i+1).padStart(2,"0");
 const $=id=>document.getElementById(id), au=$("au"), app=$("app");

@@ -488,7 +488,7 @@
     ];
   }
   function handOver(label, view) {
-    return h("button", { class: "textlink", style: "display:block;margin:18px 0 6px", on: { click: function () { ev("same_device"); go(view); } } }, [label]);
+    return h("button", { class: "textlink", style: "display:block;margin:18px 0 6px", on: { click: function () { ev("same_device"); if (view === "intro1") S.name = ""; go(view); } } }, [label]);   // 递给对方：名字栏不能带着出题人的名字
   }
 
   /* B：收到链接 */
@@ -552,7 +552,7 @@
         isB ? L("你猜中了 " + a + " " + x + " / " + len, "You got " + x + " of " + len + " about " + a)
           : L(b + " 猜中了你 " + x + " / " + len, cap(b) + " got " + x + " of " + len + " about you"),
         stickerText(key)),
-      S.ambiguous ? swap : null,
+      S.ambiguous || (rolesOf(p.id).a && rolesOf(p.id).b) ? swap : null,   // 同一台手机两人都玩过：一直可以换回来
       galleryCard(cv, null, model, texts, no)
     ];
     if (isB) out.push(h("section", { class: "blk" }, [

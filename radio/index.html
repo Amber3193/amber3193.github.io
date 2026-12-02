@@ -135,6 +135,10 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .mute button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:7px 14px;color:var(--soft);font-size:13px;min-height:40px}
 .mute button[aria-pressed=true]{color:var(--warm);border-color:var(--warm)}
 .mute svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.shr{display:flex;justify-content:center;margin-top:14px}
+.shr button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:7px 16px;color:var(--soft);font-size:13px;min-height:40px}
+.shr button:active{transform:translateY(1px)}
+.shr svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:var(--paper);color:#111;font-size:13px;padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .vol{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-top:8px;font-family:var(--mono);font-size:12px;color:var(--dim)}
@@ -156,7 +160,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 <script src="/assets/i18n.js"></script>
 <script>
 I18N.add("en",{
- "r.title":"Not by the Script Radio","r.h1":"Not by the Script","r.tag":"Amber · Instrumental radio","r.dice":"Random","r.lang":"中文",
+ "r.title":"Not by the Script Radio","r.share":"Share this track","r.t.copied":"Link copied — paste it anywhere","r.h1":"Not by the Script","r.tag":"Amber · Instrumental radio","r.dice":"Random","r.lang":"中文",
  "r.seek":"Playback position","r.shufA":"Shuffle","r.shuf":"Shuffle","r.prev":"Previous","r.play":"Play","r.pause":"Pause","r.next":"Next","r.loading":"Loading",
  "r.repA":"Repeat this track","r.rep":"Repeat one","r.vol":"Volume","r.mute":"Mute","r.muted":"Muted","r.unmuted":"Sound on","r.iosVol":"Use your phone's side buttons for volume",
  "r.list":"Playlist · 7 tracks","r.lyrOpen":"Tap for full-screen lyrics","r.lyrics":"Lyrics","r.close":"Close",
@@ -165,11 +169,11 @@ I18N.add("en",{
  "r.t.shufOn":"Shuffle on","r.t.shufOff":"Shuffle off — playing in order","r.t.repOn":"Track repeat on","r.t.repOff":"Track repeat off",
  "r.artist":"Not by the Script Radio"
 });
-I18N.add("zh",{"r.artist":"不按剧本听歌台","r.ticker":"一听就沉下去，慢慢被点燃","r.err.play":"这首没能播放，点一下播放键再试一次。","r.err.load":"音频没加载出来，检查一下网络后再点播放。","r.t.shufOn":"已开启随机播放","r.t.shufOff":"已关闭随机，按顺序播放","r.t.repOn":"已开启单曲循环","r.t.repOff":"已关闭单曲循环","r.play":"播放","r.pause":"暂停","r.loading":"加载中","r.mute":"静音","r.muted":"已静音","r.unmuted":"已取消静音"});
+I18N.add("zh",{"r.artist":"不按剧本听歌台","r.t.copied":"链接已复制，粘贴发给朋友","r.ticker":"一听就沉下去，慢慢被点燃","r.err.play":"这首没能播放，点一下播放键再试一次。","r.err.load":"音频没加载出来，检查一下网络后再点播放。","r.t.shufOn":"已开启随机播放","r.t.shufOff":"已关闭随机，按顺序播放","r.t.repOn":"已开启单曲循环","r.t.repOff":"已关闭单曲循环","r.play":"播放","r.pause":"暂停","r.loading":"加载中","r.mute":"静音","r.muted":"已静音","r.unmuted":"已取消静音"});
 </script>
 </head>
 <body>
-<img src="https://amber319.com/share/radio.jpg" alt="" aria-hidden="true" width="300" height="300" style="position:absolute;left:-9999px;top:0;width:300px;height:300px">
+<img id="shImg" src="https://amber319.com/share/radio.jpg" alt="" aria-hidden="true" width="300" height="300" style="position:absolute;left:-9999px;top:0;width:300px;height:300px">
 <div class="wrap" id="app">
   <a data-site-back href="/" style="display:inline-block;font-size:12px;letter-spacing:.1em;color:inherit;opacity:.62;text-decoration:none;margin:0 0 -6px"></a>
   <header>
@@ -215,6 +219,7 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.ticker":"一听就沉下去
       <span id="volv">80</span>
     </div>
     <div class="mute" id="muterow" hidden><button type="button" id="muteBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></svg><span id="muteTxt">静音</span></button><span data-i18n="r.iosVol">音量请用手机侧边键调</span></div>
+    <div class="shr"><button type="button" id="share"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span data-i18n="r.share">分享这首歌</span></button></div>
     <p class="err" id="err" hidden></p>
   </main>
 
@@ -239,7 +244,7 @@ const TRACKS=[{"f":"11","t":"不按剧本","en":"Not by the Script","s":"D","bpm
 /* f 是文件名和画像记录用的固定编号，不随顺序变；页面上显示的序号按歌单位置算 */
 const no=i=>String(i+1).padStart(2,"0");
 const $=id=>document.getElementById(id), au=$("au"), app=$("app");
-let cur=0, shuffle=false, seeking=false;
+let cur=0, shuffle=false, seeking=false, shareOn=false;
 const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}, load=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 
@@ -460,9 +465,19 @@ function select(i){
   $("dur").textContent=fmt(x.d); $("cur").textContent="0:00"; setSeek(0); $("err").hidden=true; _lastErr="";
   list.querySelectorAll("li[data-i]").forEach(li=>li.classList.toggle("on",+li.dataset.i===cur));
   document.documentElement.style.setProperty("--warm",SIDES[x.s].c[0]); document.documentElement.style.setProperty("--cool",SIDES[x.s].c[1]);
-  save("radio-vol01-track",cur); planned=-1; lastSave=0; lyrBuild();
+  save("radio-vol01-track",cur); planned=-1; lastSave=0; lyrBuild(); shareSync(); shareOn=true;   /* 直接打开听歌台时保持站名和原地址，换歌或从分享链接进来才跟着歌走 */
   try{navigator.mediaSession.metadata=new MediaMetadata({title:tt_(x),artist:_("r.artist"),album:sideName(x.s)})}catch(e){}
 }
+/* 单曲分享：每首歌有自己的链接 /radio/s/<编号>/（那一页带这首歌的封面和歌名，给聊天软件抓预览用，打开后跳回这里并选中这首）。
+   地址栏、标题、微信缩略图跟着当前这首歌走，所以用浏览器/微信自带的分享发出去的也是这一首 */
+const shareTitle=x=>tt_(x)+" · "+_("r.artist");
+function shareSync(){ if(!shareOn)return; const x=TRACKS[cur];
+  document.title=shareTitle(x); $("shImg").src="https://amber319.com/share/radio-"+x.f+".jpg";
+  try{const u=new URL(location.href);u.searchParams.set("t",x.f);history.replaceState(history.state,"",u)}catch(e){} }
+$("share").addEventListener("click",()=>{ const x=TRACKS[cur], url="https://amber319.com/"+I18N.pick({zh:"",en:"en/"})+"radio/s/"+x.f+"/";
+  if(navigator.share){navigator.share({title:shareTitle(x),url}).catch(()=>{});return}
+  const ok=()=>toast(_("r.t.copied")), fb=()=>{let a;try{a=document.createElement("textarea");a.value=url;a.setAttribute("readonly","");a.style.cssText="position:fixed;left:-9999px;top:0";document.body.appendChild(a);a.select();a.setSelectionRange(0,url.length);document.execCommand("copy")?ok():toast(url)}catch(e){toast(url)} if(a)a.remove()};
+  navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(url).then(ok,fb):fb(); });
 function setSeek(p){const s=$("seek");s.value=p*1000;s.style.setProperty("--p",(p*100)+"%")}
 function play(){au.play().catch(()=>{_lastErr="r.err.play";$("err").textContent=_("r.err.play");$("err").hidden=false})}
 function toggle(){au.paused?play():au.pause()}
@@ -510,6 +525,9 @@ try{["play","pause"].forEach(a=>navigator.mediaSession.setActionHandler(a,toggle
 renderList();
 /* 打开时：12 小时内听过就回到上次那首、那个位置；否则按时间选面（深夜星尘、白天点燃、傍晚胶片） */
 (function(){
+  /* 从单曲分享链接进来（?t=编号）：直接停在那首歌上 */
+  let qi=-1; try{const q=new URLSearchParams(location.search).get("t"); qi=TRACKS.findIndex(t=>t.f===q)}catch(e){}
+  if(qi>=0){shareOn=true; select(qi); return}
   let pos=null; try{pos=JSON.parse(load("radio-vol01-pos")||"null")}catch(e){}
   /* 存档按固定编号 f 找歌。没有 f 的存档分两种：歌单重排上线（2026-12-02 19:11 KST）之前写的，那时顺序是 01–04；之后写的，下标已经是现在的顺序 */
   if(pos&&typeof pos.i==="number"){const old=!(pos.ts>=Date.UTC(2026,11,2,10,11)), f=typeof pos.f==="string"?pos.f:old?["01","02","03","04"][pos.i]:(TRACKS[pos.i]||{}).f, k=TRACKS.findIndex(t=>t.f===f); if(k>=0)pos.i=k; else pos=null}
@@ -527,6 +545,7 @@ document.addEventListener("langchange",()=>{
   $("en").textContent=""; $("en").hidden=true; $("note").hidden=true; $("capR").textContent=sideName(x.s,1);
   $("play").setAttribute("aria-label",_(au.paused?"r.play":"r.pause")); $("muteTxt").textContent=_(au.muted?"r.muted":"r.mute");
   if(_lastErr)$("err").textContent=_(_lastErr);
+  if(/[?&]t=/.test(location.search))setTimeout(shareSync,0);   /* i18n 随后会把标题换回站名，等它换完再改成歌名 */
   try{navigator.mediaSession.metadata=new MediaMetadata({title:tt_(x),artist:_("r.artist"),album:sideName(x.s)})}catch(e){}
 });
 </script>

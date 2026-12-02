@@ -475,7 +475,7 @@ function select(i){
    地址栏、标题、微信缩略图跟着当前这首歌走，所以用浏览器/微信自带的分享发出去的也是这一首 */
 /* 署名：按环节写清谁做的。人声歌（D 面）有作词和演唱两项，纯音乐没有 */
 function credSync(){const v=TRACKS[cur].s==="D"; $("credL").hidden=!v;
-  $("credM").textContent=I18N.pick(v?{zh:"作曲 · 编曲 · 演唱：AI 生成",en:"Music · arrangement · vocals: AI-generated"}:{zh:"作曲 · 编曲：AI 生成",en:"Music · arrangement: AI-generated"})}
+  $("credM").textContent=I18N.pick(v?{zh:"作曲 · 编曲 · 演唱：Amber × AI",en:"Music · arrangement · vocals: Amber × AI"}:{zh:"作曲 · 编曲：Amber × AI",en:"Music · arrangement: Amber × AI"})}
 const shareTitle=x=>tt_(x)+" · "+_("r.artist");
 function shareSync(){ if(!shareOn)return; const x=TRACKS[cur];
   document.title=shareTitle(x); $("shImg").src="https://amber319.com/share/radio-"+x.f+".jpg";

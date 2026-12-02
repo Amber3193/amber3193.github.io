@@ -65,11 +65,7 @@ test("链接校验：各种坏链接都被拒绝，并给出原因", () => {
     ["_w", "malformed"],                                     // 非 UTF-8 字节
     [enc([1, 2]), "malformed"], [enc(null), "malformed"], [enc("str"), "malformed"],
     [enc({ v: 1, a: "x", g: "01101" }), "old_format"],
-    [enc(Object.assign(base1(), { v: 4 })), "newer_version"],
-    [enc({ v: 3, q: 1, id: "abcd2345", a: "x" }), "malformed"],                 // 第三版：出题人的答案必须有
-    [enc({ v: 3, q: 1, id: "abcd2345", aa: "01101", ag: "011" }), "malformed"],  // 带了 ag 就必须完整
-    [enc({ v: 3, q: 1, id: "abcd2345", aa: "01101", ag: "00000", bg: "11000" }), "malformed"],// 有 ag、bg 却没有 ba：不是任何一步
-    [enc({ v: 2, q: 1, id: "abcd2345", a: "x", aa: "01101" }), "malformed"],     // 上一版的链接一定带 ag
+    [enc(Object.assign(base1(), { v: 3 })), "newer_version"],
     [enc(Object.assign(base1(), { v: "2" })), "malformed"],
     [enc(Object.assign(base1(), { v: 2, q: 2 })), "newer_version"],
     [enc(Object.assign(base1(), { v: 2, q: "1" })), "malformed"],
@@ -200,29 +196,4 @@ test("答题状态机：随机连点/返回 2000 局，最终答案始终是 5 �
     }
     if (st.done) { const b = C.quizBits(st); assert.match(b, /^[01]{5}$/); assert.equal(b, st.picks.slice(0, 5).join("")); }
   }
-});
-
-test("第三版链接：三个阶段只由字段决定；上一版的链接照样能打开", () => {
-  const s1 = C.decode(C.encode({ q: 1, id: "abcd2345", a: "小林", aa: "01101" })).p;
-  assert.equal(s1.stage, 1); assert.equal(s1.ag, undefined); assert.equal(s1.v, 3);
-  const s2 = C.decode(C.encode({ q: 1, id: "abcd2345", a: "小林", aa: "01101", n: "阿柏", bg: "01001", ba: "11010" })).p;
-  assert.equal(s2.stage, 2); assert.equal(s2.ag, undefined);
-  const s3 = C.decode(C.encode({ q: 1, id: "abcd2345", a: "小林", aa: "01101", ag: "11000", n: "阿柏", bg: "01001", ba: "11010" })).p;
-  assert.equal(s3.stage, 3);
-  assert.deepEqual(C.scores(s3), { aKnowsB: C.hits("11000", "11010"), bKnowsA: C.hits("01001", "01101"), total: 5 });
-  const v2a = C.decode(enc({ v: 2, q: 1, id: "abcd2345", a: "x", ag: "01010", aa: "11111" })).p;
-  assert.equal(v2a.stage, 1); assert.equal(v2a.ag, "01010");                   // 上一版链接①：A 已经猜过 B，B 答完直接出结果卡
-  const v2b = C.decode(enc({ v: 2, q: 1, id: "abcd2345", a: "x", ag: "01010", aa: "11111", n: "y", bg: "00000", ba: "10101" })).p;
-  assert.equal(v2b.stage, 3);
-});
-
-test("一轮制成绩链接（stage 4）：只有 n + bg；带 ag 不带 ba 的一律拒绝", () => {
-  const base = { v: 3, q: 1, id: "abcd2345", a: "小林", aa: "01010" };
-  const raw = C.encode({ ...base, n: "阿柏", bg: "01011" });
-  const r = C.decode(raw);
-  assert.equal(r.ok, true); assert.equal(r.p.stage, 4); assert.equal(r.p.ba, undefined); assert.equal(C.hits(r.p.bg, r.p.aa), 4);
-  const enc = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
-  assert.equal(C.decode(enc({ ...base, n: "x", bg: "01011", ag: "00000" })).ok, false, "有 ag 没有 ba：不是合法的任何一步");
-  assert.equal(C.decode(enc({ ...base, n: "x", bg: "0101" })).ok, false, "bg 长度不对");
-  assert.equal(C.decode(enc({ ...base, n: "x", bg: "01011", ba: "11111" })).p.stage, 2, "旧版链接②照旧");
 });

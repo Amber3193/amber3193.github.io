@@ -17,7 +17,7 @@
 (function (root) {
   "use strict";
   var KEY = "amber_portrait_v2", V1_KEY = "amber_portrait_v1", BAD_PREFIX = "amber_portrait_v2_damaged_";
-  var LOG_MAX = 300, NOTE_MAX = 600, READING_MAX_CARDS = 10;
+  var LOG_MAX = 300, NOTE_MAX = 600, READING_MAX_CARDS = 10, Q_MAX = 120;
   // 导入上限要大于任何能存进 localStorage 的档案（约 5M 字符），保证“自己的备份一定能恢复”
   var IMPORT_MAX_CHARS = 12 * 1024 * 1024;
 
@@ -66,8 +66,11 @@
     "tarot-daily": function (d) { return card(d); },
     "tarot-reading": function (d) {
       if (!d || !time(d.ts) || !Array.isArray(d.cards) || !d.cards.length || d.cards.length > READING_MAX_CARDS) return null;
-      var cs = d.cards.map(card);
-      return cs.indexOf(null) > -1 ? null : { ts: time(d.ts), cards: cs };
+      var cs = d.cards.map(card), q = cleanQ(d.q);
+      if (cs.indexOf(null) > -1) return null;
+      var out = { ts: time(d.ts), cards: cs };
+      if (q) out.q = q;                                                     // 用户同意（2026-12-02）：记下抽牌时自己写的问题，只存本机
+      return out;
     },
     "radio": function (d) {
       if (!d || !str(d.f, RE.track)) return null;
@@ -81,6 +84,7 @@
     (Array.isArray(m.tags) ? m.tags : []).forEach(function (t) { if (TAGS.indexOf(t) > -1 && tags.indexOf(t) < 0 && tags.length < 6) tags.push(t); });
     return { v: v, tags: tags, at: time(m.at) || time(m.t) || Date.now() };
   }
+  function cleanQ(s) { s = typeof s === "string" ? s.replace(/\s+/g, " ").trim().slice(0, Q_MAX) : ""; return s || null; }
   function cleanNote(s) { s = typeof s === "string" ? s.slice(0, NOTE_MAX) : ""; return s.trim() ? s : null; }
   function cleanResult(kind, r) {
     if (!plainObj(r) || !str(r.id, RE.rid) || !time(r.at)) return null;
@@ -93,7 +97,9 @@
     if (!str(id, RE.did) || !plainObj(w) || !time(w.at) || !Array.isArray(w.c) || !w.c.length || w.c.length > READING_MAX_CARDS) return null;
     if (id[0] === "d" && (!realDate(id.slice(1)) || w.c.length !== 1)) return null;
     var c = []; for (var i = 0; i < w.c.length; i++) { var x = w.c[i]; if (!Array.isArray(x) || x.length !== 2 || !str(x[0], RE.card) || (x[1] !== 0 && x[1] !== 1)) return null; c.push([x[0], x[1]]); }
-    return { at: time(w.at), c: c };
+    var out = { at: time(w.at), c: c };
+    if (id[0] === "r" && w.q != null) { var q = cleanQ(w.q); if (q) out.q = q; }
+    return out;
   }
 
   /* ---------- 状态 ---------- */
@@ -167,9 +173,10 @@
     var r = { id: id, at: at || d.ts }; Object.keys(d).forEach(function (k) { if (k !== "ts") r[k] = d[k]; });
     list.push(r); list.sort(byAt); return true;
   }
-  function addDraw(s, id, at, cards) {
+  function addDraw(s, id, at, cards, q) {
     if (!str(id, RE.did) || s.profile.draws[id] || !cards.length || cards.indexOf(null) > -1) return false;
     s.profile.draws[id] = { at: at, c: cards.map(function (c) { return [c.id, c.rev ? 1 : 0]; }) };
+    if (q && id[0] === "r") s.profile.draws[id].q = q;
     return true;
   }
   function pushLog(s, e) { s.log.push(e); s.log.sort(byAt); if (s.log.length > LOG_MAX) s.log = s.log.slice(-LOG_MAX); }
@@ -240,7 +247,7 @@
       var now = Date.now();
       if (kind === "mbti" || kind === "attach") return addResult(s, kind, d, now);
       if (kind === "tarot-daily") return addDraw(s, "d" + day(), now, [d]);
-      if (kind === "tarot-reading") return addDraw(s, "r" + d.ts, now, d.cards);
+      if (kind === "tarot-reading") return addDraw(s, "r" + d.ts, now, d.cards, d.q);
       pushLog(s, { k: "radio", at: now, d: d }); return true;
     });
   }

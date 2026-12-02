@@ -188,7 +188,7 @@
     p.attach.forEach(function (r) { rows.push([r.at, L("恋爱安全感说明书", "Love Security Guide"), attName(r.type)]); });
     Object.keys(p.draws).forEach(function (id) {
       var w = p.draws[id], names = w.c.map(function (x) { return cardName(x[0]) + (x[1] ? L("（逆位）", " (reversed)") : ""); }).join(" · ");
-      rows.push([w.at, id[0] === "d" ? L("今日一张牌", "Card of the day") : L("夜曲塔罗", "Nocturne Tarot"), names]);
+      rows.push([w.at, id[0] === "d" ? L("今日一张牌", "Card of the day") : w.q ? L("夜曲塔罗 · 你问：" + w.q, "Nocturne Tarot · you asked: " + w.q) : L("夜曲塔罗", "Nocturne Tarot"), names]);
     });
     Object.keys(p.notes).forEach(function (k) {
       var q = DQ ? DQ.forDay(k) : null;

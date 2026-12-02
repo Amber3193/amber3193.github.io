@@ -277,7 +277,9 @@ function paintStrokes(x,c,lv){const L=strokeLayers(x.f,c);
   g.fillStyle="#0c0b0c";g.fillRect(AX,AY,AW,AH);
   L.forEach((cv,i)=>{g.globalAlpha=i===2?.35+lv*.65:.82;g.drawImage(cv,AX-30+Math.sin(ph*.3+i*2.1)*(4+i*4),AY-30+Math.cos(ph*.24+i*1.3)*(3+i*3))});g.globalAlpha=1}
 const FW=208,FH=154,fo=mk(FW,FH),fox=fo.getContext("2d"),fim=fox.createImageData(FW,FH),Hb=new Float32Array(FW*FH);
-function paintForm(x,c,lv,beat){const r=rng(+x.f*31+5), bl=[], W=hex(c[0]), C=hex(c[1]), d=fim.data, asp=FW/FH;
+let formTick=0;
+function paintForm(x,c,lv,beat){ if(au.paused&&formTick++%4){g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(fo,AX,AY,AW,AH);return}   /* 暂停时每 4 帧才重算一次，省电 */
+ const r=rng(+x.f*31+5), bl=[], W=hex(c[0]), C=hex(c[1]), d=fim.data, asp=FW/FH;
   for(let i=0;i<7;i++){const a=r()*6.28,rad=i?.13+r()*.24:0;bl.push([.5*asp+Math.cos(a)*rad*.9+.05*Math.sin(ph*(.3+r()*.4)+i*2),.5+Math.sin(a)*rad*.75+.05*Math.cos(ph*(.25+r()*.4)+i),i?.09+r()*.11:.25])}
   bl.push([.5*asp+.02*Math.sin(ph*.5),.9-((ph*.02)%.1),.03]);
   for(let py=0,i=0;py<FH;py++){const v=py/FH;for(let px=0;px<FW;px++,i++){const u=px/FH;let h=0;for(const b of bl){const dx=u-b[0],dy=v-b[1];h+=Math.exp(-(dx*dx+dy*dy)/(b[2]*b[2]))}Hb[i]=h}}
@@ -416,7 +418,7 @@ renderList();
   if(fresh){ const x=TRACKS[pos.i], end=soundEnd(x.f)||x.d;
     if(pos.t>5&&pos.t<end-8){ select(pos.i); const t=pos.t; au.addEventListener("loadedmetadata",function once(){au.removeEventListener("loadedmetadata",once);try{au.currentTime=t}catch(e){} $("cur").textContent=fmt(t); setSeek(t/(isFinite(au.duration)?au.duration:x.d)); lastSave=t;}); }
     else select(pos.t>=end-8?pos.i+1:pos.i);
-  } else { const h=new Date().getHours(); select(h>=22||h<6?0:h<18?2:1); }
+  } else { const h=new Date().getHours(); const at=f=>Math.max(0,TRACKS.findIndex(t=>t.f===f)); select(h>=22||h<6?0:h<18?at("03"):at("02")); }
 })();
 requestAnimationFrame(draw);
 /* 切换语言：原地刷新文字，不打断正在播放的歌 */
@@ -429,7 +431,7 @@ document.addEventListener("langchange",()=>{
   try{navigator.mediaSession.metadata=new MediaMetadata({title:tt_(x),artist:_("r.artist"),album:sideName(x.s)})}catch(e){}
 });
 </script>
-<script src="/radio/browse.js?v=5"></script>
+<script src="/radio/browse.js?v=6"></script>
 <script src="/assets/site.js" defer></script>
 </body>
 </html>

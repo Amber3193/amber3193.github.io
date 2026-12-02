@@ -91,7 +91,7 @@
     var en=english(), x=TRACKS[cur]; if(!x)return;
     entry.textContent=visited?(en?"Return to browsing":"返回探索"):(en?"Browse & listen →":"边听边逛 →");
     hint.textContent=en?"Keep the music on while you explore.":"音乐不停，边听边探索。";
-    title.textContent=(!collapsed&&window.innerWidth<=350?"♪ ":"Radio · ")+x.f;
+    title.textContent=(!collapsed&&window.innerWidth<=350?"♪ ":"Radio · ")+String(cur+1).padStart(2,"0");
     var status=error?(en?"Playback failed · retry":"播放失败 · 重试"):(au.paused?(en?"Paused":"已暂停"):(en?"Playing":"正在播放"));
     if(detail.textContent!==status)detail.textContent=status;
     var d=validDuration()?au.duration:x.d;

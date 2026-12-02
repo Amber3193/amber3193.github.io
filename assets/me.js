@@ -35,12 +35,8 @@
   function paint(cv, W, H, m, forExport) {
     var c = cv.getContext("2d"), code = m.mb ? m.mb.code : "", g = groupOf(code) || { c: [236, 230, 220] };
     var R = rng(hash("portrait|" + code + "|" + (m.at ? m.at.type : "") + "|" + m.s.since));
-    /* 「感光相纸」：纸面是光，墨迹是被「曝光」留下的痕迹（每日色系：石板蓝墨 + 肤粉 + 雾蓝） */
-    var IV = [52, 58, 82], AM = [176, 124, 104];
-    g = { c: g.c.map(function (v) { return Math.round(v * .72); }) };      // 人格颜色在浅纸上压深一点，才看得清
-    var bgG = c.createLinearGradient(0, 0, 0, H);
-    bgG.addColorStop(0, "#F5F3EE"); bgG.addColorStop(1, "#ECE9E2");
-    c.fillStyle = bgG; c.fillRect(0, 0, W, H);
+    var IV = [236, 230, 220], AM = [201, 162, 122];
+    c.fillStyle = "#0e0d0c"; c.fillRect(0, 0, W, H);
     var cx = W / 2, cy = H * .46, U = Math.min(W, H);
     function glow(x, y, r, col, a) { var gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, rgba(col, a)); gr.addColorStop(1, rgba(col, 0)); c.fillStyle = gr; c.fillRect(0, 0, W, H); }
 
@@ -82,7 +78,7 @@
       for (var b = 0; b <= 6.3; b += .03) { var rr2 = dist * (1 + anx * .14 * Math.sin(b * 9)); var px = cx + rr2 * Math.cos(b), py = cy + rr2 * .62 * Math.sin(b); b ? c.lineTo(px, py) : c.moveTo(px, py); }
       c.stroke();
       var ax = cx + dist * Math.cos(ang), ay = cy + dist * .62 * Math.sin(ang), bx = cx - dist * Math.cos(ang), by = cy - dist * .62 * Math.sin(ang);
-      glow(ax, ay, U * .07, AM, .45); glow(bx, by, U * .06, [111, 128, 168], .4);
+      glow(ax, ay, U * .07, AM, .55); glow(bx, by, U * .06, [143, 163, 184], .45);
       c.strokeStyle = rgba(IV, .28); c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke();
       c.fillStyle = rgba(IV, .95); [[ax, ay], [bx, by]].forEach(function (p) { c.beginPath(); c.arc(p[0], p[1], 2.4, 0, 7); c.fill(); });
     }
@@ -94,14 +90,7 @@
       var x = cx + ringR * Math.cos(a), y = cy + ringR * Math.sin(a);
       glow(x, y, U * .028, col, .35); c.fillStyle = rgba(col, .95); c.beginPath(); c.arc(x, y, U * .006 + d.v * .35, 0, 7); c.fill();
     });
-    if (!ms.length) { c.setLineDash([2, 6]); c.strokeStyle = rgba(IV, .16); c.beginPath(); c.arc(cx, cy, ringR, 0, 7); c.stroke(); c.setLineDash([]); }
-    // 还没有任何曝光：相纸中央写一行小字，而不是一块空白
-    if (!m.mb && !m.at && !ms.length && !m.cards.length && !forExport) {
-      c.fillStyle = rgba(IV, .5); c.textAlign = "center"; c.textBaseline = "middle";
-      c.font = Math.round(W * .026) + "px 'DM Mono', Menlo, monospace";
-      c.fillText("UNEXPOSED · 等待显影", cx, cy);
-      c.textAlign = "left"; c.textBaseline = "alphabetic";
-    }
+    if (!ms.length) { c.setLineDash([2, 6]); c.strokeStyle = rgba(IV, .12); c.beginPath(); c.arc(cx, cy, ringR, 0, 7); c.stroke(); c.setLineDash([]); }
 
     // 颗粒
     var gr = c.getImageData(0, 0, W, H), d = gr.data, Rn = rng(7);

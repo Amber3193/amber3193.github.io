@@ -1,8 +1,8 @@
 /*! amber319.com · 全站「进出口」（每个作品风格各不相同，这里只管怎么进、怎么出）
  *
  * 页面里放两种占位，本文件负责填内容：
- *   <a data-site-back href="/"></a>        → 「← Amber 的个人网站」
- *   <div data-site-more style="…"></div>   → 页尾唯一出口：「回到 / Amber 的个人网站 →」
+ *   <a data-site-back href="/"></a>        → 「← Amber 的网站」
+ *   <div data-site-more style="…"></div>   → 页尾唯一出口：「回到 / Amber 的网站 →」
  * 不带任何颜色和字体：一律继承所在页面（color:inherit、透明度、半透明灰线），
  * 所以放进奶油色、粉色、深蓝或白墙页面都跟着那一页的风格走。
  * 语言跟随 <html lang>：页面切换语言时自动换成对应文字。
@@ -16,7 +16,7 @@
     { href: "/tarot/", zh: ["夜曲塔罗", "抽三张牌，听听牌面怎么说"], en: ["Nocturne Tarot", "Draw three cards and hear what they say"] }
   ];
   var T = {
-    zh: { back: "← Amber 的个人网站", more: "回到", all: "Amber 的个人网站" },
+    zh: { back: "← Amber 的网站", more: "回到", all: "Amber 的网站" },
     en: { back: "← Amber's site", more: "Back to", all: "Amber's site" }
   };
   var ROW = "display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:13px 0;border-top:1px solid rgba(127,127,127,.28);color:inherit;text-decoration:none";

@@ -102,3 +102,18 @@ test("画像：画不出来时不留一个点了没反应的保存按钮", async
   assert.match(await N.page.locator("#msg").textContent(), /截图/);
   assert.deepEqual(N.log.errors, []); await N.ctx.close();
 });
+
+test("画像（GPT 第 2 轮）：正好一半不算「多半」；七成但起伏大不说「常」；一样多的天气在概览里也都写出来", async () => {
+  async function title(vs) {
+    const D = await device(), now = Date.now(), moods = {};
+    vs.forEach((v, i) => { const d = new Date(now - i * 864e5); moods[d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0")] = { v, tags: [], at: now - i * 864e5 }; });
+    await D.ctx.addInitScript((v) => localStorage.setItem("amber_portrait_v2", v), JSON.stringify({ v: 2, since: now - 1e9, profile: { mbti: [], attach: [], draws: {}, mood: moods, notes: {} }, log: [] }));
+    await D.page.goto(base + "/me/"); await D.page.waitForSelector("canvas.pc");
+    const t = await D.page.locator("#ptitle").textContent(), f = await D.page.locator("#facts").textContent();
+    assert.deepEqual(D.log.errors, []); await D.ctx.close();
+    return { t, f };
+  }
+  assert.equal((await title([4, 4, 4, 4, 2, 2, 3, 3])).t, "天气多变的人");
+  assert.equal((await title([1, 1, 1, 1, 1, 1, 1, 5, 5, 5])).t, "多半在雨里的人");
+  assert.match((await title([2, 2, 2, 4, 4, 4, 5])).f, /一样多：雾、晴（各 3 天）/);
+});

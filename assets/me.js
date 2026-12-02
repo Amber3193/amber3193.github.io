@@ -51,7 +51,7 @@
     return [w[0] + t.zh, (/^[AEIOU]/.test(t.en) ? "An " : "A ") + t.en + " " + w[1]];
   }
   function portraitPlan(m) {
-    var GA = window.GuessArt, A = GA.art, w = A.w, h = A.h;
+    var GA = window.PortraitArt, A = GA.art, w = A.w, h = A.h;
     var seed = hash("portrait|" + m.s.since), R = GA.rng(seed);
     var pct = m.mb ? m.mb.pct : [50, 50, 50, 50], amp = pct.map(function (p) { return Math.abs(p - 50) / 50; });
     // 主光束：从左下到右上，四个控制点的偏移来自四个维度
@@ -118,7 +118,7 @@
     wrap.querySelector(".pc") && wrap.removeChild(wrap.querySelector(".pc"));
     wrap.insertBefore(cv, wrap.firstChild);
     function broken() { if (card) card.destroy(); card = null; $("bSave").style.display = "none"; say(L("这台设备画不出画像，截图也能保存。", "This device couldn't draw the portrait — a screenshot works too."), true); }
-    try { card = new GuessArt.Card(cv, null, cardTexts(m), { plan: portraitPlan(m), onFail: broken }); $("bSave").style.display = ""; }
+    try { card = new PortraitArt.Card(cv, null, cardTexts(m), { plan: portraitPlan(m), onFail: broken }); $("bSave").style.display = ""; }
     catch (e) { broken(); }
     develop(m);
   }

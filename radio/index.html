@@ -251,7 +251,7 @@ const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}, load=k=>{try{retur
 const list=$("list");
 const tt_=x=>I18N.pick({zh:x.t,en:x.en});
 function renderList(){
-$("ticker").textContent=(["A","B","C","D"].map(k=>sideName(k)).join("　★　")+"　★　").repeat(3);
+$("ticker").textContent=(TRACKS.map(tt_).join("　★　")+"　★　").repeat(3);   /* 滚动条和卡片左上角写歌名（原来写 A/B/C/D 面，歌单换过以后对不上了） */
 list.innerHTML="";
 TRACKS.forEach((x,i)=>{
   const li=document.createElement("li"), b=document.createElement("button"); b.type="button"; li.dataset.i=i;
@@ -459,7 +459,7 @@ au.addEventListener("timeupdate",lyrTick);
 function select(i){
   cur=(i+TRACKS.length)%TRACKS.length; const x=TRACKS[cur];
   au.src="vol01/"+x.f+".mp3?v=3"; au.load(); seedDust(cur+3); fadeIn=1;
-  $("side").textContent=sideName(x.s); $("count").textContent="TRACK "+no(cur)+" / "+String(TRACKS.length).padStart(2,"0");
+  $("side").textContent=tt_(x); $("count").textContent="TRACK "+no(cur)+" / "+String(TRACKS.length).padStart(2,"0");
   $("title").textContent=tt_(x); $("en").textContent=""; $("en").hidden=true; $("note").hidden=true;
   $("capL").textContent="NOT BY THE SCRIPT"; $("capR").textContent=sideName(x.s,1);
   $("dur").textContent=fmt(x.d); $("cur").textContent="0:00"; setSeek(0); $("err").hidden=true; _lastErr="";
@@ -541,7 +541,7 @@ requestAnimationFrame(draw);
 /* 切换语言：原地刷新文字，不打断正在播放的歌 */
 document.addEventListener("langchange",()=>{
   renderList(); lyrBuild(); const x=TRACKS[cur];
-  $("side").textContent=sideName(x.s); $("title").textContent=tt_(x);
+  $("side").textContent=tt_(x); $("title").textContent=tt_(x);
   $("en").textContent=""; $("en").hidden=true; $("note").hidden=true; $("capR").textContent=sideName(x.s,1);
   $("play").setAttribute("aria-label",_(au.paused?"r.play":"r.pause")); $("muteTxt").textContent=_(au.muted?"r.muted":"r.mute");
   if(_lastErr)$("err").textContent=_(_lastErr);

@@ -12,7 +12,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  var FORMAT = 3;          // 链接格式：3 = 单向出题、轮到你（2 = 上一版，仍能打开）
+  var FORMAT = 2;
 
   /* 题库（唯一来源）。每道题：self/other 题干 [中, 英]，o 两个选项全文，s 选项短名，tag 场景名。
    * 规则：已经发出去的题库永远不能改 —— 旧链接里只存了 0/1，改了题目，旧链接的答案就对不上了。
@@ -101,43 +101,32 @@
     return out;
   }
 
-  /* 一局的三个阶段，全由「链接里有哪些字段」决定：
-   *   stage 1：{aa}            A 出了 5 道关于自己的题（上一版的链接①还带着 ag：A 当时已经猜过 B）
-   *   stage 2：{aa, bg, ba}    B 猜完 A，也出了自己的 5 道
-   *   stage 3：{aa, bg, ba, ag} A 也猜完 B → 双向结果卡
-   *   stage 4：{aa, n, bg}      一轮制（现行）：B 猜完 A，把成绩和光绘卡发回给 A。stage 2/3 只为打开旧链接保留
-   * 只写入白名单字段，顺序固定 */
+  /* 只写入白名单字段，顺序固定 */
   function encode(p) {
-    var o = { v: FORMAT, q: p.q, id: p.id, a: cleanName(p.a), aa: p.aa };
-    if (p.ag != null) o.ag = p.ag;
-    if (p.bg != null) { o.n = cleanName(p.n); o.bg = p.bg; if (p.ba != null) o.ba = p.ba; }   // 没有 ba = 一轮制的成绩链接
+    var o = { v: FORMAT, q: p.q, id: p.id, a: cleanName(p.a), ag: p.ag, aa: p.aa };
+    if (p.bg != null) { o.n = cleanName(p.n); o.bg = p.bg; o.ba = p.ba; }
     var chk = validate(o);
     if (!chk.ok) throw new Error("refusing to encode invalid payload: " + chk.reason);
     return b64e(JSON.stringify(o));
   }
 
-  /* 校验一个已解析的对象。返回 {ok:true, p} 或 {ok:false, reason}；p.stage 见上 */
+  /* 校验一个已解析的对象。返回 {ok:true, p} 或 {ok:false, reason} */
   function validate(o) {
     if (!o || typeof o !== "object" || Array.isArray(o)) return { ok: false, reason: "malformed" };
     if (o.v === 1) return { ok: false, reason: "old_format" };
-    if (o.v !== 2 && o.v !== FORMAT) return { ok: false, reason: typeof o.v === "number" && o.v > FORMAT ? "newer_version" : "malformed" };
+    if (o.v !== FORMAT) return { ok: false, reason: typeof o.v === "number" && o.v > FORMAT ? "newer_version" : "malformed" };
     if (typeof o.q !== "number" || !has(BANKS, String(o.q))) return { ok: false, reason: typeof o.q === "number" && o.q > CURRENT_BANK ? "newer_version" : "malformed" };
     var len = BANKS[o.q];
     if (typeof o.id !== "string" || !ID_RE.test(o.id)) return { ok: false, reason: "malformed" };
     if (o.a != null && typeof o.a !== "string") return { ok: false, reason: "malformed" };
-    if (!bitsOk(o.aa, len)) return { ok: false, reason: "malformed" };
-    if ((o.v === 2 || has(o, "ag")) && !bitsOk(o.ag, len)) return { ok: false, reason: "malformed" };   // 上一版一定带 ag
+    if (!bitsOk(o.ag, len) || !bitsOk(o.aa, len)) return { ok: false, reason: "malformed" };
     var any2 = has(o, "n") || has(o, "bg") || has(o, "ba");
     if (any2) {
       if (o.n != null && typeof o.n !== "string") return { ok: false, reason: "malformed" };
-      if (!bitsOk(o.bg, len)) return { ok: false, reason: "malformed" };
-      if (has(o, "ba") ? !bitsOk(o.ba, len) : has(o, "ag")) return { ok: false, reason: "malformed" };   // 成绩链接只有 n + bg
+      if (!bitsOk(o.bg, len) || !bitsOk(o.ba, len)) return { ok: false, reason: "malformed" };
     }
-    var p = { v: FORMAT, q: o.q, id: o.id, a: cleanName(o.a), aa: o.aa, len: len };
-    if (has(o, "ag")) p.ag = o.ag;
-    if (any2) { p.n = cleanName(o.n); p.bg = o.bg; if (has(o, "ba")) p.ba = o.ba; }
-    p.stage = !any2 ? 1 : !has(o, "ba") ? 4 : p.ag ? 3 : 2;
-    p.round = any2 ? 2 : 1;                                             // 兼容旧代码里的 round
+    var p = { v: FORMAT, q: o.q, id: o.id, a: cleanName(o.a), ag: o.ag, aa: o.aa, round: 1, len: len };
+    if (any2) { p.n = cleanName(o.n); p.bg = o.bg; p.ba = o.ba; p.round = 2; }
     return { ok: true, p: p };
   }
 
@@ -238,7 +227,7 @@
 
   /* ---------- 进度存档（只存在本机，用于刷新后接着答） ----------
    * 存档格式：{ph:阶段, i:当前题, pk:"01-1-"（每题 0/1，没答是 -）, ag, aa, ba, bg, n:名字}
-   * 见 resume 上方的阶段说明。 */
+   * A 侧阶段：a_guess → a_self；B 侧阶段：b_self → mid → b_guess → final */
   function pkStr(st) {
     var s = "";
     for (var i = 0; i < st.len; i++) s += st.picks[i] === 0 || st.picks[i] === 1 ? String(st.picks[i]) : "-";
@@ -256,20 +245,22 @@
   }
   /* 根据存档决定从哪里接着来。side = "a"（发起人，还没生成链接）或 "b"（作答人）。
    * 返回 null（存档无效/不完整）或 {view, phase?, quiz?, ag, aa, ba, bg, n} */
-  /* 存档里的阶段：mk（A 出题）、g1（B 猜 A）、rev1（B 猜完、看揭晓）、mk2（B 出自己的题）、sent2（B 发出了第二条链接）、g2（A 猜 B）。
-   * 上一版的存档（a_guess/a_self/b_self/mid/b_guess/a_pair/b_pair）一律不接（从头答只要 5 题），已答完的（有 ba+bg）当作 sent2。 */
-  function resume(d, len) {
+  function resume(d, len, side) {
     if (!d || typeof d !== "object") return null;
-    var r = { bg: "", ba: "", ag: "", n: cleanName(d.n) };
+    var r = { ag: "", aa: "", ba: "", bg: "", n: cleanName(d.n) };
     function quizAt(ph) { r.view = "q"; r.phase = ph; r.quiz = restoreQuiz(len, d.i, d.pk); return r; }
-    if (d.ph === "mk" || d.ph === "g1" || d.ph === "g2") return quizAt(d.ph);
-    if (d.ph === "rev1" || d.ph === "mk2") {
-      if (!bitsOk(d.bg, len)) return null;
-      r.bg = d.bg;
-      if (d.ph === "mk2") return quizAt("mk2");
-      r.view = "rev1"; return r;
+    if (side === "a") {
+      if (d.ph === "a_self" && bitsOk(d.ag, len)) { r.ag = d.ag; return quizAt("a_self"); }
+      if (d.ph === "a_guess") return quizAt("a_guess");
+      return null;
     }
-    if ((d.ph === "sent2" || d.ph === "final" || !d.ph) && bitsOk(d.bg, len) && bitsOk(d.ba, len)) { r.bg = d.bg; r.ba = d.ba; r.view = "sent2"; return r; }
+    if (bitsOk(d.ba, len)) {
+      r.ba = d.ba;
+      if (bitsOk(d.bg, len)) { r.bg = d.bg; r.view = "final"; return r; }
+      if (d.ph === "b_guess") return quizAt("b_guess");
+      r.view = "mid"; return r;
+    }
+    if (d.ph === "b_self") return quizAt("b_self");
     return null;
   }
 

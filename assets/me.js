@@ -51,7 +51,7 @@
     return [w[0] + t.zh, (/^[AEIOU]/.test(t.en) ? "An " : "A ") + t.en + " " + w[1]];
   }
   function portraitPlan(m) {
-    var GA = window.GuessArt, A = GA.art, w = A.w, h = A.h;
+    var GA = window.PortraitArt, A = GA.art, w = A.w, h = A.h;
     var seed = hash("portrait|" + m.s.since), R = GA.rng(seed);
     var pct = m.mb ? m.mb.pct : [50, 50, 50, 50], amp = pct.map(function (p) { return Math.abs(p - 50) / 50; });
     // 主光束：从左下到右上，四个控制点的偏移来自四个维度
@@ -85,11 +85,21 @@
   }
   function cardTexts(m) {
     var t = titleOf(m), n = strokes(m), d = P.day().replace(/-/g, ".");
+    if (I18N.en) return {                                                  // 英文版：卡片上一个中文字都不留
+      topL: "AMBER — ROOM 01", topR: "MY PORTRAIT",
+      who: m.mb ? m.mb.code : "YOU",
+      title: t[1], en: "Light, " + n + " moment" + (n === 1 ? "" : "s") + ", one person.",
+      med1: "", med2: "",
+      kn: "DEVELOPED",
+      s1: String(m.moods.length), s1l: m.moods.length === 1 ? "mood day" : "mood days",
+      s2: String(m.cards.length), s2l: m.cards.length === 1 ? "card" : "cards",
+      edL: "EDITION " + d, edR: "AMBER319.COM/ME"
+    };
     return {
       topL: "AMBER — ROOM 01", topR: "我的画像 · PORTRAIT",
       who: m.mb ? m.mb.code : "YOU",
       title: t[0], en: t[1],
-      med1: "光，" + n + " 个瞬间，一个人。", med2: "Light, " + n + " moments, one person.",
+      med1: "光，" + n + " 个瞬间，一个人。", med2: "Light, " + n + " moment" + (n === 1 ? "" : "s") + ", one person.",
       kn: "显影 · DEVELOPED",
       s1: String(m.moods.length), s1l: "天心情 · days",
       s2: String(m.cards.length), s2l: "张牌 · cards",
@@ -108,7 +118,7 @@
     wrap.querySelector(".pc") && wrap.removeChild(wrap.querySelector(".pc"));
     wrap.insertBefore(cv, wrap.firstChild);
     function broken() { if (card) card.destroy(); card = null; $("bSave").style.display = "none"; say(L("这台设备画不出画像，截图也能保存。", "This device couldn't draw the portrait — a screenshot works too."), true); }
-    try { card = new GuessArt.Card(cv, null, cardTexts(m), { plan: portraitPlan(m), onFail: broken }); $("bSave").style.display = ""; }
+    try { card = new PortraitArt.Card(cv, null, cardTexts(m), { plan: portraitPlan(m), onFail: broken }); $("bSave").style.display = ""; }
     catch (e) { broken(); }
     develop(m);
   }
@@ -178,7 +188,7 @@
     p.attach.forEach(function (r) { rows.push([r.at, L("恋爱安全感说明书", "Love Security Guide"), attName(r.type)]); });
     Object.keys(p.draws).forEach(function (id) {
       var w = p.draws[id], names = w.c.map(function (x) { return cardName(x[0]) + (x[1] ? L("（逆位）", " (reversed)") : ""); }).join(" · ");
-      rows.push([w.at, id[0] === "d" ? L("今日一张牌", "Card of the day") : L("夜曲塔罗", "Nocturne Tarot"), names]);
+      rows.push([w.at, id[0] === "d" ? L("今日一张牌", "Card of the day") : w.q ? L("夜曲塔罗 · 你问：" + w.q, "Nocturne Tarot · you asked: " + w.q) : L("夜曲塔罗", "Nocturne Tarot"), names]);
     });
     Object.keys(p.notes).forEach(function (k) {
       var q = DQ ? DQ.forDay(k) : null;

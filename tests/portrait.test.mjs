@@ -44,6 +44,7 @@ const T0 = 1.8e12;
 function assertOnlyWhitelisted(P) {
   const s = JSON.parse(P.export()); delete s.app; delete s.exported;
   const notes = s.profile.notes; s.profile.notes = {};
+  const qs = []; Object.values(s.profile.draws).forEach(w => { if ("q" in w) { qs.push(w.q); delete w.q; } });
   const KEY = /^(v|since|profile|log|mbti|attach|draws|mood|notes|id|at|code|pct|type|anx|avo|c|v|tags|k|d|f|from|\d+|\d{4}-\d{2}-\d{2}|d\d{4}-\d{2}-\d{2}|r\d{13})$/;
   const VAL = /^([EI][SN][TF][JP]|TYPE-0[1-4]|m\d\d|(wands|cups|swords|pents)\d\d|\d{2}|today|radio|work|study|friends|love|family|alone|sleep|body|music|outside|t\d{13})$/;
   (function walk(o, where) {
@@ -52,6 +53,7 @@ function assertOnlyWhitelisted(P) {
     if (typeof o === "string") assert.ok(VAL.test(o), "unexpected string at " + where + ": " + o);
   })(s, "$");
   Object.values(notes).forEach(t => assert.ok(typeof t === "string" && t.length <= 600));
+  qs.forEach(t => assert.ok(typeof t === "string" && t.length > 0 && t.length <= 120, "塔罗问题：" + t));
 }
 
 /* ---------- 审查发现的每一条：一条一个回归测试 ---------- */
@@ -77,13 +79,14 @@ test("测试结果没有数量上限：第 501 次及以后照样保存", () => 
   assert.equal(P.get().profile.mbti.length, 1200);
 });
 
-test("敏感字段白名单：塔罗问题、自由文字、未知字段一律进不来", () => {
+test("敏感字段白名单：除了塔罗问题（用户要求记下），自由文字、未知字段一律进不来", () => {
   const P = load(fakeStorage());
   P.record("tarot-reading", { ts: T0, q: "我该不该分手", answer: "长文", cards: [{ id: "m06", rev: false, name: "恋人", note: "x" }] });
   P.record("attach", { ts: T0, type: "TYPE-01", anx: 10, avo: 20, name: "稳定港湾型", answers: [1, 2, 3] });
   P.record("mbti", { ts: T0, code: "ENTP", pct: [60, 60, 60, 60], answers: { 1: 3 }, email: "a@b.c" });
   const json = P.export();
-  for (const bad of ["分手", "长文", "恋人", "稳定港湾型", "answers", "email", "\"note\""]) assert.ok(!json.includes(bad), bad);
+  for (const bad of ["长文", "恋人", "稳定港湾型", "answers", "email", "\"note\""]) assert.ok(!json.includes(bad), bad);
+  assert.equal(P.get().profile.draws["r" + T0].q, "我该不该分手", "抽牌时写的问题要记下");
   assertOnlyWhitelisted(P);
 });
 
@@ -458,9 +461,26 @@ test("属性测试：任意操作序列下，档案与独立参考模型一致�
     assert.deepEqual(Object.fromEntries(Object.entries(s.cards).map(([k, v]) => [k, v.n])), want, "cards seed " + seed);
     Object.values(s.cards).forEach(c => assert.ok(c.rev <= c.n && c.first <= c.last));
     assert.ok(s.log.length <= P._.LOG_MAX);
-    assert.ok(!P.export().includes("secret"));
+    Object.entries(s.profile.draws).forEach(([id, w]) => { if (id[0] === "d") assert.ok(!("q" in w), "每日一张牌没有问题"); });
     assertOnlyWhitelisted(P);
     const Q = load(fakeStorage()); assert.equal(Q.import(P.export()).ok, true);
     assert.deepEqual(plain(Q.get().profile), plain(s.profile), "roundtrip seed " + seed);
   }
+});
+
+test("塔罗问题：去掉多余空白、最长 120 字、空的不记；每日一张牌不带问题；导出再导入原样保留", () => {
+  const P = load(fakeStorage());
+  P.record("tarot-reading", { ts: T0, q: "  要不要\n  换工作？  ", cards: [{ id: "m01" }] });
+  P.record("tarot-reading", { ts: T0 + 1, q: "x".repeat(300), cards: [{ id: "m02" }] });
+  P.record("tarot-reading", { ts: T0 + 2, q: "   ", cards: [{ id: "m03" }] });
+  P.record("tarot-reading", { ts: T0 + 3, q: 42, cards: [{ id: "m04" }] });
+  P.record("tarot-daily", { id: "m05", q: "不该出现" });
+  const d = P.get().profile.draws;
+  assert.equal(d["r" + T0].q, "要不要 换工作？");
+  assert.equal(d["r" + (T0 + 1)].q.length, 120);
+  assert.ok(!("q" in d["r" + (T0 + 2)]) && !("q" in d["r" + (T0 + 3)]));
+  Object.keys(d).filter(k => k[0] === "d").forEach(k => assert.ok(!("q" in d[k])));
+  const Q = load(fakeStorage()); assert.equal(Q.import(P.export()).ok, true);
+  assert.deepEqual(plain(Q.get().profile.draws), plain(d));
+  assertOnlyWhitelisted(P);
 });

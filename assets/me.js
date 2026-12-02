@@ -286,7 +286,7 @@
     Object.keys(p.draws).forEach(function (id) {
       var w = p.draws[id], names = w.c.map(function (x) { return cardName(x[0]) + (x[1] ? L("（逆位）", " (reversed)") : ""); }).join(" · ");
       if (id[0] === "d") rows.push([w.at, "card", L("今日一张牌", "Card of the day"), names, L("今日牌 ", "Card: ") + names]);
-      else rows.push([w.at, "tarot", w.q ? L("夜曲塔罗 · 你问：" + w.q, "Nocturne Tarot · you asked: " + w.q) : L("夜曲塔罗", "Nocturne Tarot"), names, L("塔罗 " + w.c.length + " 张", "Tarot ×" + w.c.length)]);
+      else rows.push([w.at, "tarot", w.q ? L("夜曲塔罗 · 你问：" + w.q, "Nocturne Tarot · you asked: " + w.q) : L("夜曲塔罗 · 这次没有记下问题", "Nocturne Tarot · no question saved this time"), names, L("塔罗 " + w.c.length + " 张", "Tarot ×" + w.c.length)]);
     });
     Object.keys(p.notes).forEach(function (k) { rows.push([noon(k), "note", L("写给今天", "A note to today"), p.notes[k], L("写了一段", "a note")]); });
     Object.keys(p.mood).forEach(function (k) {

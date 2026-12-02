@@ -9,12 +9,12 @@
 <title data-i18n="r.title">不按剧本听歌台</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="不按剧本听歌台">
-<meta property="og:description" content="10 首原创音乐：纯音乐和人声，点开就能听。">
+<meta property="og:description" content="11 首原创音乐：纯音乐和人声，点开就能听。">
 <meta property="og:image" content="https://amber319.com/share/radio.jpg">
 <meta property="og:url" content="https://amber319.com/radio/">
 <meta name="twitter:card" content="summary">
 <link rel="image_src" href="https://amber319.com/share/radio.jpg">
-<meta name="description" content="10 首原创音乐：纯音乐和人声，点开就能听。Ten original tracks curated by Amber.">
+<meta name="description" content="11 首原创音乐：纯音乐和人声，点开就能听。Eleven original tracks curated by Amber.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;500&family=Lora:ital@1&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
@@ -159,7 +159,7 @@ I18N.add("en",{
  "r.title":"Not by the Script Radio","r.h1":"Not by the Script","r.tag":"Amber · Instrumental radio","r.dice":"Random","r.lang":"中文",
  "r.seek":"Playback position","r.shufA":"Shuffle","r.shuf":"Shuffle","r.prev":"Previous","r.play":"Play","r.pause":"Pause","r.next":"Next","r.loading":"Loading",
  "r.repA":"Repeat this track","r.rep":"Repeat one","r.vol":"Volume","r.mute":"Mute","r.muted":"Muted","r.unmuted":"Sound on","r.iosVol":"Use your phone's side buttons for volume",
- "r.list":"Playlist · 10 tracks","r.lyrOpen":"Tap for full-screen lyrics","r.lyrics":"Lyrics","r.close":"Close",
+ "r.list":"Playlist · 11 tracks","r.lyrOpen":"Tap for full-screen lyrics","r.lyrics":"Lyrics","r.close":"Close",
  "r.ticker":"Sink in slowly, then catch fire",
  "r.err.play":"This track couldn't be played. Tap play to try again.","r.err.load":"The audio didn't load. Check your connection, then tap play.",
  "r.t.shufOn":"Shuffle on","r.t.shufOff":"Shuffle off — playing in order","r.t.repOn":"Track repeat on","r.t.repOff":"Track repeat off",
@@ -219,14 +219,14 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.ticker":"一听就沉下去
   </main>
 
   <section class="card list">
-    <h3 data-i18n="r.list">歌单 · 10 首</h3>
+    <h3 data-i18n="r.list">歌单 · 11 首</h3>
     <ol id="list"></ol>
   </section>
   <div data-site-more style="margin:18px 0 0;font-size:15px;line-height:1.5;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif"></div>
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
-<script src="env-vol01.js?v=6"></script>
-<script src="lyrics-vol01.js?v=3"></script>
+<script src="env-vol01.js?v=7"></script>
+<script src="lyrics-vol01.js?v=4"></script>
 <div class="lyrfs" id="lyrfs" hidden role="dialog" aria-modal="true" aria-label="歌词" data-i18n-attr="aria-label:r.lyrics"><button type="button" id="lyrX" aria-label="关闭" data-i18n-attr="aria-label:r.close">×</button><div id="lyrBox"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -235,7 +235,7 @@ const SIDES_I18N={A:{zh:["A 面 · 星尘","A 面"],en:["Side A · Stardust","SI
 const SIDES={A:{c:["#f2c496","#a4c4ec"]},B:{c:["#e9a9a0","#7e9bd6"]},C:{c:["#f2a56b","#8fa6f0"]},D:{c:["#c9a15a","#8a8fc4"]}};
 function sideName(k,short){const v=I18N.pick(SIDES_I18N[k]);return v[short?1:0]}
 const _=I18N.t;let _lastErr="";
-const TRACKS=[{"f":"11","t":"不按剧本","en":"Not by the Script","s":"D","bpm":80,"d":193,"n":"属于 Amber 的歌","ne":"Amber's own song"},{"f":"05","t":"纸上的光","en":"Light on Paper","s":"A","bpm":84,"d":130,"n":"钢琴、心跳一样的轻鼓点","ne":"Piano over a light, heartbeat-like pulse"},{"f":"01","t":"静谧轨道","en":"Quiet Orbit","s":"A","bpm":66,"d":147,"n":"毛毡钢琴、柔和弦乐","ne":"Felt piano and soft strings"},{"f":"02","t":"丝绒胶片","en":"Velvet Frames","s":"B","bpm":78,"d":147,"n":"温暖爵士、电影氛围","ne":"Warm cinematic jazz"},{"f":"03","t":"金色暗流","en":"Golden Current","s":"C","bpm":104,"d":142,"n":"柔和电子、沉稳律动","ne":"Mellow electronic groove"},{"f":"04","t":"失重之外","en":"Beyond Gravity","s":"C","bpm":132,"d":146,"n":"氛围电子、深邃碎拍","ne":"Atmospheric electronic breakbeats"},{"f":"07","t":"午夜遐想","en":"Midnight Reverie","s":"B","bpm":72,"d":165,"n":"毛毡钢琴、混响吉他、慢慢推起来的弦乐","ne":"Felt piano, reverb guitar, slow-swelling strings"},{"f":"08","t":"书外","en":"Off Book","s":"D","bpm":70,"d":223,"n":"不按剧本的慢歌","ne":"A slow song about going off script"},{"f":"09","t":"未经彩排","en":"Unrehearsed","s":"D","bpm":68,"d":263,"n":"没带台本就上台","ne":"Walking on stage with no script"},{"f":"10","t":"散场之后","en":"The Quiet Hour","s":"D","bpm":76,"d":245,"n":"散场后一个人开车回家","ne":"Driving home after the show"}];
+const TRACKS=[{"f":"11","t":"不按剧本","en":"Not by the Script","s":"D","bpm":80,"d":193,"n":"属于 Amber 的歌","ne":"Amber's own song"},{"f":"05","t":"纸上的光","en":"Light on Paper","s":"A","bpm":84,"d":130,"n":"钢琴、心跳一样的轻鼓点","ne":"Piano over a light, heartbeat-like pulse"},{"f":"01","t":"静谧轨道","en":"Quiet Orbit","s":"A","bpm":66,"d":147,"n":"毛毡钢琴、柔和弦乐","ne":"Felt piano and soft strings"},{"f":"02","t":"丝绒胶片","en":"Velvet Frames","s":"B","bpm":78,"d":147,"n":"温暖爵士、电影氛围","ne":"Warm cinematic jazz"},{"f":"03","t":"金色暗流","en":"Golden Current","s":"C","bpm":104,"d":142,"n":"柔和电子、沉稳律动","ne":"Mellow electronic groove"},{"f":"04","t":"失重之外","en":"Beyond Gravity","s":"C","bpm":132,"d":146,"n":"氛围电子、深邃碎拍","ne":"Atmospheric electronic breakbeats"},{"f":"07","t":"午夜遐想","en":"Midnight Reverie","s":"B","bpm":72,"d":165,"n":"毛毡钢琴、混响吉他、慢慢推起来的弦乐","ne":"Felt piano, reverb guitar, slow-swelling strings"},{"f":"08","t":"书外","en":"Off Book","s":"D","bpm":70,"d":223,"n":"不按剧本的慢歌","ne":"A slow song about going off script"},{"f":"12","t":"没发出去","en":"Unsent","s":"D","bpm":68,"d":263,"n":"凌晨打好又删掉的那些话","ne":"The messages typed at 2:47 and never sent"},{"f":"10","t":"散场之后","en":"The Quiet Hour","s":"D","bpm":76,"d":245,"n":"散场后一个人开车回家","ne":"Driving home after the show"},{"f":"13","t":"附带条款","en":"Terms Apply","s":"D","bpm":92,"d":203,"n":"人人叫你做自己，然后递给你一个模板","ne":"Be yourself — here's the template"}];
 /* f 是文件名和画像记录用的固定编号，不随顺序变；页面上显示的序号按歌单位置算 */
 const no=i=>String(i+1).padStart(2,"0");
 const $=id=>document.getElementById(id), au=$("au"), app=$("app");
@@ -385,7 +385,21 @@ function paintWindow(x,c,lv,beat){g.fillStyle="#070608";g.fillRect(AX,AY,AW,AH);
   g.beginPath();g.moveTo(wx+ww,wy);g.lineTo(wx+ww+sw,wy-14);g.lineTo(wx+ww+sw,wy+wh+18);g.lineTo(wx+ww,wy+wh);g.closePath();g.fill();g.stroke();
   const r=rng(15);for(let i=0;i<26;i++){const u=r(),sp=.3+r()*.7,t=(r()+ph*.03*sp)%1, xx=wx+ww*.5+(u-.5)*ww*1.6+Math.sin(ph*sp+i)*8, yy=wy+wh-t*(wh+90);
     g.fillStyle="rgba(255,226,170,"+Math.min(1,(1-t)*(.25+lv*.6))+")";g.fillRect(xx,yy,1.6,1.6)}}
-const PAINT={"11":paintWindow,"07":paintEclipse,"08":paintCurtain,"09":paintSpot,"10":paintRoad,"06":paintEclipse,"05":paintField,"01":paintContours,"02":paintStrokes,"03":paintVeins,"04":paintForm};
+function paintDraft(x,c,lv,beat){g.fillStyle="#06070b";g.fillRect(AX,AY,AW,AH);glow(CX,CY,300,c[1],.16+lv*.16);
+  const w=250,h=96,x0=CX-w/2,y0=CY-h/2+14,r=40;
+  for(let k=1;k<=3;k++){const ww=120+((k*53)%90),yy=y0-34*k-8;g.fillStyle=rgba(c[0],.1/k+.02);g.fillRect(CX+w/2-ww,yy,ww,18)}
+  g.beginPath();g.moveTo(x0+r,y0);g.arcTo(x0+w,y0,x0+w,y0+h,r);g.arcTo(x0+w,y0+h,x0,y0+h,r);g.arcTo(x0,y0+h,x0,y0,r);g.arcTo(x0,y0,x0+w,y0,r);g.closePath();
+  g.fillStyle=rgba(c[1],.1+lv*.08);g.fill();g.strokeStyle=rgba(c[1],.7);g.lineWidth=1.4;g.stroke();
+  for(let i=0;i<3;i++){const a=.5+.5*Math.sin(ph*2.2-i*.9), yy=y0+h/2-a*10*(.5+beat);g.fillStyle="rgba(246,236,220,"+Math.min(1,.35+a*.6)+")";g.beginPath();g.arc(CX-44+i*44,yy,9,0,6.2832);g.fill()}
+  g.fillStyle="rgba(233,226,214,.4)";g.font='16px "DM Mono",ui-monospace,Menlo,monospace';g.textAlign="center";g.textBaseline="alphabetic";g.fillText("2:47",CX,AY+36)}
+function paintTerms(x,c,lv,beat){g.fillStyle="#08070a";g.fillRect(AX,AY,AW,AH);
+  const cols=9,rows=6,s=34,gx=(AW-cols*s)/(cols+1),gy=(AH-rows*s)/(rows+1);
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const x0=AX+gx+i*(s+gx),y0=AY+gy+j*(s+gy), odd=i===5&&j===2;
+    g.save();g.translate(x0+s/2,y0+s/2);
+    if(odd){g.rotate(.5+Math.sin(ph*.4)*.25);g.shadowColor=c[0];g.shadowBlur=16+beat*26;g.fillStyle=rgba(c[0],Math.min(1,.75+lv*.25));g.fillRect(-s/2,-s/2,s,s)}
+    else{g.strokeStyle="rgba(233,226,214,"+(.2+.06*Math.sin(ph*.5+i+j))+")";g.lineWidth=1;g.strokeRect(-s/2,-s/2,s,s);g.fillStyle="rgba(233,226,214,.28)";g.beginPath();g.arc(0,-4,5,0,6.2832);g.fill();g.fillRect(-8,5,16,2)}
+    g.restore()}}
+const PAINT={"12":paintDraft,"13":paintTerms,"11":paintWindow,"07":paintEclipse,"08":paintCurtain,"09":paintSpot,"10":paintRoad,"06":paintEclipse,"05":paintField,"01":paintContours,"02":paintStrokes,"03":paintVeins,"04":paintForm};
 let ph=0, lastT=0, fadeIn=1, sweep=0;
 function draw(now){
   if(document.hidden||document.body.classList.contains("amber-browsing")){requestAnimationFrame(draw);return}

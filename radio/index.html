@@ -63,6 +63,17 @@ html[lang="en"] .dice{letter-spacing:.06em}
 @keyframes run{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @keyframes blink{50%{opacity:.35}}
 
+.lyr{display:block;width:100%;margin:14px 0 2px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:none;color:inherit;text-align:center;cursor:pointer;font:inherit}
+.lyr .e{display:block;font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:17px;line-height:1.45;color:var(--paper);min-height:1.45em}
+.lyr .z{display:block;font-size:14px;line-height:1.5;opacity:.62;margin-top:2px;min-height:1.5em}
+.lyr small{display:block;margin-top:8px;font-size:11px;letter-spacing:.18em;opacity:.4}
+.lyrfs{position:fixed;inset:0;z-index:60;background:#070708;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:22vh 26px 40vh;text-align:center}
+.lyrfs[hidden]{display:none}
+.lyrfs #lyrX{position:fixed;top:max(14px,env(safe-area-inset-top));right:16px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(7,7,8,.8);color:var(--paper);font-size:24px;line-height:1;cursor:pointer;z-index:1}
+.lyrfs p{margin:0 auto 26px;max-width:620px;opacity:.3;transition:opacity .4s;cursor:pointer}
+.lyrfs p.on{opacity:1}
+.lyrfs p .e{display:block;font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:clamp(21px,5.6vw,30px);line-height:1.4;color:var(--paper)}
+.lyrfs p .z{display:block;font-size:clamp(15px,4vw,19px);line-height:1.6;margin-top:6px;opacity:.7}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px}
 .meta{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--dim);
   padding-bottom:14px;border-bottom:1px dashed var(--line)}
@@ -141,7 +152,7 @@ I18N.add("en",{
  "r.title":"Not by the Script Radio","r.h1":"Not by the Script","r.tag":"Amber · Instrumental radio","r.dice":"Random","r.lang":"中文",
  "r.seek":"Playback position","r.shufA":"Shuffle","r.shuf":"Shuffle","r.prev":"Previous","r.play":"Play","r.pause":"Pause","r.next":"Next","r.loading":"Loading",
  "r.repA":"Repeat this track","r.rep":"Repeat one","r.vol":"Volume","r.mute":"Mute","r.muted":"Muted","r.unmuted":"Sound on","r.iosVol":"Use your phone's side buttons for volume",
- "r.list":"Playlist · 9 tracks",
+ "r.list":"Playlist · 9 tracks","r.lyrOpen":"Tap for full-screen lyrics","r.lyrics":"Lyrics","r.close":"Close",
  "r.ticker":"Sink in slowly, then catch fire",
  "r.err.play":"This track couldn't be played. Tap play to try again.","r.err.load":"The audio didn't load. Check your connection, then tap play.",
  "r.t.shufOn":"Shuffle on","r.t.shufOff":"Shuffle off — playing in order","r.t.repOn":"Track repeat on","r.t.repOff":"Track repeat off",
@@ -177,6 +188,7 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.ticker":"一听就沉下去
     <h2 id="title" hidden></h2>
     <p class="en" id="en"></p>
     <p class="note" id="note"></p>
+    <button type="button" class="lyr" id="lyr" hidden><span class="e" id="lyrEn"></span><span class="z" id="lyrZh"></span><small data-i18n="r.lyrOpen">点开看全屏歌词</small></button>
 
     <div class="seek">
       <span id="cur">0:00</span>
@@ -207,6 +219,8 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.ticker":"一听就沉下去
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
 <script src="env-vol01.js?v=5"></script>
+<script src="lyrics-vol01.js?v=1"></script>
+<div class="lyrfs" id="lyrfs" hidden role="dialog" aria-modal="true" aria-label="歌词" data-i18n-attr="aria-label:r.lyrics"><button type="button" id="lyrX" aria-label="关闭" data-i18n-attr="aria-label:r.close">×</button><div id="lyrBox"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -382,6 +396,24 @@ function draw(now){
   requestAnimationFrame(draw);
 }
 
+/* 歌词：有人声的歌在封面下显示当前这一句，点开是全屏。中文页面中英对照，英文页面只显示英文 */
+const LYR=window.RADIO_LYR||{}, lyrBtn=$("lyr"), lyrFs=$("lyrfs"), lyrBox=$("lyrBox"); let lyrI=-2, lyrF="";
+const lyrZh=()=>I18N.pick({zh:1,en:0});
+function lyrBuild(){const L=LYR[TRACKS[cur].f]; lyrF=TRACKS[cur].f; lyrI=-2; lyrBtn.hidden=!L; if(!L){lyrFs.hidden=true;document.body.style.overflow="";return}
+  const zh=lyrZh(); lyrBox.innerHTML=""; L.forEach((r,i)=>{const p=document.createElement("p"), e=document.createElement("span"); e.className="e"; e.textContent=r[1]; p.appendChild(e);
+    if(zh){const z=document.createElement("span"); z.className="z"; z.textContent=r[2]; p.appendChild(z)}
+    p.addEventListener("click",()=>{try{au.currentTime=r[0]+.05}catch(_e){} if(au.paused)play()}); lyrBox.appendChild(p)}); lyrTick()}
+function lyrTick(){const L=LYR[TRACKS[cur].f]; if(!L)return; if(lyrF!==TRACKS[cur].f){lyrBuild();return}
+  const t=au.currentTime; let i=-1; for(let k=0;k<L.length;k++){if(L[k][0]<=t+.15)i=k;else break}
+  if(i===lyrI)return; lyrI=i; const r=i<0?L[0]:L[i], zh=lyrZh();
+  $("lyrEn").textContent=i<0?"♪":r[1]; $("lyrZh").textContent=zh&&i>=0?r[2]:""; $("lyrZh").hidden=!zh;
+  [...lyrBox.children].forEach((p,k)=>p.classList.toggle("on",k===i));
+  if(!lyrFs.hidden&&i>=0)lyrBox.children[i].scrollIntoView({block:"center",behavior:RM?"auto":"smooth"})}
+lyrBtn.addEventListener("click",()=>{lyrFs.hidden=false;document.body.style.overflow="hidden";const p=lyrBox.children[Math.max(0,lyrI)];if(p)p.scrollIntoView({block:"center"})});
+function lyrClose(){lyrFs.hidden=true;document.body.style.overflow=""}
+$("lyrX").addEventListener("click",lyrClose); document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!lyrFs.hidden)lyrClose()});
+au.addEventListener("timeupdate",lyrTick);
+
 function select(i){
   cur=(i+TRACKS.length)%TRACKS.length; const x=TRACKS[cur];
   au.src="vol01/"+x.f+".mp3?v=3"; au.load(); seedDust(cur+3); fadeIn=1;
@@ -391,7 +423,7 @@ function select(i){
   $("dur").textContent=fmt(x.d); $("cur").textContent="0:00"; setSeek(0); $("err").hidden=true; _lastErr="";
   list.querySelectorAll("li[data-i]").forEach(li=>li.classList.toggle("on",+li.dataset.i===cur));
   document.documentElement.style.setProperty("--warm",SIDES[x.s].c[0]); document.documentElement.style.setProperty("--cool",SIDES[x.s].c[1]);
-  save("radio-vol01-track",cur); planned=-1; lastSave=0;
+  save("radio-vol01-track",cur); planned=-1; lastSave=0; lyrBuild();
   try{navigator.mediaSession.metadata=new MediaMetadata({title:tt_(x),artist:_("r.artist"),album:sideName(x.s)})}catch(e){}
 }
 function setSeek(p){const s=$("seek");s.value=p*1000;s.style.setProperty("--p",(p*100)+"%")}
@@ -453,7 +485,7 @@ renderList();
 requestAnimationFrame(draw);
 /* 切换语言：原地刷新文字，不打断正在播放的歌 */
 document.addEventListener("langchange",()=>{
-  renderList(); const x=TRACKS[cur];
+  renderList(); lyrBuild(); const x=TRACKS[cur];
   $("side").textContent=sideName(x.s); $("title").textContent=tt_(x);
   $("en").textContent=""; $("en").hidden=true; $("note").hidden=true; $("capR").textContent=sideName(x.s,1);
   $("play").setAttribute("aria-label",_(au.paused?"r.play":"r.pause")); $("muteTxt").textContent=_(au.muted?"r.muted":"r.mute");

@@ -28,6 +28,37 @@
   function hashStr(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function mk(w, h) { var c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
 
+  /* ---------- 一束光：控制点 → 平滑路径 + 240 根光丝（画像页也用它） ---------- */
+  function sample(p, N) {
+    var out = [];
+    for (var s = 0; s < p.length - 1; s++) {
+      var p0 = p[s - 1] || p[s], p1 = p[s], p2 = p[s + 1], p3 = p[s + 2] || p2;
+      for (var j = 0; j < N; j++) {
+        var t = j / N, t2 = t * t, t3 = t2 * t;
+        out.push([
+          0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+          0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)
+        ]);
+      }
+    }
+    out.push(p[p.length - 1]);
+    return out;
+  }
+  function ribbonFrom(ctrlPts, rs, width) {
+    var r = rng(rs), base = sample(ctrlPts, 60), m = base.length;
+    var norms = base.map(function (p, i) {
+      var a = base[Math.max(0, i - 1)], b = base[Math.min(m - 1, i + 1)], ex = b[0] - a[0], ey = b[1] - a[1], l = Math.hypot(ex, ey) || 1;
+      return [-ey / l, ex / l];
+    });
+    var strands = [];
+    for (var j = 0; j < 240; j++) strands.push({ k: j / 239 * 2 - 1, a: r() * 0.02, w: 0.35 + r() * 0.35, wob: r() * 6.28 });
+    var cores = [];
+    for (var c = 0; c < 6; c++) cores.push({ k: (r() - 0.5) * 0.4, a: 0.05 + r() * 0.06 });
+    var out = { base: base, norms: norms, strands: strands, cores: cores, phase: r() * 6.28, twists: 1.1 + r() * 0.8, width: 13 + r() * 4 };
+    if (width) out.width = width;
+    return out;
+  }
+
   /* ---------- 光绘的几何：只算一次，每帧复用（不闪烁） ---------- */
   function plan(model) {
     var seed = hashStr(model.id + model.ag + model.aa + model.bg + model.ba);
@@ -48,33 +79,7 @@
       }
       return pts;
     }
-    function sample(p, N) {
-      var out = [];
-      for (var s = 0; s < p.length - 1; s++) {
-        var p0 = p[s - 1] || p[s], p1 = p[s], p2 = p[s + 1], p3 = p[s + 2] || p2;
-        for (var j = 0; j < N; j++) {
-          var t = j / N, t2 = t * t, t3 = t2 * t;
-          out.push([
-            0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
-            0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)
-          ]);
-        }
-      }
-      out.push(p[p.length - 1]);
-      return out;
-    }
-    function ribbon(sign, rs) {
-      var r = rng(rs), base = sample(ctrl(sign), 60), m = base.length;
-      var norms = base.map(function (p, i) {
-        var a = base[Math.max(0, i - 1)], b = base[Math.min(m - 1, i + 1)], ex = b[0] - a[0], ey = b[1] - a[1], l = Math.hypot(ex, ey) || 1;
-        return [-ey / l, ex / l];
-      });
-      var strands = [];
-      for (var j = 0; j < 240; j++) strands.push({ k: j / 239 * 2 - 1, a: r() * 0.02, w: 0.35 + r() * 0.35, wob: r() * 6.28 });
-      var cores = [];
-      for (var c = 0; c < 6; c++) cores.push({ k: (r() - 0.5) * 0.4, a: 0.05 + r() * 0.06 });
-      return { base: base, norms: norms, strands: strands, cores: cores, phase: r() * 6.28, twists: 1.1 + r() * 0.8, width: 13 + r() * 4 };
-    }
+    function ribbon(sign, rs) { return ribbonFrom(ctrl(sign), rs); }
     var glows = [];
     for (var q = 0; q < n; q++) if (dist[q] === 0) {
       var t = (q + 1) / (n + 1), b = bowAt(t);
@@ -138,7 +143,7 @@
   Art.prototype.job = function (scale, time, full) {
     var pl = this.pl, step = full ? 1 : 3, B = this.buf(scale), out = B.out, off = B.off;
     var segs = [];
-    for (var r = 0; r < 2; r++) {
+    for (var r = 0; r < pl.ribbons.length; r++) {
       var tot = pl.ribbons[r].strands.length + pl.ribbons[r].cores.length;
       for (var a = 0; a < tot; a += CHUNK * step) segs.push([r, a, Math.min(tot, a + CHUNK * step)]);
     }
@@ -351,7 +356,7 @@
     canvas.width = W * S; canvas.height = H * S;
     this.canvas = canvas; this.ctx = ctx;
     this.texts = texts; this.onFail = opts.onFail || null;
-    this.art = new Art(plan(model));
+    this.art = new Art(opts.plan || plan(model));                       // 画像页传入自己的光束（见 me.js）
     this.time = 0; this.slow = 0; this.holds = {};
     this.visible = true; this.running = false; this.loop = 0; this.raf = 0;
     this.dead = false; this.failed = false; this.wall = null; this.gen = 0; this.refT = 0;
@@ -519,7 +524,7 @@
   };
 
   root.GuessArt = {
-    Card: Card, plan: plan, size: { w: W, h: H, scale: S },
+    Card: Card, plan: plan, ribbonFrom: ribbonFrom, rng: rng, art: { w: ART.w, h: ART.h }, size: { w: W, h: H, scale: S },
     stats: function () { return { live: stat.live, loops: stat.loops, frames: stat.frames, made: stat.made }; }   // 只读计数，测试用来证明「只有一个循环、销毁后归零」
   };
 })(window);

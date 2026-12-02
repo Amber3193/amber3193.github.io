@@ -41,6 +41,20 @@
 .empty a{color:var(--amber)}
 .priv{font-size:12.5px;line-height:1.7;color:var(--dim);margin-top:10px}
 #file{display:none}
+/* 画像：白墙上的一幅光绘，每次打开都在暗房里显影一次 */
+#ptitle{font-family:var(--serif);font-weight:300;font-size:clamp(28px,8.2vw,56px);line-height:1.2;letter-spacing:.04em;text-wrap:balance}
+html[lang="en"] #ptitle{font-family:var(--disp);letter-spacing:0;font-size:clamp(38px,11vw,64px)}
+.pwrap{position:relative;margin:4px 0 0}
+.pwrap canvas.pc{display:block;width:100%;height:auto;aspect-ratio:432/540;box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+.veil{position:absolute;left:25%;top:14.444%;width:50%;height:50.741%;background:#f6f4ef;opacity:0;pointer-events:none;display:flex;align-items:center;justify-content:center}
+.veil span{font-size:9px;letter-spacing:.24em;color:rgba(29,28,26,.45);opacity:0}
+.pwrap.dev .veil{animation:develop 3.4s cubic-bezier(.55,0,.25,1) .35s both}
+.pwrap.dev .veil span{animation:devtxt 3.4s ease .35s both}
+@keyframes develop{0%{opacity:1;background:#f6f4ef}35%{opacity:1;background:#d9cbb6}70%{opacity:.55;background:#3a3026}100%{opacity:0;background:#05060a}}
+@keyframes devtxt{0%,40%{opacity:1}60%,100%{opacity:0}}
+.fresh{margin-top:12px;color:var(--amber);text-align:center}
+.fresh[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.pwrap.dev .veil,.pwrap.dev .veil span{animation:none}}
 nav .back{color:var(--soft);padding-left:0;justify-content:flex-start}
 .msg{margin-top:12px;font-size:13px;line-height:1.6;color:var(--amber)}
 .msg.bad{color:#e9b49a}
@@ -49,11 +63,12 @@ nav .back{color:var(--soft);padding-left:0;justify-content:flex-start}
 <script src="/assets/i18n.js"></script>
 <script src="/assets/portrait-names.js"></script>
 <script src="/assets/portrait.js"></script>
+<script src="/assets/guess-art.js"></script>
 <script>
 I18N.add("en",{
  "me.title":"My Portrait · Amber",
  "nav.today":"Today","nav.me":"Portrait",
- "me.lead":"Every test you take, every mood you note, every card you draw adds a stroke. It grows slowly — and it is only yours.",
+ "me.lead":"Every test you take, every mood you note, adds a stroke.",
  "me.save":"Save image","me.export":"Back up","me.import":"Restore","me.clear":"Erase everything",
  "me.facts":"What it's made of","me.wx":"Inner weather","me.cards":"Cards you've drawn","me.tl":"Timeline",
  "me.priv":"Everything here lives only in this browser on this device. Nothing is uploaded, and there is no account. Back it up if you switch phones.",
@@ -92,11 +107,12 @@ I18N.add("zh",{"me.confirm":"清空这台设备上的画像（包括所有回答
 
   <header class="hero">
     <div class="eyebrow mono" id="since">My Portrait</div>
-    <h1>Portrait</h1>
-    <p data-i18n="me.lead">每做一个测试、记一次心情、抽一张牌，它就多一笔。它长得很慢，而且只属于你。</p>
+    <h1 id="ptitle">Portrait</h1>
+    <p data-i18n="me.lead">每做一个测试、记一次心情，它就多一笔。</p>
   </header>
 
-  <div class="art fade"><canvas id="art" role="img" aria-label="Portrait"></canvas><div class="cap mono"><span id="artL">AMBER · PORTRAIT</span><span id="artR"></span></div></div>
+  <div class="pwrap" id="artwrap"><div class="veil" aria-hidden="true"><span class="mono">显影中 · DEVELOPING</span></div></div>
+  <p class="fresh mono" id="fresh" role="status" hidden></p>
   <div class="acts">
     <button class="btn pri" id="bSave" data-i18n="me.save">保存图片</button>
     <button class="btn" id="bExp" data-i18n="me.export">备份</button>

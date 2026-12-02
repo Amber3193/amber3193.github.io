@@ -31,95 +31,96 @@
     return { s: s, mb: mb, at: at, cards: cards, draws: draws, moods: moods, plays: plays, notes: Object.keys(p.notes).length, mind: s.legacy.mindCount };
   }
 
-  /* ---------- 画 ---------- */
-  function paint(cv, W, H, m, forExport) {
-    var c = cv.getContext("2d"), code = m.mb ? m.mb.code : "", g = groupOf(code) || { c: [236, 230, 220] };
-    var R = rng(hash("portrait|" + code + "|" + (m.at ? m.at.type : "") + "|" + m.s.since));
-    var IV = [236, 230, 220], AM = [201, 162, 122];
-    c.fillStyle = "#0e0d0c"; c.fillRect(0, 0, W, H);
-    var cx = W / 2, cy = H * .46, U = Math.min(W, H);
-    function glow(x, y, r, col, a) { var gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, rgba(col, a)); gr.addColorStop(1, rgba(col, 0)); c.fillStyle = gr; c.fillRect(0, 0, W, H); }
-
-    // 背景星尘：每一张抽过的牌是一颗星，位置由牌决定（同一张牌永远在同一处）
-    for (var i = 0; i < 90; i++) { c.fillStyle = rgba(IV, .05 + R() * .12); c.beginPath(); c.arc(R() * W, R() * H, R() * .9 + .2, 0, 7); c.fill(); }
-    m.cards.forEach(function (t) {
-      var h = hash("card|" + t.id), x = (h % 1000) / 1000 * W, y = ((h >>> 10) % 1000) / 1000 * H * .92 + H * .02, n = Math.min(t.n, 6);
-      glow(x, y, U * (.02 + .012 * n), AM, .5);
-      c.fillStyle = rgba(IV, .95); c.beginPath(); c.arc(x, y, 1.2 + .5 * Math.min(n, 4), 0, 7); c.fill();
-      if (t.rev) { c.strokeStyle = rgba(AM, .5); c.lineWidth = 1; c.beginPath(); c.arc(x, y, 5 + n, 0, 7); c.stroke(); }
-    });
-
-    // 听歌：极淡的唱片纹
-    for (var r = 0; r < Math.min(m.plays, 24); r++) { c.strokeStyle = rgba(IV, .035); c.lineWidth = 1; c.beginPath(); c.arc(cx, cy, U * (.42 + r * .006), 0, 7); c.stroke(); }
-
-    // 人格：中心的“星云”，四个维度的强弱决定它的形状
-    var pct = m.mb ? m.mb.pct : [50, 50, 50, 50];
-    var amp = pct.map(function (p) { return Math.abs(p - 50) / 50; });
-    var base = U * (m.mb ? .19 : .12);
-    glow(cx, cy, base * 2.6, g.c, m.mb ? .30 : .08);
-    var layers = m.mb ? 26 : 8;
-    for (var l = 0; l < layers; l++) {
-      var k = l / layers, rad = base * (1.15 - k * .9), ph = R() * 6.28;
-      c.beginPath();
-      for (var a = 0; a <= 6.3; a += .04) {
-        var rr = rad * (1 + .16 * amp[0] * Math.sin(2 * a + ph) + .12 * amp[1] * Math.sin(3 * a + ph * 1.3) + .1 * amp[2] * Math.sin(4 * a - ph) + .08 * amp[3] * Math.sin(5 * a + ph * .7));
-        var x = cx + rr * Math.cos(a), y = cy + rr * Math.sin(a);
-        a ? c.lineTo(x, y) : c.moveTo(x, y);
+  /* ---------- 画：挂在白墙上的一幅光绘（和「我猜你怎么选」同一套画框与光丝，见 guess-art.js） ----------
+   * 每一束光对应一样东西，数据变了画就变：
+   *   人格 → 主光束：颜色是四种气质之一，四个维度越鲜明，光束弯得越厉害
+   *   依恋 → 第二束：怕靠近越多，离主光束越远；怕失去越多，缠绕得越紧
+   *   心情 → 第三束：颜色是你最常见的天气，记得越多天越宽
+   *   塔罗 → 光束上的亮点：每张见过的牌一颗（最多 9 颗），同一张牌永远在同一处 */
+  var TEMP = { NT: { rgb: "126,156,255", zh: "思考者", en: "Thinker" }, NF: { rgb: "120,214,176", zh: "理想主义者", en: "Idealist" },
+    SJ: { rgb: "255,196,128", zh: "守护者", en: "Guardian" }, SP: { rgb: "255,150,128", zh: "探险家", en: "Explorer" } };
+  var WXN = { 1: ["雨天里的", "in the Rain"], 2: ["雾里的", "in the Fog"], 3: ["云下的", "under Clouds"], 4: ["晴天里的", "in Clear Weather"], 5: ["发着光的", "Aglow"] };
+  function tempOf(code) { return code ? (code[1] === "N" ? (code[2] === "T" ? "NT" : "NF") : (code[3] === "J" ? "SJ" : "SP")) : null; }
+  function domMood(m) { if (!m.moods.length) return null; var c = [0, 0, 0, 0, 0, 0]; m.moods.forEach(function (x) { c[x.v]++; }); return c.indexOf(Math.max.apply(null, c)); }
+  function strokes(m) { return m.s.profile.mbti.length + m.s.profile.attach.length + m.moods.length + m.draws + m.notes; }
+  function titleOf(m) {
+    var t = m.mb ? TEMP[tempOf(m.mb.code)] : null, d = domMood(m), w = d ? WXN[d] : null;
+    if (!t && !w) return ["还没显影", "Not Yet Developed"];
+    if (!t) return [w[0] + "人", "Someone " + w[1]];
+    if (!w) return ["正在显影的" + t.zh, "A " + t.en + ", Developing"];
+    return [w[0] + t.zh, (/^[AEIOU]/.test(t.en) ? "An " : "A ") + t.en + " " + w[1]];
+  }
+  function portraitPlan(m) {
+    var GA = window.GuessArt, A = GA.art, w = A.w, h = A.h;
+    var seed = hash("portrait|" + m.s.since), R = GA.rng(seed);
+    var pct = m.mb ? m.mb.pct : [50, 50, 50, 50], amp = pct.map(function (p) { return Math.abs(p - 50) / 50; });
+    // 主光束：从左下到右上，四个控制点的偏移来自四个维度
+    function line(off, sgn) {
+      var pts = [];
+      for (var k = 0; k <= 5; k++) {
+        var t = k / 5, x = -14 + (w + 28) * t, y = h * 0.95 - h * 0.9 * t;
+        var o = (k > 0 && k < 5 ? (amp[k - 1] * 34 + 6) * (k % 2 ? 1 : -1) * sgn : 0) + off * Math.sin(t * Math.PI) + (R() - 0.5) * 6;
+        pts.push([x + o * 0.75, y + o * 0.65]);
       }
-      c.closePath();
-      c.strokeStyle = rgba(m.mb ? g.c : IV, .07 + .3 * (1 - k) * (m.mb ? 1 : .4)); c.lineWidth = 1; c.stroke();
+      return pts;
     }
-
-    // 依恋：两颗相互绕行的星。怕靠近 → 距离；怕失去 → 轨道的抖动
+    var ribbons = [], rgb = [], glows = [];
+    var main = m.mb ? TEMP[tempOf(m.mb.code)].rgb : "236,230,220";
+    ribbons.push(GA.ribbonFrom(line(0, 1), seed + 1, m.mb ? 16 : 9)); rgb.push(main);
     if (m.at) {
-      var avo = m.at.avo / 100, anx = m.at.anx / 100;
-      var dist = base * (.35 + avo * 1.25), ang = R() * 6.28;
-      c.strokeStyle = rgba(IV, .14); c.lineWidth = 1; c.beginPath();
-      for (var b = 0; b <= 6.3; b += .03) { var rr2 = dist * (1 + anx * .14 * Math.sin(b * 9)); var px = cx + rr2 * Math.cos(b), py = cy + rr2 * .62 * Math.sin(b); b ? c.lineTo(px, py) : c.moveTo(px, py); }
-      c.stroke();
-      var ax = cx + dist * Math.cos(ang), ay = cy + dist * .62 * Math.sin(ang), bx = cx - dist * Math.cos(ang), by = cy - dist * .62 * Math.sin(ang);
-      glow(ax, ay, U * .07, AM, .55); glow(bx, by, U * .06, [143, 163, 184], .45);
-      c.strokeStyle = rgba(IV, .28); c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke();
-      c.fillStyle = rgba(IV, .95); [[ax, ay], [bx, by]].forEach(function (p) { c.beginPath(); c.arc(p[0], p[1], 2.4, 0, 7); c.fill(); });
+      var avo = m.at.avo / 100, anx = m.at.anx / 100, r2 = GA.ribbonFrom(line(-(12 + avo * 46), -1), seed + 2, 12);
+      r2.twists = 1 + anx * 2.2; ribbons.push(r2); rgb.push("255,178,142");
     }
-
-    // 心情：最外圈，每一天一粒，按时间顺时针排开
-    var ms = m.moods.slice(-180), ringR = U * .38;
-    ms.forEach(function (d, i) {
-      var a = -Math.PI / 2 + (i / Math.max(ms.length, 30)) * Math.PI * 2, col = hex(WX[d.v - 1].c);
-      var x = cx + ringR * Math.cos(a), y = cy + ringR * Math.sin(a);
-      glow(x, y, U * .028, col, .35); c.fillStyle = rgba(col, .95); c.beginPath(); c.arc(x, y, U * .006 + d.v * .35, 0, 7); c.fill();
+    var d = domMood(m);
+    if (d) {
+      var col = hex(WX[d - 1].c).join(","), r3 = GA.ribbonFrom(line(30 + R() * 14, 1), seed + 3, 6 + Math.min(14, m.moods.length / 3));
+      ribbons.push(r3); rgb.push(col);
+    }
+    m.cards.slice(0, 9).forEach(function (c, i) {
+      var rb = ribbons[i % ribbons.length], hsh = hash("card|" + c.id), at = 0.12 + ((hsh % 1000) / 1000) * 0.76;
+      var pt = rb.base[Math.floor(at * (rb.base.length - 1))];
+      glows.push([pt[0], pt[1], i]);
     });
-    if (!ms.length) { c.setLineDash([2, 6]); c.strokeStyle = rgba(IV, .12); c.beginPath(); c.arc(cx, cy, ringR, 0, 7); c.stroke(); c.setLineDash([]); }
-
-    // 颗粒
-    var gr = c.getImageData(0, 0, W, H), d = gr.data, Rn = rng(7);
-    for (var p = 0; p < d.length; p += 4) { var n = (Rn() - .5) * 14; d[p] += n; d[p + 1] += n; d[p + 2] += n; }
-    c.putImageData(gr, 0, 0);
-
-    if (forExport) {
-      c.fillStyle = rgba(IV, .92); c.textBaseline = "alphabetic";
-      c.font = "300 " + Math.round(W * .1) + "px 'Cormorant Garamond', Georgia, serif";
-      c.fillText(code || "Portrait", W * .07, H * .9);
-      c.font = Math.round(W * .024) + "px 'DM Mono', Menlo, monospace"; c.fillStyle = rgba(IV, .55);
-      c.fillText(caption(m).toUpperCase(), W * .07, H * .945);
-      c.textAlign = "right"; c.fillText("AMBER319.COM/ME", W * .93, H * .945); c.textAlign = "left";
-      c.fillText("AMBER · PORTRAIT · " + P.day().replace(/-/g, "."), W * .07, H * .06);
-    }
+    return { seed: seed, ribbons: ribbons, rgb: rgb, glows: glows };
   }
-  function caption(m) {
-    var bits = [];
-    if (m.at) bits.push(P.name("attach", m.at.type, "en"));
-    if (m.moods.length) bits.push(m.moods.length + " days");
-    if (m.draws) bits.push(m.draws + " cards");
-    return bits.filter(Boolean).join(" · ");
+  function cardTexts(m) {
+    var t = titleOf(m), n = strokes(m), d = P.day().replace(/-/g, ".");
+    return {
+      topL: "AMBER — ROOM 01", topR: "我的画像 · PORTRAIT",
+      who: m.mb ? m.mb.code : "YOU",
+      title: t[0], en: t[1],
+      med1: "光，" + n + " 个瞬间，一个人。", med2: "Light, " + n + " moments, one person.",
+      kn: "显影 · DEVELOPED",
+      s1: String(m.moods.length), s1l: "天心情 · days",
+      s2: String(m.cards.length), s2l: "张牌 · cards",
+      edL: "EDITION " + d, edR: "AMBER319.COM/ME"
+    };
   }
-
+  var card = null, shownKey = null;
   function drawScreen(m) {
-    var cv = $("art"), d = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
-    cv.width = Math.round(w * d); cv.height = Math.round(h * d);
-    paint(cv, cv.width, cv.height, m, false);
-    $("artR").textContent = m.mb ? m.mb.code : "";
+    var t = titleOf(m), key = JSON.stringify([strokes(m), m.mb && m.mb.code, m.at && m.at.type, I18N.lang]);
+    $("ptitle").textContent = L(t[0], t[1]);
+    if (key === shownKey && card) return;                                 // 数据没变：不重建画
+    shownKey = key;
+    if (card) { card.destroy(); card = null; }
+    var wrap = $("artwrap"), cv = document.createElement("canvas");
+    cv.className = "pc"; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", L("你的画像：", "Your portrait: ") + L(t[0], t[1]));
+    wrap.querySelector(".pc") && wrap.removeChild(wrap.querySelector(".pc"));
+    wrap.insertBefore(cv, wrap.firstChild);
+    try { card = new GuessArt.Card(cv, null, cardTexts(m), { plan: portraitPlan(m), onFail: function () { if (card) card.destroy(); card = null; } }); }
+    catch (e) { card = null; }
+    develop(m);
+  }
+  /* 惊喜：每次打开都像在暗房里显影；比上次多了几笔，会告诉你 */
+  function develop(m) {
+    var wrap = $("artwrap"), n = strokes(m), seen = 0, k = "amber_me_seen";
+    try { seen = +localStorage.getItem(k) || 0; localStorage.setItem(k, String(n)); } catch (e) {}
+    var fresh = $("fresh");
+    if (n > seen && seen > 0) { fresh.textContent = L("比上次多了 " + (n - seen) + " 笔", (n - seen) + " new stroke" + (n - seen > 1 ? "s" : "") + " since last time"); fresh.hidden = false; }
+    else fresh.hidden = true;
+    wrap.classList.remove("dev"); void wrap.offsetWidth;
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    wrap.classList.add("dev");
   }
 
   /* ---------- 文字部分 ---------- */
@@ -192,20 +193,24 @@
 
   /* ---------- 动作 ---------- */
   function save() {
-    var m = model(), cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1350;
-    paint(cv, 1080, 1350, m, true);
+    if (!card) return;
+    var btn = $("bSave"); btn.disabled = true;
     P.ev("画像", "保存图片");
-    cv.toBlob(function (b) {
-      var name = "amber-portrait-" + P.day() + ".png";
-      try {
-        var f = new File([b], name, { type: "image/png" });
-        if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; }
-      } catch (e) {}
-      var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; a.click();
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-    }, "image/png");
+    card.exportImage().then(function (url) {
+      btn.disabled = false;
+      var name = "amber-portrait-" + P.day() + ".jpg";
+      fetch(url).then(function (r) { return r.blob(); }).then(function (b) {
+        try {
+          var f = new File([b], name, { type: "image/jpeg" });
+          if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; }
+        } catch (e) {}
+        var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      });
+    }, function () { btn.disabled = false; say(L("这台设备生成图片失败，直接截图也能保存。", "Couldn't create the image — a screenshot works too."), true); });
   }
   $("bSave").onclick = save;
+  $("artwrap").addEventListener("click", function () { develop(model()); });   // 点一下画，再显影一次
   /* 每个操作都给出真实结果，失败时说明原因 */
   P.autoToast = false;
   function say(text, bad) { var e = $("msg"); e.textContent = text; e.className = "msg" + (bad ? " bad" : ""); e.hidden = !text; }

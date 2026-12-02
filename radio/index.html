@@ -72,6 +72,11 @@ html[lang="en"] .dice{letter-spacing:.06em}
 .cover{position:absolute;left:0;top:0;width:66%;aspect-ratio:1;border-radius:14px;overflow:hidden;border:1px solid var(--line);z-index:2;
   box-shadow:0 18px 40px rgba(0,0,0,.6)}
 .cover canvas{width:100%;height:100%;display:block}
+.cover::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg,transparent 38%,rgba(246,242,236,.09) 48%,rgba(246,242,236,.02) 54%,transparent 62%);background-size:300% 100%;background-position:120% 0;
+  box-shadow:inset 0 1px 0 rgba(246,242,236,.14),inset 0 0 0 1px rgba(246,242,236,.03)}
+.playing .cover::after{animation:sheen 9s ease-in-out infinite}
+@keyframes sheen{0%,55%{background-position:120% 0}100%{background-position:-60% 0}}
 .cover .cap{position:absolute;left:12px;bottom:10px;right:12px;display:flex;justify-content:space-between;align-items:flex-end;
   font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--soft)}
 .disc{position:absolute;right:0;top:3%;width:62%;aspect-ratio:1;border-radius:50%;z-index:1;
@@ -132,7 +137,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .list .d{font-family:var(--mono);font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
 .list li.on .t{color:var(--warm)}
 .list li.on .no{color:var(--warm)}
-@media (prefers-reduced-motion:reduce){.disc,.air .run span,.air b i{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.cover::after,.disc,.air .run span,.air b i{animation:none!important}}
 </style>
 <script src="/assets/i18n.js"></script>
 <script>
@@ -205,7 +210,7 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.ticker":"一听就沉下去
   <div data-site-more style="margin:18px 0 0;font-size:15px;line-height:1.5;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif"></div>
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
-<script src="env-vol01.js?v=1"></script>
+<script src="env-vol01.js?v=2"></script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -213,7 +218,7 @@ const SIDES_I18N={A:{zh:["A 面 · 星尘","A 面"],en:["Side A · Stardust","SI
 const SIDES={A:{c:["#f2c496","#a4c4ec"]},B:{c:["#e9a9a0","#7e9bd6"]},C:{c:["#f2a56b","#8fa6f0"]}};
 function sideName(k,short){const v=I18N.pick(SIDES_I18N[k]);return v[short?1:0]}
 const _=I18N.t;let _lastErr="";
-const TRACKS=[{"f":"01","t":"静谧轨道","en":"Quiet Orbit","s":"A","bpm":66,"d":147,"n":"毛毡钢琴、柔和弦乐","ne":"Felt piano and soft strings"},{"f":"02","t":"丝绒胶片","en":"Velvet Frames","s":"B","bpm":78,"d":147,"n":"温暖爵士、电影氛围","ne":"Warm cinematic jazz"},{"f":"03","t":"金色暗流","en":"Golden Current","s":"C","bpm":104,"d":142,"n":"柔和电子、沉稳律动","ne":"Mellow electronic groove"},{"f":"04","t":"失重之外","en":"Beyond Gravity","s":"C","bpm":132,"d":146,"n":"氛围电子、深邃碎拍","ne":"Atmospheric electronic breakbeats"}];
+const TRACKS=[{"f":"01","t":"静谧轨道","en":"Quiet Orbit","s":"A","bpm":66,"d":147,"n":"毛毡钢琴、柔和弦乐","ne":"Felt piano and soft strings"},{"f":"02","t":"丝绒胶片","en":"Velvet Frames","s":"B","bpm":78,"d":147,"n":"温暖爵士、电影氛围","ne":"Warm cinematic jazz"},{"f":"03","t":"金色暗流","en":"Golden Current","s":"C","bpm":104,"d":142,"n":"柔和电子、沉稳律动","ne":"Mellow electronic groove"},{"f":"04","t":"失重之外","en":"Beyond Gravity","s":"C","bpm":132,"d":146,"n":"氛围电子、深邃碎拍","ne":"Atmospheric electronic breakbeats"},{"f":"05","t":"纸上的光","en":"Light on Paper","s":"B","bpm":76,"d":130,"n":"暖调母带、纸页上的光","ne":"Warm master, light across a page"}];
 const $=id=>document.getElementById(id), au=$("au"), app=$("app");
 let cur=0, shuffle=false, seeking=false;
 const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
@@ -244,28 +249,81 @@ function seedDust(seed){let s=seed*9301+49297;const r=()=>(s=(s*9301+49297)%2332
   dust=Array.from({length:150},()=>({x:r()*600,y:r()*600,r:.6+r()*1.8,p:r()*6.28,v:4+r()*10}))}
 function glow(x,y,rad,col,a){const gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,col);gr.addColorStop(1,"rgba(0,0,0,0)");
   g.globalAlpha=a;g.fillStyle=gr;g.fillRect(0,0,600,600);g.globalAlpha=1}
+/* 每首歌一张自己的动态封面：01 轨道 / 02 胶片光斑 / 03 流金丝带 / 04 失重上升 / 05 纸上的光束；都跟着真实响度动 */
+const RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return "rgba("+(n>>16)+","+(n>>8&255)+","+(n&255)+","+a+")"};
+const grain=(()=>{const c=document.createElement("canvas");c.width=c.height=200;const x=c.getContext("2d"),d=x.createImageData(200,200);
+  for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=Math.random()*255;d.data[i+3]=255}x.putImageData(d,0,0);return c})();
+let ph=0, lastT=0, ripples=[], pB=0, rCool=0, fadeIn=1;
+const MOTIF={
+"01"(t,b,lv,c){g.save();g.translate(300,300);
+  [[212,.34,.5,.5],[252,.44,-.38,.34],[288,.3,1.12,.24]].forEach(([R,sq,rot,sp],i)=>{g.save();g.rotate(rot+t*.015*(i%2?-1:1));
+    g.strokeStyle=rgba(c[i%2],.26+lv*.22);g.lineWidth=1;g.beginPath();g.ellipse(0,0,R+b*6,(R+b*6)*sq,0,0,6.2832);g.stroke();
+    const a=ph*sp+i*2.1, x=Math.cos(a)*(R+b*6), y=Math.sin(a)*(R+b*6)*sq;
+    const gr=g.createRadialGradient(x,y,0,x,y,16+b*10);gr.addColorStop(0,rgba(c[i%2],.9));gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.fillRect(x-30,y-30,60,60);
+    g.fillStyle="#f6f2ec";g.beginPath();g.arc(x,y,2.4,0,6.2832);g.fill();g.restore()});g.restore()},
+"02"(t,b,lv,c){g.save();g.globalCompositeOperation="screen";
+  for(let i=0;i<14;i++){const d=dust[i], x=(d.x+Math.sin(ph*.12+d.p)*46+600)%600, y=(d.y+Math.cos(ph*.09+d.p*1.7)*38+600)%600, R=34+d.r*30+b*10;
+    const gr=g.createRadialGradient(x,y,R*.55,x,y,R);gr.addColorStop(0,rgba(c[i%2],.07+lv*.07));gr.addColorStop(.86,rgba(c[i%2],.13+lv*.1));gr.addColorStop(1,"rgba(0,0,0,0)");
+    g.fillStyle=gr;g.beginPath();g.arc(x,y,R,0,6.2832);g.fill()}
+  const lx=(ph*26)%1100-250, lg=g.createLinearGradient(lx,0,lx+230,0);lg.addColorStop(0,"rgba(0,0,0,0)");lg.addColorStop(.5,rgba(c[0],.13+lv*.1));lg.addColorStop(1,"rgba(0,0,0,0)");
+  g.fillStyle=lg;g.fillRect(lx,0,230,600);g.restore()},
+"03"(t,b,lv,c){const lg=g.createLinearGradient(0,0,600,0);lg.addColorStop(0,rgba(c[0],0));lg.addColorStop(.3,rgba(c[0],.75));lg.addColorStop(.7,rgba(c[1],.75));lg.addColorStop(1,rgba(c[1],0));
+  g.save();g.strokeStyle=lg;g.lineWidth=1.1;
+  for(let i=0;i<11;i++){g.globalAlpha=(.62-Math.abs(i-5)*.09)*(.6+lv*.5);g.beginPath();
+    for(let x=0;x<=600;x+=12){const y=300+(i-5)*30+Math.sin(x*.0085+ph*.5+i*.55)*(30+b*34)+Math.sin(x*.021-ph*.33+i)*9;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+  g.restore()},
+"04"(t,b,lv,c){if(b-pB>.07&&rCool<=0){ripples.push({r:124,a:.5});rCool=.28}
+  g.save();g.lineWidth=1;
+  for(const d of dust){const y=((d.y-ph*d.v*9)%600+600)%600, L=d.v*(1.5+b*5);g.globalAlpha=.16+.1*d.r+lv*.2;
+    const lg=g.createLinearGradient(0,y,0,y+L);lg.addColorStop(0,"#f6f2ec");lg.addColorStop(1,rgba(c[1],0));g.strokeStyle=lg;g.beginPath();g.moveTo(d.x,y);g.lineTo(d.x,y+L);g.stroke()}
+  for(const r of ripples){g.globalAlpha=r.a;g.strokeStyle=c[0];g.beginPath();g.arc(300,300,r.r,0,6.2832);g.stroke()}
+  g.restore();return true},
+"05"(t,b,lv,c){g.save();g.globalCompositeOperation="screen";g.translate(300,300);g.rotate(-.52+Math.sin(t*.07)*.05);
+  for(let i=0;i<6;i++){const w=44+i*9+b*8, x=-430+i*150+Math.sin(t*.11+i*1.3)*34, lg=g.createLinearGradient(x,0,x+w,0);
+    lg.addColorStop(0,"rgba(0,0,0,0)");lg.addColorStop(.5,rgba(c[0],.1+lv*.13+(i%2)*.03));lg.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=lg;g.fillRect(x,-520,w,1040)}
+  g.restore();g.save();g.strokeStyle="#f6f2ec";g.globalAlpha=.07;g.lineWidth=.8;
+  for(let i=20;i<70;i++){const d=dust[i];g.beginPath();g.moveTo(d.x,d.y);g.lineTo(d.x+Math.cos(d.p)*(10+d.v),d.y+Math.sin(d.p)*3);g.stroke()}g.restore()}
+};
 function draw(now){
   if(document.hidden||document.body.classList.contains("amber-browsing")){requestAnimationFrame(draw);return}
-  const x=TRACKS[cur], c=SIDES[x.s].c, on=!au.paused, t=(now-t0)/1000;
+  const x=TRACKS[cur], c=SIDES[x.s].c, on=!au.paused, t=RM?0:(now-t0)/1000, dt=Math.min(.1,Math.max(0,(now-lastT)/1000)); lastT=now;
   const eA=on?envAt(x.f,au.currentTime,"a"):null, eB=on?envAt(x.f,au.currentTime,"b"):null;
   const tgA=eA==null?(on?(Math.sin(au.currentTime*Math.PI*2*x.bpm/60)+1)/2:.3):eA, tgB=eB==null?tgA:eB;
   lvS+=(tgA-lvS)*.22; bsS+=(tgB-bsS)*(tgB>bsS?.5:.12);   /* 起得快、落得慢：鼓点一下就亮，然后慢慢收 */
   const beat=bsS, lv=lvS;
+  if(!RM)ph+=dt*(on?.55+lv*1.5:.12);   /* 画面的“流速”跟着响度走，暂停时只剩很慢的呼吸 */
+  rCool-=dt; ripples=ripples.filter(r=>(r.r+=dt*95,r.a-=dt*.42,r.a>0));
   g.fillStyle="#0b0b0d";g.fillRect(0,0,600,600);
   const k=cur*1.7, dx=Math.cos(t*.12+k)*40, dy=Math.sin(t*.1+k)*40;
   glow(210+dx,250+dy,290+beat*52,c[0],.42+lv*.2); glow(410-dx,370-dy,300+(1-beat)*26+lv*14,c[1],.4+lv*.16);
-  g.fillStyle="#f6f2ec";
-  for(const d of dust){const y=(d.y-(on?t*d.v:0)%600+600)%600; g.globalAlpha=(.25+.5*(.5+.5*Math.sin(t*1.3+d.p)))*(.4+.25*d.r);
-    g.beginPath();g.arc(d.x,y,d.r,0,6.28);g.fill()}
+  const own=MOTIF[x.f]&&MOTIF[x.f](t,beat,lv,c); pB=beat;
+  if(!own){g.fillStyle="#f6f2ec";
+    for(const d of dust){const y=((d.y-ph*d.v*2.2)%600+600)%600; g.globalAlpha=(.25+.5*(.5+.5*Math.sin(t*1.3+d.p)))*(.4+.25*d.r);
+      g.beginPath();g.arc(d.x,y,d.r,0,6.28);g.fill()}}
+  /* 中心：一小块压暗让数字站得住，刻度环慢转，暖色细弧 = 播放进度 */
+  glow(300,300,190,"rgba(8,8,10,.9)",.55);
   g.globalAlpha=1;g.strokeStyle="rgba(246,242,236,.5)";g.lineWidth=1.2;g.beginPath();g.arc(300,300,118+beat*9,0,6.28);g.stroke();
-  g.strokeStyle="rgba(246,242,236,.14)";g.beginPath();g.arc(300,300,138+beat*9+lv*4,0,6.28);g.stroke();
-  g.fillStyle="#f6f2ec";g.font='300 132px "Noto Serif SC","Songti SC",serif';g.textAlign="center";g.textBaseline="middle";g.fillText(x.f,300,306);
+  g.save();g.translate(300,300);g.rotate(t*.04);g.strokeStyle="rgba(246,242,236,.3)";g.lineWidth=1;
+  for(let i=0;i<72;i++){const a=i/72*6.2832, r0=150+beat*9, r1=r0+(i%6?4:9);g.globalAlpha=i%6?.45:.9;g.beginPath();g.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);g.lineTo(Math.cos(a)*r1,Math.sin(a)*r1);g.stroke()}
+  g.restore();
+  const dur=isFinite(au.duration)&&au.duration?au.duration:x.d, pr=Math.min(1,Math.max(0,au.currentTime/dur)), R2=138+beat*9;
+  g.strokeStyle="rgba(246,242,236,.14)";g.lineWidth=1;g.beginPath();g.arc(300,300,R2,0,6.28);g.stroke();
+  if(pr>0){const a1=-Math.PI/2+pr*6.2832;g.strokeStyle=c[0];g.lineWidth=1.8;g.beginPath();g.arc(300,300,R2,-Math.PI/2,a1);g.stroke();
+    g.fillStyle="#f6f2ec";g.beginPath();g.arc(300+Math.cos(a1)*R2,300+Math.sin(a1)*R2,3,0,6.28);g.fill()}
+  g.save();g.shadowColor=rgba(c[0],.55);g.shadowBlur=18+beat*26;
+  g.fillStyle="#f6f2ec";g.font='300 132px "Noto Serif SC","Songti SC",serif';g.textAlign="center";g.textBaseline="middle";g.fillText(x.f,300,306);g.restore();
+  /* 暗角 + 胶片颗粒 + 换歌时的淡入 */
+  const vg=g.createRadialGradient(300,300,210,300,300,440);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.6)");g.fillStyle=vg;g.fillRect(0,0,600,600);
+  g.save();g.globalAlpha=.09;g.globalCompositeOperation="overlay";const ox=RM?0:Math.random()*200|0, oy=RM?0:Math.random()*200|0;
+  for(let i=-1;i<3;i++)for(let j=-1;j<3;j++)g.drawImage(grain,i*200+ox,j*200+oy);g.restore();
+  if(fadeIn>0){g.fillStyle="rgba(11,11,13,"+fadeIn+")";g.fillRect(0,0,600,600);fadeIn-=dt*1.6}
   requestAnimationFrame(draw);
 }
 
 function select(i){
   cur=(i+TRACKS.length)%TRACKS.length; const x=TRACKS[cur];
-  au.src="vol01/"+x.f+".mp3?v=3"; au.load(); seedDust(cur+3);
+  au.src="vol01/"+x.f+".mp3?v=3"; au.load(); seedDust(cur+3); ripples=[]; fadeIn=1;
   $("side").textContent=sideName(x.s); $("count").textContent="TRACK "+x.f+" / 0"+TRACKS.length;
   $("title").textContent=tt_(x); $("en").textContent=""; $("en").hidden=true; $("note").hidden=true;
   $("capL").textContent="NOT BY THE SCRIPT"; $("capR").textContent=sideName(x.s,1);

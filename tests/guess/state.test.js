@@ -64,31 +64,33 @@ test("去掉地址栏数据：好链接、坏链接、空链接一律去掉；�
   assert.equal(C.takeHash(stuck).clean, false);               // 去不掉 → 页面不加载统计
 });
 
-test("进度恢复：出题、猜、轮到你出题、猜回，每一步刷新都能接上", () => {
-  const mk = C.resume({ ph: "mk", i: 3, pk: "010--", n: "小林" }, LEN);
-  assert.equal(mk.view, "q"); assert.equal(mk.phase, "mk"); assert.equal(mk.quiz.i, 3); assert.equal(mk.n, "小林");
-  assert.deepEqual(mk.quiz.picks.slice(0, 3), [0, 1, 0]);
-  assert.equal(C.resume({ ph: "g1", i: 2, pk: "01---" }, LEN).phase, "g1");
-  const rv = C.resume({ ph: "rev1", bg: "01001", n: "" }, LEN);
-  assert.equal(rv.view, "rev1"); assert.equal(rv.bg, "01001");
-  const m2 = C.resume({ ph: "mk2", i: 1, pk: "1----", bg: "01001", n: "阿柏" }, LEN);
-  assert.equal(m2.phase, "mk2"); assert.equal(m2.bg, "01001"); assert.equal(m2.quiz.i, 1); assert.equal(m2.n, "阿柏");
-  const s2 = C.resume({ ph: "sent2", bg: "01001", ba: "11010", n: "阿柏" }, LEN);
-  assert.equal(s2.view, "sent2"); assert.equal(s2.ba, "11010");
-  assert.equal(C.resume({ ph: "g2", i: 4, pk: "1100-" }, LEN).quiz.i, 4);
+test("进度恢复：发起人答到一半", () => {
+  const r = C.resume({ ph: "a_guess", i: 3, pk: "010--", n: "小林" }, LEN, "a");
+  assert.equal(r.view, "q"); assert.equal(r.phase, "a_guess"); assert.equal(r.quiz.i, 3); assert.equal(r.n, "小林");
+  assert.deepEqual(r.quiz.picks.slice(0, 3), [0, 1, 0]);
+  const r2 = C.resume({ ph: "a_self", i: 1, pk: "1----", ag: "11001" }, LEN, "a");
+  assert.equal(r2.phase, "a_self"); assert.equal(r2.ag, "11001"); assert.equal(r2.quiz.i, 1);
+  assert.equal(C.resume({ ph: "a_self", i: 1, pk: "1----", ag: "110" }, LEN, "a"), null);   // 上半段答案坏了 → 不恢复
 });
 
-test("进度恢复：坏存档、上一版存档一律丢弃或修正，不会崩、不会跳题", () => {
-  for (const d of [null, 1, "x", [], {}, { ph: "zzz" }, { ph: "rev1", bg: "0" }, { ph: "mk2", bg: "012" }, { ph: "sent2", bg: "01001" },
-                   { ph: "a_guess", i: 2, pk: "01---" }, { ph: "a_self", ag: "11001" }, { ph: "b_self", i: 1 }, { ph: "mid", ba: "00101" }, { ph: "a_pair" }]) {
-    const r = C.resume(d, LEN);
-    assert.ok(r === null || r.view === "q" || r.view === "rev1" || r.view === "sent2", JSON.stringify(d));
+test("进度恢复：作答人四个阶段", () => {
+  assert.equal(C.resume({ ph: "b_self", i: 2, pk: "01---" }, LEN, "b").phase, "b_self");
+  assert.equal(C.resume({ ph: "mid", ba: "00101" }, LEN, "b").view, "mid");
+  const g = C.resume({ ph: "b_guess", i: 4, pk: "1100-", ba: "00101", n: "阿柏" }, LEN, "b");
+  assert.equal(g.view, "q"); assert.equal(g.phase, "b_guess"); assert.equal(g.quiz.i, 4); assert.equal(g.ba, "00101");
+  const f = C.resume({ ph: "final", ba: "00101", bg: "11000", n: "阿柏" }, LEN, "b");
+  assert.equal(f.view, "final"); assert.equal(f.bg, "11000");
+});
+
+test("进度恢复：坏存档一律丢弃或修正，不会崩、不会跳题", () => {
+  for (const d of [null, 1, "x", [], {}, { ph: "zzz" }, { ph: "b_guess", ba: "0" }]) {
+    const r = C.resume(d, LEN, "b");
+    assert.ok(r === null || r.view === "q" || r.view === "mid", JSON.stringify(d));
   }
-  assert.equal(C.resume({ ph: "final", ba: "00101", bg: "11000" }, LEN).view, "sent2");   // 上一版答完的：当作已发出第二条链接
-  const holes = C.resume({ ph: "g1", i: 4, pk: "0-1--" }, LEN);
+  const holes = C.resume({ ph: "b_self", i: 4, pk: "0-1--" }, LEN, "b");
   assert.equal(holes.quiz.i, 1);                               // 第 2 题没答 → 退回第 2 题
-  assert.equal(C.resume({ ph: "g1", i: 99, pk: "bad" }, LEN).quiz.i, 0);
-  assert.equal(C.resume({ ph: "mk", i: -3 }, LEN).quiz.i, 0);
+  assert.equal(C.resume({ ph: "b_self", i: 99, pk: "bad" }, LEN, "b").quiz.i, 0);
+  assert.equal(C.resume({ ph: "b_self", i: -3 }, LEN, "b").quiz.i, 0);
 });
 
 test("进度恢复：存档 → 恢复 → 接着答，最终答案与一口气答完完全一致（随机 3000 局）", () => {

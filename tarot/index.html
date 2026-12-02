@@ -438,7 +438,7 @@ var _hmt = _hmt || [];
 <body class="intro">
 <img src="https://amber319.com/share/tarot.jpg" alt="" aria-hidden="true" width="300" height="300" style="position:absolute;left:-9999px;top:0;width:300px;height:300px">
 <canvas id="sky" aria-hidden="true"></canvas>
-<a class="amber-site-top" href="https://amber319.com/?v=1125" style="position:absolute;top:calc(14px + env(safe-area-inset-top));left:16px;z-index:5;display:inline-block;font-size:12px;letter-spacing:.1em;color:inherit;opacity:.62;text-decoration:none;margin:0">← Amber 的个人网站</a>
+<a class="amber-site-top" href="https://amber319.com/?v=1125" style="position:absolute;top:calc(14px + env(safe-area-inset-top));left:16px;z-index:5;display:inline-block;font-size:12px;letter-spacing:.1em;color:inherit;opacity:.62;text-decoration:none;margin:0">← Amber 的网站</a>
 <button class="lang-link" id="langLink" type="button" onclick="setLang(EN ? 'zh' : 'en')">English</button>
 
 <section class="hero" id="hero">
@@ -466,7 +466,7 @@ var _hmt = _hmt || [];
   </div>
   <div class="question-box">
     <h2>此刻，你最想知道什么？</h2>
-    <textarea id="question" placeholder="例如：我要不要换工作？"></textarea>
+    <textarea id="question" placeholder="例如：这段感情，接下来会怎样？"></textarea>
     <div class="detected" id="detected"></div>
 
     <div class="step-label">问题类型</div>
@@ -1196,7 +1196,7 @@ function applyStatic() {
   STATIC_EN.forEach(([sel, i, en], k) => { const el = at(sel, i); if (el) el.innerHTML = EN ? en : staticZh.html[k]; });
   document.documentElement.lang = EN ? "en" : "zh";
   document.title = EN ? "Nocturne Tarot" : staticZh.title;
-  qEl.placeholder = EN ? "e.g. Should I change jobs?" : staticZh.ph;
+  qEl.placeholder = EN ? "e.g. Where is this relationship heading?" : staticZh.ph;
   gImg.alt = EN ? "Group chat QR code" : staticZh.alt;
   document.getElementById("dailyBtn").setAttribute("aria-label", EN ? "Turn over today's card" : "翻开今天的牌");
   const link = document.getElementById("langLink");
@@ -1408,8 +1408,8 @@ function buildReading(q, cards) {
   <p class="end-note">${T.endNote}</p>`;
 
   lastReading = { q, tp, answer, cards };
-  /* 档案只记牌面，不记问题 */
-  try { if (!readingTs) readingTs = Date.now(); window.Portrait && Portrait.record("tarot-reading", { ts: readingTs, cards: cards.map(c => ({ id: c.id, rev: !!c.rev })) }); } catch (e) {}
+  /* 档案记牌面和你写的问题（只存在这台设备） */
+  try { if (!readingTs) readingTs = Date.now(); window.Portrait && Portrait.record("tarot-reading", { ts: readingTs, q: q, cards: cards.map(c => ({ id: c.id, rev: !!c.rev })) }); } catch (e) {}
   return h;
 }
 
@@ -1596,7 +1596,7 @@ function addBubble(role, html) {
 function ruleFollow(text) {
   const c = pool[SPREADS[spreadKey].count + followCount - 1], tp = lastReading.tp;
   /* 画像：补牌也是一次抽牌；身份 = 这次占卜的开始时间 + 第几次追问（重渲染不变） */
-  try { if (readingTs && window.Portrait) Portrait.record("tarot-reading", { ts: readingTs + followCount, cards: [{ id: c.id, rev: !!c.rev }] }); } catch (e) {}
+  try { if (readingTs && window.Portrait) Portrait.record("tarot-reading", { ts: readingTs + followCount, q: text, cards: [{ id: c.id, rev: !!c.rev }] }); } catch (e) {}
   const core = c.rev ? c.rv : c.up, act = c.rev ? c.rdo : c.do, kw = kwInline(c);
   let body;
   if (/怎么做|怎么办|该做|行动|下一步|what (exactly )?should i|what do i do|how do i|next step/i.test(text)) body = T.fDo(core, act);

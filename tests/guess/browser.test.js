@@ -229,6 +229,7 @@ test("同一台手机一起玩：猜完可以换视角，换过的记住；陌�
   const D = await device();
   await aCreates(D.page);
   await D.page.getByRole("button", { name: /把手机递给 ta 来猜/ }).click();
+  assert.equal(await D.page.inputValue("#nmb"), "", "递给对方时名字栏不能带着出题人的名字");
   await D.page.fill("#nmb", "阿柏");
   await D.page.getByRole("button", { name: /开始猜/ }).click();
   await answer(D.page, BG);
@@ -237,6 +238,7 @@ test("同一台手机一起玩：猜完可以换视角，换过的记住；陌�
   const link4 = await linkFrom(D.page);
   await D.page.getByRole("button", { name: /我其实是出题的 小林/ }).click();
   assert.equal(await h1(D.page), H_A);
+  assert.ok(await D.page.getByRole("button", { name: /我其实是猜题的 阿柏/ }).isVisible(), "换过去以后还能换回来");
   await D.page.reload();
   assert.equal(await h1After(D.page, H_A), H_A, "手动选的视角刷新后保留");
 
@@ -814,4 +816,31 @@ test("字体样式表等待不泄漏监听器：样式表还在加载时反复�
   assert.equal((await stats(D.page)).live, 1);
   assert.deepEqual(D.log.errors, []);
   await D.ctx.close();
+});
+
+/* ---------- 画像页（/me/）：同一套画框与光绘 ---------- */
+async function seedPortrait(ctx, mood) {
+  const now = Date.now(), d = new Date(), k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const st = { v: 2, since: now - 864e5 * 9, profile: { mbti: [{ id: "t" + (now - 1e6), at: now - 1e6, code: "ENFJ", pct: [68, 72, 60, 61] }], attach: [], draws: {}, mood: { [k]: { v: mood, tags: [], at: now } }, notes: {} }, log: [] };
+  await ctx.addInitScript((v) => { if (!sessionStorage.getItem("__seeded")) { localStorage.setItem("amber_portrait_v2", v); sessionStorage.setItem("__seeded", "1"); } }, JSON.stringify(st));
+  return k;
+}
+test("画像：数据一变（哪怕天数没变）画就重画；画不出来时不留一个点了没反应的保存按钮", async () => {
+  const D = await device();
+  const k = await seedPortrait(D.ctx, 4);
+  await D.page.goto(base + "/me/");
+  await D.page.waitForSelector("canvas.pc");
+  assert.equal(await D.page.locator("#ptitle").textContent(), "晴天里的理想主义者");
+  await D.page.evaluate((day) => window.Portrait.mood(day, { v: 1, tags: [] }), k);
+  await D.page.waitForFunction(() => /雨天里的/.test(document.querySelector("canvas.pc").getAttribute("aria-label")));
+  assert.equal(await D.page.locator("canvas.pc").count(), 1, "只留一张画");
+  assert.deepEqual(D.log.errors, []);
+  const N = await device({ noCanvas: true });
+  await seedPortrait(N.ctx, 4);
+  await N.page.goto(base + "/me/");
+  await N.page.waitForTimeout(400);
+  assert.equal(await N.page.locator("#bSave").isHidden(), true, "画不出来就不显示保存");
+  assert.match(await N.page.locator("#msg").textContent(), /截图/);
+  assert.deepEqual(N.log.errors, []);
+  await D.ctx.close(); await N.ctx.close();
 });

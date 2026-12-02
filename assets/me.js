@@ -98,7 +98,7 @@
   }
   var card = null, shownKey = null;
   function drawScreen(m) {
-    var t = titleOf(m), key = JSON.stringify([strokes(m), m.mb && m.mb.code, m.at && m.at.type, I18N.lang]);
+    var t = titleOf(m), key = JSON.stringify([m.mb, m.at, m.moods.map(function (x) { return x.v; }), m.cards.map(function (c) { return c.id; }), strokes(m), I18N.lang]);   // 画用到的每一样都在里面：变了就重画
     $("ptitle").textContent = L(t[0], t[1]);
     if (key === shownKey && card) return;                                 // 数据没变：不重建画
     shownKey = key;
@@ -107,8 +107,9 @@
     cv.className = "pc"; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", L("你的画像：", "Your portrait: ") + L(t[0], t[1]));
     wrap.querySelector(".pc") && wrap.removeChild(wrap.querySelector(".pc"));
     wrap.insertBefore(cv, wrap.firstChild);
-    try { card = new GuessArt.Card(cv, null, cardTexts(m), { plan: portraitPlan(m), onFail: function () { if (card) card.destroy(); card = null; } }); }
-    catch (e) { card = null; }
+    function broken() { if (card) card.destroy(); card = null; $("bSave").style.display = "none"; say(L("这台设备画不出画像，截图也能保存。", "This device couldn't draw the portrait — a screenshot works too."), true); }
+    try { card = new GuessArt.Card(cv, null, cardTexts(m), { plan: portraitPlan(m), onFail: broken }); $("bSave").style.display = ""; }
+    catch (e) { broken(); }
     develop(m);
   }
   /* 惊喜：每次打开都像在暗房里显影；比上次多了几笔，会告诉你 */
@@ -193,7 +194,7 @@
 
   /* ---------- 动作 ---------- */
   function save() {
-    if (!card) return;
+    if (!card) { say(L("这台设备画不出画像，截图也能保存。", "This device couldn't draw the portrait — a screenshot works too."), true); return; }
     var btn = $("bSave"); btn.disabled = true;
     P.ev("画像", "保存图片");
     card.exportImage().then(function (url) {

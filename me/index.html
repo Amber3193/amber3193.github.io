@@ -37,8 +37,24 @@
 .tl{list-style:none}
 .tl li{display:grid;grid-template-columns:86px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.55}
 .tl li span:first-child{color:var(--dim)}
-.tl .tq{display:block;font-size:12px;line-height:1.5;color:var(--dim);margin-bottom:3px}
+.kinds{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-4px 0 10px;padding-bottom:4px}
+.kinds button{flex:0 0 auto;font:inherit;font-size:12.5px;color:var(--soft);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.kinds button i{font-style:normal;color:var(--dim);margin-left:2px}
+.kinds button[aria-pressed="true"]{color:var(--paper);border-color:var(--soft)}
+.tl li{display:block!important;padding:0!important}
+.tl summary{list-style:none;display:grid;grid-template-columns:86px 1fr 14px;gap:12px;align-items:baseline;padding:12px 0;cursor:pointer}
+.tl summary::-webkit-details-marker{display:none}
+.tl summary::after{content:"+";color:var(--dim);text-align:right}
+.tl details[open] summary::after{content:"–"}
+.tl summary .mono{color:var(--dim)}
+.tl .sum{color:var(--soft);font-size:13.5px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl details[open] .sum{white-space:normal}
+.tl .ents{padding:0 0 12px 98px}
+@media (max-width:380px){.tl .ents{padding-left:0}}
+.tl .ent{padding:6px 0;line-height:1.55}
+.tl .ent b{display:block;font-weight:400;font-size:12px;color:var(--dim)}
 .tl .ta{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.tl .more{display:block;border-bottom:0;padding-top:16px}
 .empty{padding:22px 0;color:var(--soft);font-size:14px;line-height:1.75}
 .empty a{color:var(--amber)}
 .priv{font-size:12.5px;line-height:1.7;color:var(--dim);margin-top:10px}
@@ -151,6 +167,7 @@ I18N.add("zh",{"me.confirm":"清空这台设备上的画像（包括所有回答
 
   <section class="blk">
     <div class="bh"><h2 data-i18n="me.tl">时间线</h2></div>
+    <div class="kinds" id="tlKinds" role="group" aria-label="筛选"></div>
     <ul class="tl" id="tl"></ul>
     <p class="priv" data-i18n="me.priv">这里的一切只存在这台设备的浏览器里，不会上传，也没有账号。换手机前记得先备份。</p>
     <div class="acts"><button class="btn" id="bClr" data-i18n="me.clear">全部清空</button></div>

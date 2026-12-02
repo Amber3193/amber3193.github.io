@@ -225,6 +225,14 @@
   function cardName(id) { return P.name("card", id, I18N.lang); }
   function attName(type) { return P.name("attach", type, I18N.lang); }
 
+  var tlDays = 7, tlKind = "all", tlOpen = {};
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest("#tlMore, #tlKinds button") : null;
+    if (!t) return;
+    if (t.id === "tlMore") tlDays += 14; else { tlKind = t.getAttribute("data-k"); tlDays = 7; }
+    render();
+  });
+  document.addEventListener("toggle", function (e) { var d = e.target; if (d && d.tagName === "DETAILS" && d.dataset.day) tlOpen[d.dataset.day] = d.open; }, true);   // 记住哪天被展开，重画时不收回去
   function render() {
     var m = model(), s = m.s, p = s.profile, any = m.mb || m.at || m.moods.length || m.draws || m.mind || m.notes;
     $("since").textContent = any ? (I18N.en ? "Since " : "开始于 ") + fmtDate(s.since) : "My Portrait";
@@ -272,23 +280,41 @@
     // 时间线：每一条都写清「当时被问了什么」和「你的回答 / 选择」。测试、抽牌、心情、回答来自长期档案；听歌来自最近的流水
     var rows = [], DQ = window.DailyQ, en = I18N.en;
     function noon(k) { return new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10), 12).getTime(); }
-    p.mbti.forEach(function (r) { rows.push([r.at, L("16 型人格测试", "16 Personalities"), r.code]); });
-    p.attach.forEach(function (r) { rows.push([r.at, L("恋爱安全感说明书", "Love Security Guide"), attName(r.type)]); });
+    // 每条：[时间, 种类, 标签, 内容, 收起时的一句短摘要]
+    p.mbti.forEach(function (r) { rows.push([r.at, "test", L("16 型人格测试", "16 Personalities"), r.code, r.code]); });
+    p.attach.forEach(function (r) { rows.push([r.at, "test", L("恋爱安全感说明书", "Love Security Guide"), attName(r.type), attName(r.type)]); });
     Object.keys(p.draws).forEach(function (id) {
       var w = p.draws[id], names = w.c.map(function (x) { return cardName(x[0]) + (x[1] ? L("（逆位）", " (reversed)") : ""); }).join(" · ");
-      rows.push([w.at, id[0] === "d" ? L("今日一张牌", "Card of the day") : w.q ? L("夜曲塔罗 · 你问：" + w.q, "Nocturne Tarot · you asked: " + w.q) : L("夜曲塔罗", "Nocturne Tarot"), names]);
+      if (id[0] === "d") rows.push([w.at, "card", L("今日一张牌", "Card of the day"), names, L("今日牌 ", "Card: ") + names]);
+      else rows.push([w.at, "tarot", w.q ? L("夜曲塔罗 · 你问：" + w.q, "Nocturne Tarot · you asked: " + w.q) : L("夜曲塔罗", "Nocturne Tarot"), names, L("塔罗 " + w.c.length + " 张", "Tarot ×" + w.c.length)]);
     });
-    Object.keys(p.notes).forEach(function (k) {
-      rows.push([noon(k), L("写给今天", "A note to today"), p.notes[k]]);   // 不再自动出题，所以这里也不配题目
-    });
+    Object.keys(p.notes).forEach(function (k) { rows.push([noon(k), "note", L("写给今天", "A note to today"), p.notes[k], L("写了一段", "a note")]); });
     Object.keys(p.mood).forEach(function (k) {
       var mm = p.mood[k], w = WX[mm.v - 1], tags = (mm.tags || []).map(function (t) { return DQ ? DQ.tagName(t, en) : t; });
-      rows.push([mm.at || noon(k), L("今天的你，是什么天气？", "What's the weather inside you today?"),
-        L(w.zh, w.en) + (tags.length ? L(" · 因为" + tags.join("、"), " · because of " + tags.join(", ")) : "")]);
+      rows.push([mm.at || noon(k), "mood", L("心情", "Mood"), L(w.zh, w.en) + (tags.length ? L(" · 因为" + tags.join("、"), " · because of " + tags.join(", ")) : ""), L("心情 " + w.zh, "Mood: " + w.en)]);
     });
-    s.log.forEach(function (e) { if (e.k === "radio") rows.push([e.at, L("听歌台", "Radio"), L("听了一首歌", "Played a track") + " · " + e.d.f]); });
+    s.log.forEach(function (e) { if (e.k === "radio") rows.push([e.at, "radio", L("听歌台", "Radio"), L("听了一首歌", "Played a track") + " · " + e.d.f, L("听歌", "music")]); });
     rows.sort(function (a, b) { return b[0] - a[0]; });
-    var items = rows.slice(0, 60).map(function (r) { return '<li><span class="mono">' + fmtDate(r[0]) + '</span><span><small class="tq">' + esc(r[1]) + '</small><span class="ta">' + esc(r[2]) + "</span></span></li>"; });
+
+    // 筛选：只看某一类；每类后面写有几条，一眼知道记了什么
+    var KINDS = [["all", L("全部", "All")], ["mood", L("心情", "Mood")], ["note", L("写给今天", "Notes")], ["card", L("今日牌", "Daily card")], ["tarot", L("塔罗", "Tarot")], ["test", L("测试", "Tests")], ["radio", L("听歌", "Music")]];
+    var count = {}; rows.forEach(function (r) { count[r[1]] = (count[r[1]] || 0) + 1; });
+    $("tlKinds").innerHTML = rows.length ? KINDS.filter(function (x) { return x[0] === "all" || count[x[0]]; }).map(function (x) {
+      return '<button type="button" data-k="' + x[0] + '" aria-pressed="' + (tlKind === x[0]) + '">' + esc(x[1]) + ' <i>' + (x[0] === "all" ? rows.length : count[x[0]]) + "</i></button>";
+    }).join("") : "";
+    var list = tlKind === "all" ? rows : rows.filter(function (r) { return r[1] === tlKind; });
+
+    // 按天收起：一天一行摘要（这天记了什么），点开看全部；最近一天默认展开；先显示 7 天，其余点「更早」
+    var days = [], byDay = {};
+    list.forEach(function (r) { var k = P.day(new Date(r[0])); if (!byDay[k]) { byDay[k] = []; days.push(k); } byDay[k].push(r); });
+    var shown = days.slice(0, tlDays), more = days.length - shown.length;
+    var items = shown.map(function (k, i) {
+      var rs = byDay[k], sum = rs.map(function (r) { return r[4]; }).join(" · ");
+      return '<li><details' + (i === 0 || tlOpen[k] ? " open" : "") + ' data-day="' + k + '"><summary><span class="mono">' + fmtDate(rs[0][0]) + '</span><span class="sum">' + esc(sum) + "</span></summary><div class=\"ents\">" + rs.map(function (r) {
+        return '<p class="ent"><b>' + esc(r[2]) + '</b><span class="ta">' + esc(r[3]) + "</span></p>";
+      }).join("") + "</div></details></li>";
+    });
+    if (more > 0) items.push('<li class="more"><button class="btn" id="tlMore">' + esc(L("更早的 " + Math.min(more, 14) + " 天", "Earlier — " + Math.min(more, 14) + " more days")) + "</button></li>");
     $("tl").innerHTML = items.length ? items.join("")
       : '<li style="display:block" class="empty">' + L('还没有痕迹。从<a href="/today/">今天</a>开始，或者去做一个<a href="/mbti/">测试</a>。',
         'Nothing here yet. Start with <a href="/today/?lang=en">Today</a>, or take a <a href="/mbti/?lang=en">test</a>.') + "</li>";

@@ -9,12 +9,12 @@
 <title data-i18n="r.title">不按剧本听歌台</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="不按剧本听歌台">
-<meta property="og:description" content="5 首纯音乐：星尘、胶片、点燃三个面，点开就能听。">
+<meta property="og:description" content="9 首原创音乐：纯音乐和人声，点开就能听。">
 <meta property="og:image" content="https://amber319.com/share/radio.jpg">
 <meta property="og:url" content="https://amber319.com/radio/">
 <meta name="twitter:card" content="summary">
 <link rel="image_src" href="https://amber319.com/share/radio.jpg">
-<meta name="description" content="5 首纯音乐：星尘、胶片、点燃三个面，点开就能听。Five instrumental tracks curated by Amber.">
+<meta name="description" content="9 首原创音乐：纯音乐和人声，点开就能听。Nine original tracks curated by Amber.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;500&family=Lora:ital@1&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
@@ -141,7 +141,7 @@ I18N.add("en",{
  "r.title":"Not by the Script Radio","r.h1":"Not by the Script","r.tag":"Amber · Instrumental radio","r.dice":"Random","r.lang":"中文",
  "r.seek":"Playback position","r.shufA":"Shuffle","r.shuf":"Shuffle","r.prev":"Previous","r.play":"Play","r.pause":"Pause","r.next":"Next","r.loading":"Loading",
  "r.repA":"Repeat this track","r.rep":"Repeat one","r.vol":"Volume","r.mute":"Mute","r.muted":"Muted","r.unmuted":"Sound on","r.iosVol":"Use your phone's side buttons for volume",
- "r.list":"Playlist · 5 tracks",
+ "r.list":"Playlist · 9 tracks",
  "r.ticker":"Sink in slowly, then catch fire",
  "r.err.play":"This track couldn't be played. Tap play to try again.","r.err.load":"The audio didn't load. Check your connection, then tap play.",
  "r.t.shufOn":"Shuffle on","r.t.shufOff":"Shuffle off — playing in order","r.t.repOn":"Track repeat on","r.t.repOff":"Track repeat off",
@@ -200,21 +200,21 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.ticker":"一听就沉下去
   </main>
 
   <section class="card list">
-    <h3 data-i18n="r.list">歌单 · 5 首纯音乐</h3>
+    <h3 data-i18n="r.list">歌单 · 9 首</h3>
     <ol id="list"></ol>
   </section>
   <div data-site-more style="margin:18px 0 0;font-size:15px;line-height:1.5;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif"></div>
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
-<script src="env-vol01.js?v=4"></script>
+<script src="env-vol01.js?v=5"></script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const SIDES_I18N={A:{zh:["A 面 · 星尘","A 面"],en:["Side A · Stardust","SIDE A"]},B:{zh:["B 面 · 胶片","B 面"],en:["Side B · Film","SIDE B"]},C:{zh:["C 面 · 点燃","C 面"],en:["Side C · Ignite","SIDE C"]}};
-const SIDES={A:{c:["#f2c496","#a4c4ec"]},B:{c:["#e9a9a0","#7e9bd6"]},C:{c:["#f2a56b","#8fa6f0"]}};
+const SIDES_I18N={A:{zh:["A 面 · 星尘","A 面"],en:["Side A · Stardust","SIDE A"]},B:{zh:["B 面 · 胶片","B 面"],en:["Side B · Film","SIDE B"]},C:{zh:["C 面 · 点燃","C 面"],en:["Side C · Ignite","SIDE C"]},D:{zh:["D 面 · 人声","D 面"],en:["Side D · Voice","SIDE D"]}};
+const SIDES={A:{c:["#f2c496","#a4c4ec"]},B:{c:["#e9a9a0","#7e9bd6"]},C:{c:["#f2a56b","#8fa6f0"]},D:{c:["#c9a15a","#8a8fc4"]}};
 function sideName(k,short){const v=I18N.pick(SIDES_I18N[k]);return v[short?1:0]}
 const _=I18N.t;let _lastErr="";
-const TRACKS=[{"f":"05","t":"纸上的光","en":"Light on Paper","s":"A","bpm":84,"d":130,"n":"钢琴、心跳一样的轻鼓点","ne":"Piano over a light, heartbeat-like pulse"},{"f":"01","t":"静谧轨道","en":"Quiet Orbit","s":"A","bpm":66,"d":147,"n":"毛毡钢琴、柔和弦乐","ne":"Felt piano and soft strings"},{"f":"02","t":"丝绒胶片","en":"Velvet Frames","s":"B","bpm":78,"d":147,"n":"温暖爵士、电影氛围","ne":"Warm cinematic jazz"},{"f":"03","t":"金色暗流","en":"Golden Current","s":"C","bpm":104,"d":142,"n":"柔和电子、沉稳律动","ne":"Mellow electronic groove"},{"f":"04","t":"失重之外","en":"Beyond Gravity","s":"C","bpm":132,"d":146,"n":"氛围电子、深邃碎拍","ne":"Atmospheric electronic breakbeats"}];
+const TRACKS=[{"f":"05","t":"纸上的光","en":"Light on Paper","s":"A","bpm":84,"d":130,"n":"钢琴、心跳一样的轻鼓点","ne":"Piano over a light, heartbeat-like pulse"},{"f":"01","t":"静谧轨道","en":"Quiet Orbit","s":"A","bpm":66,"d":147,"n":"毛毡钢琴、柔和弦乐","ne":"Felt piano and soft strings"},{"f":"02","t":"丝绒胶片","en":"Velvet Frames","s":"B","bpm":78,"d":147,"n":"温暖爵士、电影氛围","ne":"Warm cinematic jazz"},{"f":"03","t":"金色暗流","en":"Golden Current","s":"C","bpm":104,"d":142,"n":"柔和电子、沉稳律动","ne":"Mellow electronic groove"},{"f":"04","t":"失重之外","en":"Beyond Gravity","s":"C","bpm":132,"d":146,"n":"氛围电子、深邃碎拍","ne":"Atmospheric electronic breakbeats"},{"f":"07","t":"午夜遐想","en":"Midnight Reverie","s":"B","bpm":72,"d":165,"n":"毛毡钢琴、混响吉他、慢慢推起来的弦乐","ne":"Felt piano, reverb guitar, slow-swelling strings"},{"f":"08","t":"书外","en":"Off Book","s":"D","bpm":70,"d":223,"n":"不按剧本的慢歌","ne":"A slow song about going off script"},{"f":"09","t":"未经彩排","en":"Unrehearsed","s":"D","bpm":68,"d":263,"n":"没带台本就上台","ne":"Walking on stage with no script"},{"f":"10","t":"散场之后","en":"The Quiet Hour","s":"D","bpm":76,"d":245,"n":"散场后一个人开车回家","ne":"Driving home after the show"}];
 /* f 是文件名和画像记录用的固定编号，不随顺序变；页面上显示的序号按歌单位置算 */
 const no=i=>String(i+1).padStart(2,"0");
 const $=id=>document.getElementById(id), au=$("au"), app=$("app");
@@ -225,7 +225,7 @@ const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}, load=k=>{try{retur
 const list=$("list");
 const tt_=x=>I18N.pick({zh:x.t,en:x.en});
 function renderList(){
-$("ticker").textContent=(["A","B","C"].map(k=>sideName(k)).join("　★　")+"　★　").repeat(3);
+$("ticker").textContent=(["A","B","C","D"].map(k=>sideName(k)).join("　★　")+"　★　").repeat(3);
 list.innerHTML="";
 TRACKS.forEach((x,i)=>{
   const li=document.createElement("li"), b=document.createElement("button"); b.type="button"; li.dataset.i=i;
@@ -324,7 +324,35 @@ function veins(f){if(VEIN[f])return VEIN[f];const r=rng(+f*53+9), trunk=new Path
 function paintVeins(x,c,lv,beat){const V=veins(x.f);g.fillStyle="#0b0a09";g.fillRect(AX,AY,AW,AH);glow(CX,CY,320,c[0],.07+lv*.1);
   g.save();g.lineJoin="round";g.strokeStyle=tone(c[0],.4);g.lineWidth=.8;g.stroke(V.twig);g.strokeStyle=tone(c[0],.62+lv*.2);g.lineWidth=1.7;g.stroke(V.trunk);
   g.setLineDash([46,560]);g.lineDashOffset=-ph*90;g.strokeStyle="#fff1d6";g.shadowColor=c[0];g.shadowBlur=10+beat*20;g.lineWidth=2;g.stroke(V.trunk);g.restore()}
-const PAINT={"06":paintEclipse,"05":paintField,"01":paintContours,"02":paintStrokes,"03":paintVeins,"04":paintForm};
+function paintCurtain(x,c,lv,beat){g.fillStyle="#070607";g.fillRect(AX,AY,AW,AH);
+  const gap=14+lv*26+beat*10, sway=Math.sin(ph*.25)*6;
+  glow(CX,CY+40,260,c[0],.12+lv*.18);
+  const lg=g.createLinearGradient(CX-gap,0,CX+gap,0);lg.addColorStop(0,"rgba(246,236,220,0)");lg.addColorStop(.5,"rgba(246,236,220,"+(.55+lv*.4)+")");lg.addColorStop(1,"rgba(246,236,220,0)");
+  g.fillStyle=lg;g.fillRect(CX-gap,AY,gap*2,AH);
+  for(let s=-1;s<=1;s+=2)for(let i=0;i<13;i++){const w=22, x0=CX+s*(gap*.5+i*w)+s*sway*(1-i/13), k=.5+.5*Math.sin(i*1.9+ph*.18*s+i*i*.3), col=i%4===3?c[1]:c[0];
+    const fg=g.createLinearGradient(x0,0,x0+s*w,0);fg.addColorStop(0,tone(col,.05+k*.2*(1-i/16)));fg.addColorStop(.5,tone(col,.16+k*.34*(1-i/16)));fg.addColorStop(1,tone(col,.03));
+    g.fillStyle=fg;g.beginPath();g.moveTo(x0,AY);g.lineTo(x0+s*w,AY);g.lineTo(x0+s*w+s*(4+i)*.6,AY+AH);g.lineTo(x0+s*(i*.6),AY+AH);g.closePath();g.fill()}
+  const fl=g.createLinearGradient(0,AY+AH-70,0,AY+AH);fl.addColorStop(0,"rgba(0,0,0,0)");fl.addColorStop(1,"rgba(0,0,0,.75)");g.fillStyle=fl;g.fillRect(AX,AY+AH-70,AW,70)}
+function paintSpot(x,c,lv,beat){g.fillStyle="#060608";g.fillRect(AX,AY,AW,AH);
+  const tx=CX+Math.sin(ph*.12)*26, top=AY-10, fy=AY+AH-78, rw=120+lv*26;
+  const cone=g.createLinearGradient(0,top,0,fy);cone.addColorStop(0,rgba(c[0],.5+lv*.3));cone.addColorStop(1,rgba(c[0],.04));
+  g.fillStyle=cone;g.beginPath();g.moveTo(CX-8,top);g.lineTo(CX+8,top);g.lineTo(tx+rw,fy);g.lineTo(tx-rw,fy);g.closePath();g.fill();
+  g.save();g.translate(tx,fy);g.scale(1,.22);const pg=g.createRadialGradient(0,0,0,0,0,rw*1.15);pg.addColorStop(0,"rgba(246,236,220,"+Math.min(1,.5+lv*.4+beat*.1)+")");pg.addColorStop(.7,rgba(c[0],.22));pg.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=pg;g.beginPath();g.arc(0,0,rw*1.15,0,6.2832);g.fill();g.restore();
+  const r=rng(91);for(let i=0;i<46;i++){const u=r(),v=r(),sp=.2+r()*.5, al=(.12+r()*.4)*(.5+lv*.5), yy=top+((v+ph*.012*sp)%1)*(fy-top), k=(yy-top)/(fy-top), xx=CX+(tx-CX)*k+(u-.5)*2*(8+(rw-8)*k)+Math.sin(ph*sp+i)*4;
+    g.fillStyle="rgba(246,236,220,"+al+")";g.fillRect(xx,yy,1.4,1.4)}
+  g.strokeStyle=rgba(c[1],.5);g.lineWidth=1;g.beginPath();g.moveTo(AX,fy+26);g.lineTo(AX+AW,fy+26);g.stroke();
+  g.fillStyle="rgba(246,236,220,.9)";g.fillRect(tx-1,fy-34,2,34);g.beginPath();g.arc(tx,fy-38,4,0,6.2832);g.fill()}
+function paintRoad(x,c,lv,beat){const hy=AY+AH*.56;g.fillStyle="#07080c";g.fillRect(AX,AY,AW,AH);
+  glow(CX,hy,300,c[1],.16+lv*.12);
+  const r=rng(77);for(let i=0;i<34;i++){const xx=AX+r()*AW, yy=hy-4-r()*r()*46, rad=1.5+r()*5, tw=.5+.5*Math.sin(ph*(.3+r())+i), al=Math.min(1,(.1+r()*.35)*(.5+tw*.5)*(.6+lv*.6));
+    g.fillStyle=rgba(i%3?c[0]:c[1],al);g.beginPath();g.arc(xx,yy,rad,0,6.2832);g.fill()}
+  g.fillStyle="rgba(246,236,220,.85)";g.beginPath();g.arc(AX+AW*.78,AY+70,17,0,6.2832);g.fill();g.fillStyle="#07080c";g.beginPath();g.arc(AX+AW*.78+8,AY+65,16,0,6.2832);g.fill();
+  g.fillStyle="#050506";g.beginPath();g.moveTo(CX-6,hy);g.lineTo(CX+6,hy);g.lineTo(AX+AW+60,AY+AH);g.lineTo(AX-60,AY+AH);g.closePath();g.fill();
+  g.strokeStyle="rgba(233,226,214,.28)";g.lineWidth=1;g.beginPath();g.moveTo(CX-6,hy);g.lineTo(AX-60,AY+AH);g.moveTo(CX+6,hy);g.lineTo(AX+AW+60,AY+AH);g.stroke();
+  for(let i=0;i<9;i++){const z=((i/9+ph*.05)%1), z2=Math.min(1,z+.045), y1=hy+(AY+AH-hy)*z*z, y2=hy+(AY+AH-hy)*z2*z2, w=1+z*7;
+    g.fillStyle=rgba(c[0],Math.min(1,.25+z*.6+beat*.1));g.beginPath();g.moveTo(CX-w*.3,y1);g.lineTo(CX+w*.3,y1);g.lineTo(CX+w*.5,y2);g.lineTo(CX-w*.5,y2);g.closePath();g.fill()}
+  g.strokeStyle="rgba(233,226,214,.35)";g.beginPath();g.moveTo(AX,hy);g.lineTo(AX+AW,hy);g.stroke()}
+const PAINT={"07":paintEclipse,"08":paintCurtain,"09":paintSpot,"10":paintRoad,"06":paintEclipse,"05":paintField,"01":paintContours,"02":paintStrokes,"03":paintVeins,"04":paintForm};
 let ph=0, lastT=0, fadeIn=1, sweep=0;
 function draw(now){
   if(document.hidden||document.body.classList.contains("amber-browsing")){requestAnimationFrame(draw);return}

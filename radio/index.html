@@ -137,7 +137,22 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .mute svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .cred{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:16px;font-size:11px;line-height:1.7;letter-spacing:.06em;color:var(--dim)}
 .cred [hidden]{display:none}
-.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:var(--paper);color:#111;font-size:13px;padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20}
+.shr{display:flex;justify-content:center;margin-top:14px}
+.shr button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:7px 16px;color:var(--soft);font-size:13px;min-height:40px}
+.shr button:active{transform:translateY(1px)}
+.shr svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.shs[hidden]{display:none}
+.shs{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center}
+.shb{width:100%;max-width:520px;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
+.sht{font-size:15px;color:var(--paper);margin:0 0 12px;text-align:center}
+.shw{font-size:13px;line-height:1.7;color:var(--warm);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px}
+.shw[hidden]{display:none}
+.shg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.shg button{border:1px solid var(--line);border-radius:12px;min-height:46px;padding:6px 4px;font-size:13px;color:var(--soft)}
+.shg button:active{transform:translateY(1px)}
+.shu{display:block;width:100%;margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--dim);font:12px var(--mono);-webkit-user-select:all;user-select:all}
+.shx{display:block;width:100%;margin-top:10px;min-height:44px;color:var(--dim);font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:var(--paper);color:#111;font-size:13px;padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:40}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .vol{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-top:8px;font-family:var(--mono);font-size:12px;color:var(--dim)}
 .vol svg{width:18px;height:18px;fill:none;stroke:var(--dim);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -158,7 +173,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 <script src="/assets/i18n.js"></script>
 <script>
 I18N.add("en",{
- "r.title":"Not by the Script Radio","r.share":"Share this track","r.c1":"Concept / production: Amber","r.c2":"Lyrics: Amber × AI","r.c4":"Cover art: generated in code","r.t.copied":"Link copied — paste it anywhere","r.h1":"Not by the Script","r.tag":"Amber · Instrumental radio","r.dice":"Random","r.lang":"中文",
+ "r.title":"Not by the Script Radio","r.share":"Share this track","r.sh.wx":"In WeChat: tap ··· at the top right → Send to Chat or Share on Moments. It sends this track.","r.sh.link":"Link","r.c1":"Concept / production: Amber","r.c2":"Lyrics: Amber × AI","r.c4":"Cover art: generated in code","r.t.copied":"Link copied — paste it anywhere","r.h1":"Not by the Script","r.tag":"Amber · Instrumental radio","r.dice":"Random","r.lang":"中文",
  "r.seek":"Playback position","r.shufA":"Shuffle","r.shuf":"Shuffle","r.prev":"Previous","r.play":"Play","r.pause":"Pause","r.next":"Next","r.loading":"Loading",
  "r.repA":"Repeat this track","r.rep":"Repeat one","r.vol":"Volume","r.mute":"Mute","r.muted":"Muted","r.unmuted":"Sound on","r.iosVol":"Use your phone's side buttons for volume",
  "r.list":"Playlist · 7 tracks","r.lyrOpen":"Tap for full-screen lyrics","r.lyrics":"Lyrics","r.close":"Close",
@@ -217,6 +232,7 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.t.copied":"链接已复制�
       <span id="volv">80</span>
     </div>
     <div class="mute" id="muterow" hidden><button type="button" id="muteBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></svg><span id="muteTxt">静音</span></button><span data-i18n="r.iosVol">音量请用手机侧边键调</span></div>
+    <div class="shr"><button type="button" id="share"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span data-i18n="r.share">分享这首歌</span></button></div>
     <div class="cred" id="cred"><span data-i18n="r.c1">企划 / 制作：Amber</span><span id="credL" data-i18n="r.c2">作词：Amber × AI</span><span id="credM"></span><span data-i18n="r.c4">封面：代码生成</span></div>
     <p class="err" id="err" hidden></p>
   </main>
@@ -231,6 +247,13 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.t.copied":"链接已复制�
 <script src="env-vol01.js?v=7"></script>
 <script src="lyrics-vol01.js?v=4"></script>
 <div class="lyrfs" id="lyrfs" hidden role="dialog" aria-modal="true" aria-label="歌词" data-i18n-attr="aria-label:r.lyrics"><button type="button" id="lyrX" aria-label="关闭" data-i18n-attr="aria-label:r.close">×</button><div id="lyrBox"></div></div>
+<div class="shs" id="shs" hidden><div class="shb" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <p class="sht" id="shT"></p>
+  <p class="shw" id="shW" hidden data-i18n="r.sh.wx">在微信里：点右上角「···」→ 转发给朋友 / 分享到朋友圈，发出去的就是这首歌。</p>
+  <div class="shg" id="shG"></div>
+  <input class="shu" id="shU" readonly aria-label="链接" data-i18n-attr="aria-label:r.sh.link">
+  <button type="button" class="shx" id="shX" data-i18n="r.close">关闭</button>
+</div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -469,6 +492,22 @@ function select(i){
 /* 单曲分享：每首歌有自己的链接 /radio/s/<编号>/（那一页带这首歌的封面和歌名，给聊天软件抓预览用，打开后跳回这里并选中这首）。
    地址栏、标题、微信缩略图跟着当前这首歌走，所以用浏览器/微信自带的分享发出去的也是这一首 */
 /* 署名：按环节写清谁做的。人声歌（D 面）有作词和演唱两项，纯音乐没有 */
+/* 分享面板：系统分享（有的话）、复制链接、各社交平台的网页分享入口、保存封面（小红书/Instagram 这类只能发图的）。
+   微信等内置浏览器没有系统分享，给出「右上角 ··· 转发」的提示；链接框可以长按手动复制，作为最后的退路 */
+function shareOpen(){ const x=TRACKS[cur], url="https://amber319.com/"+I18N.pick({zh:"",en:"en/"})+"radio/s/"+x.f+"/", title=shareTitle(x), img="https://amber319.com/share/radio-"+x.f+".jpg";
+  const U=encodeURIComponent(url), T=encodeURIComponent(title), P=encodeURIComponent(img), zh=I18N.pick({zh:1,en:0}), ua=navigator.userAgent;
+  const ok=()=>toast(_("r.t.copied")), manual=()=>{const i=$("shU");i.focus();i.select();try{i.setSelectionRange(0,url.length)}catch(e){}};
+  const copy=()=>{ const fb=()=>{manual();let d=false;try{d=document.execCommand("copy")}catch(e){} if(d)ok()}; navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(url).then(ok,fb):fb() };
+  const go=u=>()=>{window.open(u,"_blank","noopener")};
+  const items=[[zh?"复制链接":"Copy link",copy]];
+  if(navigator.share)items.push([zh?"更多 App…":"More apps…",()=>{navigator.share({title,url}).catch(()=>{})}]);
+  items.push([zh?"微博":"Weibo",go("https://service.weibo.com/share/share.php?url="+U+"&title="+T+"&pic="+P)],["X",go("https://twitter.com/intent/tweet?url="+U+"&text="+T)],["Facebook",go("https://www.facebook.com/sharer/sharer.php?u="+U)],
+    ["Telegram",go("https://t.me/share/url?url="+U+"&text="+T)],["WhatsApp",go("https://wa.me/?text="+T+"%20"+U)],["LINE",go("https://social-plugins.line.me/lineit/share?url="+U)],[zh?"保存封面图":"Save cover",go(img)]);
+  const G=$("shG"); G.innerHTML=""; items.forEach(([t,f])=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.addEventListener("click",f);G.appendChild(b)});
+  $("shT").textContent=title; $("shU").value=url; $("shW").hidden=!/MicroMessenger|QQ\//i.test(ua); $("shs").hidden=false; }
+$("share").addEventListener("click",shareOpen);
+$("shX").addEventListener("click",()=>{$("shs").hidden=true});
+$("shs").addEventListener("click",e=>{if(e.target===$("shs"))$("shs").hidden=true});
 function credSync(){const v=TRACKS[cur].s==="D"; $("credL").hidden=!v;
   $("credM").textContent=I18N.pick(v?{zh:"作曲 · 编曲 · 演唱：Amber × AI",en:"Music · arrangement · vocals: Amber × AI"}:{zh:"作曲 · 编曲：Amber × AI",en:"Music · arrangement: Amber × AI"})}
 const shareTitle=x=>tt_(x)+" · "+_("r.artist");

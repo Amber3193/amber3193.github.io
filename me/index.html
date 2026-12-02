@@ -44,8 +44,8 @@
 .tl li{display:block!important;padding:0!important}
 .tl summary{list-style:none;display:grid;grid-template-columns:86px 1fr 14px;gap:12px;align-items:baseline;padding:12px 0;cursor:pointer}
 .tl summary::-webkit-details-marker{display:none}
-.tl summary::after{content:"+";color:var(--dim);text-align:right}
-.tl details[open] summary::after{content:"–"}
+.tl summary::after{content:"";display:inline-block;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .25s ease;color:var(--dim);justify-self:end;align-self:center}
+.tl details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 .tl summary .mono{color:var(--dim)}
 .tl .sum{color:var(--soft);font-size:13.5px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tl details[open] .sum{white-space:normal}

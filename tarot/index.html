@@ -345,8 +345,8 @@ textarea, .spread-opt, .btn, .answer-box, .follow-input input { border-radius: 1
 details.more { margin-top: 0.3rem; }
 details.more summary { cursor: pointer; color: var(--gold-dim); font-size: 0.9rem; list-style: none; padding: 0.45rem 0; }
 details.more summary::-webkit-details-marker { display: none; }
-details.more summary::before { content: "+"; color: var(--gold); display: inline-block; width: 1.1em; }
-details.more[open] summary::before { content: "−"; }
+details.more summary::before { content:""; display:inline-block; width:7px; height:7px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:translateY(-2px) rotate(45deg); transition:transform .25s ease; color: var(--gold); margin: 0 .7em 0 .15em; vertical-align: middle; }
+details.more[open] summary::before { transform:translateY(2px) rotate(-135deg); }
 details.more summary:hover { color: var(--gold); }
 .spread-desc { display: none; }
 @media (max-width: 700px) {

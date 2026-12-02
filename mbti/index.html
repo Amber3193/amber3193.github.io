@@ -267,8 +267,8 @@ html[lang="en"] .tabs button{font-size:12.5px;padding:10px 2px;line-height:1.25;
 .fd{border-top:1px solid var(--line);margin-top:0;padding:12px 0}
 .fd:first-of-type{border-top:0}
 .fd summary{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;font-size:15px}
-.fd summary::after{content:"＋";color:var(--sub);font-weight:400}
-.fd[open] summary::after{content:"－"}
+.fd summary::after{content:"";display:inline-block;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .25s ease;color:var(--sub);margin-right:4px}
+.fd[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 .fd summary .k{width:44px;height:44px;border-radius:13px;background:var(--accent-soft);color:var(--accent);font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center}
 .fd.lo summary .k{background:#F1ECE5;color:#8A8178}
 .fd summary small{display:block;font-size:12px;color:var(--sub);font-weight:400}
@@ -344,8 +344,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opa
 #home .go-more+.go-more{margin-top:0}
 #home .go-more summary{list-style:none;display:flex;justify-content:space-between;padding:16px 2px;font-size:13px;font-weight:400;color:var(--sub);cursor:pointer}
 #home .go-more summary::-webkit-details-marker{display:none}
-#home .go-more summary::after{content:"+";font-size:16px;line-height:1}
-#home .go-more[open] summary::after{content:"−"}
+#home .go-more summary::after{content:"";display:inline-block;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .25s ease;align-self:center;margin-right:4px}
+#home .go-more[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 #home .go-more .tgrid{margin-top:0}
 #home .go-more .dims{margin:0 0 6px}
 /* 字体统一 2026-12-01：全页只用系统无衬线（苹方 / SF），不再混宋体、斜体衬线、等宽字 */

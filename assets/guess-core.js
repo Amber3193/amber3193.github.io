@@ -3,6 +3,7 @@
  * 链接数据格式 v2（base64url 编码的 JSON，放在 #p= 后面；这是编码，不是加密）
  *   第一程 A→B：{v:2, q:题库号, id:局号, a:A名字, ag:A猜B, aa:A自己的答案}
  *   第二程 B→A：再加 {n:B名字, bg:B猜A, ba:B自己的答案}
+ *   可选 k：回传钥匙（16 个随机字节）。有它，B 答完后会把第二程的内容加密，经中转站自动带给 A（见文末「结果回传」）
  * 两程合起来，双方都能算出完整的双向成绩：
  *   A 懂 B = ag 对 ba；B 懂 A = bg 对 aa
  */
@@ -54,6 +55,8 @@
   var NAME_MAX = 12;             // 名字最多 12 个字（按字符算，表情不会被切成乱码）
   var ID_RE = /^[a-z0-9]{8}$/;
   var RAW_RE = /^[A-Za-z0-9_-]+$/;
+  var K_RE = /^[A-Za-z0-9_-]{22}$/;     // 回传钥匙：16 个随机字节的 base64url
+  var SEALED_MAX = 1600;               // 密文最长字符数（与中转站的上限一致）
   var KEYS1 = ["v", "q", "id", "a", "ag", "aa"];
   var KEYS2 = ["n", "bg", "ba"];
 
@@ -104,6 +107,7 @@
   /* 只写入白名单字段，顺序固定 */
   function encode(p) {
     var o = { v: FORMAT, q: p.q, id: p.id, a: cleanName(p.a), ag: p.ag, aa: p.aa };
+    if (p.k != null) o.k = p.k;
     if (p.bg != null) { o.n = cleanName(p.n); o.bg = p.bg; o.ba = p.ba; }
     var chk = validate(o);
     if (!chk.ok) throw new Error("refusing to encode invalid payload: " + chk.reason);
@@ -120,12 +124,14 @@
     if (typeof o.id !== "string" || !ID_RE.test(o.id)) return { ok: false, reason: "malformed" };
     if (o.a != null && typeof o.a !== "string") return { ok: false, reason: "malformed" };
     if (!bitsOk(o.ag, len) || !bitsOk(o.aa, len)) return { ok: false, reason: "malformed" };
+    if (has(o, "k") && (typeof o.k !== "string" || !K_RE.test(o.k))) return { ok: false, reason: "malformed" };
     var any2 = has(o, "n") || has(o, "bg") || has(o, "ba");
     if (any2) {
       if (o.n != null && typeof o.n !== "string") return { ok: false, reason: "malformed" };
       if (!bitsOk(o.bg, len) || !bitsOk(o.ba, len)) return { ok: false, reason: "malformed" };
     }
     var p = { v: FORMAT, q: o.q, id: o.id, a: cleanName(o.a), ag: o.ag, aa: o.aa, round: 1, len: len };
+    if (has(o, "k")) p.k = o.k;
     if (any2) { p.n = cleanName(o.n); p.bg = o.bg; p.ba = o.ba; p.round = 2; }
     return { ok: true, p: p };
   }
@@ -278,7 +284,78 @@
     return { viewer: source === "link2" ? "a" : "b", ambiguous: true };
   }
 
+  /* ---------- 结果回传：B 答完后，把第二程的内容加密，经中转站带给 A ----------
+   * 链接里的 k 是 16 个随机字节，由它算出两样东西：
+   *   存放位置 slot = SHA-256(k + "guess/slot/v1")   中转站只看到这个
+   *   加密钥匙 key  = SHA-256(k + "guess/key/v1")    AES-GCM；只在两台设备上算出来，从不发给服务器
+   * k 跟着链接放在 # 后面，浏览器不会把 # 后面的内容发给任何服务器，所以中转站只存得到一串密文。 */
+  function subtle() { return typeof crypto !== "undefined" && crypto && crypto.subtle ? crypto.subtle : null; }
+  function canRelay() { return !!(subtle() && typeof crypto.getRandomValues === "function" && typeof Promise === "function"); }
+  function bytesToB64u(bytes) {
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function b64uToBytes(s) {
+    s = s.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    var bin = atob(s), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+  function newKey() {
+    if (!canRelay()) return null;
+    var b = new Uint8Array(16);
+    crypto.getRandomValues(b);
+    return bytesToB64u(b);
+  }
+  function guarded(fn) { try { return Promise.resolve(fn()); } catch (e) { return Promise.reject(e); } }
+  function derive(k, label) {
+    if (typeof k !== "string" || !K_RE.test(k)) throw new Error("bad key");
+    var raw = b64uToBytes(k), tag = new TextEncoder().encode(label), buf = new Uint8Array(raw.length + tag.length);
+    buf.set(raw, 0); buf.set(tag, raw.length);
+    return subtle().digest("SHA-256", buf);
+  }
+  function relaySlot(k) {
+    return guarded(function () { return derive(k, "guess/slot/v1"); }).then(function (d) { return bytesToB64u(new Uint8Array(d)); });
+  }
+  function relayKey(k) {
+    return guarded(function () { return derive(k, "guess/key/v1"); })
+      .then(function (d) { return subtle().importKey("raw", d, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]); });
+  }
+  /* 加密：输出 = base64url(12 字节随机数 + 密文 + 16 字节校验) */
+  function seal(k, text) {
+    return relayKey(k).then(function (key) {
+      var iv = new Uint8Array(12);
+      crypto.getRandomValues(iv);
+      return subtle().encrypt({ name: "AES-GCM", iv: iv }, key, new TextEncoder().encode(String(text))).then(function (ct) {
+        var c = new Uint8Array(ct), out = new Uint8Array(12 + c.length);
+        out.set(iv, 0); out.set(c, 12);
+        return bytesToB64u(out);
+      });
+    });
+  }
+  /* 解密：钥匙不对、内容被改过、格式不对，一律失败（不会返回半截内容） */
+  function unseal(k, body) {
+    return guarded(function () {
+      if (typeof body !== "string" || body.length > SEALED_MAX || !RAW_RE.test(body)) throw new Error("bad body");
+      var all = b64uToBytes(body);
+      if (all.length < 12 + 16 + 1) throw new Error("bad body");
+      return relayKey(k).then(function (key) { return subtle().decrypt({ name: "AES-GCM", iv: all.slice(0, 12) }, key, all.slice(12)); })
+        .then(function (pt) { return new TextDecoder("utf-8", { fatal: true }).decode(pt); });
+    });
+  }
+  /* 发起人收到回传后的核对：必须是同一局、同一个题库、同一份「我猜的」和「我选的」，并且带着对方的作答。
+   * 通过返回解析好的第二程数据，否则返回 null。 */
+  function matchReturn(p1, raw2) {
+    var r = decode(raw2);
+    if (!r.ok || r.p.round !== 2 || !p1) return null;
+    if (r.p.id !== p1.id || r.p.q !== p1.q || r.p.ag !== p1.ag || r.p.aa !== p1.aa) return null;
+    return r.p;
+  }
+
   return {
+    canRelay: canRelay, newKey: newKey, relaySlot: relaySlot, seal: seal, unseal: unseal, matchReturn: matchReturn, SEALED_MAX: SEALED_MAX,
     QUESTIONS: QUESTIONS, FINGERPRINTS: FINGERPRINTS, fingerprint: fingerprint, checkBanks: checkBanks,
     takeHash: takeHash, pkStr: pkStr, restoreQuiz: restoreQuiz, resume: resume, pickViewer: pickViewer,
     FORMAT: FORMAT, BANKS: BANKS, CURRENT_BANK: CURRENT_BANK, MAX_RAW: MAX_RAW, NAME_MAX: NAME_MAX,

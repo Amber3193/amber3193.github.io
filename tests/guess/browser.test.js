@@ -39,7 +39,7 @@ test.after(async () => { if (browser) await browser.close(); if (server) server.
 /* 每个上下文 = 一台设备。记录：页面报错、所有发往外部的请求、统计脚本加载时看到的地址 */
 async function device(opts = {}) {
   const ctx = await browser.newContext({ locale: "zh-CN", reducedMotion: opts.reduce ? "reduce" : "no-preference" });
-  const log = { errors: [], external: [], scripts: [] };
+  const log = { errors: [], external: [], scripts: [], relay: [] };
   if (opts.blockStorage) await ctx.addInitScript(() => {
     for (const k of ["localStorage", "sessionStorage"]) Object.defineProperty(window, k, { configurable: true, get() { throw new DOMException("blocked", "SecurityError"); } });
   });
@@ -78,6 +78,15 @@ async function device(opts = {}) {
     log.external.push(u);
     if (route.request().resourceType() === "script") log.scripts.push(u);
     return route.abort();
+  });
+  /* 假中转站：opts.relay 是一个 Map，几台设备共用同一个 Map = 连着同一个服务器。不传 opts.relay = 中转站连不上（走上面的 abort） */
+  if (opts.relay) await ctx.route(/^https:\/\/amber319-guess-relay\.netlify\.app\//, (route) => {
+    const req = route.request(), url = req.url(), slot = new URL(url).pathname.replace(/^\/r\//, "");
+    const cors = { "access-control-allow-origin": req.headers()["origin"] || "*" };
+    log.relay.push({ method: req.method(), url, body: req.postData() });
+    if (req.method() === "POST") { opts.relay.set(slot, req.postData()); return route.fulfill({ status: 204, headers: cors }); }
+    const v = opts.relay.get(slot);
+    return v ? route.fulfill({ status: 200, headers: cors, contentType: "text/plain", body: v }) : route.fulfill({ status: 404, headers: cors, body: "" });
   });
   if (opts.fontCss) await ctx.route(/fonts\.googleapis\.com\/css2/, async (route) => {   // 字体样式表慢慢才到（后注册的路由优先）
     await new Promise((r) => setTimeout(r, opts.fontCss));
@@ -772,4 +781,191 @@ test("入口展品：开场页挂 1 张示例卡；开始答题后销毁归零�
   assert.equal(await counter(N.page), "01 / 10");
   assert.deepEqual(N.log.errors, []);
   await N.ctx.close();
+});
+
+
+/* ---------- 结果自动回传 ---------- */
+const RELAY_RE = /^https:\/\/amber319-guess-relay\.netlify\.app\/r\/[A-Za-z0-9_-]{43}$/;
+const TALLY_A = `你懂 阿柏 ${X}/5 · 阿柏 懂你 ${Y}/5`, TALLY_B = `你懂 小林 ${Y}/5 · 小林 懂你 ${X}/5`;
+const waitH1 = (page, want, timeout = 20000) => page.waitForFunction((w) => { const e = document.querySelector("h1.t"); return !!e && e.textContent === w; }, want, { timeout });
+const sendNote = (page) => page.evaluate(() => { const e = document.querySelector(".sendnote"); return e ? e.textContent : null; });
+const waitNote = (page, re) => page.waitForFunction((src) => { const e = document.querySelector(".sendnote"); return !!e && new RegExp(src).test(e.textContent); }, re.source, { timeout: 20000 });
+async function bPlays(B, link1) {
+  await B.page.goto(link1);
+  await B.page.fill("#nm2", "阿柏"); await B.page.getByRole("button", { name: /开始作答/ }).click();
+  await answer(B.page, BA);
+  await B.page.getByRole("button", { name: /猜回/ }).click();
+  await answer(B.page, BG);
+  await B.page.waitForSelector("canvas.art");
+}
+/* 发往中转站的每个请求：地址只有存放位置，地址和内容里都找不到钥匙、链接数据 */
+function relayOpaque(log, secrets) {
+  for (const r of log.relay) {
+    assert.match(r.url, RELAY_RE, "中转站请求的地址只能是 /r/<存放位置>");
+    const blob = r.url + " " + (r.body || "");
+    for (const sec of secrets) assert.ok(!blob.includes(sec), "发给中转站的内容里出现了不该有的数据");
+  }
+}
+
+test("自动回传：B 答完，A 停在「发给 ta」那一页什么都不用做，页面自己变成结果；中转站只拿到密文", async () => {
+  const relay = new Map();
+  const A = await device({ relay }), B = await device({ relay });
+  const link1 = await aCreates(A.page), raw1 = link1.split("#p=")[1], p1 = C.decode(raw1).p;
+  assert.match(p1.k, /^[A-Za-z0-9_-]{22}$/, "新生成的链接应带回传钥匙");
+  assert.match(await A.page.locator(".autoback").textContent(), /自动出现在这一页/);
+  assert.match(await A.page.locator(".shareblk p.muted").textContent(), /加密传回给你/, "发起人发出去之前就知道结果会加密回传");
+
+  await B.page.goto(link1);
+  assert.match(await B.page.locator("section.blk p.muted").last().textContent(), /加密传给 小林/, "作答人开始之前就知道结果会加密传给对方");
+  await bPlays(B, link1);
+  assert.equal(await h1(B.page), TALLY_B, "B 照常当场看到总账单");
+  await waitNote(B.page, /已自动传给 小林/);
+
+  assert.equal(relay.size, 1, "中转站应该正好存了一份");
+  const [slot, body] = [...relay.entries()][0];
+  assert.equal(slot, await C.relaySlot(p1.k));
+  const raw2 = await C.unseal(p1.k, body), m = C.matchReturn(p1, raw2);
+  assert.ok(m, "密文用链接里的钥匙解开，就是这一局的第二程");
+  assert.equal(m.ba, BA); assert.equal(m.bg, BG); assert.equal(m.n, "阿柏");
+
+  await waitH1(A.page, TALLY_A);                                 // A 没有任何操作
+  assert.equal(await A.page.locator(".cmp li").count(), 5, "A 看到 5 道题的逐题对照");
+  await A.page.reload();
+  assert.equal(await h1(A.page), TALLY_A, "刷新后还在结果页");
+
+  assert.equal(B.log.relay.filter((r) => r.method === "POST").length, 1, "B 只上传一次");
+  assert.equal(A.log.relay.filter((r) => r.method === "POST").length, 0, "A 不上传任何东西");
+  await B.page.reload();
+  await B.page.waitForSelector("canvas.art");
+  assert.match(await sendNote(B.page), /已自动传给 小林/);
+  assert.equal(B.log.relay.filter((r) => r.method === "POST").length, 1, "B 刷新后不重复上传");
+  for (const D of [A, B]) {
+    assert.deepEqual(D.log.errors, []);
+    relayOpaque(D.log, [p1.k, raw1.slice(0, 24), raw1.slice(-24), raw2.slice(0, 24), raw2.slice(-24), "小林", "阿柏", encodeURIComponent("阿柏")]);
+    noLeak(D.log, raw1); noLeak(D.log, raw2); noThirdParty(D.log);
+  }
+  await A.ctx.close(); await B.ctx.close();
+});
+
+test("自动回传：A 关掉页面，之后再点开自己发的那条链接，直接看到结果", async () => {
+  const relay = new Map();
+  const A = await device({ relay }), B = await device({ relay });
+  const link1 = await aCreates(A.page);
+  await A.page.close();
+  await bPlays(B, link1);
+  await waitNote(B.page, /已自动传给 小林/);
+  const A2 = await A.ctx.newPage();
+  const errs = []; A2.on("pageerror", (e) => errs.push(String(e)));
+  await A2.goto(link1);
+  await waitH1(A2, TALLY_A, 8000);
+  assert.ok(!A2.url().includes("#"));
+  assert.deepEqual(errs, []);
+  await A.ctx.close(); await B.ctx.close();
+});
+
+test("中转站连不上：B 的结果页照常、如实说没传成；手动「发回给 ta」的链接 A 一点就看到结果；A 的等待页不报错", async () => {
+  const A = await device(), B = await device();                 // 不给 relay = 请求全部失败
+  const link1 = await aCreates(A.page), raw1 = link1.split("#p=")[1];
+  await bPlays(B, link1);
+  assert.equal(await h1(B.page), TALLY_B, "传不上不影响 B 看结果");
+  await waitNote(B.page, /没能自动传给 小林/);
+  await B.page.waitForTimeout(5500);                             // 等自动重试那一次也失败
+  assert.match(await sendNote(B.page), /没能自动传给 小林/);
+  assert.ok(await B.page.getByRole("button", { name: /复制，发回给 ta/ }).isVisible());
+  const link2 = await linkFrom(B.page);
+  assert.equal(await h1(A.page), "发给 ta", "A 的页面停在原地");
+  await A.page.goto(link2);
+  assert.equal(await h1After(A.page, TALLY_A), TALLY_A);
+  for (const D of [A, B]) { assert.deepEqual(D.log.errors, []); noLeak(D.log, raw1); noLeak(D.log, link2.split("#p=")[1]); noThirdParty(D.log); }
+  for (const u of A.log.external.concat(B.log.external)) if (/netlify/.test(u)) assert.match(u, RELAY_RE);
+  await A.ctx.close(); await B.ctx.close();
+});
+
+test("没有钥匙的旧链接：照常能玩，完全不联系中转站，说明文字仍是「不上传服务器」", async () => {
+  const relay = new Map();
+  const B = await device({ relay });
+  const link1 = base + "/guess/#p=" + C.encode({ q: 1, id: "abcd2345", a: "小林", ag: AG, aa: AA });
+  await B.page.goto(link1);
+  assert.match(await B.page.locator("section.blk p.muted").last().textContent(), /不上传服务器/);
+  await bPlays(B, link1);
+  assert.equal(await h1(B.page), TALLY_B);
+  await B.page.waitForTimeout(800);
+  assert.equal(await sendNote(B.page), null, "旧链接没有自动回传，也就不显示回传状态");
+  assert.ok(await B.page.getByRole("button", { name: /复制，发回给 ta/ }).isVisible(), "手动发回的按钮还在");
+  assert.equal(relay.size, 0); assert.deepEqual(B.log.relay, []);
+  assert.deepEqual(B.log.external.filter((u) => /netlify/.test(u)), []);
+  assert.deepEqual(B.log.errors, []);
+  await B.ctx.close();
+});
+
+test("同一台手机一起玩：发起人就在这台手机上，不上传", async () => {
+  const relay = new Map();
+  const D = await device({ relay });
+  await aCreates(D.page);
+  await D.page.getByRole("button", { name: /让 ta 在这台手机上作答/ }).click();
+  assert.match(await D.page.locator("section.blk p.muted").last().textContent(), /不上传服务器/);
+  await D.page.fill("#nm2", "阿柏"); await D.page.getByRole("button", { name: /开始作答/ }).click();
+  await answer(D.page, BA);
+  await D.page.getByRole("button", { name: /猜回/ }).click();
+  await answer(D.page, BG);
+  await D.page.waitForSelector("canvas.art");
+  await D.page.waitForTimeout(800);
+  assert.equal(await h1(D.page), TALLY_B);
+  assert.equal(await sendNote(D.page), null);
+  assert.equal(relay.size, 0);
+  assert.equal(D.log.relay.filter((r) => r.method === "POST").length, 0);
+  assert.deepEqual(D.log.errors, []);
+  await D.ctx.close();
+});
+
+test("中转站上放的是垃圾、别的局、被改过的结果：A 的页面一律不动、不报错", async () => {
+  const relay = new Map();
+  const A = await device({ relay });
+  const link1 = await aCreates(A.page), p1 = C.decode(link1.split("#p=")[1]).p, slot = await C.relaySlot(p1.k);
+  const other = C.encode({ q: 1, id: "zzzz2345", a: "小林", ag: p1.ag, aa: p1.aa, n: "阿柏", bg: BG, ba: BA, k: p1.k });
+  const changed = C.encode({ q: 1, id: p1.id, a: "小林", ag: p1.ag, aa: "11111" === p1.aa ? "00000" : "11111", n: "阿柏", bg: BG, ba: BA, k: p1.k });
+  const good = await C.seal(p1.k, C.encode({ q: 1, id: p1.id, a: "小林", ag: p1.ag, aa: p1.aa, n: "阿柏", bg: BG, ba: BA, k: p1.k }));
+  const wrongKey = await C.seal(C.newKey(), C.encode({ q: 1, id: p1.id, a: "小林", ag: p1.ag, aa: p1.aa, n: "阿柏", bg: BG, ba: BA }));
+  for (const junk of ["hello", "A".repeat(3000), "<script>alert(1)</script>", await C.seal(p1.k, "not a link"), await C.seal(p1.k, other), await C.seal(p1.k, changed), wrongKey, good.slice(0, -2) + "AA"]) {
+    relay.set(slot, junk);
+    const n = A.log.relay.length, P = await A.ctx.newPage();     // 每次新开一页 = 重新点开自己发的链接，一打开就会去看一眼
+    P.on("pageerror", (e) => A.log.errors.push(String(e)));
+    await P.goto(link1);
+    for (let i = 0; i < 60 && A.log.relay.length === n; i++) await P.waitForTimeout(50);
+    assert.ok(A.log.relay.length > n, "A 的等待页应该去中转站看过");
+    await P.waitForTimeout(300);
+    assert.equal(await h1(P), "等 ta 来答", "不认的内容不能把页面换成结果页");
+    await P.close();
+  }
+  relay.set(slot, good);                                        // 对照：换成真的，就认
+  const G = await A.ctx.newPage();
+  G.on("pageerror", (e) => A.log.errors.push(String(e)));
+  await G.goto(link1);
+  await waitH1(G, TALLY_A, 8000);
+  assert.deepEqual(A.log.errors, []);
+  await A.ctx.close();
+});
+
+test("自动回传的文字：英文界面、手机宽度 390 下都完整显示，不撑破页面", async () => {
+  const relay = new Map();
+  const A = await device({ relay }), B = await device({ relay });
+  for (const D of [A, B]) await D.page.setViewportSize({ width: 390, height: 844 });
+  const link1 = await aCreates(A.page);
+  const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  assert.ok(await wide(A.page) <= 0, "发起人页面不应出现横向滚动");
+  const en1 = link1.replace("/guess/#", "/guess/?lang=en#");
+  await B.page.goto(en1);
+  assert.match(await B.page.locator("section.blk p.muted").last().textContent(), /sent to 小林 encrypted/);
+  await B.page.fill("#nm2", "Bo"); await B.page.getByRole("button", { name: /Start/ }).click();
+  await answer(B.page, BA);
+  await B.page.getByRole("button", { name: /Guess 小林 back/ }).click();
+  await answer(B.page, BG);
+  await B.page.waitForSelector("canvas.art");
+  await waitNote(B.page, /Sent to 小林 automatically/);
+  assert.ok(await B.page.getByRole("heading", { name: "Let 小林 see it too" }).isVisible());
+  assert.ok(await wide(B.page) <= 0, "作答人结果页不应出现横向滚动");
+  await waitH1(A.page, `你懂 Bo ${X}/5 · Bo 懂你 ${Y}/5`);
+  assert.ok(await wide(A.page) <= 0);
+  for (const D of [A, B]) assert.deepEqual(D.log.errors, []);
+  await A.ctx.close(); await B.ctx.close();
 });

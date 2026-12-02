@@ -18,6 +18,8 @@
   var app = document.getElementById("app");
 
   var BANKS = C.QUESTIONS;          // 题库只在 guess-core.js 里维护
+  /* 结果中转站：只收发密文（见 guess-core.js「结果回传」）。这个地址同时写在 guess/index.html 的 connect-src 里，要改两处一起改 */
+  var RELAY = "https://amber319-guess-relay.netlify.app/r/";
 
   /* ---------- 小工具 ---------- */
   function h(tag, attrs, kids) {
@@ -112,12 +114,13 @@
     var m = jGet("guess_games"), g = m && has(m, id) ? m[id] : null;
     if (!g || typeof g !== "object") return { a: false, b: false, v: null };
     if (g.r === "a" || g.r === "b") { var o = { a: false, b: false, v: null }; o[g.r] = true; return o; }   // 兼容上一版的存法
-    return { a: g.a === true, b: g.b === true, v: g.v === "a" || g.v === "b" ? g.v : null };
+    return { a: g.a === true, b: g.b === true, v: g.v === "a" || g.v === "b" ? g.v : null, u: g.u === true };
   }
   function putRole(id, patch) {
     var m = prune(jGet("guess_games") || {}, 30, 60 * DAY), cur = rolesOf(id);
     var g = { a: cur.a, b: cur.b, t: Date.now() };
     if (cur.v) g.v = cur.v;
+    if (cur.u) g.u = true;
     for (var k in patch) g[k] = patch[k];
     m[id] = g;
     jSet("guess_games", m);
@@ -186,7 +189,91 @@
     else if (S.view === "final" && S.p && S.p.id && C.bitsOk(S.bg, S.p.len) && C.bitsOk(S.ba, S.p.len) && rolesOf(S.p.id).b) d = { ph: "final", ba: S.ba, bg: S.bg, n: S.name };
     if (d) draftPut(key, d);
   }
-  function full2() { var p = S.p; return { v: 2, q: p.q, id: p.id, a: p.a, ag: p.ag, aa: p.aa, n: S.name, bg: S.bg, ba: S.ba, round: 2, len: p.len }; }
+  function full2() {
+    var p = S.p, o = { v: 2, q: p.q, id: p.id, a: p.a, ag: p.ag, aa: p.aa, n: S.name, bg: S.bg, ba: S.ba, round: 2, len: p.len };
+    if (p.k) o.k = p.k;
+    return o;
+  }
+
+  /* ---------- 结果回传 ----------
+   * 作答的一方答完：把第二程的内容加密后存到中转站（sendResult）。
+   * 发起的一方停在「发给 ta / 等 ta 来答」这两页时：隔一会儿去中转站看一眼，有了就直接换成结果页（startWatch）。
+   * 传不上、取不到都不影响各自的页面：作答方照常看到结果，并且还有「复制，发回给 ta」这个手动办法。 */
+  var sendState = {}, sendTries = {}, sendNote = null, watch = null;
+  /* C.canRelay 先判断存在：发布后的几分钟里，浏览器可能还缓存着旧的 guess-core.js（没有这些函数），那就当作不支持回传 */
+  function canSend(p) { return !!(p && p.k && typeof C.canRelay === "function" && C.canRelay() && typeof fetch === "function"); }
+  function xfetch(url, opts) {
+    var ctl = typeof AbortController === "function" ? new AbortController() : null, t = null;
+    if (ctl) { opts.signal = ctl.signal; t = setTimeout(function () { ctl.abort(); }, 10000); }
+    opts.mode = "cors"; opts.credentials = "omit"; opts.cache = "no-store";
+    return fetch(url, opts).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+  }
+  function sendText(p) {
+    var on = nm(p.a), st = rolesOf(p.id).u ? "ok" : sendState[p.id];
+    if (st === "ok") return L("已自动传给 " + on + "。" + on + " 再点开自己发的那条链接，就能看到逐题对照。",
+      "Sent to " + on + " automatically. When " + on + " reopens the link they sent, they'll see the full side-by-side.");
+    if (st === "fail") return L("没能自动传给 " + on + "（网络没通）。点下面的按钮，把结果发给 ta。",
+      "Couldn't send it to " + on + " automatically (no connection). Use the button below to send it over.");
+    if (st === "sending") return L("正在把结果传给 " + on + "…", "Sending the result to " + on + "…");
+    return "";
+  }
+  function paintSend(p) { if (sendNote && S && S.p && S.p.id === p.id) sendNote.textContent = sendText(p); }
+  function sendResult(p) {
+    var r = rolesOf(p.id);
+    if (!canSend(p) || p.round !== 2 || !r.b || r.a || r.u) return;          // 同一台手机上两个人一起玩：发起人已经在这里，不用传
+    if (sendState[p.id] === "sending" || sendState[p.id] === "ok") return;
+    var raw;
+    try { raw = C.encode(p); } catch (e) { sendState[p.id] = "fail"; paintSend(p); return; }
+    sendState[p.id] = "sending"; sendTries[p.id] = (sendTries[p.id] || 0) + 1; paintSend(p);
+    Promise.all([C.relaySlot(p.k), C.seal(p.k, raw)]).then(function (x) {
+      return xfetch(RELAY + x[0], { method: "POST", headers: { "content-type": "text/plain" }, body: x[1] });
+    }).then(function (res) {
+      if (!res.ok) throw new Error("relay " + res.status);
+      sendState[p.id] = "ok"; putRole(p.id, { u: true }); paintSend(p);
+    }).catch(function () {
+      sendState[p.id] = "fail"; paintSend(p);
+      if (sendTries[p.id] < 2) setTimeout(function () { sendState[p.id] = null; if (S && S.view === "final" && S.p && S.p.id === p.id) sendResult(S.p); }, 4000);   // 自动再试一次
+    });
+  }
+  function stopWatch() {
+    if (!watch) return;
+    clearTimeout(watch.t); document.removeEventListener("visibilitychange", watch.vis);
+    watch.dead = true; watch = null;
+  }
+  function startWatch(p) {
+    if (watch && watch.id === p.id) { watch.kick(); return; }             // 已经在等这一局：又点开了同一条链接，就马上再看一眼
+    stopWatch();
+    if (!canSend(p) || p.round !== 1) return;
+    var w = { id: p.id, n: 0, t: null, busy: false, last: 0, dead: false }, gaps = [5, 5, 10, 10, 15, 15];   // 秒；之后每 30 秒一次
+    function check() {
+      if (w.dead || w.busy || document.visibilityState === "hidden") return;   // 页面在后台时不查
+      w.busy = true; w.last = Date.now();
+      C.relaySlot(p.k).then(function (slot) { return xfetch(RELAY + slot, { method: "GET" }); })
+        .then(function (res) { return res.status === 200 ? res.text() : null; })
+        .then(function (body) { return body ? C.unseal(p.k, body) : null; })
+        .then(function (raw2) {
+          w.busy = false;
+          if (w.dead || !raw2 || !C.matchReturn(p, raw2)) return;
+          stopWatch(); sSet("guess_p", raw2); clearTimeout(timer); timer = null;
+          load(raw2); render(true);
+        }, function () { w.busy = false; });
+    }
+    function loop() {
+      if (w.dead) return;
+      check();
+      if (w.n < 24) w.t = setTimeout(loop, (w.n < gaps.length ? gaps[w.n] : 30) * 1000);   // 大约 10 分钟后不再定时查，只在回到页面时查
+      w.n++;
+    }
+    w.vis = function () { if (document.visibilityState === "visible" && Date.now() - w.last > 3000) check(); };
+    w.kick = function () { if (Date.now() - w.last > 1000) check(); };
+    document.addEventListener("visibilitychange", w.vis);
+    watch = w;
+    loop();
+  }
+  function autoBackNote(p) {
+    return canSend(p) ? h("p", { class: "muted autoback", style: "margin-top:14px" }, [L("ta 答完后，结果会自动出现在这一页。之后再点开你发的这条链接，也能看到。",
+      "When they finish, the result appears on this page by itself. You can also reopen the link you sent later.")]) : null;
+  }
 
   function go(view) { clearTimeout(timer); timer = null; S.view = view; save(); render(true); }
   function startQuiz(phase) { clearTimeout(timer); timer = null; S.phase = phase; S.quiz = C.createQuiz(BANKS[S.bank].length); S.view = "q"; save(); render(true); }
@@ -258,9 +345,12 @@
     if (navigator.share) acts.push(h("button", { class: "btn", on: { click: function () { navigator.share({ text: msg, url: url }).then(function () { ev("share_" + kind); }, function () {}); } } }, [L("用系统分享", "Share via…")]));
     return h("div", { class: "shareblk" }, [box, status, h("div", { class: "acts" }, acts),
       h("p", { class: "muted", style: "margin-top:14px" }, [kind === "a"
-        ? L("链接里有你猜的和你自己的选择。页面会等 ta 先猜完你，才揭晓你的答案。选择不上传服务器，但链接没有加密，只发给 ta。",
-            "The link holds your guesses and your own answers. The page only reveals your answers after they've guessed you. Nothing is uploaded, but the link isn't encrypted — send it only to them.")
-        : L("这条链接里有你们俩的选择，不上传服务器，但没有加密，只发给 ta。", "This link holds both of your choices. Nothing is uploaded, but it isn't encrypted — send it only to them.")])
+        ? (canSend(p)
+          ? L("链接里有你猜的和你自己的选择，没有加密，只发给 ta。页面会等 ta 先猜完你，才揭晓你的答案。ta 答完后，结果会加密传回给你：服务器只存密文，看不到内容。",
+              "The link holds your guesses and your own answers and isn't encrypted — send it only to them. The page only reveals your answers after they've guessed you. When they finish, the result comes back to you encrypted: the server stores only ciphertext and can't read it.")
+          : L("链接里有你猜的和你自己的选择。页面会等 ta 先猜完你，才揭晓你的答案。选择不上传服务器，但链接没有加密，只发给 ta。",
+              "The link holds your guesses and your own answers. The page only reveals your answers after they've guessed you. Nothing is uploaded, but the link isn't encrypted — send it only to them."))
+        : L("这条链接里有你们俩的选择，没有加密，只发给 ta。", "This link holds both of your choices and isn't encrypted — send it only to them.")])
     ]);
   }
 
@@ -341,7 +431,10 @@
           "Answer 5 as yourself and see how many " + nm(a) + " got right. Then guess " + nm(a) + " back to unlock your two-way tally.")),
       h("section", { class: "blk" }, f.el.concat([
         h("button", { class: "btn pri big", on: { click: function () { S.name = f.get(); ev("b_start"); startQuiz("b_self"); } } }, [L("开始作答 →", "Start →")]),
-        h("p", { class: "muted" }, [L("你的选择不上传服务器，进度只存在这台设备上。", "Your answers aren't uploaded; progress stays on this device.")])
+        h("p", { class: "muted" }, [canSend(S.p) && !rolesOf(S.p.id).a
+          ? L("答完后，结果会加密传给 " + nm(a) + "：服务器只存密文，看不到内容。进度只存在这台设备上。",
+              "When you finish, the result is sent to " + nm(a) + " encrypted: the server stores only ciphertext and can't read it. Progress stays on this device.")
+          : L("你的选择不上传服务器，进度只存在这台设备上。", "Your answers aren't uploaded; progress stays on this device.")])
       ]))
     ];
   }
@@ -349,7 +442,7 @@
     return [
       hero(L("这是你发出去的链接", "This is the link you sent"), L("等 ta 来答", "Waiting on them"),
         L("把它发给 ta 就好。你们要是在同一台手机上一起玩，也可以直接让 ta 在这里作答。", "Just send it to them. Playing together on one phone? They can answer right here.")),
-      h("section", { class: "blk" }, [shareBlock(S.p, "a"), sameDeviceBtn(), againBtn()])
+      h("section", { class: "blk" }, [shareBlock(S.p, "a"), autoBackNote(S.p), sameDeviceBtn(), againBtn()])
     ];
   }
   function vQ() {
@@ -402,6 +495,8 @@
       S.aa = bits;
       var id = C.newId();
       S.p = { v: 2, q: S.bank, id: id, a: S.name, ag: S.ag, aa: S.aa, round: 1, len: BANKS[S.bank].length };
+      var k = typeof C.newKey === "function" ? C.newKey() : null;
+      if (k) S.p.k = k;                                                     // 浏览器不支持加密时就不带钥匙：玩法不变，只是没有自动回传
       markGame(id, "a"); draftDel("new");
       sSet("guess_p", C.encode(S.p));                                       // 刷新后还能回到这条链接
       ev("a_link"); go("share"); return;
@@ -417,7 +512,7 @@
     return [
       hero(L("链接已生成", "Link ready"), L("发给 ta", "Send it over"),
         L("只发这一次。ta 作答、猜回你之后，当场就能看到你们俩的双向总账单。", "Just this once. When they answer and guess you back, they see your two-way tally right away.")),
-      h("section", { class: "blk" }, [shareBlock(S.p, "a"), sameDeviceBtn(), againBtn()])
+      h("section", { class: "blk" }, [shareBlock(S.p, "a"), autoBackNote(S.p), sameDeviceBtn(), againBtn()])
     ];
   }
   function sameDeviceBtn() {
@@ -483,7 +578,15 @@
       swap,
       galleryCard(cv, back, model, texts, no)
     ];
-    if (!isA) out.push(h("p", { class: "muted", style: "text-align:center;margin:-14px 0 26px" }, [L("想让 " + on + " 也看到？保存这张卡片发给 ta 就行。", "Want " + on + " to see it? Save the card and send it to them.")]));
+    if (!isA) {
+      var rr = rolesOf(p.id);
+      sendNote = canSend(p) && rr.b && !rr.a ? h("p", { class: "status sendnote", "aria-live": "polite" }, [sendText(p)]) : null;
+      out.push(h("section", { class: "blk backblk" }, [
+        h("div", { class: "bh" }, [h("h2", {}, [L("让 " + on + " 也看到", "Let " + on + " see it too")])]),
+        sendNote,
+        shareBlock(p, "b")
+      ]));
+    }
     out.push(compareList(L("逐题对照", "Side by side"), [
       { who: L("你选", "You"), ans: me.ans, guess: ot.guess, gw: L(on + " 猜", cap(on) + " guessed") },
       { who: L(on + " 选", cap(on)), ans: ot.ans, guess: me.guess, gw: L("你猜", "You guessed") }
@@ -607,7 +710,7 @@
     shownLang = I18N.lang;
     if (overlay) overlay.close(false);
     if (artCard) { artCard.destroy(); artCard = null; }
-    after = [];
+    after = []; sendNote = null;
     var map = { intro: vIntro, intro1: vIntro1, own: vOwn, q: vQ, share: vShare, mid: vMid, final: vFinal, error: vError };
     var nodes;
     try { nodes = (map[S.view] || vIntro)(); }
@@ -615,6 +718,8 @@
     app.textContent = "";
     nodes.forEach(function (n) { if (n) app.appendChild(n); });
     after.forEach(function (f) { f(); }); after = [];
+    if ((S.view === "share" || S.view === "own") && S.p) startWatch(S.p); else stopWatch();
+    if (S.view === "final" && S.p) sendResult(S.p);
     if (top) window.scrollTo(0, 0);
   }
 

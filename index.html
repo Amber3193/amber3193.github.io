@@ -158,6 +158,16 @@ section{scroll-margin-top:16px}
 html[lang="en"] .daily .dq{font-family:var(--disp);font-size:18px}
 .daily .dg{color:var(--dim);transition:transform .3s}
 .daily:hover .dg{transform:translateX(4px);color:var(--paper)}
+/* 首页只留作品和名字：大留白、标题一行、不写说明 */
+.sh{border-top:0;padding-top:0;margin-bottom:16px}
+.sh h2{font-size:13px;font-family:var(--mono);font-weight:400;letter-spacing:.32em;color:var(--dim)}
+section,#works{padding-top:clamp(48px,9vw,88px)}
+#daily{padding-top:clamp(20px,5vw,40px)}
+.cap{grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline}
+.cap .ti{font-size:clamp(15px,4vw,18px);font-weight:300;letter-spacing:.12em}
+.cap .ti>span{display:inline!important}
+.cap .no{font-size:10px}
+.line2{margin-top:clamp(14px,3vw,22px)}
 footer{margin-top:72px;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:11px;color:var(--dim);line-height:1.6}
 @media (max-width:759px){footer{margin-top:42px}}
 @media (prefers-reduced-motion:reduce){.frame canvas{transition:none}.frame .tag i{animation:none}}
@@ -175,65 +185,64 @@ var _hmt = _hmt || [];
 <body>
 <img src="https://amber319.com/share/home.jpg" alt="" aria-hidden="true" width="300" height="300" style="position:absolute;left:-9999px;top:0;width:300px;height:300px">
 <div class="page">
-  <nav class="mono"><b>AMBER</b><span class="links"><a href="#daily" data-i18n="nav.daily">每日</a><a href="#works" data-i18n="nav.works">测试</a><a href="#duo" data-i18n="nav.duo">双人</a><a href="#radio" data-i18n="nav.radio">听歌台</a><button class="lang" data-i18n-switch>English</button></span></nav>
+  <nav class="mono"><b>AMBER</b><span class="links"><button class="lang" data-i18n-switch>English</button></span></nav>
 
   <header class="hero">
     <h1>Amber</h1>
     <div class="line2"><span class="cn" data-i18n="home.cn">不按剧本</span><span class="it" data-i18n="home.it">Not by the Script</span></div>
-    <p class="intro" data-i18n="home.intro">我把好奇心做成了一些小作品，希望它们也能给你带来一点快乐和启发。</p>
   </header>
 
   <section id="daily">
-    <div class="sh"><h2><span data-i18n="home.daily">每日</span><i class="zh-only" lang="en">Daily</i></h2><span class="mono">today · portrait</span></div>
-    <a class="daily" href="/today/" id="dailyLink">
-      <span class="mono dk" data-i18n="home.today">今天</span>
-      <span class="dq" id="dailyQ" data-i18n="home.todayQ">每天一分钟：一个问题、一种心情天气、一张牌、一首歌</span>
-      <span class="mono dg">→</span>
-    </a>
-    <a class="daily" href="/me/">
-      <span class="mono dk" data-i18n="home.me">画像</span>
-      <span class="dq" data-i18n="home.meQ">每做一个测试、记一次心情、抽一张牌，它就多一笔</span>
-      <span class="mono dg">→</span>
-    </a>
+    <div class="sh"><h2><span data-i18n="home.daily">每日</span></h2></div>
+    <div class="grid">
+      <a class="work" href="/today/" id="dailyLink">
+        <div class="frame"><canvas data-k="today"></canvas></div>
+        <div class="cap"><span class="no mono">D1</span><span class="ti"><span data-i18n="home.today">今天</span></span></div>
+      </a>
+      <a class="work" href="/me/">
+        <div class="frame"><canvas data-k="me"></canvas></div>
+        <div class="cap"><span class="no mono">D2</span><span class="ti"><span data-i18n="home.me">画像</span></span></div>
+      </a>
+    </div>
   </section>
   <section id="works">
-    <div class="sh"><h2><span data-i18n="home.tests">测试</span><i class="zh-only" lang="en">Tests</i></h2><span class="mono">01 — 04</span></div>
+    <div class="sh"><h2><span data-i18n="home.tests">测试</span></h2></div>
     <div class="grid">
       <a class="work" href="mbti/index.html">
         <div class="frame"><canvas data-k="mbti"></canvas></div>
-        <div class="cap"><span class="no mono">01</span><span class="ti"><span data-i18n="w.mbti">16型人格</span><em data-i18n="w.mbti.em">Personality</em></span><span class="me" data-i18n="w.mbti.me">看看最近的你是哪一型</span></div>
+        <div class="cap"><span class="no mono">01</span><span class="ti"><span data-i18n="w.mbti">16型人格</span></span></div>
       </a>
       <a class="work" href="attachment/index.html">
         <div class="frame"><canvas data-k="attach"></canvas></div>
-        <div class="cap"><span class="no mono">02</span><span class="ti"><span data-i18n="w.attach">恋爱安全感说明书</span><em data-i18n="w.attach.em">Attachment</em></span><span class="me" data-i18n="w.attach.me">读懂你的依恋模式与安全感需求</span></div>
+        <div class="cap"><span class="no mono">02</span><span class="ti"><span data-i18n="w.attach">恋爱安全感说明书</span></span></div>
       </a>
       <a class="work" href="mind/index.html">
         <div class="frame"><canvas data-k="mind"></canvas></div>
-        <div class="cap"><span class="no mono">03</span><span class="ti"><span data-i18n="w.mind">心境自评</span><em data-i18n="w.mind.em">Mood</em></span><span class="me" data-i18n="w.mind.me">了解最近的状态，不是诊断</span></div>
+        <div class="cap"><span class="no mono">03</span><span class="ti"><span data-i18n="w.mind">心境自评</span></span></div>
       </a>
       <a class="work" href="tarot/index.html">
         <div class="frame"><canvas data-k="tarot"></canvas></div>
-        <div class="cap"><span class="no mono">04</span><span class="ti"><span data-i18n="w.tarot">夜曲塔罗</span><em data-i18n="w.tarot.em">Nocturne</em></span><span class="me" data-i18n="w.tarot.me">抽三张牌，听听牌面怎么说</span></div>
+        <div class="cap"><span class="no mono">04</span><span class="ti"><span data-i18n="w.tarot">夜曲塔罗</span></span></div>
       </a>
     </div>
   </section>
 
   <section id="duo">
-    <div class="sh"><h2><span data-i18n="home.duo">双人</span><i class="zh-only" lang="en">For two</i></h2><span class="mono">new</span></div>
+    <div class="sh"><h2><span data-i18n="home.duo">双人</span></h2></div>
     <div class="grid">
       <a class="work wide" href="guess/">
         <div class="frame"><canvas data-k="guess"></canvas></div>
-        <div class="cap"><span class="no mono">05</span><span class="ti"><span data-i18n="w.guess">我猜你怎么选</span><em data-i18n="w.guess.em">Guess Me</em></span><span class="me" data-i18n="w.guess.me">猜猜 ta 的 5 个选择，互发链接，两个人拿到同一张光绘卡</span></div>
+        <div class="cap"><span class="no mono">05</span><span class="ti"><span data-i18n="w.guess">我猜你怎么选</span></span></div>
       </a>
     </div>
   </section>
 
   <section id="radio">
-    <div class="sh"><h2><span data-i18n="home.radio">听歌台</span><i class="zh-only" lang="en">Radio</i></h2><span class="mono">4 tracks</span></div>
+    <div class="sh"><h2><span data-i18n="home.radio">听歌台</span></h2></div>
     <div class="grid">
       <a class="work wide" href="radio/">
         <div class="frame"><span class="tag mono"><i></i>On air</span><canvas data-k="radio"></canvas></div>
-        <div class="cap"><span class="no mono">06</span><span class="ti"><span data-i18n="w.radio">不按剧本听歌台</span><em data-i18n="w.radio.em">Original music</em></span><span class="me" data-i18n="w.radio.me">星尘、胶片、点燃三个面，点开就能听</span></div>
+        <div class="cap"><span class="no mono">06</span><span class="ti"><span data-i18n="w.radio">不按剧本听歌台</span></span></div>
       </a>
     </div>
   </section>
@@ -248,6 +257,13 @@ var _hmt = _hmt || [];
   function glow(c,x,y,r,col,a){var g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,"rgba("+col+","+a+")");g.addColorStop(1,"rgba("+col+",0)");c.fillStyle=g;c.fillRect(0,0,c.canvas.width,c.canvas.height)}
   function circ(c,x,y,r){c.beginPath();c.arc(x,y,Math.max(0,r),0,6.2832)}
   var ART={
+    today:function(c,w,h,t){glow(c,w*.78,h*.12,w*1.1,AM,.32);c.globalCompositeOperation="lighter";
+      for(var k=0;k<4;k++){var x0=w*(.18+k*.2)+Math.sin(t*.2+k)*w*.02;var g=c.createLinearGradient(x0,0,x0-w*.35,h);g.addColorStop(0,"rgba("+AM+",.16)");g.addColorStop(1,"rgba("+AM+",0)");c.fillStyle=g;c.beginPath();c.moveTo(x0,0);c.lineTo(x0+w*.07,0);c.lineTo(x0-w*.28,h);c.lineTo(x0-w*.38,h);c.fill()}
+      c.globalCompositeOperation="source-over";c.fillStyle="rgba("+IV+",.85)";circ(c,w*.5,h*.7,1.6+.6*Math.sin(t*1.3));c.fill()},
+    me:function(c,w,h,t){c.globalCompositeOperation="lighter";c.lineWidth=1;
+      for(var j=0;j<30;j++){var k=(j/29-.5)*2;c.strokeStyle="rgba("+(j%2?AM:BL)+","+(.05+.09*(1-Math.abs(k)))+")";c.beginPath();
+        for(var y=-4;y<=h+4;y+=5){var u=y/h,x=w*(.5+(u-.5)*.25)+Math.sin(u*5+t*.35)*w*.16+k*w*.09*Math.cos(u*7.5-t*.3);y>-4?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
+      c.globalCompositeOperation="source-over"},
     mbti:function(c,w,h,t){glow(c,w*.3,h*.25,w*.9,AM,.16);var n=4,pad=w*.18,st=(w-pad*2)/(n-1),y0=h/2-st*1.5,on=Math.floor(t/2.6)%16;
       for(var i=0;i<16;i++){var x=pad+(i%n)*st,y=y0+Math.floor(i/n)*st,r=st*(.17+.05*Math.sin(t*.7+i*1.3));
         if(i===on){glow(c,x,y,st*.9,AM,.35);c.fillStyle="rgba("+AM+",.95)";circ(c,x,y,r);c.fill()}

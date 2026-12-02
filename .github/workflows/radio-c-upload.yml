@@ -1,0 +1,35 @@
+name: Assemble full Light on Paper C preview
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/radio-c-upload.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and publish exact original C master
+        run: |
+          set -euo pipefail
+          cd radio/compare
+          cat .c-upload/*.part > 02-C-full.mp3
+          test "$(git hash-object 02-C-full.mp3)" = cfb2212d0e4d774fe67e7dfc7823d908d1dd92a9
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_text()
+          old='<button aria-pressed="false" data-src="02-spatial.mp3">B · 空间</button>'
+          assert s.count(old)==1
+          s=s.replace(old,old+'<button aria-pressed="false" data-src="02-C-full.mp3">C · 完整版</button>')
+          s=s.replace('原曲与两个母带版本。切换时保留播放位置，三版响度一致。','原曲与三个母带版本。切换时保留播放位置。')
+          s=s.replace('.buttons{display:flex;gap:8px}', '.buttons{display:flex;gap:8px;flex-wrap:wrap}.buttons button{min-width:calc(50% - 8px)}')
+          p.write_text(s)
+          PY
+          git rm .c-upload/*.part
+          git add 02-C-full.mp3 index.html
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish full verified C mastering preview'
+          git push origin HEAD:main

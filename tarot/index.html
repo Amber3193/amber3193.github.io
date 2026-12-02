@@ -1409,7 +1409,7 @@ function buildReading(q, cards) {
 
   lastReading = { q, tp, answer, cards };
   /* 档案记牌面和你写的问题（只存在这台设备） */
-  try { if (!readingTs) readingTs = Date.now(); window.Portrait && Portrait.record("tarot-reading", { ts: readingTs, q: q, cards: cards.map(c => ({ id: c.id, rev: !!c.rev })) }); } catch (e) {}
+  try { if (!readingTs) readingTs = Date.now(); window.Portrait && Portrait.record("tarot-reading", { ts: readingTs, q: q, tp: tp, cards: cards.map(c => ({ id: c.id, rev: !!c.rev })) }); } catch (e) {}
   return h;
 }
 
@@ -1596,7 +1596,7 @@ function addBubble(role, html) {
 function ruleFollow(text) {
   const c = pool[SPREADS[spreadKey].count + followCount - 1], tp = lastReading.tp;
   /* 画像：补牌也是一次抽牌；身份 = 这次占卜的开始时间 + 第几次追问（重渲染不变） */
-  try { if (readingTs && window.Portrait) Portrait.record("tarot-reading", { ts: readingTs + followCount, q: text, cards: [{ id: c.id, rev: !!c.rev }] }); } catch (e) {}
+  try { if (readingTs && window.Portrait) Portrait.record("tarot-reading", { ts: readingTs + followCount, q: text, tp: lastReading.tp, cards: [{ id: c.id, rev: !!c.rev }] }); } catch (e) {}
   const core = c.rev ? c.rv : c.up, act = c.rev ? c.rdo : c.do, kw = kwInline(c);
   let body;
   if (/怎么做|怎么办|该做|行动|下一步|what (exactly )?should i|what do i do|how do i|next step/i.test(text)) body = T.fDo(core, act);

@@ -45,8 +45,8 @@ function assertOnlyWhitelisted(P) {
   const s = JSON.parse(P.export()); delete s.app; delete s.exported;
   const notes = s.profile.notes; s.profile.notes = {};
   const qs = []; Object.values(s.profile.draws).forEach(w => { if ("q" in w) { qs.push(w.q); delete w.q; } });
-  const KEY = /^(v|since|profile|log|mbti|attach|draws|mood|notes|id|at|code|pct|type|anx|avo|c|v|tags|k|d|f|from|\d+|\d{4}-\d{2}-\d{2}|d\d{4}-\d{2}-\d{2}|r\d{13})$/;
-  const VAL = /^([EI][SN][TF][JP]|TYPE-0[1-4]|m\d\d|(wands|cups|swords|pents)\d\d|\d{2}|today|radio|work|study|friends|love|family|alone|sleep|body|music|outside|t\d{13})$/;
+  const KEY = /^(v|since|profile|log|mbti|attach|draws|mood|notes|id|at|code|pct|type|anx|avo|c|v|tags|k|d|f|from|tp|\d+|\d{4}-\d{2}-\d{2}|d\d{4}-\d{2}-\d{2}|r\d{13})$/;
+  const VAL = /^([EI][SN][TF][JP]|TYPE-0[1-4]|m\d\d|(wands|cups|swords|pents)\d\d|\d{2}|today|radio|work|study|friends|love|family|alone|sleep|body|music|outside|career|money|self|general|t\d{13})$/;
   (function walk(o, where) {
     if (Array.isArray(o)) return o.forEach((x, i) => walk(x, where + "[" + i + "]"));
     if (o && typeof o === "object") return Object.keys(o).forEach(k => { assert.ok(KEY.test(k), "unexpected key " + where + "." + k); walk(o[k], where + "." + k); });
@@ -480,6 +480,20 @@ test("塔罗问题：去掉多余空白、最长 120 字、空的不记；每日
   assert.equal(d["r" + (T0 + 1)].q.length, 120);
   assert.ok(!("q" in d["r" + (T0 + 2)]) && !("q" in d["r" + (T0 + 3)]));
   Object.keys(d).filter(k => k[0] === "d").forEach(k => assert.ok(!("q" in d[k])));
+  const Q = load(fakeStorage()); assert.equal(Q.import(P.export()).ok, true);
+  assert.deepEqual(plain(Q.get().profile.draws), plain(d));
+  assertOnlyWhitelisted(P);
+});
+
+test("塔罗类别：只认 5 种，记在这次占卜上；每日一张牌不带；导出再导入保留", () => {
+  const P = load(fakeStorage());
+  P.record("tarot-reading", { ts: T0, tp: "love", cards: [{ id: "m06" }] });
+  P.record("tarot-reading", { ts: T0 + 1, tp: "hack", q: "问", cards: [{ id: "m07" }] });
+  P.record("tarot-daily", { id: "m05", tp: "love" });
+  const d = P.get().profile.draws;
+  assert.equal(d["r" + T0].tp, "love");
+  assert.ok(!("tp" in d["r" + (T0 + 1)]) && d["r" + (T0 + 1)].q === "问");
+  Object.keys(d).filter(k => k[0] === "d").forEach(k => assert.ok(!("tp" in d[k])));
   const Q = load(fakeStorage()); assert.equal(Q.import(P.export()).ok, true);
   assert.deepEqual(plain(Q.get().profile.draws), plain(d));
   assertOnlyWhitelisted(P);

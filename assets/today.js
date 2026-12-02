@@ -89,7 +89,7 @@
       : (d.getMonth() + 1) + "月" + d.getDate() + "日 · 星期" + "日一二三四五六"[d.getDay()];
     $("date").textContent = fmt;
     var h = d.getHours();
-    $("greet").textContent = h < 5 ? (I18N.en ? "Late night" : "夜深了") : h < 11 ? (I18N.en ? "Morning" : "早上好") : h < 18 ? (I18N.en ? "Today" : "今天") : (I18N.en ? "Evening" : "晚上好");
+    $("greet").textContent = h < 5 ? (I18N.en ? "Still up?" : "还没睡呀") : h < 11 ? (I18N.en ? "Good morning" : "早安") : h < 18 ? (I18N.en ? "How's today?" : "今天还好吗") : (I18N.en ? "Long day?" : "今天辛苦了");
     $("question").textContent = L(QS[qi][0], QS[qi][1]);
     $("qno").textContent = "No." + String(qi + 1).padStart(2, "0");
     if (document.activeElement !== $("ans") && !dirty) $("ans").value = s.profile.notes[today] || "";
@@ -132,7 +132,7 @@
     if (mb) parts.push(mb.code);
     if (at) parts.push(P.name("attach", at.type, I18N.lang));
     if (n) parts.push(I18N.en ? n + " days of weather" : n + " 天的天气");
-    $("meLine").textContent = parts.length ? parts.join(" · ") : L("每做一个测试、记一次心情，它就多一笔", "Every test and every mood adds a stroke to it");
+    $("meLine").textContent = parts.length ? parts.join(" · ") : L("你的光，正在慢慢显影", "Your light, slowly developing");
   }
 
   /* 只在数据够时说话；说“在你的记录里”，不说因果 */

@@ -70,7 +70,7 @@
       var w = tags[t], wo = n - w.length;
       if (w.length < 3 || wo < 3) return;                                   // 两边都至少 3 天才比较
       var mw = w.reduce(function (a, b) { return a + b; }, 0) / w.length, mo = (mean * n - mw * w.length) / wo;
-      var diff = Math.round((mw - mo) * 10) / 10;                           // 先按显示的一位小数取整，再和 0.6 比
+      var diff = (mw < mo ? -1 : 1) * Math.round(Math.abs(mw - mo) * 10) / 10;   // 正负对称取整                           // 先按显示的一位小数取整，再和 0.6 比
       if (Math.abs(diff) >= 0.6) links.push({ t: t, d: diff, k: w.length });
     });
     links.sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); });
@@ -94,8 +94,9 @@
     if (need > 0) title = ["还在显影", "Still Developing"];
     else {
       var nz = noun ? noun.zh : "人", ne = noun ? noun.en : "Soul";       // 某种天气占一半以上才用它起名；占七成以上才说「常」
-      title = st.share < 0.5 ? ["天气多变的" + nz, "A Changeable-Weather " + ne]
-        : [(st.share >= 0.7 ? STEADY : MOSTLY)[st.w] + nz, (st.share >= 0.7 ? "A Steady " : "A Mostly ") + WXW[st.w][1] + "-Day " + ne];
+      var often = st.share >= 0.7 && st.sd < 1.1;                           // 「常」：占七成以上，而且整体起伏不大
+      title = st.share <= 0.5 ? ["天气多变的" + nz, "A Changeable-Weather " + ne]
+        : [(often ? STEADY : MOSTLY)[st.w] + nz, (often ? "A Steady " : "A Mostly ") + WXW[st.w][1] + "-Day " + ne];
     }
     if (st && st.n >= MIN_DAYS) {
       var basis = L("依据：你 " + st.n + " 天的心情记录", "Based on " + st.n + " days of mood notes");
@@ -128,7 +129,7 @@
     if (m.at) {
       var anx = m.at.anx, avo = m.at.avo;
       lines.push([L("这次测试里：怕失去 " + anx + " 分，怕靠近 " + avo + " 分（满分 100）。前者越高，越容易担心对方离开；后者越高，越想保持距离。",
-        "In this test: fear of loss " + anx + ", fear of closeness " + avo + " (out of 100). The higher the first, the more you worry they'll leave; the higher the second, the more you keep your distance."),
+        "In this test: fear of loss " + anx + ", fear of closeness " + avo + " (out of 100). The higher the first, the more you worry they'll leave; the higher the second, the more you tend to want some distance."),
         L("依据：恋爱安全感说明书（参考 ECR 量表的「焦虑—回避」两个维度），" + md(m.at.at), "Based on the Love Security Guide (anxiety–avoidance, after the ECR), " + md(m.at.at))]);
     }
     return { title: title, need: need, lines: lines };
@@ -243,7 +244,7 @@
     var dom = null;
     if (m.moods.length) { var cnt = [0, 0, 0, 0, 0, 0]; m.moods.forEach(function (x) { cnt[x.v]++; }); dom = WX[cnt.indexOf(Math.max.apply(null, cnt)) - 1]; }
     F.push(fact(L("心情天气", "Inner weather"), m.moods.length ? String(m.moods.length) : "0",
-      dom ? (m.moods.length >= MIN_DAYS ? L("最多：", "Most often: ") + L(WXW[moodStats(m).w][0], WXW[moodStats(m).w][1]) + L("（" + moodStats(m).k + "/" + m.moods.length + " 天）", " (" + moodStats(m).k + "/" + m.moods.length + " days)") : L("还差 " + (MIN_DAYS - m.moods.length) + " 天才开始总结", (MIN_DAYS - m.moods.length) + " more days before any summary")) : L("在「今天」里点一下，就是一天。", "One tap in Today adds a day."), "/today/" + lq, L("今天 →", "Today →")));
+      dom ? (m.moods.length >= MIN_DAYS ? (function (q) { var nm = q.ties.map(function (v) { return L(WXW[v][0], WXW[v][1]); }); return (q.ties.length > 1 ? L("一样多：", "Tied: ") + nm.join(L("、", ", ")) + L("（各 ", " (") + q.k + L(" 天）", " days each)") : L("最多：", "Most often: ") + nm[0] + L("（" + q.k + "/" + m.moods.length + " 天）", " (" + q.k + "/" + m.moods.length + " days)")); })(moodStats(m)) : L("还差 " + (MIN_DAYS - m.moods.length) + " 天才开始总结", (MIN_DAYS - m.moods.length) + " more days before any summary")) : L("在「今天」里点一下，就是一天。", "One tap in Today adds a day."), "/today/" + lq, L("今天 →", "Today →")));
     F.push(fact(L("塔罗", "Tarot"), String(m.draws), m.cards.length ? L("见过 " + m.cards.length + " / 78 张牌，每一张都是画里的一颗星。", m.cards.length + " of 78 cards seen — each one a star in the picture.") : L("每一张牌都是画里的一颗星。", "Every card becomes a star in the picture."), "/tarot/" + lq, L("抽一张 →", "Draw →")));
     if (m.mind) F.push(fact(L("心境自评", "Mood check-ins"), String(m.mind), L("保存在心境自评里，分数不在画像中显示。", "Kept inside Mood Check-in; scores are not shown here."), "/mind/" + lq, L("查看 →", "View →")));
     if (m.notes) F.push(fact(L("写给今天", "Notes to today"), String(m.notes), L("你写下的话，只有你看得到。", "What you've written — visible only to you."), "/today/" + lq, ""));

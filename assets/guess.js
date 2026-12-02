@@ -1,9 +1,9 @@
 /*! 我猜你怎么选 · Guess Me · 页面逻辑（数据与计分在 guess-core.js）
  *
- * 只要两条链接，双方都拿到完整的双向总账单：
- *   A：猜 ta 5 道 + 选自己 5 道 → 发链接①
- *   B：选自己 5 道 → 立刻看到 A 猜中几道 → 猜 A 5 道 → 立刻看到双向总账单 → 发链接②
- *   A：打开链接② → 直接看到同一张双向总账单（不用再答题）
+ * 一轮就出卡（用户反馈「发两轮太麻烦」）：
+ *   A：答 5 道关于自己的题 → 发链接①
+ *   B：猜完 → 马上看到猜中几道和光绘卡 → 可以把成绩发回给 A（链接 stage 4），也可以自己开一局出题
+ *   旧版的两轮链接（stage 2 / 3）照样能打开，相关页面只为它们保留
  * 不上传服务器：选择只写在链接 # 后面（服务器和统计都收不到）；本机只存答题进度和「这局我当过谁」。
  *
  * 状态分三层，各管各的：
@@ -150,10 +150,9 @@
   function linkFor(p) { return "https://amber319.com/guess/" + (I18N.lang === "en" ? "?lang=en" : "") + "#p=" + C.encode(p); }
 
   /* ---------- 状态 ----------
-   * 对标同类产品（出题 → 朋友猜 → 立刻出分 → 轮到你）：每一屏只做一件事。
-   *   A 出题（mk）→ 链接① → B 猜（g1）→ 揭晓（rev1）→ B 出题（mk2）→ 链接② →
-   *   A 看 B 猜得怎样（rev2）→ A 猜 B（g2）→ 双向光绘卡（final）→ 链接③ 发给 B，B 点开看到同一张卡
-   * 链接里有哪些字段就是第几步（见 guess-core.js 的 encode）。 */
+   * 对标同类产品（出题 → 朋友猜 → 立刻出分）：每一屏只做一件事。
+   *   A 出题（mk）→ 链接① → B 猜（g1）→ 结果卡（one，链接 stage 4）→ B 可把成绩发回给 A，或自己开一局
+   * 旧版两轮制的链接②③（stage 2 / 3）仍走 rev2 / g2 / sent2 / final。链接里有哪些字段就是第几步（见 guess-core.js）。 */
   var S, timer = null;
   function fresh() { return { view: "intro", p: null, name: "", quiz: null, phase: null, bank: C.CURRENT_BANK, aa: "", ag: "", bg: "", ba: "", err: null, viewer: "a", ambiguous: false }; }
   function setViewer(source) {
@@ -169,6 +168,7 @@
     o.stage = o.ag ? 3 : 2; o.round = 2;
     return o;
   }
+  function oneResult(p, n, bg) { return { v: 3, q: p.q, id: p.id, a: p.a, aa: p.aa, n: n, bg: bg, len: p.len, stage: 4 }; }
   function next3() { var p = S.p; return { v: 3, q: p.q, id: p.id, a: p.a, aa: p.aa, ag: S.ag, n: p.n, bg: p.bg, ba: p.ba, len: p.len, stage: 3, round: 2 }; }
 
   /* raw === null：没有在看任何一局；其余一律交给 decode 判定（空串、坏串都会得到明确的错误页） */
@@ -187,6 +187,7 @@
     if (!r.ok) { S.view = "error"; S.err = r.reason; ev("error_" + r.reason); return; }
     var p = r.p, roles = rolesOf(p.id), len = p.len;
     S.p = p; S.bank = p.q;
+    if (p.stage === 4) { S.view = "one"; S.viewer = roles.b && !roles.a ? "b" : roles.a && !roles.b ? "a" : (roles.v || "a"); S.ambiguous = roles.a === roles.b && !roles.v; if (S.viewer === "a") ev("a_final"); return; }
     if (p.stage === 3) { S.view = "final"; setViewer("link2"); if (S.viewer === "a") ev("a_final"); return; }
     if (p.stage === 2) {
       var da = C.resume(draftGet(aKey(p.id)), len);
@@ -198,7 +199,7 @@
     if (d) {
       S.name = d.n; S.bg = d.bg; S.ba = d.ba;
       if (d.view === "q") { S.view = "q"; S.phase = d.phase; S.quiz = d.quiz; return; }
-      if (d.view === "rev1") { S.view = "rev1"; return; }
+      if (d.view === "rev1") { S.p = oneResult(p, d.n, d.bg); S.view = "one"; S.viewer = "b"; return; }   // 上一版停在「揭晓」：直接给结果卡
       if (d.view === "sent2") {
         S.p = next2();
         if (S.p.stage === 3) { S.view = "final"; S.viewer = "b"; S.ambiguous = rolesOf(p.id).a; } else S.view = "sent2";
@@ -216,7 +217,7 @@
     if (S.view === "q" && S.quiz) {
       d = { ph: S.phase, i: S.quiz.i, pk: C.pkStr(S.quiz), n: S.name, bg: S.bg };
       key = S.phase === "mk" ? "new" : S.phase === "g2" ? aKey(S.p.id) : bKey(S.p.id);
-    } else if (S.view === "rev1" && S.p) { d = { ph: "rev1", bg: S.bg, n: S.name }; key = bKey(S.p.id); }
+    }
     if (d) draftPut(key, d);
   }
 
@@ -235,7 +236,12 @@
       sSet("guess_p", C.encode(S.p));
       ev("a_link"); go("share"); return;
     }
-    if (S.phase === "g1") { S.bg = bits; ev("b_guess"); go("rev1"); return; }
+    if (S.phase === "g1") {
+      S.bg = bits;
+      markGame(S.p.id, "b"); draftPut(bKey(S.p.id), { ph: "rev1", bg: bits, n: S.name });   // 关掉后从聊天里再点开链接①，直接回到结果卡
+      S.p = oneResult(S.p, S.name, bits); sSet("guess_p", C.encode(S.p));
+      S.viewer = "b"; S.ambiguous = rolesOf(S.p.id).a; ev("b_guess"); go("one"); return;
+    }
     if (S.phase === "mk2") {
       S.ba = bits;
       markGame(S.p.id, "b");
@@ -278,7 +284,8 @@
   var IN_WX = /MicroMessenger/i.test(navigator.userAgent || "");
   function shareBlock(p, kind, done) {
     var url = linkFor(p);
-    var msg = done ? L("我们俩的光绘卡出来了，点开看看谁更懂谁 👉 ", "Our light-painting card is ready — see who knows whom better 👉 ")
+    var msg = p.stage === 4 ? L("你出的题我猜完了，猜中 " + C.hits(p.bg, p.aa) + " / " + p.len + "，点开看看 👉 ", "I guessed your questions — " + C.hits(p.bg, p.aa) + " of " + p.len + ". Take a look 👉 ")
+      : done ? L("我们俩的光绘卡出来了，点开看看谁更懂谁 👉 ", "Our light-painting card is ready — see who knows whom better 👉 ")
       : p.stage === 1 ? L("我出了 5 道关于我的小题，猜猜我会怎么选？👉 ", "I made 5 little questions about me — can you guess my answers? 👉 ")
       : L("我猜完你啦，也出了 5 道题，轮到你猜我 👉 ", "I guessed you — now I made 5 for you. Your turn 👉 ");
     var text = msg + url;
@@ -405,14 +412,13 @@
     var last = sGet("guess_p"), lastOk = last && C.decode(last).ok;
     return [
       hero(L("双人小游戏 · 约 1 分钟", "A game for two · about 1 min"), L("我猜你怎么选", "Guess Me"),
-        L("先答 5 道关于你自己的小题，发给 ta，看 ta 能猜中几道。ta 猜完也出题给你猜，最后你们俩拿到同一张光绘卡。",
-          "Answer 5 little questions about yourself and send them over — see how many they guess right. Then they make theirs for you, and you both get the same light-painting card.")),
+        L("答 5 道关于你自己的小题，发给 ta，看 ta 能猜中几道。",
+          "Answer 5 little questions about yourself, send them over, and see how many they get right.")),
       h("section", { class: "blk" }, [
         h("ol", { class: "steps" }, [
           h("li", {}, [L("你答 5 道关于自己的题", "You answer 5 about yourself")]),
-          h("li", {}, [L("发给 ta，ta 来猜你", "Send it — they guess you")]),
-          h("li", {}, [L("ta 也出 5 道，你来猜 ta", "They make 5 — you guess them")]),
-          h("li", {}, [L("你们俩拿到同一张光绘卡", "You both get the same card")])
+          h("li", {}, [L("发给 ta 来猜", "Send it to them to guess")]),
+          h("li", {}, [L("ta 猜完马上看到分数和光绘卡", "They see the score and a light-painting card right away")])
         ])
       ].concat(f.el).concat([
         h("button", { class: "btn pri big", on: { click: function () { S.name = f.get(); ev("start"); startQuiz("mk"); } } }, [L("开始出题 →", "Start →")]),
@@ -464,7 +470,7 @@
   function vShare() {
     return [
       hero(L("出好了 · 下一步", "Done · next"), L("发给 ta 来猜你", "Send it — let them guess you"),
-        L("ta 点开就能猜，猜完马上知道猜中几道。然后 ta 会出 5 道题发回给你猜。", "They open it, guess, and see their score right away. Then they make 5 for you and send them back.")),
+        L("ta 点开就能猜，猜完马上看到猜中几道和一张光绘卡，也可以把成绩发回给你。", "They open it, guess, and see their score and a light-painting card right away — and can send the result back to you.")),
       h("section", { class: "blk" }, [shareBlock(S.p, "a"), handOver(L("ta 就在旁边？把手机递给 ta 来猜 →", "They're right here? Hand them the phone →"), "intro1"), againBtn()])
     ];
   }
@@ -472,7 +478,7 @@
   function vOwn() {
     return [
       hero(L("你出的题", "Your questions"), L("还在等 ta 来猜", "Waiting for them to guess"),
-        L("ta 猜完会出题发回给你。还没发给 ta 的话，现在发：", "When they're done they'll send you theirs. Haven't sent it yet? Send it now:")),
+        L("ta 猜完可以把成绩发回给你。还没发给 ta 的话，现在发：", "When they're done they can send you the result. Haven't sent it yet? Send it now:")),
       h("section", { class: "blk" }, [shareBlock(S.p, "a"), handOver(L("ta 就在旁边？把手机递给 ta 来猜 →", "They're right here? Hand them the phone →"), "intro1"), againBtn()])
     ];
   }
@@ -482,30 +488,14 @@
 
   /* B：收到链接 */
   function vIntro1() {
-    var a = nm(S.p.a);
+    var a = nm(S.p.a), f = nameField("nmb", a);
     return [
       hero(S.p.a ? L(S.p.a + " 发来的双人小游戏", "A game for two, from " + S.p.a) : L("朋友发来的双人小游戏", "A game for two, from a friend"),
         L("猜猜 " + a + " 会怎么选", "Guess how " + a + " would choose"),
-        L(a + " 答了 5 道关于自己的小题。你来猜，猜完马上知道猜中几道。", cap(a) + " answered 5 little questions about themselves. Guess their answers — you'll see your score right away.")),
-      h("section", { class: "blk" }, [
-        h("button", { class: "btn pri big", on: { click: function () { ev("b_start"); startQuiz("g1"); } } }, [L("开始猜 →", "Start guessing →")]),
+        L(a + " 答了 5 道关于自己的小题。你来猜，猜完马上看到猜中几道和一张光绘卡。", cap(a) + " answered 5 little questions about themselves. Guess their answers — you'll see your score and a light-painting card right away.")),
+      h("section", { class: "blk" }, f.el.concat([
+        h("button", { class: "btn pri big", on: { click: function () { S.name = f.get(); ev("b_start"); startQuiz("g1"); } } }, [L("开始猜 →", "Start guessing →")]),
         PRIV(), justForFun()
-      ])
-    ];
-  }
-  /* B：猜完 → 揭晓 → 轮到你 */
-  function vRev1() {
-    var p = S.p, a = nm(p.a), x = C.hits(S.bg, p.aa), f = nameField("nm2", a);
-    return [
-      hero(L("揭晓", "The reveal"), L("你猜中了 " + a + " " + x + " / " + p.len, "You got " + x + " of " + p.len + " about " + a), null),
-      h("div", { class: "badge" }, [stickerText(C.stickerKey(x, p.len))]),
-      compareList(L("逐题揭晓", "Question by question"), [{ who: L(a + " 选", cap(a)), ans: p.aa, guess: S.bg, gw: L("你猜", "You guessed") }]),
-      h("section", { class: "blk turn" }, [
-        h("div", { class: "bh" }, [h("h2", {}, [L("轮到你出题", "Your turn")])]),
-        h("p", { class: "muted", style: "margin:-6px 0 16px;font-size:14px;line-height:1.7" }, [L("答 5 道关于你自己的题，发回给 " + a + "，看 ta 能猜中你几道。ta 猜完会把你们俩的光绘卡发给你。", "Answer 5 about yourself and send them back — see how many " + a + " gets right. When they finish, they'll send you your light-painting card.")])
-      ].concat(f.el).concat([
-        h("button", { class: "btn pri big", on: { click: function () { S.name = f.get(); ev("b_mid"); startQuiz("mk2"); } } }, [L("轮到我出题 →", "My turn →")]),
-        justForFun()
       ]))
     ];
   }
@@ -532,6 +522,48 @@
         justForFun()
       ])
     ];
+  }
+  /* 一轮制结果：B 猜完看到的、A 打开成绩链接看到的，是同一张卡 */
+  var ONE_NAMES = { perfect: ["完全看穿", "Read Like a Book"], one_off: ["就差一题", "One Away"], half: ["懂一半", "Half Known"],
+    learn: ["慢慢了解", "Still Learning"], reintro: ["重新认识", "Almost Strangers"] };
+  function vOne() {
+    var p = S.p, len = p.len, x = C.hits(p.bg, p.aa), isB = S.viewer === "b";
+    var an = p.a || "A", bn = p.n || "B", a = nm(p.a), b = nm(p.n);
+    var key = C.stickerKey(x, len), names = ONE_NAMES[key], no = editionNo(p.id);
+    var cv = h("canvas", { class: "art", role: "img", "aria-label": L(names[0] + "。" + bn + " 猜中了 " + an + " " + x + "/" + len + "。", names[1] + ". " + bn + " guessed " + x + " of " + len + " about " + an + ".") });
+    var texts = {
+      topL: "AMBER — ROOM 02", topR: "趣味小游戏 · JUST FOR FUN",
+      who: an + " & " + bn, title: names[0], en: names[1],
+      med1: "光，五个选择，两个人。", med2: "Light, five choices, two people.", kn: "懂 · KNOWS",
+      s1: x + "/" + len, s1l: bn + " → " + an, s2: "", s2l: "",
+      edL: "EDITION " + no + " / ∞", edR: "AMBER319.COM/GUESS"
+    };
+    var model = { id: p.id, ag: p.bg, aa: p.aa, bg: p.bg, ba: p.aa };     // 两束光在猜中的题上交汇
+    var swap = h("button", { class: "textlink", style: "color:var(--amber)", on: { click: function () {
+      S.viewer = isB ? "a" : "b"; S.ambiguous = false; putRole(p.id, { v: S.viewer }); ev("swap_view"); render(true);
+    } } }, [isB ? L("我其实是出题的 " + a + "，换成我的视角", "I'm actually " + a + ", who made the questions") : L("我其实是猜题的 " + b + "，换成我的视角", "I'm actually " + b + ", who guessed")]);
+    var out = [
+      hero(isB ? L("揭晓", "The reveal") : L(b + " 猜完了", b + " has guessed"),
+        isB ? L("你猜中了 " + a + " " + x + " / " + len, "You got " + x + " of " + len + " about " + a)
+          : L(b + " 猜中了你 " + x + " / " + len, cap(b) + " got " + x + " of " + len + " about you"),
+        stickerText(key)),
+      S.ambiguous ? swap : null,
+      galleryCard(cv, null, model, texts, no)
+    ];
+    if (isB) out.push(h("section", { class: "blk" }, [
+      h("div", { class: "bh" }, [h("h2", {}, [L("把成绩发给 " + a, "Send the result to " + a)])]),
+      h("p", { class: "muted", style: "margin:-6px 0 14px;font-size:14px" }, [L(a + " 点开就能看到同一张卡和每一题的对错。", cap(a) + " will see this same card and every answer.")]),
+      shareBlock(p, "b")
+    ]));
+    out.push(compareList(L("逐题揭晓", "Question by question"), [{ who: isB ? L(a + " 选", cap(a)) : L("你选", "You"), ans: p.aa, guess: p.bg, gw: isB ? L("你猜", "You guessed") : L(b + " 猜", cap(b) + " guessed") }]));
+    out.push(h("section", { class: "blk turn" }, [
+      h("div", { class: "bh" }, [h("h2", {}, [isB ? L("换你出题", "Your turn") : L("再来一局", "Play again")])]),
+      h("p", { class: "muted", style: "margin:-6px 0 16px;font-size:14px;line-height:1.7" }, [isB ? L("你也答 5 道关于自己的题，发给 " + a + "，看 ta 有多懂你。", "Answer 5 about yourself and send them to " + a + " — see how well they know you.")
+        : L("换个人发，或者让 " + b + " 也出题给你猜。", "Send it to someone else, or let " + b + " make theirs for you.")]),
+      h("button", { class: "btn pri big", on: { click: function () { var keep = isB ? S.name || p.n : p.a; ev(isB ? "b_mid" : "again"); reset(); S.name = keep; render(true); } } }, [isB ? L("我也出 5 题 →", "Make my 5 →") : L("再出一局 →", "Make a new one →")]),
+      justForFun()
+    ]));
+    return out;
   }
   function vFinal() {
     var p = S.p, Q = BANKS[S.bank], len = p.len, sc = C.scores(p), isA = S.viewer === "a";
@@ -709,7 +741,7 @@
     if (overlay) overlay.close(false);
     if (artCard) { artCard.destroy(); artCard = null; }
     after = [];
-    var map = { intro: vIntro, intro1: vIntro1, own: vOwn, q: vQ, share: vShare, rev1: vRev1, sent2: vSent2, rev2: vRev2, final: vFinal, error: vError };
+    var map = { intro: vIntro, intro1: vIntro1, own: vOwn, q: vQ, share: vShare, one: vOne, sent2: vSent2, rev2: vRev2, final: vFinal, error: vError };
     var nodes;
     try { nodes = (map[S.view] || vIntro)(); }
     catch (e) { S.view = "error"; S.err = "render"; nodes = vError(); ev("error_render"); }

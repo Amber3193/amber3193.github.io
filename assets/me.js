@@ -226,6 +226,7 @@
   function attName(type) { return P.name("attach", type, I18N.lang); }
 
   var tlDays = 7, tlKind = "all", tlOpen = {};
+  var TPN = { career: ["工作 / 学业", "Work / Study"], love: ["感情", "Love"], money: ["物质", "Money"], self: ["自我状态", "Myself"], general: ["其他", "Other"] };
   document.addEventListener("click", function (e) {
     var t = e.target && e.target.closest ? e.target.closest("#tlMore, #tlKinds button") : null;
     if (!t) return;
@@ -286,7 +287,8 @@
     Object.keys(p.draws).forEach(function (id) {
       var w = p.draws[id], names = w.c.map(function (x) { return cardName(x[0]) + (x[1] ? L("（逆位）", " (reversed)") : ""); }).join(" · ");
       if (id[0] === "d") rows.push([w.at, "card", L("今日一张牌", "Card of the day"), names, L("今日牌 ", "Card: ") + names]);
-      else rows.push([w.at, "tarot", w.q ? L("夜曲塔罗 · 你问：" + w.q, "Nocturne Tarot · you asked: " + w.q) : L("夜曲塔罗 · 这次没有记下问题", "Nocturne Tarot · no question saved this time"), names, L("塔罗 " + w.c.length + " 张", "Tarot ×" + w.c.length)]);
+      else rows.push([w.at, "tarot", L("夜曲塔罗", "Nocturne Tarot") + (w.tp ? " · " + L(TPN[w.tp][0], TPN[w.tp][1]) : "") + (w.q ? L(" · 你问：" + w.q, " · you asked: " + w.q) : w.tp ? "" : L(" · 这次没有记下问题", " · no question saved this time")),
+        names, w.tp ? L("塔罗 · " + TPN[w.tp][0], "Tarot · " + TPN[w.tp][1]) : L("塔罗 " + w.c.length + " 张", "Tarot ×" + w.c.length)]);   // 收起时写问的是哪一类
     });
     Object.keys(p.notes).forEach(function (k) { rows.push([noon(k), "note", L("写给今天", "A note to today"), p.notes[k], L("写了一段", "a note")]); });
     Object.keys(p.mood).forEach(function (k) {

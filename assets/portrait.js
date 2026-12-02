@@ -36,6 +36,7 @@
     rid: /^t\d{13}$/,
     did: /^(d\d{4}-\d{2}-\d{2}|r\d{13})$/
   };
+  var TOPICS = ["career", "love", "money", "self", "general"];               // 塔罗选的（或自动识别出的）问题类别
   var TAGS = ["work", "study", "friends", "love", "family", "alone", "sleep", "body", "music", "outside"];
   var FROM = ["today", "radio"];
 
@@ -69,7 +70,8 @@
       var cs = d.cards.map(card), q = cleanQ(d.q);
       if (cs.indexOf(null) > -1) return null;
       var out = { ts: time(d.ts), cards: cs };
-      if (q) out.q = q;                                                     // 用户同意（2026-12-02）：记下抽牌时自己写的问题，只存本机
+      if (q) out.q = q;
+      if (TOPICS.indexOf(d.tp) > -1) out.tp = d.tp;                                                     // 用户同意（2026-12-02）：记下抽牌时自己写的问题，只存本机
       return out;
     },
     "radio": function (d) {
@@ -99,6 +101,7 @@
     var c = []; for (var i = 0; i < w.c.length; i++) { var x = w.c[i]; if (!Array.isArray(x) || x.length !== 2 || !str(x[0], RE.card) || (x[1] !== 0 && x[1] !== 1)) return null; c.push([x[0], x[1]]); }
     var out = { at: time(w.at), c: c };
     if (id[0] === "r" && w.q != null) { var q = cleanQ(w.q); if (q) out.q = q; }
+    if (id[0] === "r" && TOPICS.indexOf(w.tp) > -1) out.tp = w.tp;
     return out;
   }
 
@@ -173,10 +176,11 @@
     var r = { id: id, at: at || d.ts }; Object.keys(d).forEach(function (k) { if (k !== "ts") r[k] = d[k]; });
     list.push(r); list.sort(byAt); return true;
   }
-  function addDraw(s, id, at, cards, q) {
+  function addDraw(s, id, at, cards, q, tp) {
     if (!str(id, RE.did) || s.profile.draws[id] || !cards.length || cards.indexOf(null) > -1) return false;
     s.profile.draws[id] = { at: at, c: cards.map(function (c) { return [c.id, c.rev ? 1 : 0]; }) };
     if (q && id[0] === "r") s.profile.draws[id].q = q;
+    if (tp && id[0] === "r") s.profile.draws[id].tp = tp;
     return true;
   }
   function pushLog(s, e) { s.log.push(e); s.log.sort(byAt); if (s.log.length > LOG_MAX) s.log = s.log.slice(-LOG_MAX); }
@@ -247,7 +251,7 @@
       var now = Date.now();
       if (kind === "mbti" || kind === "attach") return addResult(s, kind, d, now);
       if (kind === "tarot-daily") return addDraw(s, "d" + day(), now, [d]);
-      if (kind === "tarot-reading") return addDraw(s, "r" + d.ts, now, d.cards, d.q);
+      if (kind === "tarot-reading") return addDraw(s, "r" + d.ts, now, d.cards, d.q, d.tp);
       pushLog(s, { k: "radio", at: now, d: d }); return true;
     });
   }

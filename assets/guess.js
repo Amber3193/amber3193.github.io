@@ -200,7 +200,7 @@
    * 和结果卡走同一个生命周期（artCard）：换页即销毁，画不出来就整块隐藏。 */
   function exhibit() {
     var cv = h("canvas", { class: "art", role: "img", "aria-label": L("示例作品：两束光在彼此猜中的地方交汇。玩完你们会得到一幅只属于你们俩的光绘。", "Sample piece: two beams of light meet where you guessed each other right. Finish a game to get one that's only yours.") });
-    var box = h("figure", { class: "exhibit" }, [cv, h("figcaption", { class: "muted" }, [L("每一局都会生成一幅只属于你们俩的光绘", "Every game makes a light piece that's only yours")])]);
+    var box = h("figure", { class: "exhibit" }, [cv]);
     var texts = {
       topL: "AMBER — ROOM 02", topR: "趣味小游戏 · JUST FOR FUN",
       who: "你 & TA", title: "我猜你怎么选", en: "Guess Me",
@@ -222,7 +222,7 @@
     inp.value = S.name;
     return { el: [h("label", { class: "fld", for: id }, [L("你的名字（选填）", "Your name (optional)")]), inp], get: function () { return C.cleanName(inp.value); } };
   }
-  function justForFun() { return h("p", { class: "muted fun" }, [L("5 道趣味题，只是好玩，说明不了你们合不合适。", "Five playful questions — just for fun, not a verdict on your relationship.")]); }
+  function justForFun() { return h("p", { class: "muted fun" }, [L("仅供娱乐", "Just for fun")]); }
   function moreLink() {
     return h("a", { class: "more", href: "/attachment/" }, [
       h("span", {}, [h("span", { class: "mono", style: "color:var(--dim);display:block;margin-bottom:6px" }, [L("想多了解一点自己", "Curious about yourself?")]),
@@ -323,20 +323,11 @@
     var f = nameField("nm");
     return [
       hero(L("ROOM 02 · 双人小游戏 · 约 2 分钟", "ROOM 02 · A two-player game · about 2 min"), L("我猜你怎么选", "Guess Me"),
-        L("在 5 个相处场景里，猜猜 ta 会怎么选，再选出你自己的，一次做完。把链接发给 ta，只发这一次：ta 作答、猜回你，做完当场看到你们俩的双向总账单。",
-          "Guess how they'd choose in 5 everyday moments, then pick your own — all in one go. Send the link once: they answer, guess you back, and see your two-way tally right away."),
+        L("猜 ta 怎么选，再让 ta 猜回你。", "Guess their picks, then let them guess you back."),
         L("Guess Me", "我猜你怎么选")),
       exhibit(),
-      h("section", { class: "blk" }, [
-        h("ol", { class: "steps" }, [
-          h("li", {}, [L("猜 ta 的 5 个选择，再选你自己的 5 个", "Guess their 5 choices, then pick your own 5")]),
-          h("li", {}, [L("把链接发给 ta，只发一次", "Send them the link — just once")]),
-          h("li", {}, [L("ta 作答，再猜回你", "They answer, then guess you back")]),
-          h("li", {}, [L("ta 做完，当场看到你们俩的双向总账单", "They see your two-way tally right away")])
-        ])
-      ].concat(f.el).concat([
+      h("section", { class: "blk" }, [].concat(f.el).concat([
         h("button", { class: "btn pri big", on: { click: function () { S.name = f.get(); ev("start"); startQuiz("a_guess"); } } }, [L("开始猜 →", "Start guessing →")]),
-        h("p", { class: "muted" }, [L("不用注册，选择不上传服务器，只写在链接里；答题进度只存在这台设备上，方便刷新后接着答。这个页面不加载任何第三方统计。", "No sign-up. Your choices aren't uploaded — they live only in the link, and your progress stays on this device so a refresh won't lose it. This page loads no third-party analytics.")]),
         justForFun()
       ]))
     ];

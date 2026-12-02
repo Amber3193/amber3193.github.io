@@ -34,6 +34,7 @@
     var R = rng(seed), w = ART.w, h = ART.h, n = model.ag.length;
     var dist = [];
     for (var i = 0; i < n; i++) dist.push((model.ag[i] === model.ba[i] ? 0 : 1) + (model.bg[i] === model.aa[i] ? 0 : 1));
+    var perfect = n > 0 && dist.every(function (d) { return d === 0; });   // 双向全对：两束光从头到尾合成一束，不分叉
     var A0 = [-14, h * 0.97], A1 = [w + 14, h * 0.04];
     var dx = A1[0] - A0[0], dy = A1[1] - A0[1], L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
     function bowAt(t) { return -Math.sin(t * Math.PI) * 30; }
@@ -41,7 +42,8 @@
       var pts = [];
       for (var k = 0; k <= n + 1; k++) {
         var t = k / (n + 1), off;
-        if (k === 0 || k === n + 1) off = sign * (26 + R() * 16);
+        if (perfect) off = 0;
+        else if (k === 0 || k === n + 1) off = sign * (26 + R() * 16);
         else off = sign * (dist[k - 1] * 22 + 1.5) + (R() - 0.5) * 5;
         off += bowAt(t);
         pts.push([A0[0] + dx * t + nx * off, A0[1] + dy * t + ny * off]);
@@ -80,7 +82,40 @@
       var t = (q + 1) / (n + 1), b = bowAt(t);
       glows.push([A0[0] + dx * t + nx * b, A0[1] + dy * t + ny * b, q]);
     }
-    return { seed: seed, ribbons: [ribbon(-1, seed + 1), ribbon(1, seed + 2)], rgb: ["126,156,255", "255,178,142"], glows: glows };
+    if (perfect) glows = [];                                             // 全对：不再一颗颗点亮，换成整束光的光晕 + 中心一颗星 + 星尘（见 finish）
+    var rbs = [ribbon(-1, seed + 1), ribbon(1, seed + 2)];
+    if (perfect) rbs.forEach(function (rb) { rb.gain = 0.62; });           // 两束叠在一起会过曝，各自收一点，合起来正好
+    return { seed: seed, ribbons: rbs, rgb: ["126,156,255", "255,178,142"], glows: glows, perfect: perfect };
+  }
+
+  /* 双向全对的惊喜：整束光的光晕、正中一颗星、沿着光散开的星尘（会轻轻闪）。
+   * 只用固定种子的随机数，同一局每次画出来都一样；画在柔光之前，所以会一起被晕开。 */
+  function drawPerfect(g, pl, time) {
+    var base = pl.ribbons[0].base, norms = pl.ribbons[0].norms, m = base.length, i, k;
+    function path() { g.beginPath(); for (i = 0; i < m; i++) { if (i) g.lineTo(base[i][0], base[i][1]); else g.moveTo(base[i][0], base[i][1]); } }
+    g.lineCap = "round"; g.lineJoin = "round";
+    var halo = [[30, "255,232,206", 0.018], [14, "236,226,255", 0.024]];
+    for (k = 0; k < halo.length; k++) { g.strokeStyle = "rgba(" + halo[k][1] + "," + halo[k][2] + ")"; g.lineWidth = halo[k][0]; path(); g.stroke(); }
+    var r = rng(pl.seed + 21);
+    for (k = 0; k < 110; k++) {
+      var at = Math.floor(r() * m), side = r() < 0.5 ? -1 : 1, d = side * (3 + Math.pow(r(), 1.8) * 38), sz = 0.25 + r() * 0.75, ph = r() * 6.28;
+      var tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * 2.2 + ph));
+      var x = base[at][0] + norms[at][0] * d, y = base[at][1] + norms[at][1] * d;
+      g.fillStyle = "rgba(255," + (236 + Math.floor(r() * 19)) + "," + (214 + Math.floor(r() * 41)) + "," + (0.85 * tw).toFixed(3) + ")";
+      g.beginPath(); g.arc(x, y, sz, 0, 7); g.fill();
+    }
+    var c = base[Math.floor(m / 2)], cx = c[0], cy = c[1], pulse = 0.88 + 0.12 * Math.sin(time * 1.3);
+    var rg = g.createRadialGradient(cx, cy, 0, cx, cy, 40);
+    rg.addColorStop(0, "rgba(255,252,246," + (0.75 * pulse).toFixed(3) + ")"); rg.addColorStop(0.1, "rgba(255,236,214,.22)");
+    rg.addColorStop(0.45, "rgba(214,206,255,.10)"); rg.addColorStop(1, "rgba(214,206,255,0)");
+    g.fillStyle = rg; g.beginPath(); g.arc(cx, cy, 40, 0, 7); g.fill();
+    function ray(len, ang, wid, a) {
+      g.save(); g.translate(cx, cy); g.rotate(ang);
+      var lg = g.createLinearGradient(-len, 0, len, 0);
+      lg.addColorStop(0, "rgba(255,244,230,0)"); lg.addColorStop(0.5, "rgba(255,250,244," + (a * pulse).toFixed(3) + ")"); lg.addColorStop(1, "rgba(255,244,230,0)");
+      g.fillStyle = lg; g.fillRect(-len, -wid / 2, len * 2, wid); g.restore();
+    }
+    ray(64, 0, 0.7, 0.42); ray(40, Math.PI / 2, 0.6, 0.3);
   }
 
   /* 一束光：step 控制画多少根光丝（动画时少画一些，静止和导出时画满） */
@@ -93,7 +128,7 @@
     for (j = Math.ceil(from / step) * step; j < Math.min(to, ns); j += step) {
       s = rb.strands[j];
       var edge = Math.abs(s.k);
-      g.strokeStyle = "rgba(" + rgb + "," + Math.min(0.2, (0.05 * (1 - edge * 0.55) + s.a) * step * 0.8 + (step > 1 ? 0.01 : 0)).toFixed(3) + ")";
+      g.strokeStyle = "rgba(" + rgb + "," + (Math.min(0.2, (0.05 * (1 - edge * 0.55) + s.a) * step * 0.8 + (step > 1 ? 0.01 : 0)) * (rb.gain || 1)).toFixed(3) + ")";
       g.lineWidth = s.w;
       g.beginPath();
       for (i = 0; i < n; i++) {
@@ -190,6 +225,7 @@
         lg.addColorStop(0, "rgba(220,230,255,0)"); lg.addColorStop(0.5, "rgba(236,240,255," + (0.22 * pulse).toFixed(3) + ")"); lg.addColorStop(1, "rgba(220,230,255,0)");
         og.fillStyle = lg; og.fillRect(x - 46, y - 0.35, 92, 0.7);
       }
+      if (pl.perfect) drawPerfect(og, pl, time);
       // 柔光：先缩小再放大（所有浏览器都支持，比 filter: blur 快得多）
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalCompositeOperation = "lighter";

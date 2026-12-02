@@ -291,14 +291,22 @@
   }
   /* 入口展品：用结果卡同一套画法挂一幅示意作品（固定的示例答案），让人一进来就看到「玩完会拿到什么」。
    * 和结果卡走同一个生命周期（artCard）：换页即销毁，画不出来就整块隐藏。 */
+  /* 卡片正面的固定文字：跟着当前界面语言走，英文界面一个中文字都不出现。
+   * 中文：中文作品名 + 英文名小字 + 中英两行说明；英文：英文作品名 + 一行说明。光绘画面本身与语言无关。 */
+  function cardWords(zhTitle, enTitle) {
+    return I18N.lang === "en"
+      ? { topR: "JUST FOR FUN", title: enTitle, en: "Light, ten choices, two people.", med1: "", med2: "", kn: "KNOWS" }
+      : { topR: "趣味小游戏 · JUST FOR FUN", title: zhTitle, en: enTitle, med1: "光，十个选择，两个人。", med2: "Light, ten choices, two people.", kn: "懂 · KNOWS" };
+  }
   function exhibit() {
     var cv = h("canvas", { class: "art", role: "img", "aria-label": L("示例作品：两束光在彼此猜中的地方交汇。玩完你们会得到一幅只属于你们俩的光绘。", "Sample piece: two beams of light meet where you guessed each other right. Finish a game to get one that's only yours.") });
     var box = h("figure", { class: "exhibit" }, [cv]);
+    var cw = cardWords("我猜你怎么选", "Guess Me");
     var texts = {
-      topL: "AMBER — ROOM 02", topR: "趣味小游戏 · JUST FOR FUN",
-      who: "你 & TA", title: "我猜你怎么选", en: "Guess Me",
-      med1: "光，十个选择，两个人。", med2: "Light, ten choices, two people.", kn: "懂 · KNOWS",
-      s1: "?/5", s1l: "你 → TA", s2: "?/5", s2l: "TA → 你",
+      topL: "AMBER — ROOM 02", topR: cw.topR,
+      who: L("你 & TA", "You & Them"), title: cw.title, en: cw.en,
+      med1: cw.med1, med2: cw.med2, kn: cw.kn,
+      s1: "?/5", s1l: L("你 → TA", "You → Them"), s2: "?/5", s2l: L("TA → 你", "Them → You"),
       edL: "ROOM 02 / ∞", edR: "AMBER319.COM/GUESS"
     };
     after.push(function () {
@@ -406,7 +414,7 @@
           var ok = r.ans.charAt(i) === r.guess.charAt(i);
           return h("div", { class: "r " + (ok ? "hit" : "miss") }, [
             h("span", { class: "lab" }, [r.who]), h("span", { class: "v" }, [full(q, r.ans.charAt(i))]),
-            h("span", { class: "g" }, [r.gw + "：" + short(q, r.guess.charAt(i))]),
+            h("span", { class: "g" }, [r.gw + L("：", ": ") + short(q, r.guess.charAt(i))]),
             h("span", { class: "mark", "aria-label": ok ? L("猜中", "match") : L("没猜中", "miss") }, [ok ? "✓" : "✕"])
           ]);
         })));
@@ -420,7 +428,7 @@
     return [
       hero(L("ROOM 02 · 双人小游戏 · 约 2 分钟", "ROOM 02 · A two-player game · about 2 min"), L("我猜你怎么选", "Guess Me"),
         L("猜 ta 怎么选，再让 ta 猜回你。", "Guess their picks, then let them guess you back."),
-        L("Guess Me", "我猜你怎么选")),
+        L("Guess Me", "")),
       exhibit(),
       h("section", { class: "blk" }, [].concat(f.el).concat([
         h("button", { class: "btn pri big", on: { click: function () { S.name = f.get(); ev("start"); startQuiz("a_guess"); } } }, [L("开始猜 →", "Start guessing →")]),
@@ -547,7 +555,7 @@
     var ot = isA ? { name: p.n, ans: p.ba, guess: p.bg } : { name: p.a, ans: p.aa, guess: p.ag };
     var on = nm(ot.name), x = isA ? sc.aKnowsB : sc.bKnowsA, y = isA ? sc.bKnowsA : sc.aKnowsB;
     var cb = comboText(C.comboKey(x, y, len), on);
-    /* 收藏卡（正面画布 + 背面手记）与「谁在看」无关：固定 A 在前、B 在后，正面文字双语固定，同一局双方得到同一件作品。
+    /* 收藏卡（正面画布 + 背面手记）与「谁在看」无关：固定 A 在前、B 在后，同一局双方得到同一幅光绘；正面的固定文字跟着各自的界面语言（见 cardWords）。
      * 只有页面顶部的标题和下面的逐题对照，按当前视角显示（可随时切换）。 */
     var an = p.a || "A", bn = p.n || "B";
     var names = comboNames(C.comboKey(sc.aKnowsB, sc.bKnowsA, len));
@@ -555,10 +563,11 @@
     var cv = h("canvas", { class: "art", role: "img",
       "aria-label": L("双向总账单：" + names[0] + "。" + an + " 懂 " + bn + " " + sc.aKnowsB + "/" + len + "，" + bn + " 懂 " + an + " " + sc.bKnowsA + "/" + len + "。",
         "Two-way tally: " + names[1] + ". " + an + " knows " + bn + " " + sc.aKnowsB + "/" + len + "; " + bn + " knows " + an + " " + sc.bKnowsA + "/" + len + ".") });
+    var cw = cardWords(names[0], names[1]);
     var texts = {
-      topL: "AMBER — ROOM 02", topR: "趣味小游戏 · JUST FOR FUN",
-      who: an + " & " + bn, title: names[0], en: names[1],
-      med1: "光，十个选择，两个人。", med2: "Light, ten choices, two people.", kn: "懂 · KNOWS",
+      topL: "AMBER — ROOM 02", topR: cw.topR,
+      who: an + " & " + bn, title: cw.title, en: cw.en,
+      med1: cw.med1, med2: cw.med2, kn: cw.kn,
       s1: sc.aKnowsB + "/" + len, s1l: an + " → " + bn,
       s2: sc.bKnowsA + "/" + len, s2l: bn + " → " + an,
       edL: "EDITION " + no + " / ∞", edR: "AMBER319.COM/GUESS"

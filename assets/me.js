@@ -85,11 +85,21 @@
   }
   function cardTexts(m) {
     var t = titleOf(m), n = strokes(m), d = P.day().replace(/-/g, ".");
+    if (I18N.en) return {                                                  // 英文版：卡片上一个中文字都不留
+      topL: "AMBER — ROOM 01", topR: "MY PORTRAIT",
+      who: m.mb ? m.mb.code : "YOU",
+      title: t[1], en: "Light, " + n + " moment" + (n === 1 ? "" : "s") + ", one person.",
+      med1: "", med2: "",
+      kn: "DEVELOPED",
+      s1: String(m.moods.length), s1l: m.moods.length === 1 ? "mood day" : "mood days",
+      s2: String(m.cards.length), s2l: m.cards.length === 1 ? "card" : "cards",
+      edL: "EDITION " + d, edR: "AMBER319.COM/ME"
+    };
     return {
       topL: "AMBER — ROOM 01", topR: "我的画像 · PORTRAIT",
       who: m.mb ? m.mb.code : "YOU",
       title: t[0], en: t[1],
-      med1: "光，" + n + " 个瞬间，一个人。", med2: "Light, " + n + " moments, one person.",
+      med1: "光，" + n + " 个瞬间，一个人。", med2: "Light, " + n + " moment" + (n === 1 ? "" : "s") + ", one person.",
       kn: "显影 · DEVELOPED",
       s1: String(m.moods.length), s1l: "天心情 · days",
       s2: String(m.cards.length), s2l: "张牌 · cards",

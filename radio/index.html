@@ -9,12 +9,12 @@
 <title data-i18n="r.title">不按剧本听歌台</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="不按剧本听歌台">
-<meta property="og:description" content="9 首原创音乐：纯音乐和人声，点开就能听。">
+<meta property="og:description" content="10 首原创音乐：纯音乐和人声，点开就能听。">
 <meta property="og:image" content="https://amber319.com/share/radio.jpg">
 <meta property="og:url" content="https://amber319.com/radio/">
 <meta name="twitter:card" content="summary">
 <link rel="image_src" href="https://amber319.com/share/radio.jpg">
-<meta name="description" content="9 首原创音乐：纯音乐和人声，点开就能听。Nine original tracks curated by Amber.">
+<meta name="description" content="10 首原创音乐：纯音乐和人声，点开就能听。Ten original tracks curated by Amber.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;500&family=Lora:ital@1&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
@@ -152,7 +152,7 @@ I18N.add("en",{
  "r.title":"Not by the Script Radio","r.h1":"Not by the Script","r.tag":"Amber · Instrumental radio","r.dice":"Random","r.lang":"中文",
  "r.seek":"Playback position","r.shufA":"Shuffle","r.shuf":"Shuffle","r.prev":"Previous","r.play":"Play","r.pause":"Pause","r.next":"Next","r.loading":"Loading",
  "r.repA":"Repeat this track","r.rep":"Repeat one","r.vol":"Volume","r.mute":"Mute","r.muted":"Muted","r.unmuted":"Sound on","r.iosVol":"Use your phone's side buttons for volume",
- "r.list":"Playlist · 9 tracks","r.lyrOpen":"Tap for full-screen lyrics","r.lyrics":"Lyrics","r.close":"Close",
+ "r.list":"Playlist · 10 tracks","r.lyrOpen":"Tap for full-screen lyrics","r.lyrics":"Lyrics","r.close":"Close",
  "r.ticker":"Sink in slowly, then catch fire",
  "r.err.play":"This track couldn't be played. Tap play to try again.","r.err.load":"The audio didn't load. Check your connection, then tap play.",
  "r.t.shufOn":"Shuffle on","r.t.shufOff":"Shuffle off — playing in order","r.t.repOn":"Track repeat on","r.t.repOff":"Track repeat off",
@@ -212,14 +212,14 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.ticker":"一听就沉下去
   </main>
 
   <section class="card list">
-    <h3 data-i18n="r.list">歌单 · 9 首</h3>
+    <h3 data-i18n="r.list">歌单 · 10 首</h3>
     <ol id="list"></ol>
   </section>
   <div data-site-more style="margin:18px 0 0;font-size:15px;line-height:1.5;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif"></div>
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
-<script src="env-vol01.js?v=5"></script>
-<script src="lyrics-vol01.js?v=1"></script>
+<script src="env-vol01.js?v=6"></script>
+<script src="lyrics-vol01.js?v=2"></script>
 <div class="lyrfs" id="lyrfs" hidden role="dialog" aria-modal="true" aria-label="歌词" data-i18n-attr="aria-label:r.lyrics"><button type="button" id="lyrX" aria-label="关闭" data-i18n-attr="aria-label:r.close">×</button><div id="lyrBox"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -228,7 +228,7 @@ const SIDES_I18N={A:{zh:["A 面 · 星尘","A 面"],en:["Side A · Stardust","SI
 const SIDES={A:{c:["#f2c496","#a4c4ec"]},B:{c:["#e9a9a0","#7e9bd6"]},C:{c:["#f2a56b","#8fa6f0"]},D:{c:["#c9a15a","#8a8fc4"]}};
 function sideName(k,short){const v=I18N.pick(SIDES_I18N[k]);return v[short?1:0]}
 const _=I18N.t;let _lastErr="";
-const TRACKS=[{"f":"05","t":"纸上的光","en":"Light on Paper","s":"A","bpm":84,"d":130,"n":"钢琴、心跳一样的轻鼓点","ne":"Piano over a light, heartbeat-like pulse"},{"f":"01","t":"静谧轨道","en":"Quiet Orbit","s":"A","bpm":66,"d":147,"n":"毛毡钢琴、柔和弦乐","ne":"Felt piano and soft strings"},{"f":"02","t":"丝绒胶片","en":"Velvet Frames","s":"B","bpm":78,"d":147,"n":"温暖爵士、电影氛围","ne":"Warm cinematic jazz"},{"f":"03","t":"金色暗流","en":"Golden Current","s":"C","bpm":104,"d":142,"n":"柔和电子、沉稳律动","ne":"Mellow electronic groove"},{"f":"04","t":"失重之外","en":"Beyond Gravity","s":"C","bpm":132,"d":146,"n":"氛围电子、深邃碎拍","ne":"Atmospheric electronic breakbeats"},{"f":"07","t":"午夜遐想","en":"Midnight Reverie","s":"B","bpm":72,"d":165,"n":"毛毡钢琴、混响吉他、慢慢推起来的弦乐","ne":"Felt piano, reverb guitar, slow-swelling strings"},{"f":"08","t":"书外","en":"Off Book","s":"D","bpm":70,"d":223,"n":"不按剧本的慢歌","ne":"A slow song about going off script"},{"f":"09","t":"未经彩排","en":"Unrehearsed","s":"D","bpm":68,"d":263,"n":"没带台本就上台","ne":"Walking on stage with no script"},{"f":"10","t":"散场之后","en":"The Quiet Hour","s":"D","bpm":76,"d":245,"n":"散场后一个人开车回家","ne":"Driving home after the show"}];
+const TRACKS=[{"f":"05","t":"纸上的光","en":"Light on Paper","s":"A","bpm":84,"d":130,"n":"钢琴、心跳一样的轻鼓点","ne":"Piano over a light, heartbeat-like pulse"},{"f":"01","t":"静谧轨道","en":"Quiet Orbit","s":"A","bpm":66,"d":147,"n":"毛毡钢琴、柔和弦乐","ne":"Felt piano and soft strings"},{"f":"02","t":"丝绒胶片","en":"Velvet Frames","s":"B","bpm":78,"d":147,"n":"温暖爵士、电影氛围","ne":"Warm cinematic jazz"},{"f":"03","t":"金色暗流","en":"Golden Current","s":"C","bpm":104,"d":142,"n":"柔和电子、沉稳律动","ne":"Mellow electronic groove"},{"f":"04","t":"失重之外","en":"Beyond Gravity","s":"C","bpm":132,"d":146,"n":"氛围电子、深邃碎拍","ne":"Atmospheric electronic breakbeats"},{"f":"07","t":"午夜遐想","en":"Midnight Reverie","s":"B","bpm":72,"d":165,"n":"毛毡钢琴、混响吉他、慢慢推起来的弦乐","ne":"Felt piano, reverb guitar, slow-swelling strings"},{"f":"08","t":"书外","en":"Off Book","s":"D","bpm":70,"d":223,"n":"不按剧本的慢歌","ne":"A slow song about going off script"},{"f":"09","t":"未经彩排","en":"Unrehearsed","s":"D","bpm":68,"d":263,"n":"没带台本就上台","ne":"Walking on stage with no script"},{"f":"10","t":"散场之后","en":"The Quiet Hour","s":"D","bpm":76,"d":245,"n":"散场后一个人开车回家","ne":"Driving home after the show"},{"f":"11","t":"不按剧本","en":"Not by the Script","s":"D","bpm":80,"d":193,"n":"属于 Amber 的歌","ne":"Amber's own song"}];
 /* f 是文件名和画像记录用的固定编号，不随顺序变；页面上显示的序号按歌单位置算 */
 const no=i=>String(i+1).padStart(2,"0");
 const $=id=>document.getElementById(id), au=$("au"), app=$("app");
@@ -366,7 +366,19 @@ function paintRoad(x,c,lv,beat){const hy=AY+AH*.56;g.fillStyle="#07080c";g.fillR
   for(let i=0;i<9;i++){const z=((i/9+ph*.05)%1), z2=Math.min(1,z+.045), y1=hy+(AY+AH-hy)*z*z, y2=hy+(AY+AH-hy)*z2*z2, w=1+z*7;
     g.fillStyle=rgba(c[0],Math.min(1,.25+z*.6+beat*.1));g.beginPath();g.moveTo(CX-w*.3,y1);g.lineTo(CX+w*.3,y1);g.lineTo(CX+w*.5,y2);g.lineTo(CX-w*.5,y2);g.closePath();g.fill()}
   g.strokeStyle="rgba(233,226,214,.35)";g.beginPath();g.moveTo(AX,hy);g.lineTo(AX+AW,hy);g.stroke()}
-const PAINT={"07":paintEclipse,"08":paintCurtain,"09":paintSpot,"10":paintRoad,"06":paintEclipse,"05":paintField,"01":paintContours,"02":paintStrokes,"03":paintVeins,"04":paintForm};
+function paintWindow(x,c,lv,beat){g.fillStyle="#070608";g.fillRect(AX,AY,AW,AH);
+  const wx=CX-70,wy=AY+54,ww=140,wh=210,k=.55+lv*.4+beat*.1;
+  glow(CX,wy+wh/2,330,c[0],.1+lv*.14);
+  const wg=g.createLinearGradient(0,wy,0,wy+wh);wg.addColorStop(0,rgba(c[1],.55*k));wg.addColorStop(.6,rgba(c[0],Math.min(1,.8*k)));wg.addColorStop(1,"rgba(246,236,220,"+Math.min(1,.9*k)+")");
+  g.fillStyle=wg;g.fillRect(wx,wy,ww,wh);
+  const sg=g.createLinearGradient(0,wy+wh,0,AY+AH);sg.addColorStop(0,rgba(c[0],.4*k));sg.addColorStop(1,"rgba(0,0,0,0)");
+  g.fillStyle=sg;g.beginPath();g.moveTo(wx,wy+wh);g.lineTo(wx+ww,wy+wh);g.lineTo(wx+ww+90,AY+AH);g.lineTo(wx-90,AY+AH);g.closePath();g.fill();
+  g.strokeStyle="rgba(10,9,9,.9)";g.lineWidth=4;g.strokeRect(wx,wy,ww,wh);g.beginPath();g.moveTo(CX,wy);g.lineTo(CX,wy+wh);g.moveTo(wx,wy+wh*.42);g.lineTo(wx+ww,wy+wh*.42);g.stroke();
+  const a=.5+.08*Math.sin(ph*.3), sw=ww/2*Math.cos(a);g.fillStyle=rgba(c[1],.18);g.strokeStyle="rgba(233,226,214,.5)";g.lineWidth=1.2;
+  g.beginPath();g.moveTo(wx+ww,wy);g.lineTo(wx+ww+sw,wy-14);g.lineTo(wx+ww+sw,wy+wh+18);g.lineTo(wx+ww,wy+wh);g.closePath();g.fill();g.stroke();
+  const r=rng(15);for(let i=0;i<26;i++){const u=r(),sp=.3+r()*.7,t=(r()+ph*.03*sp)%1, xx=wx+ww*.5+(u-.5)*ww*1.6+Math.sin(ph*sp+i)*8, yy=wy+wh-t*(wh+90);
+    g.fillStyle="rgba(255,226,170,"+Math.min(1,(1-t)*(.25+lv*.6))+")";g.fillRect(xx,yy,1.6,1.6)}}
+const PAINT={"11":paintWindow,"07":paintEclipse,"08":paintCurtain,"09":paintSpot,"10":paintRoad,"06":paintEclipse,"05":paintField,"01":paintContours,"02":paintStrokes,"03":paintVeins,"04":paintForm};
 let ph=0, lastT=0, fadeIn=1, sweep=0;
 function draw(now){
   if(document.hidden||document.body.classList.contains("amber-browsing")){requestAnimationFrame(draw);return}
@@ -398,15 +410,16 @@ function draw(now){
 
 /* 歌词：有人声的歌在封面下显示当前这一句，点开是全屏。中文页面中英对照，英文页面只显示英文 */
 const LYR=window.RADIO_LYR||{}, lyrBtn=$("lyr"), lyrFs=$("lyrfs"), lyrBox=$("lyrBox"); let lyrI=-2, lyrF="";
-const lyrZh=()=>I18N.pick({zh:1,en:0});
+const lyrZh=()=>I18N.pick({zh:1,en:0}), ZH1=window.RADIO_LYR_ZH1||{};
+const lyrPair=r=>{const zh=lyrZh(), z1=ZH1[TRACKS[cur].f]; return z1?(zh?[r[1],r[2]]:[r[2],r[1]]):[r[1],zh?r[2]:""]};
 function lyrBuild(){const L=LYR[TRACKS[cur].f]; lyrF=TRACKS[cur].f; lyrI=-2; lyrBtn.hidden=!L; if(!L){lyrFs.hidden=true;document.body.style.overflow="";return}
-  const zh=lyrZh(); lyrBox.innerHTML=""; L.forEach((r,i)=>{const p=document.createElement("p"), e=document.createElement("span"); e.className="e"; e.textContent=r[1]; p.appendChild(e);
-    if(zh){const z=document.createElement("span"); z.className="z"; z.textContent=r[2]; p.appendChild(z)}
+  lyrBox.innerHTML=""; L.forEach((r,i)=>{const pr=lyrPair(r), p=document.createElement("p"), e=document.createElement("span"); e.className="e"; e.textContent=pr[0]; p.appendChild(e);
+    if(pr[1]){const z=document.createElement("span"); z.className="z"; z.textContent=pr[1]; p.appendChild(z)}
     p.addEventListener("click",()=>{try{au.currentTime=r[0]+.05}catch(_e){} if(au.paused)play()}); lyrBox.appendChild(p)}); lyrTick()}
 function lyrTick(){const L=LYR[TRACKS[cur].f]; if(!L)return; if(lyrF!==TRACKS[cur].f){lyrBuild();return}
   const t=au.currentTime; let i=-1; for(let k=0;k<L.length;k++){if(L[k][0]<=t+.15)i=k;else break}
-  if(i===lyrI)return; lyrI=i; const r=i<0?L[0]:L[i], zh=lyrZh();
-  $("lyrEn").textContent=i<0?"♪":r[1]; $("lyrZh").textContent=zh&&i>=0?r[2]:""; $("lyrZh").hidden=!zh;
+  if(i===lyrI)return; lyrI=i; const pr=lyrPair(i<0?L[0]:L[i]);
+  $("lyrEn").textContent=i<0?"♪":pr[0]; $("lyrZh").textContent=i>=0?pr[1]:""; $("lyrZh").hidden=!pr[1];
   [...lyrBox.children].forEach((p,k)=>p.classList.toggle("on",k===i));
   if(!lyrFs.hidden&&i>=0)lyrBox.children[i].scrollIntoView({block:"center",behavior:RM?"auto":"smooth"})}
 lyrBtn.addEventListener("click",()=>{lyrFs.hidden=false;document.body.style.overflow="hidden";const p=lyrBox.children[Math.max(0,lyrI)];if(p)p.scrollIntoView({block:"center"})});
@@ -417,7 +430,7 @@ au.addEventListener("timeupdate",lyrTick);
 function select(i){
   cur=(i+TRACKS.length)%TRACKS.length; const x=TRACKS[cur];
   au.src="vol01/"+x.f+".mp3?v=3"; au.load(); seedDust(cur+3); fadeIn=1;
-  $("side").textContent=sideName(x.s); $("count").textContent="TRACK "+no(cur)+" / 0"+TRACKS.length;
+  $("side").textContent=sideName(x.s); $("count").textContent="TRACK "+no(cur)+" / "+String(TRACKS.length).padStart(2,"0");
   $("title").textContent=tt_(x); $("en").textContent=""; $("en").hidden=true; $("note").hidden=true;
   $("capL").textContent="NOT BY THE SCRIPT"; $("capR").textContent=sideName(x.s,1);
   $("dur").textContent=fmt(x.d); $("cur").textContent="0:00"; setSeek(0); $("err").hidden=true; _lastErr="";

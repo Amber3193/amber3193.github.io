@@ -16,6 +16,7 @@
 <script src="/assets/i18n.js"></script>
 <script src="/assets/portrait-names.js"></script>
 <script src="/assets/portrait.js"></script>
+<script src="/assets/daily-q.js"></script>
 <script>
 I18N.add("en",{
  "d.title":"Today · Amber",
@@ -45,7 +46,9 @@ I18N.add("zh",{"d.cardGo":"翻开今日一张牌 →","d.cardSeen":"再看一眼
 #greet{font-size:clamp(44px,12.5vw,84px);line-height:1.1;letter-spacing:.02em}
 #hq{position:absolute;left:-9999px}
 #question{max-width:none;text-wrap:wrap;word-break:keep-all;overflow-wrap:anywhere}
-#hw{font-size:clamp(20px,5.6vw,26px);letter-spacing:.06em;line-height:1.4}</style>
+#hw{font-size:clamp(20px,5.6vw,26px);letter-spacing:.06em;line-height:1.4}
+/* 用户反馈：今天这一页不需要「今日一首」，只留一张牌 */
+#songTile{display:none}.duo{grid-template-columns:1fr!important}</style>
 </head>
 <body>
 <div class="page">

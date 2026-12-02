@@ -171,17 +171,27 @@
       return '<a href="/tarot/' + lq + '"><img loading="lazy" alt="" src="/tarot/cards/' + esc(t.id) + '.jpg"><span>' + esc(cardName(t.id)) + (t.n > 1 ? " ×" + t.n : "") + "</span></a>";
     }).join("");
 
-    // 时间线：测试结果和每一次抽牌都来自长期档案；听歌来自最近的流水
-    var rows = [];
-    p.mbti.forEach(function (r) { rows.push([r.at, L("16 型人格：", "16 Personalities: ") + r.code]); });
-    p.attach.forEach(function (r) { rows.push([r.at, L("恋爱安全感：", "Love Security Guide: ") + attName(r.type)]); });
+    // 时间线：每一条都写清「当时被问了什么」和「你的回答 / 选择」。测试、抽牌、心情、回答来自长期档案；听歌来自最近的流水
+    var rows = [], DQ = window.DailyQ, en = I18N.en;
+    function noon(k) { return new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10), 12).getTime(); }
+    p.mbti.forEach(function (r) { rows.push([r.at, L("16 型人格测试", "16 Personalities"), r.code]); });
+    p.attach.forEach(function (r) { rows.push([r.at, L("恋爱安全感说明书", "Love Security Guide"), attName(r.type)]); });
     Object.keys(p.draws).forEach(function (id) {
       var w = p.draws[id], names = w.c.map(function (x) { return cardName(x[0]) + (x[1] ? L("（逆位）", " (reversed)") : ""); }).join(" · ");
-      rows.push([w.at, (id[0] === "d" ? L("今日一张牌：", "Card of the day: ") : L("塔罗：", "Tarot: ")) + names]);
+      rows.push([w.at, id[0] === "d" ? L("今日一张牌", "Card of the day") : L("夜曲塔罗", "Nocturne Tarot"), names]);
     });
-    s.log.forEach(function (e) { if (e.k === "radio") rows.push([e.at, L("听了一首歌", "Played a track") + " · " + e.d.f]); });
+    Object.keys(p.notes).forEach(function (k) {
+      var q = DQ ? DQ.forDay(k) : null;
+      rows.push([noon(k), q ? L("今日一问 · " + q[0], "Today's question · " + q[1]) : L("今日一问", "Today's question"), p.notes[k]]);
+    });
+    Object.keys(p.mood).forEach(function (k) {
+      var mm = p.mood[k], w = WX[mm.v - 1], tags = (mm.tags || []).map(function (t) { return DQ ? DQ.tagName(t, en) : t; });
+      rows.push([mm.at || noon(k), L("今天的你，是什么天气？", "What's the weather inside you today?"),
+        L(w.zh, w.en) + (tags.length ? L(" · 因为" + tags.join("、"), " · because of " + tags.join(", ")) : "")]);
+    });
+    s.log.forEach(function (e) { if (e.k === "radio") rows.push([e.at, L("听歌台", "Radio"), L("听了一首歌", "Played a track") + " · " + e.d.f]); });
     rows.sort(function (a, b) { return b[0] - a[0]; });
-    var items = rows.slice(0, 40).map(function (r) { return '<li><span class="mono">' + fmtDate(r[0]) + "</span><span>" + esc(r[1]) + "</span></li>"; });
+    var items = rows.slice(0, 60).map(function (r) { return '<li><span class="mono">' + fmtDate(r[0]) + '</span><span><small class="tq">' + esc(r[1]) + '</small><span class="ta">' + esc(r[2]) + "</span></span></li>"; });
     $("tl").innerHTML = items.length ? items.join("")
       : '<li style="display:block" class="empty">' + L('还没有痕迹。从<a href="/today/">今天</a>开始，或者去做一个<a href="/mbti/">测试</a>。',
         'Nothing here yet. Start with <a href="/today/?lang=en">Today</a>, or take a <a href="/mbti/?lang=en">test</a>.') + "</li>";

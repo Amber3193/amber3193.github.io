@@ -5,47 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title data-i18n="g.title">我猜你怎么选 · Amber</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="description" content="双人小游戏：你答 5 道关于自己的小题，发给 ta 来猜，ta 猜完马上看到分数和一张光绘卡。不用注册，答案不上传服务器。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="双人小游戏：猜猜 ta 在 5 个相处场景里会怎么选，ta 作答再猜回你，两个人都拿到双向总账单。不用注册，选择不上传服务器。">
 <meta property="og:title" content="我猜你怎么选 · Amber 不按剧本">
-<!-- 预览文字只能有一份（零服务器：三条链接是同一个网页），所以写成三个阶段都成立的中性说法 -->
-<meta property="og:description" content="双人小游戏：答 5 道关于自己的小题，发给 ta，看 ta 能猜中几道，还有一张光绘卡。">
-<meta property="og:image" content="https://amber319.com/share/guess.jpg">
-<meta name="theme-color" content="#0c0b0a">
+<meta property="og:description" content="我猜了你 5 个相处习惯，点开看看我猜对了几道，再猜回我。">
+<meta property="og:image" content="https://amber319.com/share/attachment.jpg">
+<meta name="theme-color" content="#0E0E0F">
 <link rel="alternate" hreflang="en" href="https://amber319.com/guess/?lang=en">
 <script src="/assets/guess-core.js"></script>
 <script>
-/* 隐私边界（第三方统计永远不和链接数据处在同一个页面里）：
- * 1. 打开带 #p= 的链接：先把数据暂存（标签页存储；被禁用就暂放 window.name），再 location.replace 到不带 # 的同一地址，
- *    得到一个全新的页面 —— 新页面的地址、浏览记录里的导航地址都没有数据，统计只在这样的页面里加载。
- * 2. 页面开着时又点进新链接（只有 # 变了）：本页最先注册的拦截器截住 popstate/hashchange，
- *    不让后面任何脚本看到带数据的事件，然后同样暂存并换成干净的新页面。
- * 3. 合法与否不在这里判断：只要带了 p= 就一律这样处理，交给页面用 decode 统一判定。 */
+/* 隐私边界：这个页面不运行任何第三方脚本（上面的 CSP 只允许本站脚本，外部脚本一律被浏览器拦下）。
+ * 同一页面里的脚本能读到页面的一切（存储、变量、屏幕上的结果），所以「藏好数据」不够，只能让第三方根本不在这页运行。
+ * 链接数据：用和页面同一个解析函数取出，再从地址栏去掉（截图、复制地址栏都不会带出数据）；合法与否交给 decode 统一判断。 */
 (function(){
-  var G=GuessCore;
-  function clean(){return location.pathname+location.search}
-  function stash(r){var ok=false;try{sessionStorage.setItem("guess_p",r);sessionStorage.setItem("guess_hop","1");ok=sessionStorage.getItem("guess_p")===r}catch(e){}if(!ok){try{window.name="guess_p:"+r}catch(e){}}}
-  function hop(r){stash(r);window.__gleaving=true;try{location.replace(clean());return true}catch(e){return false}}
-  function hashOf(u){try{return new URL(u).hash}catch(e){return ""}}
-  var raw=G.fromHash(location.hash);
-  if(raw!==null){
-    if(hop(raw))return;
-    var t=G.takeHash(window);window.__gp=raw;window.__gclean=false;return;          /* 换不了页：本页只去掉地址，不加载统计 */
-  }
-  try{if(String(window.name).indexOf("guess_p:")===0){window.__gp=String(window.name).slice(8);window.name=""}}catch(e){}
-  try{if(window.__gp==null&&sessionStorage.getItem("guess_hop")==="1"){sessionStorage.removeItem("guess_hop");window.__gp=sessionStorage.getItem("guess_p")}}catch(e){}   /* 刚从带 # 的地址换过来：只接这一次 */
-  var dirty=false;
-  try{var n=performance.getEntriesByType("navigation")[0];dirty=!!(n&&G.fromHash(hashOf(n.name))!==null)}catch(e){}
-  window.__gclean=!dirty;
-  function guard(e){
-    var r=G.fromHash(location.hash);
-    if(r===null&&e.newURL)r=G.fromHash(hashOf(e.newURL));
-    if(r===null&&!window.__gleaving)return;
-    e.stopImmediatePropagation();
-    if(!window.__gleaving&&!hop(r)){G.takeHash(window);window.__gp=r;window.__gclean=false;try{window.dispatchEvent(new CustomEvent("guess:link",{detail:r}))}catch(x){}}
-  }
-  window.addEventListener("popstate",guard,true);
-  window.addEventListener("hashchange",guard,true);
+  function grab(){var r=GuessCore.takeHash(window);if(r.raw!==null){window.__gp=r.raw;try{sessionStorage.setItem("guess_p","\u0001"+Date.now()*1000+"\u0001"+r.raw)}catch(e){}}return r}
+  grab();
+  window.addEventListener("hashchange",function(){var x=grab();if(x.raw!==null){try{window.dispatchEvent(new CustomEvent("guess:link",{detail:x.raw}))}catch(e){}}});
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -84,6 +59,10 @@ html[lang="en"] .qp{font-family:var(--disp);font-size:clamp(29px,7.8vw,40px);lin
 .acts .btn.big{margin:6px 0 0}
 /* 结果卡 */
 .cardwrap{margin:6px 0 30px}
+.flip{perspective:1400px;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+.flip:focus-visible .face{outline:1px solid var(--amber);outline-offset:3px}
+.inner{display:grid;transition:transform .8s var(--ease);transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
 .face{grid-area:1/1;-webkit-backface-visibility:hidden;backface-visibility:hidden;position:relative;display:flex;flex-direction:column;min-height:460px;padding:22px 20px 18px;border:1px solid rgba(201,162,122,.45);background:radial-gradient(120% 80% at 100% 0%,rgba(201,162,122,.17),transparent 60%),linear-gradient(160deg,#1b1815,#0f0e0d);overflow:hidden}
 .face::after{content:"";position:absolute;inset:8px;border:1px solid rgba(236,230,220,.07);pointer-events:none}
 .face-back{transform:rotateY(180deg);justify-content:center}
@@ -166,47 +145,82 @@ html[lang="en"] .face-back.gal .tease{font-size:clamp(18px,5vw,21px);line-height
 .artfb .fben{font-family:var(--disp);font-style:italic;font-size:20px;color:rgba(29,28,26,.7);margin-top:4px}
 .artfb .fbs p{font-family:var(--disp);font-size:22px;line-height:1.5}
 [hidden]{display:none!important}
+/* ===== 黑展厅 · 白框 · 光（只用于这一页）=====
+ * 整页是熄了灯的展厅（首页同款黑 #141414、纸白 #F2F0EB）；题目卡、选项、输入框、结果画框是挂在黑墙上的白框；
+ * 背后有两束很淡、缓慢流动的光（蓝 #2547C7 偏冷、暖光 #C9A27A），和结果卡上的光绘同一种质感。
+ * 只改外观：不改结构、文案和交互。 */
+:root{color-scheme:dark;--bg:#0E0E0F;--tile:#F2F0EB;--paper:#F2F0EB;--soft:rgba(242,240,235,.74);--dim:rgba(242,240,235,.52);--line:rgba(242,240,235,.14);--amber:#E2B98C;--rose:#CB467D;--ink:#141414;--mat:#F2F0EB;--glowB:rgba(80,110,230,.55);--glowW:rgba(226,170,120,.5)}
+html,body{background:var(--bg);color:var(--paper)}
+body{background:radial-gradient(90% 50vh at 50% -10%,#1d1d22 0%,var(--bg) 70%);background-repeat:no-repeat;overflow-x:hidden}
+/* 光：两条柔和的光带，慢慢漂；再叠一层极细的胶片颗粒 */
+body::before{content:"";position:fixed;inset:-20vh -30vw;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(38% 9% at 30% 34%,var(--glowB),transparent 70%),
+    radial-gradient(34% 8% at 66% 58%,var(--glowW),transparent 70%),
+    radial-gradient(22% 5% at 48% 46%,rgba(255,255,255,.18),transparent 70%);
+  filter:blur(34px);opacity:.55;transform:rotate(-24deg);animation:drift 26s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+@keyframes drift{0%{transform:rotate(-24deg) translate(-6vw,-4vh)}50%{transform:rotate(-18deg) translate(5vw,3vh)}100%{transform:rotate(-28deg) translate(-2vw,6vh)}}
+@media (prefers-reduced-motion:reduce){body::before{animation:none}}
+.page{position:relative;z-index:1}
+::selection{background:rgba(80,110,230,.4);color:#fff}
+:focus-visible{outline:1px solid var(--amber)}
+nav b{color:var(--paper)}
+nav .lang{color:var(--paper);border-color:rgba(242,240,235,.28);border-radius:2px}
+/* 标题：白字，衬线 */
+.hero .eyebrow{color:var(--dim);letter-spacing:.26em}
+.hero h1.t{color:var(--paper);font-weight:500;font-size:clamp(32px,8.8vw,52px);letter-spacing:.05em;line-height:1.22;text-shadow:0 0 40px rgba(120,140,255,.18)}
+html[lang="en"] .hero h1.t{font-weight:400;letter-spacing:-.005em}
+.hero p{color:var(--soft)}
+section.blk{border-top-color:rgba(242,240,235,.16)}
+.bh h2{color:var(--paper);font-weight:500}
+/* 按钮：白底黑字 = 主要动作；细白框 = 次要 */
+.btn{border-radius:2px;border-color:rgba(242,240,235,.32);color:var(--paper);letter-spacing:.04em;transition:border-color .25s,background .25s,box-shadow .25s,transform .15s}
+.btn:hover{border-color:var(--paper)}
+.btn.pri{background:var(--mat);border-color:var(--mat);color:var(--ink);box-shadow:0 0 0 1px rgba(255,255,255,.06),0 14px 40px -18px rgba(120,140,255,.55)}
+.btn.pri:hover{background:#fff}
+.btn:active{transform:translateY(1px)}
+.btn.big{font-family:var(--serif);font-size:15px;letter-spacing:.16em;min-height:54px}
+html[lang="en"] .btn.big{font-family:var(--disp);font-size:19px;letter-spacing:.03em}
+.textlink{color:var(--soft)}
+.steps li{color:var(--soft)}
+.steps li::before{color:var(--amber)}
+.fld{color:var(--dim)}
+/* 白框：输入框、分享框 */
+input[type=text]{background:var(--mat);color:var(--ink);border-color:var(--mat)}
+input[type=text]::placeholder{color:rgba(20,20,20,.42)}
+input[type=text]:focus,.sharebox:focus{border-color:#fff;box-shadow:0 0 0 3px rgba(80,110,230,.35)}
+.sharebox{background:var(--mat);color:var(--ink);border-color:var(--mat);font:12.5px/1.7 var(--mono)}
+.status{color:var(--amber)}
+/* 答题：两个选项是挂在黑墙上的两张白卡；选中时外圈亮起一圈光 */
+.qhead{color:var(--dim)}
+.qhead span:first-child{letter-spacing:.14em}
+.prog i{background:rgba(242,240,235,.16)}
+.prog i.on{background:var(--paper);box-shadow:0 0 8px rgba(160,180,255,.7)}
+.qp{color:var(--paper);font-weight:400}
+.opt{background:var(--mat);border-color:var(--mat);color:var(--ink);border-radius:2px;box-shadow:0 18px 34px -24px rgba(0,0,0,.9)}
+.opt i{color:rgba(20,20,20,.45)}
+.opt[aria-pressed="true"]{background:#fff;border-color:#fff;box-shadow:0 0 0 2px rgba(120,140,255,.9),0 0 34px 2px rgba(120,140,255,.45),0 0 70px 6px rgba(226,170,120,.22)}
+.opt[aria-pressed="true"] i{color:#2547C7}
+.prev{color:var(--soft)}
+.lead{color:var(--amber)}
+.qwho{font-size:15px;line-height:1.5;color:var(--paper);margin:0 0 14px;padding:10px 0;border-bottom:1px solid rgba(242,240,235,.14)}
+.qwho b{font-weight:600}
+/* 揭晓与对照 */
+.badge{background:var(--mat);color:var(--ink);font-weight:500;letter-spacing:.06em;border-radius:2px;box-shadow:0 0 30px -4px rgba(120,140,255,.6)}
+.cmp li{border-bottom-color:rgba(242,240,235,.12)}
+.cmp .hit .mark{color:var(--amber)}
+.cmp .miss .mark{color:rgba(242,240,235,.35)}
+footer{border-top-color:rgba(242,240,235,.16)}
+/* 结果卡、入口展品：白框画作，四周一圈淡淡的光 */
+.exhibit{max-width:432px;margin:4px auto 6px}
+.exhibit canvas{display:block;width:100%;aspect-ratio:4/5;height:auto;box-shadow:0 0 60px -10px rgba(120,140,255,.35),0 30px 60px -30px rgba(0,0,0,.9)}
+.exhibit .muted{text-align:center;margin-top:10px}
+.cardwrap .face,.cardwrap .cardart{box-shadow:0 0 60px -10px rgba(120,140,255,.35),0 30px 60px -30px rgba(0,0,0,.9)}
+.cardwrap .hint,.savenote{color:var(--dim)}
 .savenote{min-height:20px;margin-top:10px;text-align:center}
-.cardart{aspect-ratio:4/5;background:#e9e7e2;touch-action:manipulation;-webkit-user-select:none;user-select:none;box-shadow:0 18px 50px rgba(0,0,0,.45)}
-.cardart canvas.art{display:block;width:100%;height:100%;touch-action:manipulation}
-.cardart .artfb{height:100%}
-.cardwrap .btn.save{margin-top:18px}
-.cnote{margin-top:26px}
-.cnote .legend{color:var(--soft);font-size:14px;line-height:1.7;margin:-4px 0 18px}
-.pnotes{list-style:none}
-.pnotes li{padding:14px 0;border-bottom:1px solid var(--line)}
-.pnotes .k{color:var(--dim);margin-bottom:8px}
-.pnotes .pw{font-size:14.5px;line-height:1.6}
-.pnotes .pw b{font-weight:600;margin-right:2px}
-.pnotes .tip{margin-top:8px;font-size:13.5px;line-height:1.65;color:var(--soft);padding-left:10px;border-left:2px solid var(--amber)}
-.pnotes .tip.same{border-left-color:#4f6f94}
-.refs{font-size:11.5px;line-height:1.6;margin-top:14px}
-/* 一题两选 */
-.prog i.half{background:linear-gradient(90deg,var(--amber) 50%,var(--line) 50%)}
-.prog i.half2{background:linear-gradient(90deg,var(--amber) 75%,var(--line) 75%)}
-.step{margin-bottom:22px}
-.step .sl{font-size:11px;letter-spacing:.14em;color:var(--amber);margin-bottom:10px}
-.step.guess .sl{color:#a9bcd6}
-.step.guess .opt[aria-pressed="true"]{border-color:#a9bcd6;background:rgba(143,163,184,.12)}
-.step.guess .opt[aria-pressed="true"] i{color:#a9bcd6}
-.step.done{padding:12px 14px;border:1px solid var(--line);background:var(--tile)}
-.step.done .sl{margin-bottom:4px;color:var(--dim)}
-.step.done .picked{font-size:15px;color:var(--paper)}
-.step.done .ok{color:var(--amber)}
-.step.next .sl{color:var(--dim);margin:0}
-.step.now{animation:stepin .35s ease both}
-@keyframes stepin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.step.now{animation:none}}
-.step .qp{margin-bottom:22px}
-/* 发链接 */
-.msgprev{border:1px solid var(--line);background:var(--tile);padding:14px 16px;border-radius:14px 14px 14px 4px;margin-bottom:16px}
-.msgprev p{font-size:15px;line-height:1.6;color:var(--paper)}
-.msgprev .lnk{display:inline-block;margin-top:8px;font-size:12px;color:var(--amber);letter-spacing:.04em}
-.sharebox{display:none}
-.sharebox.show{display:block;margin-bottom:12px}
-.wxhint{font-size:13.5px;line-height:1.6;color:var(--soft);text-align:center;margin-top:4px}
-/* 深色：和全站一致（用户反馈白墙整页不如黑色）。结果卡本身仍是白墙上的画框 */
-:root{--ink:var(--paper);--blue:#8fa3b8}
+nav .back{color:var(--soft);padding-left:0}
+body[data-view="q"] .site-more{display:none}
 </style>
 <script src="/assets/i18n.js"></script>
 <script>
@@ -215,7 +229,6 @@ I18N.add("en",{
  "nav.today":"Today","nav.me":"Portrait"
 });
 </script>
-<!-- 统计不在这一页加载：guess.js 会把 /guess/stat.html 放进沙盒 iframe（见 mountStat） -->
 </head>
 <body>
 <div class="page">
@@ -227,6 +240,5 @@ I18N.add("en",{
 <script src="/assets/guess-art.js"></script>
 <script src="/assets/guess.js"></script>
 <script src="/assets/site.js" defer></script>
-<style>.qwrap .qwho{font-size:15px;line-height:1.5;color:var(--ink);margin:0 0 14px;padding:10px 0;border-bottom:1px solid var(--line)}.qwrap .qwho b{font-weight:600}body[data-view="q"] .site-more{display:none}nav .back{padding-left:0}</style>
 </body>
 </html>

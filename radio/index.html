@@ -304,8 +304,8 @@ function paintEclipse(x,c,lv,beat){g.fillStyle="#08080a";g.fillRect(AX,AY,AW,AH)
   const a0=-2.5+ph*.05;g.lineWidth=1.8;g.strokeStyle="rgba(246,242,236,.92)";g.beginPath();g.arc(CX,CY,R,a0,a0+2.1);g.stroke()}
 function paintField(x,c,lv,beat){g.fillStyle="#0e0c0b";g.fillRect(AX,AY,AW,AH);const dy=Math.sin(ph*.2)*5;
   const soft=(col,x0,y0,w,h,bl)=>{g.save();g.shadowColor=col;g.shadowBlur=bl;g.shadowOffsetX=3000;g.fillStyle=col;g.fillRect(x0-3000,y0,w,h);g.restore()};
-  for(let n=0;n<2;n++){soft(tone(c[0],.42+lv*.3),AX+84,AY+58+dy,AW-168,112,44);soft(tone(c[1],.22+beat*.1),AX+84,AY+222-dy,AW-168,104,44)}
-  soft("rgba(246,236,220,"+(.1+lv*.25)+")",AX+110,AY+196,AW-220,2,16)}
+  for(let n=0;n<2;n++){soft(tone(c[1],.66+lv*.24),AX+84,AY+58+dy,AW-168,112,44);soft(tone(c[1],.3+beat*.1),AX+84,AY+222-dy,AW-168,104,44)}
+  soft(rgba(c[0],.4+lv*.5),AX+104,AY+195,AW-208,3,22)}
 function paintContours(x,c,lv,beat){g.fillStyle="#0a0a0c";g.fillRect(AX,AY,AW,AH);glow(CX,CY,300,c[1],.13);
   const A=.06+lv*.07, hi=(ph*1.3|0)%17;g.lineWidth=1;
   for(let k=0;k<17;k++){const R=14+k*15;g.strokeStyle=k===hi?rgba(c[0],.95):"rgba(233,226,214,"+(.16+k*.012)+")";g.beginPath();
@@ -322,6 +322,8 @@ function veins(f){if(VEIN[f])return VEIN[f];const r=rng(+f*53+9), trunk=new Path
 function paintVeins(x,c,lv,beat){const V=veins(x.f);g.fillStyle="#0b0a09";g.fillRect(AX,AY,AW,AH);glow(CX,CY,320,c[0],.07+lv*.1);
   g.save();g.lineJoin="round";g.strokeStyle=tone(c[0],.4);g.lineWidth=.8;g.stroke(V.twig);g.strokeStyle=tone(c[0],.62+lv*.2);g.lineWidth=1.7;g.stroke(V.trunk);
   g.setLineDash([46,560]);g.lineDashOffset=-ph*90;g.strokeStyle="#fff1d6";g.shadowColor=c[0];g.shadowBlur=10+beat*20;g.lineWidth=2;g.stroke(V.trunk);g.restore()}
+/* 这两幅画用自己的颜色（酒红 / 象牙 / 旧金），不跟各面的暖冷色 */
+const ARTC={"05":["#f3e6c8","#8a1f2e"],"02":["#a3283a","#c9a15a"]};
 const PAINT={"06":paintEclipse,"05":paintField,"01":paintContours,"02":paintStrokes,"03":paintVeins,"04":paintForm};
 let ph=0, lastT=0, fadeIn=1, sweep=0;
 function draw(now){
@@ -334,7 +336,7 @@ function draw(now){
   if(!RM){ph+=dt*(on?.45+lv*.9:.08); if(on)sweep=(sweep+dt/13)%1}
   g.globalAlpha=1;g.drawImage(PAPER,0,0);
   g.save();g.beginPath();g.rect(AX,AY,AW,AH);g.clip();
-  (PAINT[x.f]||paintStrokes)(x,c,lv,beat);
+  (PAINT[x.f]||paintStrokes)(x,ARTC[x.f]||c,lv,beat);
   const vg=g.createRadialGradient(300,AY+AH/2,150,300,AY+AH/2,400);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.5)");g.fillStyle=vg;g.fillRect(AX,AY,AW,AH);
   g.restore();
   g.strokeStyle="rgba(0,0,0,.55)";g.lineWidth=1;g.strokeRect(AX+.5,AY+.5,AW-1,AH-1);

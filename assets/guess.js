@@ -404,7 +404,7 @@
   }
 
   /* ---------- 页面 ---------- */
-  var PRIV = function () { return h("p", { class: "muted" }, [L("不用注册。答案不上传服务器：写在你们互发的链接里；答到一半的进度只暂存在这台设备上，方便刷新后接着答。本站只统计访问量、界面语言和用到了哪些步骤，不记录名字和答案。", "No sign-up. Answers aren't uploaded: they travel in the links you send each other, and unfinished progress is kept only on this device so a refresh won't lose it. The site counts visits, the interface language and which steps get used — never names or answers.")]); };
+  var PRIV = function () { return h("p", { class: "muted" }, [L("不用注册。答案只在你们互发的链接里，不上传；本站只做匿名访问统计。", "No sign-up. Answers live only in the links you send — nothing is uploaded; the site keeps anonymous visit counts only.")]); };
 
   /* A：开始页 */
   function vIntro() {
@@ -412,19 +412,13 @@
     var last = sGet("guess_p"), lastOk = last && C.decode(last).ok;
     return [
       hero(L("双人小游戏 · 约 1 分钟", "A game for two · about 1 min"), L("我猜你怎么选", "Guess Me"),
-        L("答 5 道关于你自己的小题，发给 ta，看 ta 能猜中几道。",
-          "Answer 5 little questions about yourself, send them over, and see how many they get right.")),
-      h("section", { class: "blk" }, [
-        h("ol", { class: "steps" }, [
-          h("li", {}, [L("你答 5 道关于自己的题", "You answer 5 about yourself")]),
-          h("li", {}, [L("发给 ta 来猜", "Send it to them to guess")]),
-          h("li", {}, [L("ta 猜完马上看到分数和光绘卡", "They see the score and a light-painting card right away")])
-        ])
-      ].concat(f.el).concat([
+        L("出 5 道关于你的题，看 ta 能猜中几道。",
+          "Answer 5 about yourself. See how many they guess.")),
+      h("section", { class: "blk" }, f.el.concat([
         h("button", { class: "btn pri big", on: { click: function () { S.name = f.get(); ev("start"); startQuiz("mk"); } } }, [L("开始出题 →", "Start →")]),
         S.pending ? h("button", { class: "textlink", style: "margin:0 0 12px", on: { click: function () { var r0 = S.pending; S.pending = null; S.view = "q"; S.phase = "mk"; S.quiz = r0.quiz; S.name = r0.n; render(true); } } }, [L("继续刚才没出完的题 →", "Continue the questions I started →")])
           : lastOk ? h("button", { class: "textlink", style: "margin:0 0 12px", on: { click: function () { load(last); render(true); } } }, [L("回到刚才那一局 →", "Back to my last game →")]) : null,
-        PRIV(), justForFun()
+        PRIV()
       ]))
     ];
   }
@@ -500,7 +494,7 @@
         L(a + " 答了 5 道关于自己的小题。你来猜，猜完马上看到猜中几道和一张光绘卡。", cap(a) + " answered 5 little questions about themselves. Guess their answers — you'll see your score and a light-painting card right away.")),
       h("section", { class: "blk" }, f.el.concat([
         h("button", { class: "btn pri big", on: { click: function () { S.name = f.get(); ev("b_start"); startQuiz("g1"); } } }, [L("开始猜 →", "Start guessing →")]),
-        PRIV(), justForFun()
+        PRIV()
       ]))
     ];
   }

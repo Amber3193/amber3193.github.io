@@ -172,7 +172,7 @@ function legacyLink(o) { return base + "/guess/#p=" + Buffer.from(JSON.stringify
 test("一轮出卡，每一步都刷新：进度不丢、B 猜完马上有分数和卡、发回给 A 是同一张卡、统计看不到数据", async () => {
   const A = await device(), B = await device();
   await A.page.goto(base + "/guess/");
-  assert.equal(await A.page.locator(".steps li").count(), 3, "开始页只讲 3 步");
+  assert.equal(await A.page.locator(".steps li").count(), 0, "开始页不再列步骤");
   await A.page.fill("#nm", "小林");
   await A.page.getByRole("button", { name: /开始出题/ }).click();
   await answer(A.page, AA.slice(0, 3));

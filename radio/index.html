@@ -135,10 +135,6 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .mute button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:7px 14px;color:var(--soft);font-size:13px;min-height:40px}
 .mute button[aria-pressed=true]{color:var(--warm);border-color:var(--warm)}
 .mute svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.shr{display:flex;justify-content:center;margin-top:14px}
-.shr button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:7px 16px;color:var(--soft);font-size:13px;min-height:40px}
-.shr button:active{transform:translateY(1px)}
-.shr svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .cred{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:16px;font-size:11px;line-height:1.7;letter-spacing:.06em;color:var(--dim)}
 .cred [hidden]{display:none}
 .toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:var(--paper);color:#111;font-size:13px;padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20}
@@ -221,7 +217,6 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.t.copied":"链接已复制�
       <span id="volv">80</span>
     </div>
     <div class="mute" id="muterow" hidden><button type="button" id="muteBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></svg><span id="muteTxt">静音</span></button><span data-i18n="r.iosVol">音量请用手机侧边键调</span></div>
-    <div class="shr"><button type="button" id="share"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span data-i18n="r.share">分享这首歌</span></button></div>
     <div class="cred" id="cred"><span data-i18n="r.c1">企划 / 制作：Amber</span><span id="credL" data-i18n="r.c2">作词：Amber × AI</span><span id="credM"></span><span data-i18n="r.c4">封面：代码生成</span></div>
     <p class="err" id="err" hidden></p>
   </main>
@@ -480,10 +475,6 @@ const shareTitle=x=>tt_(x)+" · "+_("r.artist");
 function shareSync(){ if(!shareOn)return; const x=TRACKS[cur];
   document.title=shareTitle(x); $("shImg").src="https://amber319.com/share/radio-"+x.f+".jpg";
   try{const u=new URL(location.href);u.searchParams.set("t",x.f);history.replaceState(history.state,"",u)}catch(e){} }
-$("share").addEventListener("click",()=>{ const x=TRACKS[cur], url="https://amber319.com/"+I18N.pick({zh:"",en:"en/"})+"radio/s/"+x.f+"/";
-  if(navigator.share){navigator.share({title:shareTitle(x),url}).catch(()=>{});return}
-  const ok=()=>toast(_("r.t.copied")), fb=()=>{let a;try{a=document.createElement("textarea");a.value=url;a.setAttribute("readonly","");a.style.cssText="position:fixed;left:-9999px;top:0";document.body.appendChild(a);a.select();a.setSelectionRange(0,url.length);document.execCommand("copy")?ok():toast(url)}catch(e){toast(url)} if(a)a.remove()};
-  navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(url).then(ok,fb):fb(); });
 function setSeek(p){const s=$("seek");s.value=p*1000;s.style.setProperty("--p",(p*100)+"%")}
 function play(){au.play().catch(()=>{_lastErr="r.err.play";$("err").textContent=_("r.err.play");$("err").hidden=false})}
 function toggle(){au.paused?play():au.pause()}

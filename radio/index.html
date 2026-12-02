@@ -73,6 +73,12 @@ html[lang="en"] .dice{letter-spacing:.06em}
 .lyrfs p{margin:0 auto 26px;max-width:620px;opacity:.3;transition:opacity .4s;cursor:pointer}
 .lyrfs p.on{opacity:1}
 .lyrfs p .e{display:block;font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:clamp(21px,5.6vw,30px);line-height:1.4;color:var(--paper)}
+.lyrfs{overflow-x:hidden}
+.lyrfs p{overflow-wrap:anywhere}
+.lyrfs .proh{margin:0 auto 22px;font-size:11px;letter-spacing:.22em;opacity:.45}
+.lyrfs .proe{margin:0 auto 46px;width:36px;height:1px;background:var(--line)}
+.lyrfs p.pro .e{font-style:italic;font-size:clamp(17px,4.6vw,23px)}
+.lyr.pro .e{font-style:italic;opacity:.85}
 .lyrfs p .z{display:block;font-size:clamp(15px,4vw,19px);line-height:1.6;margin-top:6px;opacity:.7}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px}
 .meta{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--dim);
@@ -219,7 +225,7 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.ticker":"一听就沉下去
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
 <script src="env-vol01.js?v=6"></script>
-<script src="lyrics-vol01.js?v=2"></script>
+<script src="lyrics-vol01.js?v=3"></script>
 <div class="lyrfs" id="lyrfs" hidden role="dialog" aria-modal="true" aria-label="歌词" data-i18n-attr="aria-label:r.lyrics"><button type="button" id="lyrX" aria-label="关闭" data-i18n-attr="aria-label:r.close">×</button><div id="lyrBox"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -413,16 +419,19 @@ const LYR=window.RADIO_LYR||{}, lyrBtn=$("lyr"), lyrFs=$("lyrfs"), lyrBox=$("lyr
 const lyrZh=()=>I18N.pick({zh:1,en:0}), ZH1=window.RADIO_LYR_ZH1||{};
 const lyrPair=r=>{const zh=lyrZh(), z1=ZH1[TRACKS[cur].f]; return z1?(zh?[r[1],r[2]]:[r[2],r[1]]):[r[1],zh?r[2]:""]};
 function lyrBuild(){const L=LYR[TRACKS[cur].f]; lyrF=TRACKS[cur].f; lyrI=-2; lyrBtn.hidden=!L; if(!L){lyrFs.hidden=true;document.body.style.overflow="";return}
-  lyrBox.innerHTML=""; L.forEach((r,i)=>{const pr=lyrPair(r), p=document.createElement("p"), e=document.createElement("span"); e.className="e"; e.textContent=pr[0]; p.appendChild(e);
+  lyrBox.innerHTML=""; L.forEach((r,i)=>{const pr=lyrPair(r), p=document.createElement("p");
+    if(r[3]){p.className="pro"; if(!i){const h=document.createElement("div"); h.className="proh"; h.textContent=I18N.pick({zh:"写在前面 · 这一段没有唱出来",en:"PROLOGUE · THE VERSE LEFT UNSUNG"}); lyrBox.appendChild(h)}}
+    else if(i&&L[i-1][3]){const d=document.createElement("div"); d.className="proe"; lyrBox.appendChild(d)}
+    const e=document.createElement("span"); e.className="e"; e.textContent=pr[0]; p.appendChild(e);
     if(pr[1]){const z=document.createElement("span"); z.className="z"; z.textContent=pr[1]; p.appendChild(z)}
-    p.addEventListener("click",()=>{try{au.currentTime=r[0]+.05}catch(_e){} if(au.paused)play()}); lyrBox.appendChild(p)}); lyrTick()}
+    p.addEventListener("click",()=>{try{au.currentTime=r[0]+.05}catch(_e){} if(au.paused)play(); lyrI=-2; setTimeout(lyrTick,60)}); lyrBox.appendChild(p)}); lyrTick()}
 function lyrTick(){const L=LYR[TRACKS[cur].f]; if(!L)return; if(lyrF!==TRACKS[cur].f){lyrBuild();return}
   const t=au.currentTime; let i=-1; for(let k=0;k<L.length;k++){if(L[k][0]<=t+.15)i=k;else break}
   if(i===lyrI)return; lyrI=i; const pr=lyrPair(i<0?L[0]:L[i]);
   $("lyrEn").textContent=i<0?"♪":pr[0]; $("lyrZh").textContent=i>=0?pr[1]:""; $("lyrZh").hidden=!pr[1];
-  [...lyrBox.children].forEach((p,k)=>p.classList.toggle("on",k===i));
-  if(!lyrFs.hidden&&i>=0)lyrBox.children[i].scrollIntoView({block:"center",behavior:RM?"auto":"smooth"})}
-lyrBtn.addEventListener("click",()=>{lyrFs.hidden=false;document.body.style.overflow="hidden";const p=lyrBox.children[Math.max(0,lyrI)];if(p)p.scrollIntoView({block:"center"})});
+  const P=lyrBox.querySelectorAll("p"); P.forEach((p,k)=>p.classList.toggle("on",k===i)); lyrBtn.classList.toggle("pro",i>=0&&!!L[i][3]);
+  if(!lyrFs.hidden&&i>=0)P[i].scrollIntoView({block:"center",behavior:RM?"auto":"smooth"})}
+lyrBtn.addEventListener("click",()=>{lyrFs.hidden=false;document.body.style.overflow="hidden";const p=lyrBox.querySelectorAll("p")[Math.max(0,lyrI)];if(p)p.scrollIntoView({block:"center"})});
 function lyrClose(){lyrFs.hidden=true;document.body.style.overflow=""}
 $("lyrX").addEventListener("click",lyrClose); document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!lyrFs.hidden)lyrClose()});
 au.addEventListener("timeupdate",lyrTick);

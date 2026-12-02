@@ -456,7 +456,12 @@
         }, 260);
       } } }, [h("i", {}, [k ? "B" : "A"]), h("span", {}, [L(o[0], o[1])])]);
     });
+    /* 每道题上方都写清楚：现在是谁在答、在猜谁 */
+    var me = S.name, who = self
+      ? (me ? [L("现在答题：", "Answering: "), h("b", {}, [me]), L(" · 说说你自己", " · about yourself")] : [L("现在答题：", "Answering: "), h("b", {}, [L("你自己", "you")])])
+      : [L("现在是 ", "Now "), h("b", {}, [me || L("你", "you")]), L(" 在猜 ", " guessing "), h("b", {}, [tgt || L("ta", "them")])];
     return [h("section", { class: "qwrap fade" + (self ? "" : " guessing") }, [
+      h("p", { class: "qwho" }, who),
       h("div", { class: "qhead mono" }, [h("span", {}, [head]), h("span", {}, [pad(st.i + 1) + " / " + pad(n)])]),
       prog,
       h("p", { class: "qp" }, [prompt]),

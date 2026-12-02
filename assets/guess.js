@@ -4,7 +4,8 @@
  *   A：猜 ta 5 道 + 选自己 5 道 → 发链接①
  *   B：选自己 5 道 → 立刻看到 A 猜中几道 → 猜 A 5 道 → 立刻看到双向总账单 → 发链接②
  *   A：打开链接② → 直接看到同一张双向总账单（不用再答题）
- * 不上传服务器：选择只写在链接 # 后面（服务器和统计都收不到）；本机只存答题进度和「这局我当过谁」。
+ * 选择只写在链接 # 后面（服务器和统计都收不到）；本机只存答题进度和「这局我当过谁」。
+ * 唯一离开设备的东西：带回传钥匙的链接，B 答完后会把结果加密、经中转站带给 A（中转站只拿到密文，见下面「结果回传」）。
  *
  * 状态分三层，各管各的：
  *   链接（guess_p）    —— 这个标签页正在看哪一局；刷新后靠它找回来
@@ -212,8 +213,8 @@
     var on = nm(p.a), st = rolesOf(p.id).u ? "ok" : sendState[p.id];
     if (st === "ok") return L("已自动传给 " + on + "。" + on + " 再点开自己发的那条链接，就能看到逐题对照。",
       "Sent to " + on + " automatically. When " + on + " reopens the link they sent, they'll see the full side-by-side.");
-    if (st === "fail") return L("没能自动传给 " + on + "（网络没通）。点下面的按钮，把结果发给 ta。",
-      "Couldn't send it to " + on + " automatically (no connection). Use the button below to send it over.");
+    if (st === "fail") return L("没能自动传给 " + on + "。点下面的按钮，把结果发给 ta。",
+      "Couldn't send it to " + on + " automatically. Use the button below to send it over.");
     if (st === "sending") return L("正在把结果传给 " + on + "…", "Sending the result to " + on + "…");
     return "";
   }
@@ -232,7 +233,11 @@
       sendState[p.id] = "ok"; putRole(p.id, { u: true }); paintSend(p);
     }).catch(function () {
       sendState[p.id] = "fail"; paintSend(p);
-      if (sendTries[p.id] < 2) setTimeout(function () { sendState[p.id] = null; if (S && S.view === "final" && S.p && S.p.id === p.id) sendResult(S.p); }, 4000);   // 自动再试一次
+      if (sendTries[p.id] < 2) setTimeout(function () {                      // 自动再试一次；这 4 秒里要是已经另起了一次上传（或已成功），就不插手
+        if (sendState[p.id] !== "fail") return;
+        sendState[p.id] = null;
+        if (S && S.view === "final" && S.p && S.p.id === p.id) sendResult(S.p);
+      }, 4000);
     });
   }
   function stopWatch() {
@@ -246,7 +251,8 @@
     if (!canSend(p) || p.round !== 1) return;
     var w = { id: p.id, n: 0, t: null, busy: false, last: 0, dead: false }, gaps = [5, 5, 10, 10, 15, 15];   // 秒；之后每 30 秒一次
     function check() {
-      if (w.dead || w.busy || document.visibilityState === "hidden") return;   // 页面在后台时不查
+      if (w.dead || document.visibilityState === "hidden") return;            // 页面在后台时不查
+      if (w.busy && Date.now() - w.last < 20000) return;                       // 上一次还没回来；卡住超过 20 秒就不再等它
       w.busy = true; w.last = Date.now();
       C.relaySlot(p.k).then(function (slot) { return xfetch(RELAY + slot, { method: "GET" }); })
         .then(function (res) { return res.status === 200 ? res.text() : null; })

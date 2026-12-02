@@ -105,7 +105,7 @@
     if(frame)frame.title=en?"Amber website":"Amber 网站内容";
   }
   function homeURL(){return "/?lang="+(english()?"en":"zh")}
-  function remember(){try{localStorage.setItem("radio-vol01-pos",JSON.stringify({i:cur,t:Math.round(au.currentTime||0),ts:Date.now()}))}catch(e){}}
+  function remember(){try{localStorage.setItem("radio-vol01-pos",JSON.stringify({i:cur,f:TRACKS[cur]&&TRACKS[cur].f,t:Math.round(au.currentTime||0),ts:Date.now()}))}catch(e){}}
   function showRadio(){
     if(!active)return;
     var en=english();setMenu(false);active=false;

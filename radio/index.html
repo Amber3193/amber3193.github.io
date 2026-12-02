@@ -248,7 +248,7 @@ function seedDust(seed){let s=seed*9301+49297;const r=()=>(s=(s*9301+49297)%2332
 function glow(x,y,rad,col,a){const gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,col);gr.addColorStop(1,"rgba(0,0,0,0)");
   g.globalAlpha=a;g.fillStyle=gr;g.fillRect(0,0,600,600);g.globalAlpha=1}
 /* 封面：一张实体唱片封套（纸、细线、小字），上面裱一幅画。
-   画有两种，按歌单位置交替：单数 = 暗色油画笔触，双数 = 黑曜石一样缓慢变形的雕塑形体。跟着真实响度明暗，不加别的装饰 */
+   每首歌的画都不一样：日蚀、色块、等高线、油画笔触、金色裂纹、黑曜石形体。跟着真实响度明暗 */
 const RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const hex=h=>{const n=parseInt(h.slice(1),16);return [n>>16,n>>8&255,n&255]};
 const tone=(h,k,w)=>{const c=hex(h);return "rgb("+c.map(v=>Math.round(v*k+(w||0)*255*(1-k))).join(",")+")"};
@@ -291,6 +291,38 @@ function paintForm(x,c,lv,beat){const r=rng(+x.f*31+5), bl=[], W=hex(c[0]), C=he
       R=R*(1-m)+r2*m;G=G*(1-m)+g2*m;B=B*(1-m)+b2*m}
     d[j++]=R;d[j++]=G;d[j++]=B;d[j++]=255}
   fox.putImageData(fim,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(fo,AX,AY,AW,AH)}
+/* 六首歌六幅不同的画（按固定编号 f 对应，不随歌单顺序变） */
+const rgba=(h,a)=>{const c=hex(h);return "rgba("+c[0]+","+c[1]+","+c[2]+","+a+")"}, CX=300, CY=AY+AH/2;
+function paintEclipse(x,c,lv,beat){g.fillStyle="#08080a";g.fillRect(AX,AY,AW,AH);const R=92,r=rng(61);
+  g.save();g.translate(CX,CY);g.rotate(ph*.02);
+  for(let i=0;i<72;i++){const a=i/72*6.2832+r()*.1, k=r(), sp=.4+r(), w=1+r()*2.2, len=R*(1.2+k*1.5*(.55+lv*.7)*(.7+.3*Math.sin(ph*sp+i))), cs=Math.cos(a), sn=Math.sin(a);
+    const lg=g.createLinearGradient(cs*R,sn*R,cs*len,sn*len);lg.addColorStop(0,rgba(c[i%3?0:1],.3+lv*.3));lg.addColorStop(1,"rgba(0,0,0,0)");
+    g.strokeStyle=lg;g.lineWidth=w;g.beginPath();g.moveTo(cs*R,sn*R);g.lineTo(cs*len,sn*len);g.stroke()}
+  g.restore();glow(CX,CY,R*(1.9+beat*.5),c[0],.3+lv*.3);
+  g.fillStyle="#050506";g.beginPath();g.arc(CX,CY,R,0,6.2832);g.fill();
+  g.lineWidth=1;g.strokeStyle="rgba(246,242,236,.22)";g.beginPath();g.arc(CX,CY,R,0,6.2832);g.stroke();
+  const a0=-2.5+ph*.05;g.lineWidth=1.8;g.strokeStyle="rgba(246,242,236,.92)";g.beginPath();g.arc(CX,CY,R,a0,a0+2.1);g.stroke()}
+function paintField(x,c,lv,beat){g.fillStyle="#0e0c0b";g.fillRect(AX,AY,AW,AH);const dy=Math.sin(ph*.2)*5;
+  const soft=(col,x0,y0,w,h,bl)=>{g.save();g.shadowColor=col;g.shadowBlur=bl;g.shadowOffsetX=3000;g.fillStyle=col;g.fillRect(x0-3000,y0,w,h);g.restore()};
+  for(let n=0;n<2;n++){soft(tone(c[0],.42+lv*.3),AX+84,AY+58+dy,AW-168,112,44);soft(tone(c[1],.22+beat*.1),AX+84,AY+222-dy,AW-168,104,44)}
+  soft("rgba(246,236,220,"+(.1+lv*.25)+")",AX+110,AY+196,AW-220,2,16)}
+function paintContours(x,c,lv,beat){g.fillStyle="#0a0a0c";g.fillRect(AX,AY,AW,AH);glow(CX,CY,300,c[1],.13);
+  const A=.06+lv*.07, hi=(ph*1.3|0)%17;g.lineWidth=1;
+  for(let k=0;k<17;k++){const R=14+k*15;g.strokeStyle=k===hi?rgba(c[0],.95):"rgba(233,226,214,"+(.16+k*.012)+")";g.beginPath();
+    for(let n=0;n<=96;n++){const t=n/96*6.2832, rr=R*(1+A*(Math.sin(3*t+ph*.3+k*.33)+.5*Math.sin(5*t-ph*.21+k*.52)+.4*Math.sin(2*t+k*.21)));
+      const px=CX+rr*Math.cos(t)*1.28, py=CY+rr*Math.sin(t)*.92;n?g.lineTo(px,py):g.moveTo(px,py)}g.stroke()}}
+const VEIN={};
+function veins(f){if(VEIN[f])return VEIN[f];const r=rng(+f*53+9), trunk=new Path2D(), twig=new Path2D();
+  const walk=(x0,y0,a,depth,n)=>{const P=depth?twig:trunk;P.moveTo(x0,y0);let px=x0,py=y0;
+    for(let i=0;i<n;i++){a+=(r()-.5)*.9;px+=Math.cos(a)*13;py+=Math.sin(a)*13;P.lineTo(px,py);
+      if(px<AX-20||px>AX+AW+20||py<AY-20||py>AY+AH+20)break;
+      if(depth<2&&r()<(depth?.07:.16)){walk(px,py,a+(r()<.5?1:-1)*(.5+r()*.7),depth+1,10+r()*18|0);P.moveTo(px,py)}}};
+  walk(AX-5,AY+AH*.3,.25,0,70);walk(AX+AW*.62,AY-5,1.9,0,60);walk(AX+AW+5,AY+AH*.78,3.3,0,55);
+  return VEIN[f]={trunk,twig}}
+function paintVeins(x,c,lv,beat){const V=veins(x.f);g.fillStyle="#0b0a09";g.fillRect(AX,AY,AW,AH);glow(CX,CY,320,c[0],.07+lv*.1);
+  g.save();g.lineJoin="round";g.strokeStyle=tone(c[0],.4);g.lineWidth=.8;g.stroke(V.twig);g.strokeStyle=tone(c[0],.62+lv*.2);g.lineWidth=1.7;g.stroke(V.trunk);
+  g.setLineDash([46,560]);g.lineDashOffset=-ph*90;g.strokeStyle="#fff1d6";g.shadowColor=c[0];g.shadowBlur=10+beat*20;g.lineWidth=2;g.stroke(V.trunk);g.restore()}
+const PAINT={"06":paintEclipse,"05":paintField,"01":paintContours,"02":paintStrokes,"03":paintVeins,"04":paintForm};
 let ph=0, lastT=0, fadeIn=1, sweep=0;
 function draw(now){
   if(document.hidden||document.body.classList.contains("amber-browsing")){requestAnimationFrame(draw);return}
@@ -302,7 +334,7 @@ function draw(now){
   if(!RM){ph+=dt*(on?.45+lv*.9:.08); if(on)sweep=(sweep+dt/13)%1}
   g.globalAlpha=1;g.drawImage(PAPER,0,0);
   g.save();g.beginPath();g.rect(AX,AY,AW,AH);g.clip();
-  cur%2?paintForm(x,c,lv,beat):paintStrokes(x,c,lv);
+  (PAINT[x.f]||paintStrokes)(x,c,lv,beat);
   const vg=g.createRadialGradient(300,AY+AH/2,150,300,AY+AH/2,400);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.5)");g.fillStyle=vg;g.fillRect(AX,AY,AW,AH);
   g.restore();
   g.strokeStyle="rgba(0,0,0,.55)";g.lineWidth=1;g.strokeRect(AX+.5,AY+.5,AW-1,AH-1);

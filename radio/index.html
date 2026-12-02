@@ -139,6 +139,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .shr button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:7px 16px;color:var(--soft);font-size:13px;min-height:40px}
 .shr button:active{transform:translateY(1px)}
 .shr svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.cred{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:16px;font-size:11px;line-height:1.7;letter-spacing:.06em;color:var(--dim)}
+.cred [hidden]{display:none}
 .toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:var(--paper);color:#111;font-size:13px;padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .vol{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-top:8px;font-family:var(--mono);font-size:12px;color:var(--dim)}
@@ -160,7 +162,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 <script src="/assets/i18n.js"></script>
 <script>
 I18N.add("en",{
- "r.title":"Not by the Script Radio","r.share":"Share this track","r.t.copied":"Link copied — paste it anywhere","r.h1":"Not by the Script","r.tag":"Amber · Instrumental radio","r.dice":"Random","r.lang":"中文",
+ "r.title":"Not by the Script Radio","r.share":"Share this track","r.c1":"Concept / production: Amber","r.c2":"Lyrics: Amber × AI","r.c4":"Cover art: generated in code","r.t.copied":"Link copied — paste it anywhere","r.h1":"Not by the Script","r.tag":"Amber · Instrumental radio","r.dice":"Random","r.lang":"中文",
  "r.seek":"Playback position","r.shufA":"Shuffle","r.shuf":"Shuffle","r.prev":"Previous","r.play":"Play","r.pause":"Pause","r.next":"Next","r.loading":"Loading",
  "r.repA":"Repeat this track","r.rep":"Repeat one","r.vol":"Volume","r.mute":"Mute","r.muted":"Muted","r.unmuted":"Sound on","r.iosVol":"Use your phone's side buttons for volume",
  "r.list":"Playlist · 7 tracks","r.lyrOpen":"Tap for full-screen lyrics","r.lyrics":"Lyrics","r.close":"Close",
@@ -220,6 +222,7 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.t.copied":"链接已复制�
     </div>
     <div class="mute" id="muterow" hidden><button type="button" id="muteBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></svg><span id="muteTxt">静音</span></button><span data-i18n="r.iosVol">音量请用手机侧边键调</span></div>
     <div class="shr"><button type="button" id="share"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span data-i18n="r.share">分享这首歌</span></button></div>
+    <div class="cred" id="cred"><span data-i18n="r.c1">企划 / 制作：Amber</span><span id="credL" data-i18n="r.c2">作词：Amber × AI</span><span id="credM"></span><span data-i18n="r.c4">封面：代码生成</span></div>
     <p class="err" id="err" hidden></p>
   </main>
 
@@ -465,11 +468,14 @@ function select(i){
   $("dur").textContent=fmt(x.d); $("cur").textContent="0:00"; setSeek(0); $("err").hidden=true; _lastErr="";
   list.querySelectorAll("li[data-i]").forEach(li=>li.classList.toggle("on",+li.dataset.i===cur));
   document.documentElement.style.setProperty("--warm",SIDES[x.s].c[0]); document.documentElement.style.setProperty("--cool",SIDES[x.s].c[1]);
-  save("radio-vol01-track",cur); planned=-1; lastSave=0; lyrBuild(); shareSync(); shareOn=true;   /* 直接打开听歌台时保持站名和原地址，换歌或从分享链接进来才跟着歌走 */
+  save("radio-vol01-track",cur); planned=-1; lastSave=0; lyrBuild(); credSync(); shareSync(); shareOn=true;   /* 直接打开听歌台时保持站名和原地址，换歌或从分享链接进来才跟着歌走 */
   try{navigator.mediaSession.metadata=new MediaMetadata({title:tt_(x),artist:_("r.artist"),album:sideName(x.s)})}catch(e){}
 }
 /* 单曲分享：每首歌有自己的链接 /radio/s/<编号>/（那一页带这首歌的封面和歌名，给聊天软件抓预览用，打开后跳回这里并选中这首）。
    地址栏、标题、微信缩略图跟着当前这首歌走，所以用浏览器/微信自带的分享发出去的也是这一首 */
+/* 署名：按环节写清谁做的。人声歌（D 面）有作词和演唱两项，纯音乐没有 */
+function credSync(){const v=TRACKS[cur].s==="D"; $("credL").hidden=!v;
+  $("credM").textContent=I18N.pick(v?{zh:"作曲 · 编曲 · 演唱：AI 生成",en:"Music · arrangement · vocals: AI-generated"}:{zh:"作曲 · 编曲：AI 生成",en:"Music · arrangement: AI-generated"})}
 const shareTitle=x=>tt_(x)+" · "+_("r.artist");
 function shareSync(){ if(!shareOn)return; const x=TRACKS[cur];
   document.title=shareTitle(x); $("shImg").src="https://amber319.com/share/radio-"+x.f+".jpg";
@@ -540,7 +546,7 @@ renderList();
 requestAnimationFrame(draw);
 /* 切换语言：原地刷新文字，不打断正在播放的歌 */
 document.addEventListener("langchange",()=>{
-  renderList(); lyrBuild(); const x=TRACKS[cur];
+  renderList(); lyrBuild(); credSync(); const x=TRACKS[cur];
   $("side").textContent=tt_(x); $("title").textContent=tt_(x);
   $("en").textContent=""; $("en").hidden=true; $("note").hidden=true; $("capR").textContent=sideName(x.s,1);
   $("play").setAttribute("aria-label",_(au.paused?"r.play":"r.pause")); $("muteTxt").textContent=_(au.muted?"r.muted":"r.mute");

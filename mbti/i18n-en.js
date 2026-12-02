@@ -363,7 +363,7 @@ I18N.phrases("en",{
 "情绪和心理状态自测": "A self-check for your mood and mental state",
 "Nocturne 夜曲塔罗": "Nocturne Tarot",
 "带着一个问题，抽一张牌": "Bring a question and draw a card",
-"<a href=\"https://amber319.com/?v=1125\" style=\"color:inherit;text-decoration:underline\">全部作品都在 Amber 的个人网站 →</a>": "<a href=\"https://amber319.com/?v=1125\" style=\"color:inherit;text-decoration:underline\">All of my work is on Amber's personal site →</a>",
+"<a href=\"https://amber319.com/?v=1125\" style=\"color:inherit;text-decoration:underline\">全部作品都在 Amber 的网站 →</a>": "<a href=\"https://amber319.com/?v=1125\" style=\"color:inherit;text-decoration:underline\">All of my work is on Amber's site →</a>",
 "中国 · 网上测试": "China · Online tests",
 "16Personalities 中国区，2025 年 10 月到 2026 年 9 月，约 3431 万份测试结果": "16Personalities China, Oct 2025 – Sep 2026, about 34.31 million test results",
 "中国 · 抽样调查": "China · Sample survey",
@@ -1205,7 +1205,7 @@ I18N.phrases("en",{
 "已复制，发给朋友吧": "Copied — send it to a friend",
 "<button class=\"btn\" onclick=\"shareTest()\">把这个测试发给朋友</button>": "<button class=\"btn\" onclick=\"shareTest()\">Send this test to a friend</button>",
 "16型人格 · 荣格八维测试": "16 Personalities · Jungian 8 Functions Test",
-"← Amber 的个人网站": "← Amber's personal site",
+"← Amber 的网站": "← Amber's site",
 "16型人格测试": "16 Personalities test",
 "荣格八维测试": "Jungian 8 functions test",
 "这里有两套测试，可以只做一套，也可以都做。16型看四个字母和 20 个细分侧面；八维直接给八种心理功能各打一个分。": "There are two tests here. Take one or both. The 16-type test gives you four letters and 20 detailed facets; the 8-function test scores each of the eight cognitive functions directly.",
@@ -1322,6 +1322,6 @@ I18N.phrases("en",{
 "原创题库，非官方 MBTI® 量表，结果仅供自我探索参考。": "Original question set, not the official MBTI® instrument. Results are for self-exploration only.",
 "© 2026 Amber · 保留所有权利": "© 2026 Amber · All rights reserved",
 "欢迎分享；如需商用或改编，请先取得书面授权。": "Feel free to share. For commercial use or adaptations, please ask for written permission first.",
-"Amber 的个人网站 →": "Amber's personal site →",
+"Amber 的网站 →": "Amber's site →",
 "」": "”"
 });

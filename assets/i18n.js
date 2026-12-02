@@ -212,14 +212,14 @@
 
   /* 全站共用词条：返回首页、「接着玩」作品链接、版权页脚 */
   add("en", {
-    "site.back": "← Amber's personal site",
+    "site.back": "← Amber's site",
     "site.more": "Keep exploring",
     "site.mbti": "16 Personalities", "site.mbti.d": "See which personality type fits you these days",
     "site.attach": "Your Love Security Guide", "site.attach.d": "22 questions · about 4 min",
     "site.mind": "Mood Check-in", "site.mind.d": "A look at how you've been. Not a diagnosis.",
     "site.tarot": "Nocturne Tarot", "site.tarot.d": "Draw three cards and hear what they say",
     "site.radio": "Not by the Script Radio", "site.radio.d": "4 tracks",
-    "site.all": "Amber's personal site · All projects",
+    "site.all": "Amber's site · All projects",
     "site.rights": "© 2026 Amber · All rights reserved",
     "site.share": "Feel free to share. For commercial use or adaptations, please ask for written permission first."
   });

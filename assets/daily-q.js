@@ -1,0 +1,62 @@
+/* 「今天」的题库和标签：今天页和画像页共用。哪天是哪一题只由日期决定（换设备、换语言都一样）。 */
+(function (root) {
+  "use strict";
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  /* 今日一问：好奇，而不是治疗。开心的人也愿意回答。 */
+  var QS = [
+    ["今天有什么小事，让你多看了一眼？", "What small thing made you look twice today?"],
+    ["如果今天是一部电影里的一场戏，它的背景音乐是什么？", "If today were a scene in a film, what would the soundtrack be?"],
+    ["最近你在偷偷期待什么？", "What are you quietly looking forward to?"],
+    ["你最近一次笑出声，是因为什么？", "What made you laugh out loud most recently?"],
+    ["有什么事你以前很在意，现在不在意了？", "What did you use to care about that you no longer do?"],
+    ["今天的你，比一年前的你多懂了哪一件事？", "What do you understand now that you didn't a year ago?"],
+    ["你身边谁让你觉得最放松？为什么？", "Who around you makes you feel most at ease — and why?"],
+    ["如果明天突然多出一个小时，你会怎么用？", "If tomorrow had one extra hour, what would you do with it?"],
+    ["你最近在什么时候感觉时间过得很快？", "When did time fly for you recently?"],
+    ["你希望别人怎么形容你？现在的你接近吗？", "How would you like people to describe you? Are you close?"],
+    ["有哪一个习惯，是你悄悄为自己保留的？", "Which small habit do you keep just for yourself?"],
+    ["今天你做的哪个决定，其实挺勇敢的？", "Which choice you made today was quietly brave?"],
+    ["最近有什么东西，你觉得美得刚刚好？", "What have you seen lately that was beautiful in just the right way?"],
+    ["你更想被理解，还是被需要？今天是哪一个？", "Would you rather be understood or needed? Which was today?"],
+    ["如果给现在的生活起一个章节名，会叫什么？", "If this stretch of your life were a chapter, what would it be called?"],
+    ["你最近对什么好奇？", "What are you curious about lately?"],
+    ["有什么话，你想对三年后的自己说？", "What would you tell yourself three years from now?"],
+    ["今天谁让你的一天变好了一点？", "Who made your day a little better today?"],
+    ["你在什么地方最像你自己？", "Where do you feel most like yourself?"],
+    ["你最近一次说“不”，是什么时候？感觉如何？", "When did you last say no? How did it feel?"],
+    ["如果今天的心情是一种颜色，它会是什么颜色？", "If today's mood were a colour, which would it be?"],
+    ["有什么东西你一直想学，却还没开始？", "What have you been meaning to learn but haven't started?"],
+    ["你最近给自己的一句好话是什么？", "What's the kindest thing you've told yourself lately?"],
+    ["什么样的周末会让你觉得“值了”？", "What kind of weekend feels truly worth it to you?"],
+    ["你和谁在一起时，会不自觉地变得更好？", "Who brings out a better version of you without trying?"],
+    ["最近有什么事，让你重新相信了一点什么？", "What recently restored a little of your faith in something?"],
+    ["如果可以把今天的一个瞬间存起来，你会存哪一个？", "If you could save one moment from today, which one?"],
+    ["你最想被别人记住的一个小细节是什么？", "What small detail about you would you like people to remember?"],
+    ["你现在的生活里，有什么是十年前的你会羡慕的？", "What in your life now would your younger self envy?"],
+    ["今天有没有一个瞬间，你觉得“就这样也挺好”？", "Was there a moment today when you thought, 'this is enough'?"],
+    ["你在关系里最需要的是空间，还是确认？", "In relationships, do you need more space or more reassurance?"],
+    ["最近有哪首歌，一直在你脑子里转？", "Which song has been stuck in your head lately?"],
+    ["你什么时候最有创造力？", "When are you at your most creative?"],
+    ["如果要你用三个词介绍这周，会是哪三个？", "Three words for this week?"],
+    ["你最近在为什么事情努力？它值得吗？", "What are you working hard on lately — and is it worth it?"],
+    ["有什么让你安心的气味、声音或地方？", "What smell, sound or place makes you feel safe?"],
+    ["你羡慕过谁？那份羡慕在提醒你想要什么？", "Who have you envied? What does that tell you that you want?"],
+    ["今天你对谁最有耐心？对自己呢？", "Who were you most patient with today? And with yourself?"],
+    ["如果不用考虑别人的看法，你会先做哪件事？", "If no one's opinion mattered, what would you do first?"],
+    ["你最近一次感到被看见，是什么时候？", "When did you last feel truly seen?"],
+    ["有什么旧东西，你一直舍不得扔？", "What old thing can't you bring yourself to throw away?"],
+    ["今天的你，想对身体说声谢谢吗？谢它什么？", "Is there something you'd thank your body for today?"],
+    ["你心里的“理想的一天”，从几点开始？", "What time does your ideal day begin?"],
+    ["你最近放下了什么？", "What have you let go of recently?"],
+    ["如果今天写一封信给喜欢的人，第一句会是什么？", "If you wrote to someone you like today, what would the first line be?"],
+    ["你觉得自己身上最被低估的一点是什么？", "What's the most underrated thing about you?"],
+    ["此刻，你最想去哪里？", "Right now, where would you most like to be?"],
+    ["今天有没有哪件事，比你预想的要好？", "Did anything today go better than you expected?"]
+  ];
+  var TAGS = [["work", "工作", "Work"], ["study", "学习", "Study"], ["friends", "朋友", "Friends"], ["love", "恋爱", "Love"],
+    ["family", "家人", "Family"], ["alone", "独处", "Alone time"], ["sleep", "睡眠", "Sleep"], ["body", "身体", "Body"],
+    ["music", "音乐", "Music"], ["outside", "出门", "Outdoors"]];
+  root.DailyQ = { list: QS, tags: TAGS, indexFor: function (day) { return hash("q|" + day) % QS.length; },
+    forDay: function (day) { return QS[hash("q|" + day) % QS.length]; },
+    tagName: function (id, en) { for (var i = 0; i < TAGS.length; i++) if (TAGS[i][0] === id) return en ? TAGS[i][2] : TAGS[i][1]; return id; } };
+})(window);

@@ -43,6 +43,10 @@
 .empty a{color:var(--amber)}
 .priv{font-size:12.5px;line-height:1.7;color:var(--dim);margin-top:10px}
 #file{display:none}
+.seen{list-style:none}
+.seen li{padding:14px 0;border-bottom:1px solid var(--line)}
+.seen .sl{font-family:var(--serif);font-size:17px;line-height:1.6}
+.seen .sb{margin-top:6px;font-size:10.5px;letter-spacing:.06em;text-transform:none;color:var(--dim)}
 /* 画像：白墙上的一幅光绘，每次打开都在暗房里显影一次 */
 #ptitle{font-family:var(--serif);font-weight:300;font-size:clamp(28px,8.2vw,56px);line-height:1.2;letter-spacing:.04em;text-wrap:balance}
 html[lang="en"] #ptitle{font-family:var(--disp);letter-spacing:0;font-size:clamp(38px,11vw,64px)}
@@ -73,7 +77,7 @@ I18N.add("en",{
  "nav.today":"Today","nav.me":"Portrait",
  "me.lead":"Every test you take, every mood you note, adds a stroke.",
  "me.save":"Save image","me.export":"Back up","me.import":"Restore","me.clear":"Erase everything",
- "me.facts":"What it's made of","me.wx":"Inner weather","me.cards":"Cards you've drawn","me.tl":"Timeline",
+ "me.facts":"What it's made of","me.seen":"What it sees in you","me.seenNote":"It only says what your own records support, with the basis under each line. A mirror, not a diagnosis.","me.wx":"Inner weather","me.cards":"Cards you've drawn","me.tl":"Timeline",
  "me.priv":"Everything here lives only in this browser on this device. Nothing is uploaded, and there is no account. Back it up if you switch phones.",
  "me.confirm":"Erase your portrait on this device — including all your answers and any protective copies made earlier? Results kept inside each test aren't affected. This can't be undone.",
  "me.bad":"That file doesn't look like a portrait backup. Nothing was changed.","me.ok":"Restored.",
@@ -125,6 +129,12 @@ I18N.add("zh",{"me.confirm":"清空这台设备上的画像（包括所有回答
   <p class="msg" id="msg" role="status" aria-live="polite" hidden></p>
 
   <section class="blk" style="margin-top:30px">
+    <div class="bh"><h2 data-i18n="me.seen">它看到的你</h2></div>
+    <ul class="seen" id="seen"></ul>
+    <p class="priv" data-i18n="me.seenNote">只说你的记录撑得住的话，每句下面写着依据。只是了解自己的参考，不是诊断。</p>
+  </section>
+
+  <section class="blk">
     <div class="bh"><h2 data-i18n="me.facts">它由什么组成</h2></div>
     <div id="facts"></div>
   </section>

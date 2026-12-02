@@ -43,13 +43,88 @@
   function tempOf(code) { return code ? (code[1] === "N" ? (code[2] === "T" ? "NT" : "NF") : (code[3] === "J" ? "SJ" : "SP")) : null; }
   function domMood(m) { if (!m.moods.length) return null; var c = [0, 0, 0, 0, 0, 0]; m.moods.forEach(function (x) { c[x.v]++; }); return c.indexOf(Math.max.apply(null, c)); }
   function strokes(m) { return m.s.profile.mbti.length + m.s.profile.attach.length + m.moods.length + m.draws + m.notes; }
-  function titleOf(m) {
-    var t = m.mb ? TEMP[tempOf(m.mb.code)] : null, d = domMood(m), w = d ? WXN[d] : null;
-    if (!t && !w) return ["还没显影", "Not Yet Developed"];
-    if (!t) return [w[0] + "人", "Someone " + w[1]];
-    if (!w) return ["正在显影的" + t.zh, "A " + t.en + ", Developing"];
-    return [w[0] + t.zh, (/^[AEIOU]/.test(t.en) ? "An " : "A ") + t.en + " " + w[1]];
+  /* ---------- 「它看到的你」：只说数据撑得住的话，每句都写出依据 ----------
+   * 依据（只是自我了解的参考，不是诊断）：
+   *  · 心情：每天记一次的日记研究里，一个人平均心情要记上一周左右才稳定 → 少于 7 天不起名、不下结论
+   *  · 心情只说三件事：平均在什么天气、起伏大不大、哪些事和好天/坏天一起出现（Russell 情绪环形模型的「愉快程度」一轴）
+   *  · 16 型：四个字母重测时常会变，变的几乎都是接近 50% 的维度 → 只写离 50% 远的维度，接近的写「两边都有」，不靠近的才用来起名
+   *  · 依恋：按「怕失去 / 怕靠近」两个分数说（ECR 焦虑—回避两个维度），不只给一个类型名
+   *  · 塔罗：不拿来推断性格，只记录你问过什么
+   *  · 避免「巴纳姆效应」（笼统的话人人觉得准）：每句话都具体、能对上你自己的记录 */
+  var MIN_DAYS = 7;
+  var WXW = { 1: ["雨", "Rain"], 2: ["雾", "Fog"], 3: ["多云", "Cloud"], 4: ["晴", "Clear"], 5: ["光", "Glow"] };
+  var STEADY = { 1: "常在雨里的", 2: "常在雾里的", 3: "常在云下的", 4: "常在晴天里的", 5: "常发着光的" };
+  var MOSTLY = { 1: "多半在雨里的", 2: "多半在雾里的", 3: "多半在云下的", 4: "多半是晴天的", 5: "多半发着光的" };
+  var DIMN = [["外向", "内向", "Extraversion", "Introversion"], ["实感", "直觉", "Sensing", "Intuition"], ["思考", "情感", "Thinking", "Feeling"], ["判断", "感知", "Judging", "Perceiving"]];
+  function clear(p) { return Math.abs(p - 50) >= 7.5; }                  // 与 16 型结果页「几乎各占一半」的界线一致
+  function md(t) { var d = new Date(t); return I18N.en ? d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : (d.getMonth() + 1) + "月" + d.getDate() + "日"; }
+  function moodStats(m) {
+    var vs = m.moods.map(function (x) { return x.v; }), n = vs.length;
+    if (!n) return null;
+    var mean = vs.reduce(function (a, b) { return a + b; }, 0) / n;
+    var sd = Math.sqrt(vs.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / n);
+    var tags = {};
+    m.moods.forEach(function (x) { (x.tags || []).forEach(function (t) { (tags[t] = tags[t] || []).push(x.v); }); });
+    var links = [];
+    Object.keys(tags).forEach(function (t) {
+      var w = tags[t], wo = n - w.length;
+      if (w.length < 3 || wo < 3) return;                                   // 两边都至少 3 天才比较
+      var mw = w.reduce(function (a, b) { return a + b; }, 0) / w.length, mo = (mean * n - mw * w.length) / wo;
+      if (Math.abs(mw - mo) >= 0.6) links.push({ t: t, d: mw - mo, k: w.length });
+    });
+    links.sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); });
+    return { n: n, mean: mean, sd: sd, w: Math.min(5, Math.max(1, Math.round(mean))), lo: Math.min.apply(null, vs), hi: Math.max.apply(null, vs), links: links.slice(0, 3) };
   }
+  function nounOf(mb) {                                                     // 只有决定气质的两个维度都不靠近 50% 时才用气质起名
+    if (!mb) return null;
+    var p = mb.pct, sn = p[1], key = tempOf(mb.code);
+    if (!clear(sn)) return null;
+    if (key === "NT" || key === "NF") return clear(p[2]) ? TEMP[key] : null;
+    return clear(p[3]) ? TEMP[key] : null;
+  }
+  function insight(m) {
+    var st = moodStats(m), need = MIN_DAYS - (st ? st.n : 0), noun = nounOf(m.mb), lines = [];
+    var title;
+    if (need > 0) title = ["还在显影", "Still Developing"];
+    else {
+      var steady = st.sd < 0.7, swing = st.sd >= 1.1, nz = noun ? noun.zh : "人", ne = noun ? noun.en : "Soul";
+      title = swing ? ["天气多变的" + nz, "A Changeable-Weather " + ne] : [(steady ? STEADY : MOSTLY)[st.w] + nz, (steady ? "A Steady " : "A Mostly ") + WXW[st.w][1] + "-Day " + ne];
+    }
+    if (st && st.n >= MIN_DAYS) {
+      var basis = L("依据：你 " + st.n + " 天的心情记录", "Based on " + st.n + " days of mood notes");
+      lines.push([L("这 " + st.n + " 天，你的天气平均是「" + WXW[st.w][0] + "」。", "Across these " + st.n + " days your weather averages “" + WXW[st.w][1] + "”."), basis]);
+      lines.push([st.sd < 0.7 ? L("起伏不大，大多数日子都差不多。", "Not much swing — most days feel alike.")
+        : st.sd >= 1.1 ? L("起伏比较大：最低到「" + WXW[st.lo][0] + "」，最高到「" + WXW[st.hi][0] + "」。", "Quite a swing: from “" + WXW[st.lo][1] + "” to “" + WXW[st.hi][1] + "”.")
+        : L("有起伏，但不算大。", "Some swing, not a lot."), basis]);
+      st.links.forEach(function (x) {
+        var nm = window.DailyQ ? DailyQ.tagName(x.t, I18N.en) : x.t, up = x.d > 0, g = Math.abs(x.d).toFixed(1);
+        lines.push([up ? L("有「" + nm + "」的日子，你的天气平均高 " + g + " 档。", "On days with “" + nm + "” your weather is " + g + " steps brighter.")
+          : L("有「" + nm + "」的日子，你的天气平均低 " + g + " 档。", "On days with “" + nm + "” your weather is " + g + " steps lower."),
+          L("依据：" + x.k + " 天带「" + nm + "」的记录，和其余日子比", "Based on " + x.k + " tagged days vs. the rest")]);
+      });
+    } else if (st) lines.push([L("再记 " + need + " 天心情，它才会说你的天气。只有 " + st.n + " 天，说了也不准。", "Note your mood " + need + " more day" + (need > 1 ? "s" : "") + " — with only " + st.n + ", anything it said would be a guess."), L("心情日记一般要记一周左右才稳定", "Daily mood usually takes about a week to settle")]);
+    if (m.mb) {
+      var p = m.mb.pct, strong = [], even = [];
+      p.forEach(function (v, d) {
+        var a = v > 50, pc = Math.round(a ? v : 100 - v), nm = DIMN[d];
+        if (Math.abs(v - 50) >= 15) strong.push(L((a ? nm[0] : nm[1]) + " " + pc + "%", (a ? nm[2] : nm[3]) + " " + pc + "%"));
+        else if (!clear(v)) even.push(L(nm[0] + "和" + nm[1], nm[2] + " and " + nm[3]));
+      });
+      var b = L("依据：16 型人格测试，" + md(m.mb.at), "Based on 16 Personalities, " + md(m.mb.at));
+      if (strong.length) lines.push([L("你明显偏向：" + strong.join("、") + "。", "Clear leanings: " + strong.join(", ") + "."), b]);
+      if (even.length) lines.push([L(even.join("、") + "，你两边都有——这几项最容易在重测时变。", even.join("; ") + ": you're close to even — these flip most often on a retest."), b]);
+      var codes = m.s.profile.mbti.map(function (r) { return r.code; }).filter(function (c, i, a) { return a.indexOf(c) === i; });
+      if (codes.length > 1) lines.push([L("你测过 " + m.s.profile.mbti.length + " 次，结果有 " + codes.join("、") + "，变的是靠近 50% 的那几项。", "You've taken it " + m.s.profile.mbti.length + " times (" + codes.join(", ") + ") — the near-even letters are the ones that moved."), b]);
+    }
+    if (m.at) {
+      var anx = m.at.anx, avo = m.at.avo;
+      lines.push([L("在亲密关系里：怕失去 " + anx + " 分，怕靠近 " + avo + " 分（满分 100）。" + (anx >= 50 && avo < 50 ? "你更容易担心对方离开，而不太怕走近。" : anx < 50 && avo >= 50 ? "你更需要自己的空间，靠太近会想退一步。" : anx >= 50 && avo >= 50 ? "你既想靠近、又怕受伤。" : "两边都不高，相处起来比较安心。"),
+        "In relationships: fear of loss " + anx + ", fear of closeness " + avo + " (out of 100)."),
+        L("依据：恋爱安全感说明书（参考 ECR 量表的「焦虑—回避」两个维度），" + md(m.at.at), "Based on the Love Security Guide (anxiety–avoidance, after the ECR), " + md(m.at.at))]);
+    }
+    return { title: title, need: need, lines: lines };
+  }
+  function titleOf(m) { return insight(m).title; }
   function portraitPlan(m) {
     var GA = window.PortraitArt, A = GA.art, w = A.w, h = A.h;
     var seed = hash("portrait|" + m.s.since), R = GA.rng(seed);
@@ -71,7 +146,7 @@
       var avo = m.at.avo / 100, anx = m.at.anx / 100, r2 = GA.ribbonFrom(line(-(12 + avo * 46), -1), seed + 2, 12);
       r2.twists = 1 + anx * 2.2; ribbons.push(r2); rgb.push("255,178,142");
     }
-    var d = domMood(m);
+    var ms0 = moodStats(m), d = ms0 ? ms0.w : null;                       // 和标题用同一个「平均天气」
     if (d) {
       var col = hex(WX[d - 1].c).join(","), r3 = GA.ribbonFrom(line(30 + R() * 14, 1), seed + 3, 6 + Math.min(14, m.moods.length / 3));
       ribbons.push(r3); rgb.push(col);
@@ -144,6 +219,9 @@
     var m = model(), s = m.s, p = s.profile, any = m.mb || m.at || m.moods.length || m.draws || m.mind || m.notes;
     $("since").textContent = any ? (I18N.en ? "Since " : "开始于 ") + fmtDate(s.since) : "My Portrait";
     drawScreen(m);
+    var ins = insight(m);
+    $("seen").innerHTML = ins.lines.length ? ins.lines.map(function (x) { return '<li><p class="sl">' + esc(x[0]) + '</p><p class="sb mono">' + esc(x[1]) + "</p></li>"; }).join("")
+      : '<li><p class="sl">' + esc(L("还没有可以说的。记几天心情、做一个测试，它才开始认识你。", "Nothing to say yet. Note a few days of mood or take a test, and it starts to know you.")) + "</p></li>";
 
     var lq = I18N.en ? "?lang=en" : "";
     var F = [];
@@ -156,7 +234,7 @@
     var dom = null;
     if (m.moods.length) { var cnt = [0, 0, 0, 0, 0, 0]; m.moods.forEach(function (x) { cnt[x.v]++; }); dom = WX[cnt.indexOf(Math.max.apply(null, cnt)) - 1]; }
     F.push(fact(L("心情天气", "Inner weather"), m.moods.length ? String(m.moods.length) : "0",
-      dom ? L("最常见：", "Most often: ") + L(dom.zh, dom.en) : L("在「今天」里点一下，就是一天。", "One tap in Today adds a day."), "/today/" + lq, L("今天 →", "Today →")));
+      dom ? (m.moods.length >= MIN_DAYS ? L("平均：", "On average: ") + L(WXW[moodStats(m).w][0], WXW[moodStats(m).w][1]) : L("还差 " + (MIN_DAYS - m.moods.length) + " 天才看得出规律", (MIN_DAYS - m.moods.length) + " more days before a pattern shows")) : L("在「今天」里点一下，就是一天。", "One tap in Today adds a day."), "/today/" + lq, L("今天 →", "Today →")));
     F.push(fact(L("塔罗", "Tarot"), String(m.draws), m.cards.length ? L("见过 " + m.cards.length + " / 78 张牌，每一张都是画里的一颗星。", m.cards.length + " of 78 cards seen — each one a star in the picture.") : L("每一张牌都是画里的一颗星。", "Every card becomes a star in the picture."), "/tarot/" + lq, L("抽一张 →", "Draw →")));
     if (m.mind) F.push(fact(L("心境自评", "Mood check-ins"), String(m.mind), L("保存在心境自评里，分数不在画像中显示。", "Kept inside Mood Check-in; scores are not shown here."), "/mind/" + lq, L("查看 →", "View →")));
     if (m.notes) F.push(fact(L("写给今天", "Notes to today"), String(m.notes), L("你写下的话，只有你看得到。", "What you've written — visible only to you."), "/today/" + lq, ""));

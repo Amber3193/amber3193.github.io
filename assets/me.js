@@ -98,7 +98,7 @@
   }
   var card = null, shownKey = null;
   function drawScreen(m) {
-    var t = titleOf(m), key = JSON.stringify([m.mb, m.at, m.moods.map(function (x) { return x.v; }), m.cards.map(function (c) { return c.id; }), strokes(m), I18N.lang]);   // 画用到的每一样都在里面：变了就重画
+    var t = titleOf(m), key = JSON.stringify([m.s.since, m.mb, m.at, m.moods.map(function (x) { return x.v; }), m.cards.map(function (c) { return c.id; }), strokes(m), I18N.lang]);   // 画用到的每一样都在里面：变了就重画
     $("ptitle").textContent = L(t[0], t[1]);
     if (key === shownKey && card) return;                                 // 数据没变：不重建画
     shownKey = key;

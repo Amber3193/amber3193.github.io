@@ -443,7 +443,7 @@ const lyrZh=()=>I18N.pick({zh:1,en:0}), ZH1=window.RADIO_LYR_ZH1||{};
 const lyrPair=r=>{const zh=lyrZh(), z1=ZH1[TRACKS[cur].f]; return z1?(zh?[r[1],r[2]]:[r[2],r[1]]):[r[1],zh?r[2]:""]};
 function lyrBuild(){const L=LYR[TRACKS[cur].f]; lyrF=TRACKS[cur].f; lyrI=-2; lyrBtn.hidden=!L; if(!L){lyrFs.hidden=true;document.body.style.overflow="";return}
   lyrBox.innerHTML=""; L.forEach((r,i)=>{const pr=lyrPair(r), p=document.createElement("p");
-    if(r[3]){p.className="pro"; if(!i){const h=document.createElement("div"); h.className="proh"; h.textContent=I18N.pick({zh:"写在前面 · 这一段没有唱出来",en:"PROLOGUE · THE VERSE LEFT UNSUNG"}); lyrBox.appendChild(h)}}
+    if(r[3]){p.className="pro";}
     else if(i&&L[i-1][3]){const d=document.createElement("div"); d.className="proe"; lyrBox.appendChild(d)}
     const e=document.createElement("span"); e.className="e"; e.textContent=pr[0]; p.appendChild(e);
     if(pr[1]){const z=document.createElement("span"); z.className="z"; z.textContent=pr[1]; p.appendChild(z)}

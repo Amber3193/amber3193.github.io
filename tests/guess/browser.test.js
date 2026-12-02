@@ -120,6 +120,12 @@ function noThirdParty(log) { assert.deepEqual(log.scripts, [], "游戏页面请�
 const AG = "01101", AA = "00110", BA = "00101", BG = "11000";
 const X = C.hits(AG, BA), Y = C.hits(BG, AA);   // X：小林懂阿柏；Y：阿柏懂小林
 
+/* 页面上不再有「发回给 ta」：结果链接由链接①加上 B 的名字和作答拼出（模拟 A 拿到这一局的结果） */
+function finalLink(link1) {
+  const r = C.decode(link1.split("#p=")[1]); assert.ok(r.ok, "链接①应能解析");
+  const p = r.p, full = { v: 2, q: p.q, id: p.id, a: p.a, ag: p.ag, aa: p.aa, n: "阿柏", bg: BG, ba: BA, round: 2, len: p.len };
+  return base + "/guess/#p=" + C.encode(full);
+}
 async function aCreates(page) {
   await page.goto(base + "/guess/");
   await page.fill("#nm", "小林");
@@ -149,7 +155,7 @@ test("两条链接完整流程，双方每一步都刷新：进度不丢、计�
   // B：打开①，地址栏立刻干净
   await B.page.goto(link1);
   assert.ok(!B.page.url().includes("#"), "地址栏应已去掉 #p=");
-  await B.page.getByRole("button", { name: /开始作答/ }).click();
+  await B.page.fill("#nm2", "阿柏"); await B.page.getByRole("button", { name: /开始作答/ }).click();
   await answer(B.page, BA.slice(0, 2));
   await B.page.reload();
   assert.equal(await counter(B.page), "03 / 05", "B 刷新后应停在第 3 题");
@@ -157,14 +163,13 @@ test("两条链接完整流程，双方每一步都刷新：进度不丢、计�
   assert.equal(await h1(B.page), `小林 猜中了你 ${X} / 5`);
   await B.page.reload();
   assert.equal(await h1(B.page), `小林 猜中了你 ${X} / 5`, "上半场揭晓刷新后不丢");
-  await B.page.fill("#nm2", "阿柏");
   await B.page.getByRole("button", { name: /猜回/ }).click();
   await answer(B.page, BG.slice(0, 4));
   await B.page.reload();
   assert.equal(await counter(B.page), "05 / 05");
   await answer(B.page, BG.slice(4));
   assert.equal(await h1(B.page), `你懂 小林 ${Y}/5 · 小林 懂你 ${X}/5`);
-  const link2 = await linkFrom(B.page);
+  const link2 = finalLink(link1);
   await B.page.reload();
   assert.equal(await h1(B.page), `你懂 小林 ${Y}/5 · 小林 懂你 ${X}/5`, "总账单刷新后不丢");
   const B2 = await B.ctx.newPage();                              // 关掉再从聊天里点开①：直接回到总账单
@@ -184,13 +189,12 @@ test("同一台手机一起玩：身份和视角分开，可以切换，切换�
   const D = await device();
   const link1 = await aCreates(D.page);
   await D.page.getByRole("button", { name: /让 ta 在这台手机上作答/ }).click();
-  await D.page.getByRole("button", { name: /开始作答/ }).click();
+  await D.page.fill("#nm2", "阿柏"); await D.page.getByRole("button", { name: /开始作答/ }).click();
   await answer(D.page, BA);
-  await D.page.fill("#nm2", "阿柏");
   await D.page.getByRole("button", { name: /猜回/ }).click();
   await answer(D.page, BG);
   assert.equal(await h1(D.page), `你懂 小林 ${Y}/5 · 小林 懂你 ${X}/5`, "刚答完的人看到自己的视角");
-  const link2 = await linkFrom(D.page);
+  const link2 = finalLink(link1);
   await D.page.getByRole("button", { name: /我其实是 小林/ }).click();
   assert.equal(await h1(D.page), `你懂 阿柏 ${X}/5 · 阿柏 懂你 ${Y}/5`, "切到发起人视角，数字跟着对调");
   await D.page.reload();
@@ -215,13 +219,12 @@ test("浏览器禁用本机存储（连读属性都报错）：整局照常玩�
   const A = await device({ blockStorage: true }), B = await device({ blockStorage: true });
   const link1 = await aCreates(A.page);
   await B.page.goto(link1);
-  await B.page.getByRole("button", { name: /开始作答/ }).click();
+  await B.page.fill("#nm2", "阿柏"); await B.page.getByRole("button", { name: /开始作答/ }).click();
   assert.ok(await B.page.getByText("这个浏览器现在不让保存进度").isVisible());
   await answer(B.page, BA);
-  await B.page.fill("#nm2", "阿柏");
   await B.page.getByRole("button", { name: /猜回/ }).click();
   await answer(B.page, BG);
-  const link2 = await linkFrom(B.page);
+  const link2 = finalLink(link1);
   await A.page.goto(link2);
   assert.equal(await h1After(A.page, `你懂 阿柏 ${X}/5 · 阿柏 懂你 ${Y}/5`), `你懂 阿柏 ${X}/5 · 阿柏 懂你 ${Y}/5`);
   assert.deepEqual(A.log.errors, []); assert.deepEqual(B.log.errors, []);
@@ -307,13 +310,12 @@ async function artSig(page) {
 async function playToEnd(A, B) {
   const link1 = await aCreates(A.page);
   await B.page.goto(link1);
-  await B.page.getByRole("button", { name: /开始作答/ }).click();
+  await B.page.fill("#nm2", "阿柏"); await B.page.getByRole("button", { name: /开始作答/ }).click();
   await answer(B.page, BA);
-  await B.page.fill("#nm2", "阿柏");
   await B.page.getByRole("button", { name: /猜回/ }).click();
   await answer(B.page, BG);
   await B.page.waitForSelector("canvas.art");
-  return linkFrom(B.page);
+  return finalLink(link1);
 }
 
 test("结果卡：两个人看到同一幅画；画布 1080×1350；保存出 1080×1350 图片；页面零报错", async () => {

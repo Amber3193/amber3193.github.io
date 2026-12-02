@@ -38,7 +38,7 @@ test("相处说明里提到研究的句子都留有余地；分享预览描述�
   for (const t of zh) assert.match(t, /研究(提示|建议)|可能|往往/, "研究句要留余地：" + t);
   const html = R("guess/index.html");
   const og = /property="og:description" content="([^"]+)"/.exec(html)[1];
-  // 三条链接（出题 / 发回 / 结果卡）共用这一份预览：不能写成只对某一步成立的话
+  // 出题链接和成绩链接共用这一份预览：不能写成只对某一步成立的话
   for (const stageOnly of [/我猜了你/, /我出了/, /轮到你/, /猜完/, /发回/, /结果出来/]) assert.doesNotMatch(og, stageOnly, "预览只适合某一步：" + og);
-  assert.match(og, /轮流/); assert.match(og, /光绘卡/);
+  assert.match(og, /猜中几道/); assert.match(og, /光绘卡/); assert.doesNotMatch(og, /轮流/, "已改成一轮制");
 });

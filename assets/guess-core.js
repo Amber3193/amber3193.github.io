@@ -105,11 +105,12 @@
    *   stage 1：{aa}            A 出了 5 道关于自己的题（上一版的链接①还带着 ag：A 当时已经猜过 B）
    *   stage 2：{aa, bg, ba}    B 猜完 A，也出了自己的 5 道
    *   stage 3：{aa, bg, ba, ag} A 也猜完 B → 双向结果卡
+   *   stage 4：{aa, n, bg}      一轮制（现行）：B 猜完 A，把成绩和光绘卡发回给 A。stage 2/3 只为打开旧链接保留
    * 只写入白名单字段，顺序固定 */
   function encode(p) {
     var o = { v: FORMAT, q: p.q, id: p.id, a: cleanName(p.a), aa: p.aa };
     if (p.ag != null) o.ag = p.ag;
-    if (p.bg != null) { o.n = cleanName(p.n); o.bg = p.bg; o.ba = p.ba; }
+    if (p.bg != null) { o.n = cleanName(p.n); o.bg = p.bg; if (p.ba != null) o.ba = p.ba; }   // 没有 ba = 一轮制的成绩链接
     var chk = validate(o);
     if (!chk.ok) throw new Error("refusing to encode invalid payload: " + chk.reason);
     return b64e(JSON.stringify(o));
@@ -129,12 +130,13 @@
     var any2 = has(o, "n") || has(o, "bg") || has(o, "ba");
     if (any2) {
       if (o.n != null && typeof o.n !== "string") return { ok: false, reason: "malformed" };
-      if (!bitsOk(o.bg, len) || !bitsOk(o.ba, len)) return { ok: false, reason: "malformed" };
+      if (!bitsOk(o.bg, len)) return { ok: false, reason: "malformed" };
+      if (has(o, "ba") ? !bitsOk(o.ba, len) : has(o, "ag")) return { ok: false, reason: "malformed" };   // 成绩链接只有 n + bg
     }
     var p = { v: FORMAT, q: o.q, id: o.id, a: cleanName(o.a), aa: o.aa, len: len };
     if (has(o, "ag")) p.ag = o.ag;
-    if (any2) { p.n = cleanName(o.n); p.bg = o.bg; p.ba = o.ba; }
-    p.stage = any2 ? (p.ag ? 3 : 2) : 1;
+    if (any2) { p.n = cleanName(o.n); p.bg = o.bg; if (has(o, "ba")) p.ba = o.ba; }
+    p.stage = !any2 ? 1 : !has(o, "ba") ? 4 : p.ag ? 3 : 2;
     p.round = any2 ? 2 : 1;                                             // 兼容旧代码里的 round
     return { ok: true, p: p };
   }

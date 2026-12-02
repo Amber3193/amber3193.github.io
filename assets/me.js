@@ -159,7 +159,7 @@
       dom ? L("最常见：", "Most often: ") + L(dom.zh, dom.en) : L("在「今天」里点一下，就是一天。", "One tap in Today adds a day."), "/today/" + lq, L("今天 →", "Today →")));
     F.push(fact(L("塔罗", "Tarot"), String(m.draws), m.cards.length ? L("见过 " + m.cards.length + " / 78 张牌，每一张都是画里的一颗星。", m.cards.length + " of 78 cards seen — each one a star in the picture.") : L("每一张牌都是画里的一颗星。", "Every card becomes a star in the picture."), "/tarot/" + lq, L("抽一张 →", "Draw →")));
     if (m.mind) F.push(fact(L("心境自评", "Mood check-ins"), String(m.mind), L("保存在心境自评里，分数不在画像中显示。", "Kept inside Mood Check-in; scores are not shown here."), "/mind/" + lq, L("查看 →", "View →")));
-    if (m.notes) F.push(fact(L("今日一问", "Daily questions"), String(m.notes), L("你写下的回答，只有你看得到。", "Answers you've written — visible only to you."), "/today/" + lq, ""));
+    if (m.notes) F.push(fact(L("写给今天", "Notes to today"), String(m.notes), L("你写下的话，只有你看得到。", "What you've written — visible only to you."), "/today/" + lq, ""));
     $("facts").innerHTML = '<div class="facts">' + F.join("") + "</div>";
 
     // 日历：最近 12 周，周一开头
@@ -191,8 +191,7 @@
       rows.push([w.at, id[0] === "d" ? L("今日一张牌", "Card of the day") : w.q ? L("夜曲塔罗 · 你问：" + w.q, "Nocturne Tarot · you asked: " + w.q) : L("夜曲塔罗", "Nocturne Tarot"), names]);
     });
     Object.keys(p.notes).forEach(function (k) {
-      var q = DQ ? DQ.forDay(k) : null;
-      rows.push([noon(k), q ? L("今日一问 · " + q[0], "Today's question · " + q[1]) : L("今日一问", "Today's question"), p.notes[k]]);
+      rows.push([noon(k), L("写给今天", "A note to today"), p.notes[k]]);   // 不再自动出题，所以这里也不配题目
     });
     Object.keys(p.mood).forEach(function (k) {
       var mm = p.mood[k], w = WX[mm.v - 1], tags = (mm.tags || []).map(function (t) { return DQ ? DQ.tagName(t, en) : t; });

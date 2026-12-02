@@ -551,13 +551,11 @@ test("保存浮层：打开时动画暂停；只能有一个；焦点困在浮�
   await A.ctx.close();
 });
 
-test("固定导出：两个人、不同语言、切换视角、动画放到不同秒数，保存出来的图片逐字节相同", async () => {
+test("固定导出：同一种语言下，两个人、切换视角、动画放到不同秒数，保存出来的图片逐字节相同；换成英文只换卡片上的字", async () => {
   const A = await device(), B = await device();
   const link2 = await playToEnd(A, B);
   await A.page.goto(link2);
   await A.page.waitForSelector("canvas.art");
-  await B.page.evaluate(() => document.querySelector("button.lang").click());            // B 换成英文
-  await B.page.waitForSelector("canvas.art");
   const grab = async (page) => {
     await page.locator("button.save").click();
     const src = await (await page.waitForSelector(".saveov img")).getAttribute("src");
@@ -576,6 +574,17 @@ test("固定导出：两个人、不同语言、切换视角、动画放到不�
   assert.equal(a.length > 50000, true);
   assert.equal(b, a, "两个人保存的图片应完全一样");
   assert.equal(a2, a, "切换视角后保存的图片应完全一样");
+  for (const D of [A, B]) {                                                             // 两个人都换成英文
+    await D.page.evaluate(() => document.querySelector("button.lang").click());
+    await D.page.waitForFunction(() => /^Tap/.test(document.querySelector(".flip").getAttribute("aria-label")));
+    await D.page.waitForSelector("canvas.art");
+  }
+  await A.page.waitForTimeout(900);
+  const ea = await grab(A.page);
+  await B.page.waitForTimeout(300);
+  const eb = await grab(B.page);
+  assert.equal(eb, ea, "英文界面下两个人保存的图片也应完全一样");
+  assert.notEqual(ea, a, "英文卡片上的字是英文，和中文卡片不是同一张图");
   for (const d of [A, B]) assert.deepEqual(d.log.errors, []);
   await A.ctx.close(); await B.ctx.close();
 });
@@ -772,4 +781,73 @@ test("入口展品：开场页挂 1 张示例卡；开始答题后销毁归零�
   assert.equal(await counter(N.page), "01 / 10");
   assert.deepEqual(N.log.errors, []);
   await N.ctx.close();
+});
+
+
+/* ---------- 英文界面里不能剩中文 ---------- */
+test("英文界面：从开始页到结果页，页面文字、无障碍说明、卡片上的字都没有中文（只有切换语言的「中文」按钮例外）；中文界面的卡片文字不变", async () => {
+  const hook = (D) => D.ctx.addInitScript(() => {                                        // 记下每次画卡片时交给画布的文字
+    window.__cardTexts = [];
+    const t = setInterval(() => {
+      if (!window.GuessArt || window.GuessArt.__h) return;
+      const Card = window.GuessArt.Card;
+      window.GuessArt.Card = function (cv, m, texts, o) { window.__cardTexts.push(texts); return new Card(cv, m, texts, o); };
+      window.GuessArt.Card.prototype = Card.prototype; window.GuessArt.__h = true; clearInterval(t);
+    }, 1);
+  });
+  const chinese = (page) => page.evaluate(() => {
+    const re = /[㐀-鿿　-〿＀-￯]/, hits = [];
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) {
+      const el = n.parentElement;
+      if (!el || el.closest("script,style,[hidden],button.lang")) continue;
+      const cs = getComputedStyle(el);
+      if (cs.display === "none" || cs.visibility === "hidden") continue;
+      if (re.test(n.nodeValue)) hits.push("文字：" + n.nodeValue.trim().slice(0, 40));
+    }
+    for (const el of document.body.querySelectorAll("[aria-label],[placeholder],[title],[alt]")) {
+      if (el.closest("button.lang")) continue;
+      for (const a of ["aria-label", "placeholder", "title", "alt"]) { const v = el.getAttribute(a); if (v && re.test(v)) hits.push(a + "：" + v.slice(0, 40)); }
+    }
+    for (const t of window.__cardTexts || []) for (const k in t) if (re.test(String(t[k]))) hits.push("卡片 " + k + "：" + t[k]);
+    return hits;
+  });
+  const A = await device(), B = await device();
+  await hook(A); await hook(B);
+  await A.page.goto(base + "/guess/?lang=en");
+  await A.page.waitForFunction(() => (window.__cardTexts || []).length > 0);
+  assert.deepEqual(await chinese(A.page), [], "开始页");
+  const start = await A.page.evaluate(() => window.__cardTexts[0]);
+  assert.equal(start.title, "Guess Me"); assert.equal(start.who, "You & Them"); assert.equal(start.s1l, "You → Them"); assert.equal(start.s2l, "Them → You");
+  await A.page.fill("#nm", "Amber");
+  await A.page.getByRole("button", { name: /Start guessing/ }).click();
+  assert.deepEqual(await chinese(A.page), [], "答题页");
+  await answer(A.page, AG + AA);
+  assert.deepEqual(await chinese(A.page), [], "发链接页");
+  const link1 = await linkFrom(A.page);
+  assert.ok(link1.includes("?lang=en"), "英文界面发出去的链接带着英文");
+  await B.page.goto(link1);
+  assert.deepEqual(await chinese(B.page), [], "作答人开始页");
+  await B.page.fill("#nm2", "Bo"); await B.page.getByRole("button", { name: /^Start/ }).click();
+  await answer(B.page, BA);
+  assert.deepEqual(await chinese(B.page), [], "上半场揭晓");
+  await B.page.getByRole("button", { name: /Guess Amber back/ }).click();
+  await answer(B.page, BG);
+  await B.page.waitForSelector("canvas.art");
+  assert.deepEqual(await chinese(B.page), [], "结果页");
+  const fin = await B.page.evaluate(() => window.__cardTexts[window.__cardTexts.length - 1]);
+  assert.equal(fin.who, "Amber & Bo"); assert.equal(fin.topR, "JUST FOR FUN"); assert.equal(fin.kn, "KNOWS");
+  await B.page.locator(".flip").first().click();
+  assert.deepEqual(await chinese(B.page), [], "卡片背面");
+
+  const Z = await device(); await hook(Z);                                               // 中文界面：卡片文字和原来一模一样
+  await Z.page.goto(base + "/guess/");
+  await Z.page.waitForFunction(() => (window.__cardTexts || []).length > 0);
+  assert.deepEqual(await Z.page.evaluate(() => window.__cardTexts[0]), {
+    topL: "AMBER — ROOM 02", topR: "趣味小游戏 · JUST FOR FUN", who: "你 & TA", title: "我猜你怎么选", en: "Guess Me",
+    med1: "光，十个选择，两个人。", med2: "Light, ten choices, two people.", kn: "懂 · KNOWS",
+    s1: "?/5", s1l: "你 → TA", s2: "?/5", s2l: "TA → 你", edL: "ROOM 02 / ∞", edR: "AMBER319.COM/GUESS"
+  });
+  assert.equal(await Z.page.locator("header.hero p.en").textContent(), "Guess Me", "中文界面标题下的英文名照旧");
+  for (const D of [A, B, Z]) { assert.deepEqual(D.log.errors, []); await D.ctx.close(); }
 });

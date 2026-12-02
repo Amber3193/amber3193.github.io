@@ -73,8 +73,7 @@ html[lang="en"] .dice{letter-spacing:.06em}
   box-shadow:0 18px 40px rgba(0,0,0,.6)}
 .cover canvas{width:100%;height:100%;display:block}
 .cover::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(246,242,236,.12)}
-.cover .cap{position:absolute;left:17px;top:10px;right:17px;font-size:8.5px!important;letter-spacing:.12em!important;white-space:nowrap;display:flex;justify-content:space-between;align-items:flex-end;
-  font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--soft)}
+.cover .cap{display:none}
 .disc{position:absolute;right:0;top:3%;width:62%;aspect-ratio:1;border-radius:50%;z-index:1;
   background:
    radial-gradient(circle,var(--ink) 0 4%,var(--warm) 4.5% 5%,#1b1a1c 5.5% 21%,transparent 21.5%),
@@ -247,113 +246,60 @@ function seedDust(seed){let s=seed*9301+49297;const r=()=>(s=(s*9301+49297)%2332
   dust=Array.from({length:150},()=>({x:r()*600,y:r()*600,r:.6+r()*1.8,p:r()*6.28,v:4+r()*10}))}
 function glow(x,y,rad,col,a){const gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,col);gr.addColorStop(1,"rgba(0,0,0,0)");
   g.globalAlpha=a;g.fillStyle=gr;g.fillRect(0,0,600,600);g.globalAlpha=1}
-/* 封面：一张实体唱片封套（纸、细线、小字），上面裱一幅画。
-   每首歌的画都不一样：日蚀、色块、等高线、油画笔触、金色裂纹、黑曜石形体。跟着真实响度明暗 */
-const RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
-const hex=h=>{const n=parseInt(h.slice(1),16);return [n>>16,n>>8&255,n&255]};
-const tone=(h,k,w)=>{const c=hex(h);return "rgb("+c.map(v=>Math.round(v*k+(w||0)*255*(1-k))).join(",")+")"};
+/* 封面：每首歌自己画自己。
+   一种画法（细丝干笔触）、三种颜色（赭金 / 灰蓝紫 / 骨白）、黑底。
+   每一笔对应这首歌里的一小段：响的地方笔触宽而长，低频重的地方偏金，轻的地方偏蓝，最响的几处是骨白；笔的走向由低频带着转。
+   歌放到哪，画就画到哪，放完正好画完；没画到的部分只留一层很淡的底稿。 */
 const mk=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c};
 const noise=(n)=>{const c=mk(n,n),x=c.getContext("2d"),d=x.createImageData(n,n);for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=Math.random()*255;d.data[i+3]=255}x.putImageData(d,0,0);return c};
-const grain=noise(200);
 const PAPER=(()=>{const c=mk(600,600),x=c.getContext("2d");x.fillStyle="#191613";x.fillRect(0,0,600,600);
   x.globalAlpha=.2;x.globalCompositeOperation="overlay";x.drawImage(noise(600),0,0);x.globalCompositeOperation="source-over";
   x.globalAlpha=1;x.strokeStyle="rgba(255,245,230,.04)";x.lineWidth=6;x.beginPath();x.arc(300,300,268,0,6.2832);x.stroke();return c})();
-const AX=40,AY=70,AW=520,AH=384;
+const AX=40,AY=40,AW=520,AH=420,NS=34;
 const rng=seed=>{let v=(seed*48271)%2147483647||7;return()=>(v=v*16807%2147483647)/2147483647};
-const ART={};
-function strokeLayers(f,c){ if(ART[f])return ART[f];
-  /* 细丝一样的干笔触：赭金、灰蓝紫、骨白，落在黑底上 */
-  const r=rng(+f*97+13), A0=-.05, pal=c.length>2?c:[tone(c[0],.78),tone(c[1],.62),"#c9c2b6",tone(c[0],.4),tone(c[1],.32),"#141316"], L=[];
-  for(let l=0;l<3;l++){const cv=mk(AW+60,AH+60),x=cv.getContext("2d");x.lineCap="round";
-    for(let n=0;n<16;n++){const col=pal[r()*pal.length|0]; let ang=A0-.5+r()*.9+(n%5===0?1.3:0), len=130+r()*320, w=20+r()*50, bend=(r()-.5)*130,
-        x0=r()*(AW+60), y0=r()*(AH+60), px=-Math.sin(ang), py=Math.cos(ang);
-      if(f==="05"){ /* 纸上的光：同样的细丝，绕着中心转成一圈光晕 */
-        const th=r()*6.2832, rad=46+r()*r()*210; len=Math.min(len,rad*2.4); ang=th+1.5708; bend=len*len/(8*rad); px=-Math.sin(ang); py=Math.cos(ang); w*=.7;
-        x0=(AW+60)/2+Math.cos(th)*rad*1.2-Math.cos(ang)*len/2; y0=(AH+60)/2+Math.sin(th)*rad*.92-Math.sin(ang)*len/2 }
-      x.strokeStyle=col;
-      for(let o=-w/2;o<w/2;o+=1.4){x.globalAlpha=.1+r()*.5;x.lineWidth=.7+r()*1.7;const st=r()*32, en=len-r()*54;
-        x.beginPath();x.moveTo(x0+px*o+Math.cos(ang)*st,y0+py*o+Math.sin(ang)*st);
-        x.quadraticCurveTo(x0+px*o+Math.cos(ang)*len/2-Math.sin(ang)*bend,y0+py*o+Math.sin(ang)*len/2+Math.cos(ang)*bend,x0+px*o+Math.cos(ang)*en,y0+py*o+Math.sin(ang)*en);x.stroke()}}
-    L.push(cv)}
-  return ART[f]=L}
-function paintStrokes(x,c,lv){const L=strokeLayers(x.f,c);
-  g.fillStyle="#0c0b0c";g.fillRect(AX,AY,AW,AH);
-  L.forEach((cv,i)=>{g.globalAlpha=i===2?.45+lv*.55:.9;g.drawImage(cv,AX-30+Math.sin(ph*.3+i*2.1)*(4+i*4),AY-30+Math.cos(ph*.24+i*1.3)*(3+i*3))});g.globalAlpha=1}
-const FW=208,FH=154,fo=mk(FW,FH),fox=fo.getContext("2d"),fim=fox.createImageData(FW,FH),Hb=new Float32Array(FW*FH);
-function paintForm(x,c,lv,beat){const r=rng(+x.f*31+5), bl=[], W=hex(c[0]), C=hex(c[1]), d=fim.data, asp=FW/FH;
-  for(let i=0;i<7;i++){const a=r()*6.28,rad=i?.13+r()*.24:0;bl.push([.5*asp+Math.cos(a)*rad*.9+.05*Math.sin(ph*(.3+r()*.4)+i*2),.5+Math.sin(a)*rad*.75+.05*Math.cos(ph*(.25+r()*.4)+i),i?.09+r()*.11:.25])}
-  bl.push([.5*asp+.02*Math.sin(ph*.5),.9-((ph*.02)%.1),.03]);
-  for(let py=0,i=0;py<FH;py++){const v=py/FH;for(let px=0;px<FW;px++,i++){const u=px/FH;let h=0;for(const b of bl){const dx=u-b[0],dy=v-b[1];h+=Math.exp(-(dx*dx+dy*dy)/(b[2]*b[2]))}Hb[i]=h}}
-  const TH=.5, kr=.6+lv*.55+beat*.25;
-  for(let py=0,i=0,j=0;py<FH;py++)for(let px=0;px<FW;px++,i++){const h=Hb[i], bx=px/FW-.5, by=py/FH-.5, bg=5+15*Math.exp(-(bx*bx+by*by)/.07);
-    let R=bg+C[0]*.03,G=bg+C[1]*.03,B=bg+2+C[2]*.04;
-    if(h>TH-.03&&px>0&&py>0&&px<FW-1&&py<FH-1){const z=Math.sqrt(Math.max(1e-4,h-TH)), gx=(Hb[i+1]-Hb[i-1])*.5*FH/(2*z)*.085, gy=(Hb[i+FW]-Hb[i-FW])*.5*FH/(2*z)*.085,
-        nz=1/Math.sqrt(1+gx*gx+gy*gy), nx=-gx*nz, ny=-gy*nz, m=Math.min(1,Math.max(0,(h-TH+.03)/.07));
-      const rim=Math.pow(1-nz,2.6)*kr, L=Math.max(0,nx*-.46+ny*-.62+nz*.63), sp=Math.pow(L,38)*kr, kick=Math.pow(Math.max(0,nx*.72+ny*.55),3)*(1-nz)*kr;
-      const r2=9+L*16+rim*(C[0]*.55+70)+sp*255+kick*W[0]*.95, g2=9+L*16+rim*(C[1]*.55+78)+sp*250+kick*W[1]*.8, b2=12+L*20+rim*(C[2]*.55+95)+sp*240+kick*W[2]*.6;
-      R=R*(1-m)+r2*m;G=G*(1-m)+g2*m;B=B*(1-m)+b2*m}
-    d[j++]=R;d[j++]=G;d[j++]=B;d[j++]=255}
-  fox.putImageData(fim,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(fo,AX,AY,AW,AH)}
-/* 六首歌六幅不同的画（按固定编号 f 对应，不随歌单顺序变） */
-const rgba=(h,a)=>{const c=hex(h);return "rgba("+c[0]+","+c[1]+","+c[2]+","+a+")"}, CX=300, CY=AY+AH/2;
-function paintEclipse(x,c,lv,beat){g.fillStyle="#08080a";g.fillRect(AX,AY,AW,AH);const R=92,r=rng(61);
-  g.save();g.translate(CX,CY);g.rotate(ph*.02);
-  for(let i=0;i<72;i++){const a=i/72*6.2832+r()*.1, k=r(), sp=.4+r(), w=1+r()*2.2, len=R*(1.2+k*1.5*(.55+lv*.7)*(.7+.3*Math.sin(ph*sp+i))), cs=Math.cos(a), sn=Math.sin(a);
-    const lg=g.createLinearGradient(cs*R,sn*R,cs*len,sn*len);lg.addColorStop(0,rgba(c[i%3?0:1],.3+lv*.3));lg.addColorStop(1,"rgba(0,0,0,0)");
-    g.strokeStyle=lg;g.lineWidth=w;g.beginPath();g.moveTo(cs*R,sn*R);g.lineTo(cs*len,sn*len);g.stroke()}
-  g.restore();glow(CX,CY,R*(1.9+beat*.5),c[0],.3+lv*.3);
-  g.fillStyle="#050506";g.beginPath();g.arc(CX,CY,R,0,6.2832);g.fill();
-  g.lineWidth=1;g.strokeStyle="rgba(246,242,236,.22)";g.beginPath();g.arc(CX,CY,R,0,6.2832);g.stroke();
-  const a0=-2.5+ph*.05;g.lineWidth=1.8;g.strokeStyle="rgba(246,242,236,.92)";g.beginPath();g.arc(CX,CY,R,a0,a0+2.1);g.stroke()}
-function paintField(x,c,lv,beat){g.fillStyle="#0e0c0b";g.fillRect(AX,AY,AW,AH);const dy=Math.sin(ph*.2)*5;
-  const soft=(col,x0,y0,w,h,bl)=>{g.save();g.shadowColor=col;g.shadowBlur=bl;g.shadowOffsetX=3000;g.fillStyle=col;g.fillRect(x0-3000,y0,w,h);g.restore()};
-  for(let n=0;n<2;n++){soft(tone(c[0],.5+lv*.3),AX+84,AY+58+dy,AW-168,112,44);soft(tone(c[1],.5+beat*.14),AX+84,AY+222-dy,AW-168,104,44)}
-  soft(rgba(c[0],.4+lv*.5),AX+104,AY+195,AW-208,3,22)}
-function paintContours(x,c,lv,beat){g.fillStyle="#0a0a0c";g.fillRect(AX,AY,AW,AH);glow(CX,CY,300,c[1],.13);
-  const A=.06+lv*.07, hi=(ph*1.3|0)%17;g.lineWidth=1;
-  for(let k=0;k<17;k++){const R=14+k*15;g.strokeStyle=k===hi?rgba(c[0],.95):"rgba(233,226,214,"+(.16+k*.012)+")";g.beginPath();
-    for(let n=0;n<=96;n++){const t=n/96*6.2832, rr=R*(1+A*(Math.sin(3*t+ph*.3+k*.33)+.5*Math.sin(5*t-ph*.21+k*.52)+.4*Math.sin(2*t+k*.21)));
-      const px=CX+rr*Math.cos(t)*1.28, py=CY+rr*Math.sin(t)*.92;n?g.lineTo(px,py):g.moveTo(px,py)}g.stroke()}}
-const VEIN={};
-function veins(f){if(VEIN[f])return VEIN[f];const r=rng(+f*53+9), trunk=new Path2D(), twig=new Path2D();
-  const walk=(x0,y0,a,depth,n)=>{const P=depth?twig:trunk;P.moveTo(x0,y0);let px=x0,py=y0;
-    for(let i=0;i<n;i++){a+=(r()-.5)*.9;px+=Math.cos(a)*13;py+=Math.sin(a)*13;P.lineTo(px,py);
-      if(px<AX-20||px>AX+AW+20||py<AY-20||py>AY+AH+20)break;
-      if(depth<2&&r()<(depth?.07:.16)){walk(px,py,a+(r()<.5?1:-1)*(.5+r()*.7),depth+1,10+r()*18|0);P.moveTo(px,py)}}};
-  walk(AX-5,AY+AH*.3,.25,0,70);walk(AX+AW*.62,AY-5,1.9,0,60);walk(AX+AW+5,AY+AH*.78,3.3,0,55);
-  return VEIN[f]={trunk,twig}}
-function paintVeins(x,c,lv,beat){const V=veins(x.f);g.fillStyle="#0b0a09";g.fillRect(AX,AY,AW,AH);glow(CX,CY,320,c[0],.07+lv*.1);
-  g.save();g.lineJoin="round";g.strokeStyle=tone(c[0],.4);g.lineWidth=.8;g.stroke(V.twig);g.strokeStyle=tone(c[0],.62+lv*.2);g.lineWidth=1.7;g.stroke(V.trunk);
-  g.setLineDash([46,560]);g.lineDashOffset=-ph*90;g.strokeStyle="#fff1d6";g.shadowColor=c[0];g.shadowBlur=10+beat*20;g.lineWidth=2;g.stroke(V.trunk);g.restore()}
-/* 这两幅画用她选定的颜色（赭金 / 灰蓝紫 / 骨白），不跟各面的暖冷色 */
-const SKETCH=["#2a2d3a","#3b3f55","#6c7396","#b98a5a","#e0b98a","#1a1716","#8a5a3c","#c9c2b6","#141316"];
-const ARTC={"05":SKETCH,"02":SKETCH};
-const PAINT={"06":paintEclipse,"05":paintStrokes,"01":paintContours,"02":paintStrokes,"03":paintVeins,"04":paintForm};
-let ph=0, lastT=0, fadeIn=1, sweep=0;
+const SCORE={};
+function score(x){ if(SCORE[x.f])return SCORE[x.f];
+  const e=ENV&&ENV.t[x.f], r=rng(+x.f*97+13), dec=s=>Array.from(s,ch=>E64.indexOf(ch)/63);
+  const A=e?dec(e.a):Array.from({length:400},()=>r()), B=e?dec(e.b):Array.from({length:400},()=>r());
+  const win=(arr,t)=>{const n=arr.length, c=Math.floor(t*(n-1)), w=Math.max(2,n/NS/2|0);let v=0,k=0;for(let i=Math.max(0,c-w);i<=Math.min(n-1,c+w);i++){v+=arr[i];k++}return v/k};
+  const la=[],lb=[];for(let k=0;k<NS;k++){la.push(win(A,(k+.5)/NS));lb.push(win(B,(k+.5)/NS))}
+  const sorted=a=>a.slice().sort((p,q)=>p-q), sa=sorted(la), sb=sorted(lb), lo=sa[0], hi=sa[NS-1]||1, medB=sb[NS>>1], p94=sa[NS*.94|0];
+  const L0=Math.max(130,Math.min(330,330-(x.bpm-60)*2.3)), S=[];
+  let px=AW/2, py=AH/2, h=r()*6.2832;
+  for(let k=0;k<NS;k++){const lv=(la[k]-lo)/Math.max(.001,hi-lo), bs=lb[k]-medB;
+    h+=bs*1.3+Math.sin(k*.9+ +x.f)*.22;
+    const dx=(px-AW/2)/(AW*.36), dy=(py-AH/2)/(AH*.34); if(dx*dx+dy*dy>1){const to=Math.atan2(AH/2-py,AW/2-px);let d=to-h;d=Math.atan2(Math.sin(d),Math.cos(d));h+=d*.6}
+    const step=62+lv*74; px+=Math.cos(h)*step; py+=Math.sin(h)*step;
+    const len=L0*(.5+lv*.85)*(.85+r()*.3), w=7+lv*lv*40;
+    const col=la[k]>=p94?"#c9c2b6":lv<.2?(r()<.5?"#2a2d3a":"#3b3f55"):bs>0?(lv>.72?"#e0b98a":r()<.35?"#8a5a3c":"#b98a5a"):(lv>.6?"#6c7396":"#3b3f55");
+    S.push({x0:px-Math.cos(h)*len/2,y0:py-Math.sin(h)*len/2,ang:h,len,w,bend:bs*260+(r()-.5)*50,col,seed:k*31+ +x.f*7+1})}
+  return SCORE[x.f]=S}
+function stroke(c,s,frac,ox,oy){const r=rng(s.seed), ca=Math.cos(s.ang), sa=Math.sin(s.ang), px=-sa, py=ca;c.strokeStyle=s.col;c.lineCap="round";
+  for(let o=-s.w/2;o<s.w/2;o+=1.6){const al=.08+r()*.4, lw=.6+r()*1.5, st=r()*s.len*.1, en=s.len-r()*s.len*.17, n=Math.max(1,Math.ceil(10*frac));
+    c.globalAlpha=al;c.lineWidth=lw;c.beginPath();
+    for(let i=0;i<=n;i++){const u=i/n*frac, d=st+(en-st)*u, bd=s.bend*4*u*(1-u)*.5, X=ox+s.x0+px*o+ca*d+px*bd, Y=oy+s.y0+py*o+sa*d+py*bd;i?c.lineTo(X,Y):c.moveTo(X,Y)}
+    c.stroke()}
+  c.globalAlpha=1}
+const ghost=mk(AW,AH), paint=mk(AW,AH), gx=ghost.getContext("2d"), pxc=paint.getContext("2d");
+let artF=null, done=0, lastT=0, fadeIn=1;
 function draw(now){
   if(document.hidden||document.body.classList.contains("amber-browsing")){requestAnimationFrame(draw);return}
-  const x=TRACKS[cur], c=SIDES[x.s].c, on=!au.paused, dt=Math.min(.1,Math.max(0,(now-lastT)/1000)); lastT=now;
-  const eA=on?envAt(x.f,au.currentTime,"a"):null, eB=on?envAt(x.f,au.currentTime,"b"):null;
-  const tgA=eA==null?(on?(Math.sin(au.currentTime*Math.PI*2*x.bpm/60)+1)/2:.3):eA, tgB=eB==null?tgA:eB;
-  lvS+=(tgA-lvS)*.22; bsS+=(tgB-bsS)*(tgB>bsS?.5:.12);   /* 起得快、落得慢：鼓点一下就亮，然后慢慢收 */
-  const beat=on?bsS:0, lv=on?lvS:.3;
-  if(!RM){ph+=dt*(on?.45+lv*.9:.08); if(on)sweep=(sweep+dt/13)%1}
+  const x=TRACKS[cur], on=!au.paused, dt=Math.min(.1,Math.max(0,(now-lastT)/1000)); lastT=now;
+  const eA=on?envAt(x.f,au.currentTime,"a"):null; lvS+=((eA==null?.3:eA)-lvS)*.22;
+  const S=score(x), end=soundEnd(x.f)||(isFinite(au.duration)&&au.duration?au.duration:x.d), pos=Math.min(1,Math.max(0,au.currentTime/end))*NS, idx=Math.min(NS,Math.floor(pos));
+  if(artF!==x.f){artF=x.f;done=0;gx.clearRect(0,0,AW,AH);pxc.clearRect(0,0,AW,AH);for(const s of S)stroke(gx,s,1,0,0)}
+  if(idx<done){done=0;pxc.clearRect(0,0,AW,AH)}
+  for(let n=0;done<idx&&n<12;n++,done++)stroke(pxc,S[done],1,0,0);   /* 拖动进度条时一帧最多补 12 笔，不卡 */
   g.globalAlpha=1;g.drawImage(PAPER,0,0);
+  g.fillStyle="#0b0a0b";g.fillRect(AX,AY,AW,AH);
   g.save();g.beginPath();g.rect(AX,AY,AW,AH);g.clip();
-  (PAINT[x.f]||paintStrokes)(x,ARTC[x.f]||c,lv,beat);
-  const vg=g.createRadialGradient(300,AY+AH/2,150,300,AY+AH/2,400);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.5)");g.fillStyle=vg;g.fillRect(AX,AY,AW,AH);
+  g.globalAlpha=.1;g.drawImage(ghost,AX,AY);
+  g.globalAlpha=.86+lvS*.14;g.drawImage(paint,AX,AY);
+  if(done===idx&&idx<NS)stroke(g,S[idx],pos-idx,AX,AY);
+  g.globalAlpha=1;const vg=g.createRadialGradient(300,AY+AH/2,170,300,AY+AH/2,420);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.45)");g.fillStyle=vg;g.fillRect(AX,AY,AW,AH);
   g.restore();
   g.strokeStyle="rgba(0,0,0,.55)";g.lineWidth=1;g.strokeRect(AX+.5,AY+.5,AW-1,AH-1);
-  /* 细线 = 播放进度；左下大数字，右下 BPM */
-  const dur=isFinite(au.duration)&&au.duration?au.duration:x.d, pr=Math.min(1,Math.max(0,au.currentTime/dur));
-  g.fillStyle="rgba(233,226,214,.2)";g.fillRect(AX,478,AW,1);g.fillStyle="rgba(233,226,214,.9)";g.fillRect(AX,478,AW*pr,1);
-  g.fillStyle="#e9e2d6";g.textBaseline="alphabetic";g.textAlign="left";g.font='300 88px "Noto Serif SC","Songti SC",serif';g.fillText(no(cur),AX-4,570);
-  g.textAlign="right";g.font='22px "DM Mono",ui-monospace,Menlo,monospace';g.fillStyle="rgba(233,226,214,.55)";g.fillText(x.bpm+" BPM",AX+AW,566);
-  /* 一道光慢慢扫过纸面 + 胶片颗粒 */
-  const sx=-400+sweep*1500, lg=g.createLinearGradient(sx,0,sx+360,220);lg.addColorStop(0,"rgba(255,240,220,0)");lg.addColorStop(.5,"rgba(255,240,220,"+(.05+lv*.06)+")");lg.addColorStop(1,"rgba(255,240,220,0)");
-  g.fillStyle=lg;g.fillRect(0,0,600,600);
-  g.save();g.globalAlpha=.07;g.globalCompositeOperation="overlay";const ox=RM?0:Math.random()*200|0, oy=RM?0:Math.random()*200|0;
-  for(let i=-1;i<3;i++)for(let j=-1;j<3;j++)g.drawImage(grain,i*200+ox,j*200+oy);g.restore();
+  g.fillStyle="#e9e2d6";g.textBaseline="alphabetic";g.textAlign="left";g.font='300 84px "Noto Serif SC","Songti SC",serif';g.fillText(no(cur),AX-4,566);
   if(fadeIn>0){g.fillStyle="rgba(25,22,19,"+fadeIn+")";g.fillRect(AX,AY,AW,AH);fadeIn-=dt*1.4}
   requestAnimationFrame(draw);
 }

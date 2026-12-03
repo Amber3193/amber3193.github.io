@@ -1,0 +1,15 @@
+/* 「今天」「画像」浅色版（2026-12-03，Amber：全部换成浅色）
+ * 和三个测试内页同一套：暖白纸 #f3efe8、墨色字、一种金色点缀、直角细线。
+ * 叠在 daily.css 和页面自己的样式之后，只换颜色，不改结构。 */
+:root{
+  color-scheme:light;
+  --bg:#f3efe8;--tile:rgba(255,255,255,.55);--paper:#1f1c19;--soft:rgba(31,28,25,.74);--dim:rgba(31,28,25,.52);--line:rgba(31,28,25,.14);
+  --amber:#9a7444;--ink:#1f1c19
+}
+html,body{background:#f3efe8!important;color:#1f1c19}
+body::before{display:none!important}
+body::after{opacity:.06!important}
+::selection{background:rgba(154,116,68,.2)}
+.btn,button.btn,.chip,.tag,textarea,input[type=text]{border-radius:2px!important;box-shadow:none!important}
+textarea,input[type=text]{background:rgba(255,255,255,.55)!important;color:#1f1c19!important;border-color:rgba(31,28,25,.16)!important}
+[data-i18n-switch]{border-radius:2px!important;border-color:rgba(31,28,25,.28)!important;color:#1f1c19!important}

@@ -172,6 +172,11 @@ section,#works{padding-top:clamp(48px,9vw,88px)}
 footer{margin-top:72px;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:11px;color:var(--dim);line-height:1.6}
 @media (max-width:759px){footer{margin-top:42px}}
 @media (prefers-reduced-motion:reduce){.frame canvas{transition:none}.frame .tag i{animation:none}}
+
+/* 2026-12-03：听歌台放到最前；「今天」「画像」不再占大格子，只在页脚上面留一行小字入口 */
+.minor{margin-top:56px;display:flex;gap:18px;align-items:baseline;font-family:var(--mono);font-size:12px;letter-spacing:.24em;color:var(--dim)}
+.minor a{color:var(--soft);text-decoration:none;font-family:var(--serif);font-size:14px;letter-spacing:.2em}
+.minor + footer{margin-top:14px}
 </style>
 <script>
 var _hmt = _hmt || [];
@@ -194,37 +199,34 @@ var _hmt = _hmt || [];
     <p class="intro" data-i18n="home.intro">我把好奇心做成了一些小作品，希望它们也能给你带来一点快乐和启发。</p>
   </header>
 
-  <section id="daily">
-    <div class="sh"><h2><span data-i18n="home.daily">每日</span></h2></div>
+  <section id="radio">
+    <div class="sh"><h2><span data-i18n="home.radio">听歌台</span></h2></div>
     <div class="grid">
-      <a class="work" href="/today/" id="dailyLink">
-        <div class="frame"><canvas data-k="today"></canvas></div>
-        <div class="cap"><span class="no mono">D1</span><span class="ti"><span data-i18n="home.today">今天</span></span></div>
-      </a>
-      <a class="work" href="/me/">
-        <div class="frame"><canvas data-k="me"></canvas></div>
-        <div class="cap"><span class="no mono">D2</span><span class="ti"><span data-i18n="home.me">画像</span></span></div>
+      <a class="work wide" href="radio/">
+        <div class="frame"><canvas data-k="radio"></canvas></div>
+        <div class="cap"><span class="no mono">01</span><span class="ti"><span data-i18n="w.radio">不按剧本听歌台</span></span></div>
       </a>
     </div>
   </section>
+
   <section id="works">
     <div class="sh"><h2><span data-i18n="home.tests">测试</span></h2></div>
     <div class="grid">
       <a class="work" href="mbti/index.html">
         <div class="frame"><canvas data-k="mbti"></canvas></div>
-        <div class="cap"><span class="no mono">01</span><span class="ti"><span data-i18n="w.mbti">16型人格</span></span></div>
+        <div class="cap"><span class="no mono">02</span><span class="ti"><span data-i18n="w.mbti">16型人格</span></span></div>
       </a>
       <a class="work" href="attachment/index.html">
         <div class="frame"><canvas data-k="attach"></canvas></div>
-        <div class="cap"><span class="no mono">02</span><span class="ti"><span data-i18n="w.attach">恋爱安全感说明书</span></span></div>
+        <div class="cap"><span class="no mono">03</span><span class="ti"><span data-i18n="w.attach">恋爱安全感说明书</span></span></div>
       </a>
       <a class="work" href="mind/index.html">
         <div class="frame"><canvas data-k="mind"></canvas></div>
-        <div class="cap"><span class="no mono">03</span><span class="ti"><span data-i18n="w.mind">心境自评</span></span></div>
+        <div class="cap"><span class="no mono">04</span><span class="ti"><span data-i18n="w.mind">心境自评</span></span></div>
       </a>
       <a class="work" href="tarot/index.html">
         <div class="frame"><canvas data-k="tarot"></canvas></div>
-        <div class="cap"><span class="no mono">04</span><span class="ti"><span data-i18n="w.tarot">夜曲塔罗</span></span></div>
+        <div class="cap"><span class="no mono">05</span><span class="ti"><span data-i18n="w.tarot">夜曲塔罗</span></span></div>
       </a>
     </div>
   </section>
@@ -234,21 +236,13 @@ var _hmt = _hmt || [];
     <div class="grid">
       <a class="work wide" href="guess/">
         <div class="frame"><canvas data-k="guess"></canvas></div>
-        <div class="cap"><span class="no mono">05</span><span class="ti"><span data-i18n="w.guess">我猜你怎么选</span></span></div>
+        <div class="cap"><span class="no mono">06</span><span class="ti"><span data-i18n="w.guess">我猜你怎么选</span></span></div>
       </a>
     </div>
   </section>
 
-  <section id="radio">
-    <div class="sh"><h2><span data-i18n="home.radio">听歌台</span></h2></div>
-    <div class="grid">
-      <a class="work wide" href="radio/">
-        <div class="frame"><span class="tag mono"><i></i>On air</span><canvas data-k="radio"></canvas></div>
-        <div class="cap"><span class="no mono">06</span><span class="ti"><span data-i18n="w.radio">不按剧本听歌台</span></span></div>
-      </a>
-    </div>
-  </section>
 
+  <p class="minor"><span data-i18n="home.daily">每日</span><a href="/today/"><span data-i18n="home.today">今天</span></a><a href="/me/"><span data-i18n="home.me">画像</span></a></p>
   <footer><span>© 2026 Amber</span><span data-i18n="foot.share">欢迎分享；商用或改编请先取得书面授权</span></footer>
 </div>
 <script>

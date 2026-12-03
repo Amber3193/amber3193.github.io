@@ -84,14 +84,9 @@ html[lang="en"] .dice{letter-spacing:.06em}
 .mvb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0 2px;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--paper);cursor:pointer;font:inherit;font-size:13px;letter-spacing:.18em}
 .mvb[hidden]{display:none}
 .mvb svg{width:13px;height:13px;fill:var(--warm)}
-.mvfs{position:fixed;inset:0;z-index:70;background:#000;overflow:hidden}
-.mvfs[hidden]{display:none}
-.mvw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
-.mvw canvas{width:100%;height:100%;display:block;cursor:pointer}
-.mvfs #mvX{position:fixed;top:max(14px,env(safe-area-inset-top));right:16px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(7,7,8,.6);color:var(--paper);font-size:24px;line-height:1;cursor:pointer;z-index:1}
-.mvfs #mvR{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:rgba(7,7,8,.6);color:var(--paper);font:inherit;font-size:12px;letter-spacing:.18em;cursor:pointer;z-index:1}
-.mvfs #mvR[hidden],.mvp[hidden]{display:none}
-.mvp{position:fixed;left:0;right:0;top:max(28px,env(safe-area-inset-top));margin:0;text-align:center;font-size:12px;letter-spacing:.18em;color:var(--paper);opacity:.6;pointer-events:none}
+.mvin{margin:8px 0 2px;border:1px solid var(--line);border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#070708}
+.mvin[hidden]{display:none}
+.mvin canvas{width:100%;height:100%;display:block;cursor:pointer}
 .lyrfs p .z{display:block;font-size:clamp(15px,4vw,19px);line-height:1.6;margin-top:6px;opacity:.7}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px}
 .meta{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--dim);
@@ -188,13 +183,13 @@ I18N.add("en",{
  "r.title":"Not by the Script Radio","r.share":"Share this track","r.sh.wx":"In WeChat: tap ··· at the top right → Send to Chat or Share on Moments. It sends this track.","r.sh.link":"Link","r.c1":"Concept / production: Amber","r.c2":"Lyrics: Amber × AI","r.c4":"Cover art: generated in code","r.t.copied":"Link copied — paste it anywhere","r.h1":"Not by the Script","r.tag":"Amber · Instrumental radio","r.dice":"Random","r.lang":"中文",
  "r.seek":"Playback position","r.shufA":"Shuffle","r.shuf":"Shuffle","r.prev":"Previous","r.play":"Play","r.pause":"Pause","r.next":"Next","r.loading":"Loading",
  "r.repA":"Repeat this track","r.rep":"Repeat one","r.vol":"Volume","r.mute":"Mute","r.muted":"Muted","r.unmuted":"Sound on","r.iosVol":"Use your phone's side buttons for volume",
- "r.list":"Playlist · 8 tracks","r.lyrOpen":"Tap for full-screen lyrics","r.mv":"Watch the MV","r.mvTap":"Tap the picture to play","r.mvRot":"Rotate","r.mvRot2":"Rotate back","r.mvErr":"The MV didn't load. Check your connection and try again.","r.lyrics":"Lyrics","r.close":"Close",
+ "r.list":"Playlist · 8 tracks","r.lyrOpen":"Tap for full-screen lyrics","r.mv":"Watch the MV","r.mvHide":"Hide the MV","r.mvErr":"The MV didn't load. Check your connection and try again.","r.lyrics":"Lyrics","r.close":"Close",
  "r.ticker":"Sink in slowly, then catch fire",
  "r.err.play":"This track couldn't be played. Tap play to try again.","r.err.load":"The audio didn't load. Check your connection, then tap play.",
  "r.t.shufOn":"Shuffle on","r.t.shufOff":"Shuffle off — playing in order","r.t.repOn":"Track repeat on","r.t.repOff":"Track repeat off",
  "r.artist":"Not by the Script Radio"
 });
-I18N.add("zh",{"r.mvRot":"横屏看","r.mvRot2":"竖屏看","r.mvErr":"MV 没加载出来，检查一下网络后再试一次。","r.artist":"不按剧本听歌台","r.t.copied":"链接已复制，粘贴发给朋友","r.ticker":"一听就沉下去，慢慢被点燃","r.err.play":"这首没能播放，点一下播放键再试一次。","r.err.load":"音频没加载出来，检查一下网络后再点播放。","r.t.shufOn":"已开启随机播放","r.t.shufOff":"已关闭随机，按顺序播放","r.t.repOn":"已开启单曲循环","r.t.repOff":"已关闭单曲循环","r.play":"播放","r.pause":"暂停","r.loading":"加载中","r.mute":"静音","r.muted":"已静音","r.unmuted":"已取消静音"});
+I18N.add("zh",{"r.mv":"看 MV","r.mvHide":"收起 MV","r.mvErr":"MV 没加载出来，检查一下网络后再试一次。","r.artist":"不按剧本听歌台","r.t.copied":"链接已复制，粘贴发给朋友","r.ticker":"一听就沉下去，慢慢被点燃","r.err.play":"这首没能播放，点一下播放键再试一次。","r.err.load":"音频没加载出来，检查一下网络后再点播放。","r.t.shufOn":"已开启随机播放","r.t.shufOff":"已关闭随机，按顺序播放","r.t.repOn":"已开启单曲循环","r.t.repOff":"已关闭单曲循环","r.play":"播放","r.pause":"暂停","r.loading":"加载中","r.mute":"静音","r.muted":"已静音","r.unmuted":"已取消静音"});
 </script>
 </head>
 <body>
@@ -225,7 +220,8 @@ I18N.add("zh",{"r.mvRot":"横屏看","r.mvRot2":"竖屏看","r.mvErr":"MV 没加
     <p class="en" id="en"></p>
     <p class="note" id="note"></p>
     <button type="button" class="lyr" id="lyr" hidden><span class="e" id="lyrEn"></span><span class="z" id="lyrZh"></span><small data-i18n="r.lyrOpen">点开看全屏歌词</small></button>
-    <button type="button" class="mvb" id="mvBtn" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span data-i18n="r.mv">看 MV</span></button>
+    <button type="button" class="mvb" id="mvBtn" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span id="mvTxt">看 MV</span></button>
+    <div class="mvin" id="mvIn" hidden><canvas id="mvC" width="1280" height="720" role="img" aria-label="MV"></canvas></div>
 
     <div class="seek">
       <span id="cur">0:00</span>
@@ -268,7 +264,6 @@ window.RADIO_LYR={"08":[[30.9,"They marked my chalk marks on the stage","他们�
 window.RADIO_LYR_ZH1={"11":1,"14":1};
 /*end:lyrics-vol01.js*/</script>
 <div class="lyrfs" id="lyrfs" hidden role="dialog" aria-modal="true" aria-label="歌词" data-i18n-attr="aria-label:r.lyrics"><button type="button" id="lyrX" aria-label="关闭" data-i18n-attr="aria-label:r.close">×</button><div id="lyrBox"></div></div>
-<div class="mvfs" id="mvfs" hidden role="dialog" aria-modal="true" aria-label="MV"><div class="mvw" id="mvW"><canvas id="mvC" width="1280" height="720"></canvas></div><button type="button" id="mvX" aria-label="关闭" data-i18n-attr="aria-label:r.close">×</button><button type="button" id="mvR" hidden>横屏看</button><p class="mvp" id="mvP" hidden data-i18n="r.mvTap">点一下画面继续播放</p></div>
 <div class="shs" id="shs" hidden><div class="shb" role="dialog" aria-modal="true" aria-labelledby="shT">
   <p class="sht" id="shT"></p>
   <p class="shw" id="shW" hidden data-i18n="r.sh.wx">在微信里：点右上角「···」→ 转发给朋友 / 分享到朋友圈，发出去的就是这首歌。</p>
@@ -499,25 +494,24 @@ function lyrClose(){lyrFs.hidden=true;document.body.style.overflow=""}
 $("lyrX").addEventListener("click",lyrClose); document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!lyrFs.hidden)lyrClose()});
 au.addEventListener("timeupdate",lyrTick);
 
-/* MV：有 MV 的歌在歌词下面多一个按钮，点开是全屏画面，跟着这首歌的播放时间画（是代码画的，不是视频文件）。脚本点开时才加载，不拖慢播放器启动 */
-const MVS={"11":"mv-11.js?v=1"}, mvBtn=$("mvBtn"), mvFs=$("mvfs"), mvC=$("mvC"), mvG=mvC.getContext("2d"); let mvOn=false, mvRot=true, mvT0=0, mvN0=0; const mvLoad={};
-function mvSync(){const has=!!MVS[TRACKS[cur].f]; mvBtn.hidden=!has; if(mvOn&&!has)mvClose()}
-function mvFit(){const vw=innerWidth, vh=innerHeight, port=vh>vw, rot=port&&mvRot, bw=rot?vh:vw, bh=rot?vw:vh, w=Math.min(bw,bh*16/9), h=w*9/16, box=$("mvW");
-  $("mvR").hidden=!port; $("mvR").textContent=_(mvRot?"r.mvRot2":"r.mvRot");
-  box.style.width=w+"px"; box.style.height=h+"px"; box.style.transform="translate(-50%,-50%)"+(rot?" rotate(90deg)":"");
-  const d=Math.min(devicePixelRatio||1,2), cw=Math.round(Math.min(1600,Math.max(640,w*d))), chh=Math.round(cw*9/16); if(mvC.width!==cw){mvC.width=cw;mvC.height=chh}}
+/* MV：有 MV 的歌在歌词下面多一个按钮，点一下，16:9 的画面就在这张卡片里放（不全屏、不跳走），跟着这首歌的播放时间画（是代码画的，不是视频文件）。
+   当前这句歌词就在画面上方那一格里，所以画面里不再重复小字歌词。脚本点开时才加载，不拖慢播放器启动 */
+const MVS={"11":"mv-11.js?v=2"}, mvBtn=$("mvBtn"), mvIn=$("mvIn"), mvC=$("mvC"), mvG=mvC.getContext("2d"); let mvOn=false, mvWant=false, mvT0=0, mvN0=0; const mvLoad={};
+function mvSync(){const has=!!MVS[TRACKS[cur].f]; mvBtn.hidden=!has; if(has&&mvWant&&!mvOn)mvShow(); else if(!has&&mvOn)mvHide(); mvLabel()}
+function mvLabel(){$("mvTxt").textContent=_(mvOn?"r.mvHide":"r.mv"); mvBtn.setAttribute("aria-expanded",mvOn?"true":"false")}
+function mvFit(){const w=mvIn.clientWidth||320, d=Math.min(devicePixelRatio||1,3), cw=Math.round(Math.min(1600,Math.max(640,w*d))), chh=Math.round(cw*9/16); if(mvC.width!==cw){mvC.width=cw;mvC.height=chh}}
 /* au.currentTime 在有些浏览器里一格一格地跳：两次更新之间按真实时间往前推，差太多再对齐 */
 function mvClock(now){const c=au.currentTime; if(au.paused||seeking){mvT0=c;mvN0=now;return c} const est=mvT0+(now-mvN0)/1000; if(Math.abs(est-c)>.3){mvT0=c;mvN0=now;return c} return est}
 function mvLoop(now){ if(!mvOn)return; const x=TRACKS[cur], M=window.RADIO_MV&&window.RADIO_MV[x.f];
-  if(M&&!document.hidden)M.draw(mvG,mvC.width,mvC.height,mvClock(now),{en:!lyrZh(),lyr:LYR[x.f],dur:x.d,still:RM,env:(k,t)=>envAt(x.f,t,k)});
-  $("mvP").hidden=!au.paused; requestAnimationFrame(mvLoop)}
-function mvOpen(){const f=TRACKS[cur].f, src=MVS[f]; if(!src||mvOn)return; mvOn=true; mvFs.hidden=false; document.body.style.overflow="hidden"; mvFit(); mvT0=au.currentTime; mvN0=performance.now();
+  if(M&&!document.hidden&&!document.body.classList.contains("amber-browsing"))M.draw(mvG,mvC.width,mvC.height,mvClock(now),{en:!lyrZh(),lyr:LYR[x.f],noLyr:true,dur:x.d,still:RM,env:(k,t)=>envAt(x.f,t,k)});
+  requestAnimationFrame(mvLoop)}
+function mvShow(){const f=TRACKS[cur].f, src=MVS[f]; if(!src||mvOn)return; mvOn=true; mvIn.hidden=false; mvFit(); mvT0=au.currentTime; mvN0=performance.now(); mvLabel();
   mvG.fillStyle="#070708"; mvG.fillRect(0,0,mvC.width,mvC.height);
-  if(!(window.RADIO_MV&&window.RADIO_MV[f])&&!mvLoad[f]){mvLoad[f]=1; const s=document.createElement("script"); s.src=src; s.onerror=()=>{mvLoad[f]=0; s.remove(); mvClose(); toast(_("r.mvErr"))}; document.head.appendChild(s)}
-  if(au.paused)play(); requestAnimationFrame(mvLoop)}
-function mvClose(){mvOn=false; mvFs.hidden=true; if(lyrFs.hidden)document.body.style.overflow=""}
-mvBtn.addEventListener("click",mvOpen); $("mvX").addEventListener("click",mvClose); $("mvR").addEventListener("click",()=>{mvRot=!mvRot;mvFit()});
-mvC.addEventListener("click",toggle); addEventListener("resize",()=>{if(mvOn)mvFit()}); document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mvOn)mvClose()});
+  if(!(window.RADIO_MV&&window.RADIO_MV[f])&&!mvLoad[f]){mvLoad[f]=1; const s=document.createElement("script"); s.src=src; s.onerror=()=>{mvLoad[f]=0; s.remove(); mvWant=false; mvHide(); toast(_("r.mvErr"))}; document.head.appendChild(s)}
+  requestAnimationFrame(mvLoop)}
+function mvHide(){mvOn=false; mvIn.hidden=true; mvLabel()}
+mvBtn.addEventListener("click",()=>{ if(mvOn){mvWant=false;mvHide()} else {mvWant=true;mvShow();if(au.paused)play()} });
+mvC.addEventListener("click",toggle); addEventListener("resize",()=>{if(mvOn)mvFit()});
 
 function select(i){
   cur=(i+TRACKS.length)%TRACKS.length; const x=TRACKS[cur];
@@ -618,7 +612,7 @@ renderList();
 requestAnimationFrame(draw);
 /* 切换语言：原地刷新文字，不打断正在播放的歌 */
 document.addEventListener("langchange",()=>{
-  renderList(); lyrBuild(); credSync(); const x=TRACKS[cur];
+  renderList(); lyrBuild(); mvLabel(); credSync(); const x=TRACKS[cur];
   $("side").textContent=tt_(x); $("title").textContent=tt_(x);
   $("en").textContent=""; $("en").hidden=true; $("note").hidden=true; $("capR").textContent=sideName(x.s,1);
   $("play").setAttribute("aria-label",_(au.paused?"r.play":"r.pause")); $("muteTxt").textContent=_(au.muted?"r.muted":"r.mute");

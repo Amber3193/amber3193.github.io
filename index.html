@@ -25,7 +25,7 @@ I18N.add("en",{
  "w.attach":"Your Love Security Guide","w.attach.em":"Attachment","w.attach.me":"Discover your attachment style and what helps you feel secure.",
  "w.mind":"Mood Check-in","w.mind.em":"Mood","w.mind.me":"A look at how you've been. Not a diagnosis.",
  "w.tarot":"Nocturne Tarot","w.tarot.em":"Tarot","w.tarot.me":"Draw three cards and hear what they say",
- "w.radio":"Not by the Script Radio","w.radio.em":"Original music","w.radio.meta":"8 originals · MV","w.radio.me":"Three moods — Stardust, Film, Ignite. Press play.",
+ "w.radio":"Not by the Script Radio","w.radio.em":"Original music","w.radio.ti":"Original songs","w.radio.meta":"8 tracks · MV","w.radio.me":"Three moods — Stardust, Film, Ignite. Press play.",
  "w.guess":"Guess Me","w.guess.em":"A game for two","w.guess.me":"Guess their 5 choices, swap links — you both get the same light-painting card.",
  "foot.share":"Feel free to share. For commercial use or adaptations, please ask for written permission first."
 });
@@ -188,13 +188,14 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding-top:14px;display
   #radio{padding-top:34px}
 }
 /* 品牌是「Amber 不按剧本」：两行连成一个字标——「不按剧本」紧贴在 Amber 下面，左右两端和 Amber 对齐 */
-.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .16em;font-size:clamp(72px,19.5vw,200px);margin-top:18px}
+/* 品牌字标「Amber 不按剧本」：Amber 大字，下面紧贴一行小字（中英文同一种做法，Amber 2026-12-03 选了英文版这个样子） */
+.brand{display:inline-block;font-size:clamp(72px,19.5vw,200px);margin-top:18px}
 .brand h1{font-size:1em!important;margin:0 0 0 -.035em;line-height:.9}
-.brand .cn{font-size:.33em;letter-spacing:.06em!important;line-height:1;color:var(--paper);white-space:nowrap}
-html[lang="en"] .brand{display:block}
-html[lang="en"] .brand .cn{display:block;font-size:.27em;letter-spacing:.01em!important;margin-top:.25em}
-.brand+.line2{margin-top:clamp(14px,3vw,24px)}
+.brand .cn{display:block;font-size:.16em;letter-spacing:.9em!important;line-height:1;margin-top:.7em;color:var(--soft);white-space:nowrap}
+html[lang="en"] .brand .cn{font-family:var(--mono);font-size:.13em;text-transform:uppercase;letter-spacing:.54em!important;margin-top:.8em}
+.brand+.intro{margin-top:clamp(18px,4vw,28px)}
 @media (max-width:759px){.brand{margin-top:0}}
+html[lang="en"] .sh h2{font-family:var(--mono);font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--dim)}
 #radio .frame.mvf{aspect-ratio:16/9;border:0;background:#070708}
 #radio .cap{grid-template-columns:auto 1fr auto}
 #radio .cap .meta{font-size:10px;letter-spacing:.18em;color:var(--dim);white-space:nowrap}
@@ -216,7 +217,6 @@ var _hmt = _hmt || [];
 
   <header class="hero">
     <div class="brand"><h1>Amber</h1><span class="cn" data-i18n="home.cn">不按剧本</span></div>
-    <div class="line2"><span class="it" data-i18n="home.it">tests &amp; original music</span></div>
     <p class="intro" data-i18n="home.intro">我把好奇心做成了一些小作品，希望它们也能给你带来一点快乐和启发。</p>
   </header>
 
@@ -225,7 +225,7 @@ var _hmt = _hmt || [];
     <div class="grid">
       <a class="work wide" href="radio/">
         <div class="frame mvf"><canvas data-k="radio"></canvas></div>
-        <div class="cap"><span class="no mono">01</span><span class="ti"><span data-i18n="w.radio">不按剧本听歌台</span></span><span class="meta mono" data-i18n="w.radio.meta">8 首原创 · MV</span></div>
+        <div class="cap"><span class="no mono">01</span><span class="ti"><span data-i18n="w.radio.ti">原创歌曲</span></span><span class="meta mono" data-i18n="w.radio.meta">8 首 · MV</span></div>
       </a>
     </div>
   </section>
@@ -268,7 +268,7 @@ var _hmt = _hmt || [];
 </div>
 <script>
 (function(){
-  var IV="236,230,220",AM="201,162,122",BL="143,163,184",MV="168,143,154";
+  var IV="236,230,220",AM="201,162,122",BL="150,145,138",MV="150,145,138"; /* 克制：深底 + 只用一种金色点缀；原来的蓝、紫改成暖灰（2026-12-03） */
   var grain=document.createElement("canvas");grain.width=grain.height=160;
   (function(){var g=grain.getContext("2d"),d=g.createImageData(160,160);for(var i=0;i<d.data.length;i+=4){var v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0)})();
   function glow(c,x,y,r,col,a){var g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,"rgba("+col+","+a+")");g.addColorStop(1,"rgba("+col+",0)");c.fillStyle=g;c.fillRect(0,0,c.canvas.width,c.canvas.height)}
@@ -293,13 +293,13 @@ var _hmt = _hmt || [];
     mind:function(c,w,h,t){glow(c,w*.5,h*1.05,w*.95,BL,.28);c.lineWidth=1;
       for(var j=0;j<15;j++){var y0=h*(.16+j*.05),a=.07+.16*(1-Math.abs(j-7)/7);c.strokeStyle="rgba("+IV+","+a+")";c.beginPath();
         for(var x=0;x<=w;x+=4){var y=y0+Math.sin(x*.018+t*.35+j*.5)*h*.018+Math.sin(x*.041-t*.22+j)*h*.008;x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}},
-    tarot:function(c,w,h,t){c.fillStyle="#121219";c.fillRect(0,0,w,h);glow(c,w*.5,h*.45,w*.7,MV,.22);
+    tarot:function(c,w,h,t){c.fillStyle="#141312";c.fillRect(0,0,w,h);glow(c,w*.5,h*.45,w*.7,MV,.14);
       var cx=w/2,cy=h*.46,R=w*.3;c.strokeStyle="rgba("+AM+",.55)";c.lineWidth=1;circ(c,cx,cy,R);c.stroke();circ(c,cx,cy,R*1.12);c.strokeStyle="rgba("+AM+",.18)";c.stroke();
       c.strokeStyle="rgba("+AM+",.7)";c.beginPath();for(var k=0;k<=8;k++){var a=t*.06+k*3*6.2832/8;var p=[cx+R*Math.cos(a),cy+R*Math.sin(a)];k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}c.stroke();
       for(var s=0;s<26;s++){var sx=(Math.sin(s*12.9898)*43758.5453%1+1)%1*w,sy=(Math.sin(s*78.233)*12345.6789%1+1)%1*h;c.fillStyle="rgba("+IV+","+(.15+.35*(.5+.5*Math.sin(t*1.2+s)))+")";circ(c,sx,sy,.9);c.fill()}},
     radio:function(c,w,h,t){var M=window.RADIO_MV&&RADIO_MV["11"];
-      if(M){/* 《不按剧本》MV 副歌：50.5s 起循环 16 秒，首尾各淡 0.8 秒 */
-        var L=16,u=t%L,tt=50.5+u;if(!mvC){mvC=document.createElement("canvas");mvG=mvC.getContext("2d")}
+      if(M){/* 《不按剧本》MV 副歌里火光+纸飞机那段（避开「不按剧本」大字，页面上这四个字已经够多了）：56.5s 起循环 10 秒，首尾各淡 0.8 秒 */
+        var L=10,u=t%L,tt=56.5+u;if(!mvC){mvC=document.createElement("canvas");mvG=mvC.getContext("2d")}
         var d=Math.min(window.devicePixelRatio||1,2),cw=Math.round(w*d),ch=Math.round(cw*9/16);if(mvC.width!==cw||mvC.height!==ch){mvC.width=cw;mvC.height=ch}
         mvG.setTransform(1,0,0,1,0,0);M.draw(mvG,cw,ch,tt,{noLyr:true,lyr:[],dur:M.dur,en:document.documentElement.lang==="en"});
         var hh=w*9/16;c.drawImage(mvC,0,(h-hh)/2,w,hh);var f=Math.min(1,u/.8,(L-u)/.8);if(f<1){c.fillStyle="rgba(7,7,8,"+(1-f)+")";c.fillRect(0,0,w,h)}return}

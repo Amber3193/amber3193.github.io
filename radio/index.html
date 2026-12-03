@@ -152,7 +152,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .sht{font-size:15px;color:var(--paper);margin:0 0 12px;text-align:center}
 .shw{font-size:13px;line-height:1.7;color:var(--warm);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px}
 .shw[hidden]{display:none}
-.shg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.shg{display:grid;grid-template-columns:1fr;gap:8px}
+.shu[hidden]{display:none}
 .shg button{border:1px solid var(--line);border-radius:12px;min-height:46px;padding:6px 4px;font-size:13px;color:var(--soft)}
 .shg button:active{transform:translateY(1px)}
 .shu{display:block;width:100%;margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--dim);font:12px var(--mono);-webkit-user-select:all;user-select:all}
@@ -522,15 +523,13 @@ function select(i){
    微信等内置浏览器没有系统分享，给出「右上角 ··· 转发」的提示；链接框可以长按手动复制，作为最后的退路 */
 function shareOpen(){ const x=TRACKS[cur], url="https://amber319.com/"+I18N.pick({zh:"",en:"en/"})+"radio/s/"+x.f+"/", title=shareTitle(x), img="https://amber319.com/share/radio-"+x.f+".jpg";
   const U=encodeURIComponent(url), T=encodeURIComponent(title), P=encodeURIComponent(img), zh=I18N.pick({zh:1,en:0}), ua=navigator.userAgent;
-  const ok=()=>toast(_("r.t.copied")), manual=()=>{const i=$("shU");i.focus();i.select();try{i.setSelectionRange(0,url.length)}catch(e){}};
+  const ok=()=>toast(_("r.t.copied")), manual=()=>{const i=$("shU");i.hidden=false;i.focus();i.select();try{i.setSelectionRange(0,url.length)}catch(e){}};
   const copy=()=>{ const fb=()=>{manual();let d=false;try{d=document.execCommand("copy")}catch(e){} if(d)ok()}; navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(url).then(ok,fb):fb() };
   const go=u=>()=>{window.open(u,"_blank","noopener")};
   const items=[[zh?"复制链接":"Copy link",copy]];
-  if(navigator.share)items.push([zh?"更多 App…":"More apps…",()=>{navigator.share({title,url}).catch(()=>{})}]);
-  items.push([zh?"微博":"Weibo",go("https://service.weibo.com/share/share.php?url="+U+"&title="+T+"&pic="+P)],["X",go("https://twitter.com/intent/tweet?url="+U+"&text="+T)],["Facebook",go("https://www.facebook.com/sharer/sharer.php?u="+U)],
-    ["Telegram",go("https://t.me/share/url?url="+U+"&text="+T)],["WhatsApp",go("https://wa.me/?text="+T+"%20"+U)],["LINE",go("https://social-plugins.line.me/lineit/share?url="+U)],[zh?"保存封面图":"Save cover",go(img)]);
+  /* 分享只留两种：右上角「···」（提示只在微信 / QQ 里出现）和复制链接 */
   const G=$("shG"); G.innerHTML=""; items.forEach(([t,f])=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.addEventListener("click",f);G.appendChild(b)});
-  $("shT").textContent=title; $("shU").value=url; $("shW").hidden=!/MicroMessenger|QQ\//i.test(ua); $("shs").hidden=false; }
+  $("shT").textContent=title; $("shU").value=url; $("shU").hidden=true; $("shW").hidden=!/MicroMessenger|QQ\//i.test(ua); $("shs").hidden=false; }
 $("share").addEventListener("click",shareOpen);
 $("shX").addEventListener("click",()=>{$("shs").hidden=true});
 $("shs").addEventListener("click",e=>{if(e.target===$("shs"))$("shs").hidden=true});

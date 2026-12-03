@@ -17,28 +17,28 @@ I18N.add("en",{
  "nav.works":"Tests","nav.radio":"Radio","nav.today":"Today","nav.me":"Portrait","nav.daily":"Daily","nav.duo":"For two",
  "home.daily":"Daily","home.me":"Portrait","home.meQ":"Every test you take, mood you note and card you draw adds a stroke",
  "home.today":"Today","home.todayQ":"One minute a day: a question, your inner weather, a card, a song",
- "home.cn":"Not by the Script","home.it":"tests & original music",
+ "home.cn":"Not by the Script","home.it":"tests & music",
  "home.intro":"I turn my curiosity into small creations — I hope they bring you a little joy and inspiration, too.",
- "home.fTests":"Tests","home.fTracks":"Original tracks","home.fUpdated":"Updated",
+ "home.fTests":"Tests","home.fTracks":"Tracks","home.fUpdated":"Updated",
  "home.tests":"Tests","home.radio":"Radio","home.duo":"For two",
  "w.mbti":"16 Personalities","w.mbti.em":"Personality","w.mbti.me":"See which personality type fits you these days",
  "w.attach":"Your Love Security Guide","w.attach.em":"Attachment","w.attach.me":"Discover your attachment style and what helps you feel secure.",
  "w.mind":"Mood Check-in","w.mind.em":"Mood","w.mind.me":"A look at how you've been. Not a diagnosis.",
  "w.tarot":"Nocturne Tarot","w.tarot.em":"Tarot","w.tarot.me":"Draw three cards and hear what they say",
- "w.radio":"Not by the Script Radio","w.radio.em":"Original music","w.radio.ti":"Original songs","w.radio.meta":"8 tracks · MV","w.radio.me":"Three moods — Stardust, Film, Ignite. Press play.",
+ "w.radio":"Not by the Script Radio","w.radio.em":"Small works","w.radio.ti":"Radio","w.radio.meta":"8 tracks · MV","w.radio.me":"Three moods — Stardust, Film, Ignite. Press play.",
  "w.guess":"Guess Me","w.guess.em":"A game for two","w.guess.me":"Guess their 5 choices, swap links — you both get the same light-painting card.",
  "foot.share":"Feel free to share. For commercial use or adaptations, please ask for written permission first."
 });
 </script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Amber · 不按剧本">
-<meta property="og:description" content="Amber 的网站：4 个免费测试和一个原创听歌台。">
+<meta property="og:description" content="Amber 的网站：4 个免费测试和一些音乐小作品。">
 <meta property="og:image" content="https://amber319.com/share/home.jpg">
 <meta property="og:url" content="https://amber319.com/">
 <meta name="twitter:card" content="summary">
 <link rel="image_src" href="https://amber319.com/share/home.jpg">
 
-<meta name="description" content="Amber 的网站：4 个免费测试和一个原创听歌台。Amber's site: four free tests and original music.">
+<meta name="description" content="Amber 的网站：4 个免费测试和一些音乐小作品。Amber's site: four free tests and some music.">
 <meta name="theme-color" content="#0c0b0a">
 <meta name="author" content="Amber">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -180,7 +180,7 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding-top:14px;display
 
 /* 2026-12-03 重新排版（参考：作品集/音乐人首页的通行做法——第一屏只放一件最想让人看的东西，用会动的画面代替静图，下面是精选的几件作品，文字越少越好）
    1. 名字区收小一点，让第一屏就能看到听歌台；2. 听歌台封面直接放《不按剧本》MV 副歌那一段（静音循环），不再是声波+唱片；
-   3. 听歌台的卡片去掉边框，像海报一样铺满；标题右边一行小字说明「8 首原创 · MV」 */
+   3. 听歌台的卡片去掉边框，像海报一样铺满；标题右边一行小字说明「8 首 · MV」 */
 @media (max-width:759px){
   .hero{padding:clamp(22px,6vw,44px) 0 6px}
   h1{font-size:clamp(72px,23vw,180px)}
@@ -222,16 +222,15 @@ var _hmt = _hmt || [];
 
   <header class="hero">
     <div class="brand"><h1>Amber</h1><span class="cn" data-i18n="home.cn">不按剧本</span></div>
-    <div class="line2"><span class="it" data-i18n="home.it">tests &amp; original music</span></div>
+    <div class="line2"><span class="it" data-i18n="home.it">tests &amp; music</span></div>
     <p class="intro" data-i18n="home.intro">我把好奇心做成了一些小作品，希望它们也能给你带来一点快乐和启发。</p>
   </header>
 
   <section id="radio">
-    <div class="sh"><h2><span data-i18n="home.radio">听歌台</span></h2></div>
     <div class="grid">
       <a class="work wide" href="radio/">
         <div class="frame"><canvas data-k="radio"></canvas></div>
-        <div class="cap"><span class="no mono">01</span><span class="ti"><span data-i18n="w.radio.ti">原创歌曲</span></span><span class="meta mono" data-i18n="w.radio.meta">8 首 · MV</span></div>
+        <div class="cap"><span class="no mono">01</span><span class="ti"><span data-i18n="w.radio.ti">听歌台</span></span><span class="meta mono" data-i18n="w.radio.meta">8 首 · MV</span></div>
       </a>
     </div>
   </section>

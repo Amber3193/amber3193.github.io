@@ -1323,5 +1323,6 @@ I18N.phrases("en",{
 "© 2026 Amber · 保留所有权利": "© 2026 Amber · All rights reserved",
 "欢迎分享；如需商用或改编，请先取得书面授权。": "Feel free to share. For commercial use or adaptations, please ask for written permission first.",
 "Amber 的网站 →": "Amber's site →",
+"欢迎分享；商用或改编请先取得书面授权": "Feel free to share. For commercial use or adaptations, please ask for written permission first.",
 "」": "”"
 });

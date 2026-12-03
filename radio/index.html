@@ -180,6 +180,18 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .list li.on .t{color:var(--warm)}
 .list li.on .no{color:var(--warm)}
 @media (prefers-reduced-motion:reduce){.disc,.air .run span,.air b i{animation:none!important}}
+
+/* 2026-12-03 安静版：深色编辑风——只留一种强调色（赭金），去掉大标题、卡片框和填色按钮，让封套当主角 */
+:root{--warm:#c9a15a;--cool:#8a8fc4;--ink:#0b0b0c}
+body{background:var(--ink)}
+.wrap{gap:26px}
+header{align-items:center}
+.dice{background:none;color:var(--soft);border:1px solid var(--line);font-weight:300;font-size:12px;letter-spacing:.12em;padding:7px 13px}
+.dice.lang{padding:7px 11px}
+.card{background:none;border:0;border-radius:0;padding:0}
+.lyr{border:0;padding:8px 26px}
+.list h3{border-bottom-style:solid}
+.meta{padding-bottom:14px;border-bottom:1px solid var(--line)}
 </style>
 <script src="/assets/i18n.js"></script>
 <script>
@@ -199,11 +211,8 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.t.copied":"链接已复制�
 <body>
 <img id="shImg" src="https://amber319.com/share/radio.jpg" alt="" aria-hidden="true" width="300" height="300" style="position:absolute;left:-9999px;top:0;width:300px;height:300px">
 <div class="wrap" id="app">
-  <a data-site-back href="/" style="display:inline-block;font-size:12px;letter-spacing:.1em;color:inherit;opacity:.62;text-decoration:none;margin:0 0 -6px"></a>
   <header>
-    <div class="brand">
-      <h1 data-i18n="r.h1">不按剧本</h1>
-    </div>
+    <a data-site-back href="/" style="display:inline-block;font-size:12px;letter-spacing:.1em;color:inherit;opacity:.62;text-decoration:none"></a>
     <span class="hbtn"><button class="dice lang" data-i18n-switch>English</button></span>
   </header>
 
@@ -509,7 +518,7 @@ function select(i){
   $("capL").textContent="NOT BY THE SCRIPT"; $("capR").textContent=sideName(x.s,1);
   $("dur").textContent=fmt(x.d); $("cur").textContent="0:00"; setSeek(0); $("err").hidden=true; _lastErr="";
   list.querySelectorAll("li[data-i]").forEach(li=>li.classList.toggle("on",+li.dataset.i===cur));
-  document.documentElement.style.setProperty("--warm",SIDES[x.s].c[0]); document.documentElement.style.setProperty("--cool",SIDES[x.s].c[1]);
+  
   save("radio-vol01-track",cur); planned=-1; lastSave=0; lyrBuild(); mvSync(); credSync(); shareSync(); shareOn=true;   /* 直接打开听歌台时保持站名和原地址，换歌或从分享链接进来才跟着歌走 */
   try{navigator.mediaSession.metadata=new MediaMetadata({title:tt_(x),artist:_("r.artist"),album:sideName(x.s)})}catch(e){}
 }

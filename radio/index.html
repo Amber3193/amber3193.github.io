@@ -196,7 +196,7 @@ header{align-items:center}
 <script src="/assets/i18n.js"></script>
 <script>
 I18N.add("en",{
- "r.title":"Not by the Script Radio","r.share":"Share this track","r.sh.wx":"Tap ··· at the top right → Send to Chat or Share on Moments. It sends this track.","r.sh.link":"Link","r.c1":"Concept / production: Amber","r.c2":"Lyrics: Amber × AI","r.c4":"Cover art: generated in code","r.t.copied":"Link copied — paste it anywhere","r.h1":"Not by the Script","r.tag":"Amber · Instrumental radio","r.dice":"Random","r.lang":"中文",
+ "r.title":"Not by the Script Radio","r.share":"Share this track","r.sh.wx":"Or tap ··· at the top right to share this page.","r.sh.link":"Link","r.c1":"Concept / production: Amber","r.c2":"Lyrics: Amber × AI","r.c4":"Cover art: generated in code","r.t.copied":"Link copied — paste it anywhere","r.h1":"Not by the Script","r.tag":"Amber · Instrumental radio","r.dice":"Random","r.lang":"中文",
  "r.seek":"Playback position","r.shufA":"Shuffle","r.shuf":"Shuffle","r.prev":"Previous","r.play":"Play","r.pause":"Pause","r.next":"Next","r.loading":"Loading",
  "r.repA":"Repeat this track","r.rep":"Repeat one","r.vol":"Volume","r.mute":"Mute","r.muted":"Muted","r.unmuted":"Sound on","r.iosVol":"Use your phone's side buttons for volume",
  "r.list":"Playlist · 8 tracks","r.rights":"© 2026 Amber · Original work, made with AI · All rights reserved<br>Feel free to share. For commercial use or adaptations, please ask for written permission first.","r.lyrOpen":"Tap for full-screen lyrics","r.lyrics":"Lyrics","r.close":"Close",
@@ -271,7 +271,7 @@ window.RADIO_LYR_ZH1={"11":1,"14":1};
 <div class="lyrfs" id="lyrfs" hidden role="dialog" aria-modal="true" aria-label="歌词" data-i18n-attr="aria-label:r.lyrics"><button type="button" id="lyrX" aria-label="关闭" data-i18n-attr="aria-label:r.close">×</button><div id="lyrBox"></div></div>
 <div class="shs" id="shs" hidden><div class="shb" role="dialog" aria-modal="true" aria-labelledby="shT">
   <p class="sht" id="shT"></p>
-  <p class="shw" id="shW" hidden data-i18n="r.sh.wx">点右上角「···」→ 转发给朋友 / 分享到朋友圈，发出去的就是这首歌。</p>
+  <p class="shw" id="shW" hidden data-i18n="r.sh.wx">也可以点右上角「···」转发给朋友或分享到朋友圈。</p>
   <div class="shg" id="shG"></div>
   <input class="shu" id="shU" readonly aria-label="链接" data-i18n-attr="aria-label:r.sh.link">
   <button type="button" class="shx" id="shX" data-i18n="r.close">关闭</button>
@@ -529,13 +529,14 @@ function select(i){
    微信等内置浏览器没有系统分享，给出「右上角 ··· 转发」的提示；链接框可以长按手动复制，作为最后的退路 */
 function shareOpen(){ const x=TRACKS[cur], url="https://amber319.com/"+I18N.pick({zh:"",en:"en/"})+"radio/s/"+x.f+"/", title=shareTitle(x), img="https://amber319.com/share/radio-"+x.f+".jpg";
   const U=encodeURIComponent(url), T=encodeURIComponent(title), P=encodeURIComponent(img), zh=I18N.pick({zh:1,en:0}), ua=navigator.userAgent;
-  const ok=()=>toast(_("r.t.copied")), manual=()=>{const i=$("shU");i.hidden=false;i.focus();i.select();try{i.setSelectionRange(0,url.length)}catch(e){}};
-  const copy=()=>{ const fb=()=>{manual();let d=false;try{d=document.execCommand("copy")}catch(e){} if(d)ok()}; navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(url).then(ok,fb):fb() };
+  const ok=()=>toast(_("r.t.copied")), manual=u=>{const i=$("shU");i.value=u;i.hidden=false;i.focus();i.select();try{i.setSelectionRange(0,u.length)}catch(e){}};
+  const copyOf=u=>()=>{ const fb=()=>{manual(u);let d=false;try{d=document.execCommand("copy")}catch(e){} if(d)ok()}; navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(u).then(ok,fb):fb() };
+  const all="https://amber319.com/"+I18N.pick({zh:"",en:"en/"})+"radio/";
   const go=u=>()=>{window.open(u,"_blank","noopener")};
-  const items=[[zh?"复制链接":"Copy link",copy]];
-  /* 分享只留两种：右上角「···」（提示只在微信 / QQ 里出现）和复制链接 */
+  /* 两个链接，各写清楚发出去的是什么：这首歌 / 整个听歌台。右上角「···」的提示只在微信 / QQ 里出现，不说它发的是哪个（微信有时发打开时的地址） */
+  const items=[[zh?"复制这首歌的链接":"Copy link to this track",copyOf(url)],[zh?"复制整个听歌台的链接":"Copy link to the whole radio",copyOf(all)]];
   const G=$("shG"); G.innerHTML=""; items.forEach(([t,f])=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.addEventListener("click",f);G.appendChild(b)});
-  $("shT").textContent=title; $("shU").value=url; $("shU").hidden=true; $("shW").hidden=!/MicroMessenger|QQ\//i.test(ua); $("shs").hidden=false; }
+  $("shT").textContent=title; $("shU").hidden=true; $("shW").hidden=!/MicroMessenger|QQ\//i.test(ua); $("shs").hidden=false; }
 $("share").addEventListener("click",shareOpen);
 $("shX").addEventListener("click",()=>{$("shs").hidden=true});
 $("shs").addEventListener("click",e=>{if(e.target===$("shs"))$("shs").hidden=true});

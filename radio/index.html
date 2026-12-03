@@ -583,7 +583,8 @@ function setVol(v){au.volume=v/100;vol.style.setProperty("--p",v+"%");$("volv").
 vol.addEventListener("input",()=>setVol(+vol.value));
 /* iPhone / iPad 不允许网页改音量（苹果限制），改用静音开关 + 侧键提示 */
 const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-if(IOS){$("volrow").hidden=true;$("volrow").style.display="none";$("muterow").hidden=false;
+/* 苹果手机上网页调不了音量：滑块和「静音 / 音量请用手机侧边键调」这一行都不显示（Amber 2026-12-03：多余） */
+if(IOS){$("volrow").hidden=true;$("volrow").style.display="none";
   $("muteBtn").addEventListener("click",e=>{au.muted=!au.muted;e.currentTarget.setAttribute("aria-pressed",au.muted);e.currentTarget.querySelector("span").textContent=_(au.muted?"r.muted":"r.mute");toast(_(au.muted?"r.muted":"r.unmuted"))})}
 else{const v=+(load("radio-vol")||80);vol.value=v;setVol(v)}
 try{["play","pause"].forEach(a=>navigator.mediaSession.setActionHandler(a,toggle));

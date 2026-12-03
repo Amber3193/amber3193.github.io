@@ -25,7 +25,7 @@ I18N.add("en",{
  "w.attach":"Your Love Security Guide","w.attach.em":"Attachment","w.attach.me":"Discover your attachment style and what helps you feel secure.",
  "w.mind":"Mood Check-in","w.mind.em":"Mood","w.mind.me":"A look at how you've been. Not a diagnosis.",
  "w.tarot":"Nocturne Tarot","w.tarot.em":"Tarot","w.tarot.me":"Draw three cards and hear what they say",
- "w.radio":"Not by the Script Radio","w.radio.em":"Original music","w.radio.me":"Three moods — Stardust, Film, Ignite. Press play.",
+ "w.radio":"Not by the Script Radio","w.radio.em":"Original music","w.radio.meta":"8 originals · MV","w.radio.me":"Three moods — Stardust, Film, Ignite. Press play.",
  "w.guess":"Guess Me","w.guess.em":"A game for two","w.guess.me":"Guess their 5 choices, swap links — you both get the same light-painting card.",
  "foot.share":"Feel free to share. For commercial use or adaptations, please ask for written permission first."
 });
@@ -177,6 +177,19 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding-top:14px;display
 .minor{margin-top:56px;display:flex;gap:18px;align-items:baseline;font-family:var(--mono);font-size:12px;letter-spacing:.24em;color:var(--dim)}
 .minor a{color:var(--soft);text-decoration:none;font-family:var(--serif);font-size:14px;letter-spacing:.2em}
 .minor + footer{margin-top:14px}
+
+/* 2026-12-03 重新排版（参考：作品集/音乐人首页的通行做法——第一屏只放一件最想让人看的东西，用会动的画面代替静图，下面是精选的几件作品，文字越少越好）
+   1. 名字区收小一点，让第一屏就能看到听歌台；2. 听歌台封面直接放《不按剧本》MV 副歌那一段（静音循环），不再是声波+唱片；
+   3. 听歌台的卡片去掉边框，像海报一样铺满；标题右边一行小字说明「8 首原创 · MV」 */
+@media (max-width:759px){
+  .hero{padding:clamp(22px,6vw,44px) 0 6px}
+  h1{font-size:clamp(72px,23vw,180px)}
+  .intro{margin-top:10px}
+  #radio{padding-top:34px}
+}
+#radio .frame.mvf{aspect-ratio:16/9;border:0;background:#070708}
+#radio .cap{grid-template-columns:auto 1fr auto}
+#radio .cap .meta{font-size:10px;letter-spacing:.18em;color:var(--dim);white-space:nowrap}
 </style>
 <script>
 var _hmt = _hmt || [];
@@ -203,8 +216,8 @@ var _hmt = _hmt || [];
     <div class="sh"><h2><span data-i18n="home.radio">听歌台</span></h2></div>
     <div class="grid">
       <a class="work wide" href="radio/">
-        <div class="frame"><canvas data-k="radio"></canvas></div>
-        <div class="cap"><span class="no mono">01</span><span class="ti"><span data-i18n="w.radio">不按剧本听歌台</span></span></div>
+        <div class="frame mvf"><canvas data-k="radio"></canvas></div>
+        <div class="cap"><span class="no mono">01</span><span class="ti"><span data-i18n="w.radio">不按剧本听歌台</span></span><span class="meta mono" data-i18n="w.radio.meta">8 首原创 · MV</span></div>
       </a>
     </div>
   </section>
@@ -276,7 +289,13 @@ var _hmt = _hmt || [];
       var cx=w/2,cy=h*.46,R=w*.3;c.strokeStyle="rgba("+AM+",.55)";c.lineWidth=1;circ(c,cx,cy,R);c.stroke();circ(c,cx,cy,R*1.12);c.strokeStyle="rgba("+AM+",.18)";c.stroke();
       c.strokeStyle="rgba("+AM+",.7)";c.beginPath();for(var k=0;k<=8;k++){var a=t*.06+k*3*6.2832/8;var p=[cx+R*Math.cos(a),cy+R*Math.sin(a)];k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}c.stroke();
       for(var s=0;s<26;s++){var sx=(Math.sin(s*12.9898)*43758.5453%1+1)%1*w,sy=(Math.sin(s*78.233)*12345.6789%1+1)%1*h;c.fillStyle="rgba("+IV+","+(.15+.35*(.5+.5*Math.sin(t*1.2+s)))+")";circ(c,sx,sy,.9);c.fill()}},
-    radio:function(c,w,h,t){var cx=w*.78,cy=h*.5,R=Math.min(w,h)*.62;glow(c,cx,cy,R*1.2,AM,.2);glow(c,w*.12,h*.9,w*.5,BL,.14);
+    radio:function(c,w,h,t){var M=window.RADIO_MV&&RADIO_MV["11"];
+      if(M){/* 《不按剧本》MV 副歌：50.5s 起循环 16 秒，首尾各淡 0.8 秒 */
+        var L=16,u=t%L,tt=50.5+u;if(!mvC){mvC=document.createElement("canvas");mvG=mvC.getContext("2d")}
+        var d=Math.min(window.devicePixelRatio||1,2),cw=Math.round(w*d),ch=Math.round(cw*9/16);if(mvC.width!==cw||mvC.height!==ch){mvC.width=cw;mvC.height=ch}
+        mvG.setTransform(1,0,0,1,0,0);M.draw(mvG,cw,ch,tt,{noLyr:true,lyr:[],dur:M.dur,en:document.documentElement.lang==="en"});
+        var hh=w*9/16;c.drawImage(mvC,0,(h-hh)/2,w,hh);var f=Math.min(1,u/.8,(L-u)/.8);if(f<1){c.fillStyle="rgba(7,7,8,"+(1-f)+")";c.fillRect(0,0,w,h)}return}
+      var cx=w*.78,cy=h*.5,R=Math.min(w,h)*.62;glow(c,cx,cy,R*1.2,AM,.2);glow(c,w*.12,h*.9,w*.5,BL,.14);
       c.lineWidth=1;for(var r=R*.2;r<R;r+=3.2){c.strokeStyle="rgba("+IV+","+(.04+.03*Math.sin(r*.3))+")";circ(c,cx,cy,r);c.stroke()}
       c.save();c.translate(cx,cy);c.rotate(t*.5);c.strokeStyle="rgba("+IV+",.25)";c.beginPath();c.arc(0,0,R*.7,-.3,.3);c.stroke();c.restore();
       c.fillStyle="rgba("+AM+",.9)";circ(c,cx,cy,R*.06);c.fill();
@@ -288,6 +307,7 @@ var _hmt = _hmt || [];
           for(var x=-4;x<=w+4;x+=5){var u=x/w,y=h*(.5+dir*(u-.5)*.55)+Math.sin(u*6.2832+t*.4+ph)*h*.1+k*h*.07*Math.cos(u*9.42+t*.3+ph);x>-4?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}}
       c.globalCompositeOperation="source-over"}
   };
+  var mvC=null,mvG=null;(function(){var sc=document.createElement("script");sc.src="radio/mv-11.js?v=4";sc.async=true;document.head.appendChild(sc)})();
   var items=[],visible=new Set();
   document.querySelectorAll("canvas[data-k]").forEach(function(cv){
     var c=cv.getContext("2d"),it={cv:cv,c:c,f:ART[cv.dataset.k],w:0,h:0,pat:null};

@@ -132,16 +132,29 @@
       render();
     }catch(e){childDoc=null;render()}
   }
-  function open(){
+  function open(url){
+    if(typeof url!=="string")url=null;
     if(!frame){
       frame=doc.createElement("iframe");frame.className="amber-site-frame";frame.title=I18N.en?"Amber website":"Amber 网站内容";frame.setAttribute("allow","web-share; autoplay");frame.addEventListener("load",bindChild);
-      frame.src=homeURL();doc.body.appendChild(frame);
+      frame.src=url||homeURL();doc.body.appendChild(frame);
+    }else if(url){
+      frame.src=url;
     }else{
       try{var i=frame.contentWindow.I18N;if(i&&i.en!==I18N.en)i.setLang(I18N.en?"en":"zh")}catch(e){}
     }
     visited=true;active=true;doc.documentElement.classList.add("amber-browse-root");doc.body.classList.add("amber-browsing");frame.hidden=false;mini.hidden=false;render();fold.focus({preventScroll:true});
   }
-  entry.addEventListener("click",open);
+  entry.addEventListener("click",function(){open()});
+  /* 页头「← Amber 的网站」和页尾「回到 Amber 的网站」也走边听边逛：去网站，音乐不停（Amber 2026-12-03） */
+  doc.addEventListener("click",function(e){
+    if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    var a=e.target.closest&&e.target.closest("a[href]");if(!a||!a.closest("[data-site-back],[data-site-more]"))return;
+    var u;try{u=new URL(a.href,location.origin)}catch(_e){return}
+    if(u.origin!==location.origin||/^\/(?:en\/)?radio(?:\/|$)/.test(u.pathname))return;
+    e.preventDefault();
+    var en=I18N.en;u.searchParams.set("lang",en?"en":"zh");
+    open(u.pathname==="/"||u.pathname==="/index.html"?homeURL():u.pathname+u.search+u.hash);
+  },true);
   doc.addEventListener("pointerdown",function(e){if(!menu.hidden&&!menu.contains(e.target)&&!home.contains(e.target))setMenu(false)});
   doc.addEventListener("keydown",function(e){if(e.key==="Escape"&&!menu.hidden){setMenu(false);home.focus({preventScroll:true})}});
   ["play","pause","playing","timeupdate","loadedmetadata","durationchange","seeked","ended","error","emptied"].forEach(function(ev){au.addEventListener(ev,function(){if(ev==="play"||ev==="playing")error=false;if(ev==="error")error=true;if(ev==="pause")remember();render()})});

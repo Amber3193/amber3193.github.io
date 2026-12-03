@@ -221,21 +221,6 @@ footer{border-top-color:rgba(242,240,235,.16)}
 .savenote{min-height:20px;margin-top:10px;text-align:center}
 nav .back{color:var(--soft);padding-left:0}
 body[data-view="q"] .site-more{display:none}
-/* 2026-12-03：开头的海报页保持深色不动；点「开始猜」之后（答题 / 发给对方 / 中场）换成和其他测试一样的浅色画廊风：暖白纸、墨色字、直角细线 */
-body[data-view="q"],body[data-view="share"],body[data-view="mid"]{--bg:#f3efe8;--tile:rgba(255,255,255,.55);--paper:#1f1c19;--soft:rgba(31,28,25,.74);--dim:rgba(31,28,25,.52);--line:rgba(31,28,25,.14);--amber:#9a7444;color-scheme:light;background:#f3efe8!important;color:#1f1c19}
-html:has(body[data-view="q"]),html:has(body[data-view="share"]),html:has(body[data-view="mid"]){background:#f3efe8!important}
-body[data-view="q"]::before,body[data-view="share"]::before,body[data-view="mid"]::before{display:none}
-body[data-view="q"]::after,body[data-view="share"]::after,body[data-view="mid"]::after{opacity:.06}
-body[data-view="q"] .opt[aria-pressed="true"],body[data-view="share"] .opt[aria-pressed="true"]{background:rgba(154,116,68,.08)}
-body[data-view="q"] .opt,body[data-view="share"] .opt,body[data-view="mid"] .opt{box-shadow:none!important;border:1px solid rgba(31,28,25,.18)!important;background:rgba(255,255,255,.5)!important;color:#1f1c19}
-body[data-view="q"] .opt[aria-pressed="true"],body[data-view="share"] .opt[aria-pressed="true"],body[data-view="mid"] .opt[aria-pressed="true"]{border-color:#9a7444!important;background:rgba(154,116,68,.08)!important}
-body[data-view="q"] .prog i,body[data-view="share"] .prog i,body[data-view="mid"] .prog i{background:rgba(31,28,25,.14)}
-body[data-view="q"] .prog i.on,body[data-view="share"] .prog i.on,body[data-view="mid"] .prog i.on{background:#1f1c19}
-body[data-view="q"] .btn,body[data-view="share"] .btn,body[data-view="mid"] .btn{box-shadow:none!important;border:1px solid rgba(31,28,25,.28)!important;border-radius:2px!important;background:transparent!important;color:#1f1c19!important}
-body[data-view="q"] .btn.big,body[data-view="share"] .btn.big,body[data-view="mid"] .btn.big{background:#1f1c19!important;color:#f3efe8!important;border-color:#1f1c19!important}
-body[data-view="q"] .sharebox,body[data-view="share"] .sharebox,body[data-view="mid"] .sharebox{box-shadow:none!important;border:1px solid rgba(31,28,25,.18)!important;background:rgba(255,255,255,.5)!important;color:#1f1c19!important}
-body[data-view="q"] [data-i18n-switch],body[data-view="share"] [data-i18n-switch],body[data-view="mid"] [data-i18n-switch]{border:1px solid rgba(31,28,25,.28)!important;color:#1f1c19!important;background:transparent!important}
-
 </style>
 <script src="/assets/i18n.js"></script>
 <script>

@@ -274,10 +274,10 @@ function sCurtain(g,t,lv,o){var c=ss(172.6,175.3,t);if(c<=0)return;var op=eo((t-
       var gr=g.createLinearGradient(x0,0,x1,0);gr.addColorStop(0,"rgba(10,10,13,"+ca.toFixed(3)+")");gr.addColorStop(.55,"rgba("+(i%2?"34,35,52":"28,29,44")+","+ca.toFixed(3)+")");gr.addColorStop(1,"rgba(8,8,10,"+ca.toFixed(3)+")");
       g.fillStyle=gr;g.fillRect(Math.min(x0,x1)+sw,0,Math.abs(x1-x0)+1,H);g.strokeStyle=col(VIO,.22*ca);g.lineWidth=1;g.beginPath();g.moveTo(x1+sw,0);g.lineTo(x1+sw,H);g.stroke()}
   g.strokeStyle=col(GOLD,.8*ca*op);g.lineWidth=2;g.beginPath();g.moveTo(wl,0);g.lineTo(wl,H);g.moveTo(W-wl,0);g.lineTo(W-wl,H);g.stroke();
-  var ba=win(t,182.5,190.4,.3,1.8);if(ba>0){var S=o.en?["I'm"," on"]:["我","上","场","了"];g.textBaseline="alphabetic";g.font='500 '+(o.en?210:230)+'px '+SERIF;
+  var ba=win(t,182.5,187.9,.3,1.2);if(ba>0){var S=o.en?["I'm"," on"]:["我","上","场","了"];g.textBaseline="alphabetic";g.font='500 '+(o.en?210:230)+'px '+SERIF;
     if(o.en){g.textAlign="center";g.fillStyle=col(BONE,.96*ba);g.fillText("I'm on",960,520)}
     else{g.textAlign="center";for(i=0;i<4;i++){var k=ss(182.5+i*.3,182.8+i*.3,t);g.fillStyle=col(BONE,.96*ba*k);g.fillText(S[i],960+(i-1.5)*262,520)}}}
-  var sg=win(t,186.6,192.6,1.2,1.2);if(sg>0){g.font='22px '+MONO;g.textAlign="center";g.fillStyle=col(GOLD,.85*sg);g.fillText("N O T   B Y   T H E   S C R I P T   ·   A M B E R",960,1000)}}
+}
 
 /* 高频管小东西：空气里的尘，镲一响就闪一下（副歌里更多） */
 var DUST=(function(){var r=rng(303),a=[];for(var i=0;i<110;i++)a.push({x:r()*W,y:r()*H,vx:(r()-.5)*14,vy:-4-r()*12,s:1.5+r()*2.5,p:(r()*97)|0,c:r()<.5?GOLD:BONE});return a})();
@@ -286,7 +286,7 @@ function sDust(g,t,cw){var h=M.h,f=(t*14)|0,n=50+cw*60;for(var i=0;i<DUST.length
     if(tw&&h>.5){g.globalCompositeOperation="lighter";glow(g,x,y,9+h*11,q.c,al*.5);g.globalCompositeOperation="source-over"}}}
 
 /* 主角是她的声音：最下面这条线就是人声——高低是她唱的音高，粗细是她唱的响度；她一开口线就往前长，停下来线就断开。右端那点光是"现在" */
-function sVoice(g,t,o){var A=win(t,20.2,188.5,.6,1.5);if(A<=0)return;var yc=o.noLyr?965:1046,amp=o.noLyr?130:40,x0=330,x1=1590,span=3.4,px=0,py=0,pv=0,hy=yc;g.lineCap="round";
+function sVoice(g,t,o){var A=win(t,20.2,187.3,.6,1);if(A<=0)return;var yc=o.noLyr?965:1046,amp=o.noLyr?130:40,x0=330,x1=1590,span=3.4,px=0,py=0,pv=0,hy=yc;g.lineCap="round";
   for(var x=x0;x<=x1;x+=9){var u=(x-x0)/(x1-x0),tt=t-(1-u)*span,v=at(TV,tt),y=yc-(at(TP,tt)-.5)*amp;
     if(v>.04&&pv>.04){var al=A*Math.pow(u,1.3)*(.35+.65*v);g.strokeStyle=col(BONE,al);g.lineWidth=1.4+v*3.4;g.beginPath();g.moveTo(px,py);g.lineTo(x,y);g.stroke();
       g.strokeStyle=col(GOLD,al*.5);g.lineWidth=1;g.beginPath();g.moveTo(px,py+11+pv*9);g.lineTo(x,y+11+v*9);g.stroke()}
@@ -324,8 +324,13 @@ function draw(g,cw,ch,t,o){o=o||{};t=Math.max(0,t||0);
   for(var gx=-ox;gx<W;gx+=320)for(var gy=-oy;gy<H;gy+=320)g.drawImage(GRAIN,gx,gy,320,320);g.globalAlpha=1;g.globalCompositeOperation="source-over";
   if(!o.noLyr)sLyrics(g,t,o.lyr,o);
   /* 结尾收黑 + 最底下一根进度线 */
-  var out=ss(189.6,192.6,t);if(out>0){g.fillStyle="rgba(7,7,8,"+out.toFixed(3)+")";g.fillRect(0,0,W,H);
-    var sg=win(t,186.6,192.9,1.2,.6);g.font='22px '+MONO;g.textAlign="center";g.fillStyle=col(GOLD,.85*sg*out);g.fillText("N O T   B Y   T H E   S C R I P T   ·   A M B E R",960,1000)}
+  var out=ss(189.6,192.6,t);if(out>0){g.fillStyle="rgba(7,7,8,"+out.toFixed(3)+")";g.fillRect(0,0,W,H)}
+  /* 片尾字幕：和页面上「企划 / 制作…」那几行是同一份名单。字要大，因为画面嵌在页面里时很小 */
+  var cr=win(t,187.3,192.95,.9,.4);if(cr>0){var C=o.en?[["CONCEPT / PRODUCTION","Amber"],["LYRICS","Amber \u00d7 AI"],["MUSIC \u00b7 ARRANGEMENT \u00b7 VOCALS","Amber \u00d7 AI"],["MV","Amber \u00d7 AI"]]:[["企划 / 制作","Amber"],["作词","Amber \u00d7 AI"],["作曲 \u00b7 编曲 \u00b7 演唱","Amber \u00d7 AI"],["MV","Amber \u00d7 AI"]];
+    g.textBaseline="alphabetic";for(var ri=0;ri<4;ri++){var ra=cr*ss(187.3+ri*.25,187.9+ri*.25,t),ry=300+ri*104;
+      g.textAlign="right";g.font=o.en?'26px '+MONO:'400 40px '+SERIF;g.fillStyle=col(GOLD,.92*ra);g.fillText(C[ri][0],1000,ry);
+      g.textAlign="left";g.font='500 58px '+SERIF;g.fillStyle=col(BONE,.97*ra);g.fillText(C[ri][1],1060,ry+5)}
+    g.font='22px '+MONO;g.textAlign="center";g.fillStyle=col(GOLD,.75*cr);g.fillText("N O T   B Y   T H E   S C R I P T",960,1000)}
   var pr=cl(t/(o.dur||193));g.fillStyle=col(BONE,.14);g.fillRect(0,H-3,W,3);g.fillStyle=col(GOLD,.85);g.fillRect(0,H-3,W*pr,3);
   g.restore()}
 

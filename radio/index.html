@@ -496,7 +496,7 @@ au.addEventListener("timeupdate",lyrTick);
 
 /* MV：有 MV 的歌在歌词下面多一个按钮，点一下，16:9 的画面就在这张卡片里放（不全屏、不跳走），跟着这首歌的播放时间画（是代码画的，不是视频文件）。
    当前这句歌词就在画面上方那一格里，所以画面里不再重复小字歌词。脚本点开时才加载，不拖慢播放器启动 */
-const MVS={"11":"mv-11.js?v=2"}, mvBtn=$("mvBtn"), mvIn=$("mvIn"), mvC=$("mvC"), mvG=mvC.getContext("2d"); let mvOn=false, mvWant=false, mvT0=0, mvN0=0; const mvLoad={};
+const MVS={"11":"mv-11.js?v=3"}, mvBtn=$("mvBtn"), mvIn=$("mvIn"), mvC=$("mvC"), mvG=mvC.getContext("2d"); let mvOn=false, mvWant=false, mvT0=0, mvN0=0; const mvLoad={};
 function mvSync(){const has=!!MVS[TRACKS[cur].f]; mvBtn.hidden=!has; if(has&&mvWant&&!mvOn)mvShow(); else if(!has&&mvOn)mvHide(); mvLabel()}
 function mvLabel(){$("mvTxt").textContent=_(mvOn?"r.mvHide":"r.mv"); mvBtn.setAttribute("aria-expanded",mvOn?"true":"false")}
 function mvFit(){const w=mvIn.clientWidth||320, d=Math.min(devicePixelRatio||1,3), cw=Math.round(Math.min(1600,Math.max(640,w*d))), chh=Math.round(cw*9/16); if(mvC.width!==cw){mvC.width=cw;mvC.height=chh}}

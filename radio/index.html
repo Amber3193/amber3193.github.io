@@ -88,6 +88,10 @@ html[lang="en"] .dice{letter-spacing:.06em}
 .meta{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--dim);
   padding-bottom:14px;border-bottom:1px dashed var(--line)}
 .meta .side{color:var(--warm)}
+.meta .mr{display:flex;align-items:center;gap:4px}
+#share{display:flex;align-items:center;justify-content:center;width:36px;height:36px;margin:-10px -10px -10px 0;color:var(--soft)}
+#share svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#share:active{transform:translateY(1px)}
 
 .stage{position:relative;height:0;padding-bottom:66%;margin:18px 0 6px}
 .cover{position:absolute;left:0;top:0;width:66%;aspect-ratio:1;border-radius:4px;container-type:inline-size;overflow:hidden;border:1px solid var(--line);z-index:2;
@@ -140,7 +144,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .mute svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .cred{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:16px;font-size:11px;line-height:1.7;letter-spacing:.06em;color:var(--dim)}
 .cred [hidden]{display:none}
-.foot{margin:22px 0 4px}
+.foot{margin:18px 0 4px}
 .foot .shr{margin-top:0}
 .rights{margin:26px 0 8px;text-align:center;font-size:11px;line-height:1.7;letter-spacing:.06em;color:var(--dim);opacity:.8}
 .shr{display:flex;justify-content:center;margin-top:14px}
@@ -210,7 +214,7 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.t.copied":"链接已复制�
   </div>
 
   <main class="card">
-    <div class="meta"><span class="side" id="side"></span><span id="count"></span></div>
+    <div class="meta"><span class="side" id="side"></span><span class="mr"><span id="count"></span><button type="button" id="share" aria-label="分享这首歌" data-i18n-attr="aria-label:r.share"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></span></div>
     <div class="stage">
       <div class="disc"></div>
       <div class="cover"><canvas id="cv" width="600" height="600"></canvas>
@@ -247,7 +251,6 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.t.copied":"链接已复制�
     <ol id="list"></ol>
   </section>
   <footer class="foot">
-    <div class="shr"><button type="button" id="share"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span data-i18n="r.share">分享这首歌</span></button></div>
     <div class="cred" id="cred"><span data-i18n="r.c1">企划 / 制作：Amber</span><span id="credL" data-i18n="r.c2">作词：Amber × AI</span><span id="credM"></span><span data-i18n="r.c4">封面：代码生成</span></div>
   </footer>
   <div data-site-more style="margin:18px 0 0;font-size:15px;line-height:1.5;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif"></div>
@@ -455,7 +458,7 @@ function draw(now){
   if(!RM){ph+=dt*(on?.45+lv*.9:.08); if(on)sweep=(sweep+dt/13)%1}
   g.globalAlpha=1;g.drawImage(PAPER,0,0);
   g.save();g.beginPath();g.rect(AX,AY,AW,AH);g.clip();
-  if(mvReady(x.f))paintMV(x); else (PAINT[x.f]||paintStrokes)(x,c,lv,beat);
+  if(mvReady(x.f)&&!(au.paused&&au.currentTime<.5))paintMV(x); else (PAINT[x.f]||paintStrokes)(x,c,lv,beat);   /* 还没开始播放时封套是原来的封面画，一播放就换成 MV */
   const vg=g.createRadialGradient(300,AY+AH/2,150,300,AY+AH/2,400);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.5)");g.fillStyle=vg;g.fillRect(AX,AY,AW,AH);
   g.restore();
   g.strokeStyle="rgba(0,0,0,.55)";g.lineWidth=1;g.strokeRect(AX+.5,AY+.5,AW-1,AH-1);

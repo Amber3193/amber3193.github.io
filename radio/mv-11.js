@@ -287,7 +287,7 @@ function draw(g,cw,ch,t,o){o=o||{};t=Math.max(0,t||0);
   var vg=g.createRadialGradient(960,520,420,960,540,1180);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.62)");g.fillStyle=vg;g.fillRect(0,0,W,H);
   if(!GRAIN)GRAIN=grain();var fr=o.still?0:Math.floor(t*24),ox=(fr*53)%160,oy=(fr*97)%160;g.globalAlpha=.5;g.globalCompositeOperation="lighter";
   for(var gx=-ox;gx<W;gx+=320)for(var gy=-oy;gy<H;gy+=320)g.drawImage(GRAIN,gx,gy,320,320);g.globalAlpha=1;g.globalCompositeOperation="source-over";
-  sLyrics(g,t,o.lyr,o);
+  if(!o.noLyr)sLyrics(g,t,o.lyr,o);
   /* 结尾收黑 + 最底下一根进度线 */
   var out=ss(189.6,192.6,t);if(out>0){g.fillStyle="rgba(7,7,8,"+out.toFixed(3)+")";g.fillRect(0,0,W,H);
     var sg=win(t,186.6,192.9,1.2,.6);g.font='22px '+MONO;g.textAlign="center";g.fillStyle=col(GOLD,.85*sg*out);g.fillText("N O T   B Y   T H E   S C R I P T   ·   A M B E R",960,1000)}

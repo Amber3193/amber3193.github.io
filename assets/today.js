@@ -164,7 +164,7 @@
 
   var au = $("au"), playing = false;
   $("play").addEventListener("click", function () {
-    if (!au.src) au.src = "/radio/vol01s/" + track.f + ".mp3?v=1";
+    if (!au.src) au.src = "/radio/vol01s/" + track.f + ".mp3?v=2";
     if (playing) au.pause(); else au.play().catch(function () {});
   });
   /* 真正开始出声才算一次播放（播放失败不计数）；同一次加载只记一次 */

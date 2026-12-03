@@ -515,7 +515,7 @@ mvC.addEventListener("click",toggle); addEventListener("resize",()=>{if(mvOn)mvF
 
 function select(i){
   cur=(i+TRACKS.length)%TRACKS.length; const x=TRACKS[cur];
-  au.src="vol01s/"+x.f+".mp3?v=1"; au.load(); seedDust(cur+3); fadeIn=1;
+  au.src="vol01s/"+x.f+".mp3?v=2"; au.load(); seedDust(cur+3); fadeIn=1;
   $("side").textContent=tt_(x); $("count").textContent="TRACK "+no(cur)+" / "+String(TRACKS.length).padStart(2,"0");
   $("title").textContent=tt_(x); $("en").textContent=""; $("en").hidden=true; $("note").hidden=true;
   $("capL").textContent="NOT BY THE SCRIPT"; $("capR").textContent=sideName(x.s,1);
@@ -572,7 +572,7 @@ function advance(){ if(au.loop){au.currentTime=0;play();return} const n=planned>
 au.addEventListener("timeupdate",()=>{
   if(seeking||au.paused)return; const x=TRACKS[cur], t=au.currentTime, end=soundEnd(x.f);
   const d=isFinite(au.duration)?au.duration:x.d;
-  if(planned<0&&d-t<25&&!au.loop){ planned=(shuffle?rand():cur+1+TRACKS.length)%TRACKS.length; try{pre=new Audio();pre.preload="auto";pre.src="vol01s/"+TRACKS[planned].f+".mp3?v=1"}catch(e){} }
+  if(planned<0&&d-t<25&&!au.loop){ planned=(shuffle?rand():cur+1+TRACKS.length)%TRACKS.length; try{pre=new Audio();pre.preload="auto";pre.src="vol01s/"+TRACKS[planned].f+".mp3?v=2"}catch(e){} }
   if(end&&t>=end+.35&&t<d-.2) advance();
   else if(t-lastSave>4||t<lastSave){ lastSave=t; save("radio-vol01-pos",JSON.stringify({i:cur,f:x.f,t:Math.round(t),ts:Date.now()})); }
 });

@@ -9,12 +9,12 @@
 <title data-i18n="r.title">不按剧本听歌台</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="不按剧本听歌台">
-<meta property="og:description" content="8 首音乐小作品：纯音乐和人声，点开就能听。">
+<meta property="og:description" content="7 首音乐小作品：纯音乐和人声，点开就能听。">
 <meta property="og:image" content="https://amber319.com/share/radio.jpg">
 <meta property="og:url" content="https://amber319.com/radio/">
 <meta name="twitter:card" content="summary">
 <link rel="image_src" href="https://amber319.com/share/radio.jpg">
-<meta name="description" content="8 首音乐小作品：纯音乐和人声，点开就能听。Eight small works by Amber.">
+<meta name="description" content="7 首音乐小作品：纯音乐和人声，点开就能听。Seven small works by Amber.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <!-- 字体不挡路：谷歌字体在国内常常连不上，连不上时页面和播放器照常启动，用系统自带的宋体 -->
@@ -205,7 +205,7 @@ I18N.add("en",{
  "r.title":"Not by the Script Radio","r.share":"Share this track","r.sh.wx":"Or tap ··· at the top right to share this page.","r.sh.link":"Link","r.c1":"Concept / production: Amber","r.c2":"Lyrics: Amber × AI","r.c4":"Cover art: generated in code","r.t.copied":"Link copied — paste it anywhere","r.h1":"Not by the Script","r.tag":"Amber · Instrumental radio","r.dice":"Random","r.lang":"中文",
  "r.seek":"Playback position","r.shufA":"Shuffle","r.shuf":"Shuffle","r.prev":"Previous","r.play":"Play","r.pause":"Pause","r.next":"Next","r.loading":"Loading",
  "r.repA":"Repeat this track","r.rep":"Repeat one","r.vol":"Volume","r.mute":"Mute","r.muted":"Muted","r.unmuted":"Sound on","r.iosVol":"Use your phone's side buttons for volume",
- "r.list":"Playlist · 8 tracks","r.rights":"Feel free to share. For commercial use or adaptations, please ask for written permission first.","r.lyrOpen":"Tap for full-screen lyrics","r.lyrics":"Lyrics","r.close":"Close",
+ "r.list":"Playlist · 7 tracks","r.rights":"Feel free to share. For commercial use or adaptations, please ask for written permission first.","r.lyrOpen":"Tap for full-screen lyrics","r.lyrics":"Lyrics","r.close":"Close",
  "r.ticker":"Sink in slowly, then catch fire",
  "r.err.play":"This track couldn't be played. Tap play to try again.","r.err.load":"The audio didn't load. Check your connection, then tap play.",
  "r.t.shufOn":"Shuffle on","r.t.shufOff":"Shuffle off — playing in order","r.t.repOn":"Track repeat on","r.t.repOff":"Track repeat off",
@@ -257,7 +257,7 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.t.copied":"链接已复制�
   </main>
 
   <section class="card list">
-    <h3 data-i18n="r.list">歌单 · 8 首</h3>
+    <h3 data-i18n="r.list">歌单 · 7 首</h3>
     <ol id="list"></ol>
   </section>
   <div data-site-more style="margin:18px 0 0;font-size:15px;line-height:1.5;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif"></div>
@@ -289,7 +289,7 @@ const SIDES_I18N={A:{zh:["A 面 · 星尘","A 面"],en:["Side A · Stardust","SI
 const SIDES={A:{c:["#f2c496","#a4c4ec"]},B:{c:["#e9a9a0","#7e9bd6"]},C:{c:["#f2a56b","#8fa6f0"]},D:{c:["#c9a15a","#8a8fc4"]}};
 function sideName(k,short){const v=I18N.pick(SIDES_I18N[k]);return v[short?1:0]}
 const _=I18N.t;let _lastErr="";
-const TRACKS=[{"f":"14","t":"留白","en":"Negative Space","s":"D","bpm":68,"d":159,"n":"爱不是把人填满，是让他还有地方呼吸","ne":"Love leaves him room to breathe"},{"f":"13","t":"附带条款","en":"Terms Apply","s":"D","bpm":92,"d":203,"n":"人人叫你做自己，然后递给你一个模板","ne":"Be yourself — here's the template"},{"f":"10","t":"散场之后","en":"The Quiet Hour","s":"D","bpm":76,"d":245,"n":"散场后一个人开车回家","ne":"Driving home after the show"},{"f":"04","t":"失重之外","en":"Beyond Gravity","s":"C","bpm":132,"d":146,"n":"氛围电子、深邃碎拍","ne":"Atmospheric electronic breakbeats"},{"f":"12","t":"没发出去","en":"Unsent","s":"D","bpm":68,"d":263,"n":"凌晨打好又删掉的那些话","ne":"The messages typed at 2:47 and never sent"},{"f":"11","t":"不按剧本","en":"Not by the Script","s":"D","bpm":80,"d":193,"n":"属于 Amber 的歌","ne":"Amber's own song"},{"f":"08","t":"书外","en":"Off Book","s":"D","bpm":70,"d":223,"n":"不按剧本的慢歌","ne":"A slow song about going off script"},{"f":"05","t":"纸上的光","en":"Light on Paper","s":"A","bpm":84,"d":130,"n":"钢琴、心跳一样的轻鼓点","ne":"Piano over a light, heartbeat-like pulse"}];
+const TRACKS=[{"f":"14","t":"留白","en":"Negative Space","s":"D","bpm":68,"d":159,"n":"爱不是把人填满，是让他还有地方呼吸","ne":"Love leaves him room to breathe"},{"f":"13","t":"附带条款","en":"Terms Apply","s":"D","bpm":92,"d":203,"n":"人人叫你做自己，然后递给你一个模板","ne":"Be yourself — here's the template"},{"f":"10","t":"散场之后","en":"The Quiet Hour","s":"D","bpm":76,"d":245,"n":"散场后一个人开车回家","ne":"Driving home after the show"},{"f":"05","t":"纸上的光","en":"Light on Paper","s":"A","bpm":84,"d":130,"n":"钢琴、心跳一样的轻鼓点","ne":"Piano over a light, heartbeat-like pulse"},{"f":"12","t":"没发出去","en":"Unsent","s":"D","bpm":68,"d":263,"n":"凌晨打好又删掉的那些话","ne":"The messages typed at 2:47 and never sent"},{"f":"11","t":"不按剧本","en":"Not by the Script","s":"D","bpm":80,"d":193,"n":"属于 Amber 的歌","ne":"Amber's own song"},{"f":"08","t":"书外","en":"Off Book","s":"D","bpm":70,"d":223,"n":"不按剧本的慢歌","ne":"A slow song about going off script"}];
 /* f 是文件名和画像记录用的固定编号，不随顺序变；页面上显示的序号按歌单位置算 */
 const no=i=>String(i+1).padStart(2,"0");
 const $=id=>document.getElementById(id), au=$("au"), app=$("app");

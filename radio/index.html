@@ -192,6 +192,12 @@ header{align-items:center}
 .lyr{border:0;padding:8px 26px}
 .list h3{border-bottom-style:solid}
 .meta{padding-bottom:14px;border-bottom:1px solid var(--line)}
+/* 双击 MV：横着放大，盖住整张唱片（封套 + 旁边的黑胶），还在这一块里，不全屏 */
+.mvbig{position:absolute;inset:0;display:flex;align-items:center;z-index:6;background:#070708;border:1px solid var(--line);border-radius:4px;overflow:hidden;touch-action:manipulation;cursor:zoom-out}
+.mvbig[hidden]{display:none}
+.mvbig canvas{display:block;width:100%;aspect-ratio:16/9;height:auto}
+.mvbig:not([hidden])~.cover,.mvbig:not([hidden])~.disc{visibility:hidden}
+#cv{touch-action:manipulation}
 </style>
 <script src="/assets/i18n.js"></script>
 <script>
@@ -221,7 +227,7 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.t.copied":"链接已复制�
     <div class="meta"><span class="side" id="side"></span><span class="mr"><span id="count"></span><button type="button" id="share" aria-label="分享这首歌" data-i18n-attr="aria-label:r.share"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></span></div>
     <div class="stage">
       <div class="disc"></div>
-      <div class="cover"><canvas id="cv" width="600" height="600"></canvas>
+      <div class="mvbig" id="mvbig" hidden><canvas id="mvbC" width="1280" height="720"></canvas></div><div class="cover"><canvas id="cv" width="600" height="600"></canvas>
         <div class="cap"><span id="capL"></span><span id="capR"></span></div></div>
     </div>
     <h2 id="title" hidden></h2>
@@ -545,9 +551,18 @@ function mvClock(now){const c=au.currentTime; if(au.paused||seeking){mvT0=c;mvN0
 function mvReady(f){return !!(MVS[f]&&window.RADIO_MV&&window.RADIO_MV[f])}
 function paintMV(x){const M=window.RADIO_MV[x.f]; M.draw(mvG,mvO.width,mvO.height,mvClock(performance.now()),{en:!lyrZh(),lyr:LYR[x.f],noLyr:true,dur:x.d,still:RM});
   g.fillStyle="#070708";g.fillRect(AX,AY,AW,AH); const h=AH*.92, w=h*16/9; g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high"; g.drawImage(mvO,AX+(AW-w)/2,AY+(AH-h)/2,w,h)}
+/* 双击封套上的 MV = 横着放大，盖住整张唱片（不全屏）；再双击就缩回去 */
+const mvBig=$("mvbig"), mvbC=$("mvbC"), mvbG=mvbC.getContext("2d"); let mvBigOn=false, lastTap=0;
+function mvBigLoop(){ if(!mvBigOn)return; const x=TRACKS[cur]; if(mvReady(x.f)){const M=window.RADIO_MV[x.f]; M.draw(mvbG,mvbC.width,mvbC.height,mvClock(performance.now()),{en:!lyrZh(),lyr:LYR[x.f],noLyr:true,dur:x.d,still:RM})} requestAnimationFrame(mvBigLoop)}
+function mvBigOpen(){ if(!mvReady(TRACKS[cur].f))return; mvBigOn=true; mvBig.hidden=false; if(au.paused)play(); requestAnimationFrame(mvBigLoop)}
+function mvBigClose(){ mvBigOn=false; mvBig.hidden=true}
+function dbl(e,fn){const n=performance.now(); if(n-lastTap<320){lastTap=0; e.preventDefault(); fn()} else lastTap=n}
+cv.addEventListener("touchend",e=>dbl(e,mvBigOpen),{passive:false}); cv.addEventListener("dblclick",mvBigOpen);
+mvBig.addEventListener("touchend",e=>dbl(e,mvBigClose),{passive:false}); mvBig.addEventListener("dblclick",mvBigClose);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mvBigOn)mvBigClose()});
 
 function select(i){
-  cur=(i+TRACKS.length)%TRACKS.length; const x=TRACKS[cur];
+  cur=(i+TRACKS.length)%TRACKS.length; const x=TRACKS[cur]; if(!MVS[x.f])mvBigClose();
   au.src="vol01s/"+x.f+".mp3?v=2"; au.load(); seedDust(cur+3); fadeIn=1;
   $("side").textContent=tt_(x); $("count").textContent="TRACK "+no(cur)+" / "+String(TRACKS.length).padStart(2,"0");
   $("title").textContent=tt_(x); $("en").textContent=""; $("en").hidden=true; $("note").hidden=true;

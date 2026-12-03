@@ -187,6 +187,14 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding-top:14px;display
   .intro{margin-top:10px}
   #radio{padding-top:34px}
 }
+/* 品牌是「Amber 不按剧本」：两行连成一个字标——「不按剧本」紧贴在 Amber 下面，左右两端和 Amber 对齐 */
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .16em;font-size:clamp(72px,19.5vw,200px);margin-top:18px}
+.brand h1{font-size:1em!important;margin:0 0 0 -.035em;line-height:.9}
+.brand .cn{font-size:.33em;letter-spacing:.06em!important;line-height:1;color:var(--paper);white-space:nowrap}
+html[lang="en"] .brand{display:block}
+html[lang="en"] .brand .cn{display:block;font-size:.27em;letter-spacing:.01em!important;margin-top:.25em}
+.brand+.line2{margin-top:clamp(14px,3vw,24px)}
+@media (max-width:759px){.brand{margin-top:0}}
 #radio .frame.mvf{aspect-ratio:16/9;border:0;background:#070708}
 #radio .cap{grid-template-columns:auto 1fr auto}
 #radio .cap .meta{font-size:10px;letter-spacing:.18em;color:var(--dim);white-space:nowrap}
@@ -207,8 +215,8 @@ var _hmt = _hmt || [];
   <nav class="mono"><b>AMBER</b><span class="links"><button class="lang" data-i18n-switch>English</button></span></nav>
 
   <header class="hero">
-    <h1>Amber</h1>
-    <div class="line2"><span class="cn" data-i18n="home.cn">不按剧本</span><span class="it" data-i18n="home.it">tests &amp; original music</span></div>
+    <div class="brand"><h1>Amber</h1><span class="cn" data-i18n="home.cn">不按剧本</span></div>
+    <div class="line2"><span class="it" data-i18n="home.it">tests &amp; original music</span></div>
     <p class="intro" data-i18n="home.intro">我把好奇心做成了一些小作品，希望它们也能给你带来一点快乐和启发。</p>
   </header>
 

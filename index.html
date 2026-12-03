@@ -188,14 +188,19 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding-top:14px;display
   #radio{padding-top:34px}
 }
 /* 品牌是「Amber 不按剧本」：两行连成一个字标——「不按剧本」紧贴在 Amber 下面，左右两端和 Amber 对齐 */
-/* 品牌字标「Amber 不按剧本」：Amber 大字，下面紧贴一行小字（中英文同一种做法，Amber 2026-12-03 选了英文版这个样子） */
-.brand{display:inline-block;font-size:clamp(72px,19.5vw,200px);margin-top:18px}
+/* 品牌字标：中文「Amber 不按剧本」一行（12-03 17:23 上线的样子）；英文 Amber 下面一行小号大写字距拉开（Amber 说英文这个好看） */
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .16em;font-size:clamp(72px,19.5vw,200px);margin-top:18px}
 .brand h1{font-size:1em!important;margin:0 0 0 -.035em;line-height:.9}
-.brand .cn{display:block;font-size:.16em;letter-spacing:.9em!important;line-height:1;margin-top:.7em;color:var(--soft);white-space:nowrap}
-html[lang="en"] .brand .cn{font-family:var(--mono);font-size:.13em;text-transform:uppercase;letter-spacing:.54em!important;margin-top:.8em}
-.brand+.intro{margin-top:clamp(18px,4vw,28px)}
+.brand .cn{font-size:.33em;letter-spacing:.06em!important;line-height:1;color:var(--paper);white-space:nowrap}
+html[lang="en"] .brand{display:inline-block}
+html[lang="en"] .brand .cn{display:block;font-family:var(--mono);font-size:.13em;text-transform:uppercase;letter-spacing:.54em!important;margin-top:.8em;color:var(--soft)}
+.brand+.line2{margin-top:clamp(14px,3vw,24px)}
 @media (max-width:759px){.brand{margin-top:0}}
 html[lang="en"] .sh h2{font-family:var(--mono);font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--dim)}
+/* 「今天」「画像」放到最上面导航栏，和 English 一排，小字 */
+nav .links{display:flex;align-items:center;gap:clamp(10px,3.5vw,22px)}
+nav .links a.dly{color:var(--soft);text-decoration:none;font-family:var(--serif);font-size:13px;letter-spacing:.2em}
+html[lang="en"] nav .links a.dly{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.18em}
 #radio .frame.mvf{aspect-ratio:16/9;border:0;background:#070708}
 #radio .cap{grid-template-columns:auto 1fr auto}
 #radio .cap .meta{font-size:10px;letter-spacing:.18em;color:var(--dim);white-space:nowrap}
@@ -213,10 +218,11 @@ var _hmt = _hmt || [];
 <body>
 <img src="https://amber319.com/share/home.jpg" alt="" aria-hidden="true" width="300" height="300" style="position:absolute;left:-9999px;top:0;width:300px;height:300px">
 <div class="page">
-  <nav class="mono"><b>AMBER</b><span class="links"><button class="lang" data-i18n-switch>English</button></span></nav>
+  <nav class="mono"><b>AMBER</b><span class="links"><a class="dly" href="/today/"><span data-i18n="home.today">今天</span></a><a class="dly" href="/me/"><span data-i18n="home.me">画像</span></a><button class="lang" data-i18n-switch>English</button></span></nav>
 
   <header class="hero">
     <div class="brand"><h1>Amber</h1><span class="cn" data-i18n="home.cn">不按剧本</span></div>
+    <div class="line2"><span class="it" data-i18n="home.it">tests &amp; original music</span></div>
     <p class="intro" data-i18n="home.intro">我把好奇心做成了一些小作品，希望它们也能给你带来一点快乐和启发。</p>
   </header>
 
@@ -263,7 +269,6 @@ var _hmt = _hmt || [];
   </section>
 
 
-  <p class="minor"><span data-i18n="home.daily">每日</span><a href="/today/"><span data-i18n="home.today">今天</span></a><a href="/me/"><span data-i18n="home.me">画像</span></a></p>
   <footer><span>© 2026 Amber</span><span data-i18n="foot.share">欢迎分享；商用或改编请先取得书面授权</span></footer>
 </div>
 <script>
@@ -298,11 +303,11 @@ var _hmt = _hmt || [];
       c.strokeStyle="rgba("+AM+",.7)";c.beginPath();for(var k=0;k<=8;k++){var a=t*.06+k*3*6.2832/8;var p=[cx+R*Math.cos(a),cy+R*Math.sin(a)];k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}c.stroke();
       for(var s=0;s<26;s++){var sx=(Math.sin(s*12.9898)*43758.5453%1+1)%1*w,sy=(Math.sin(s*78.233)*12345.6789%1+1)%1*h;c.fillStyle="rgba("+IV+","+(.15+.35*(.5+.5*Math.sin(t*1.2+s)))+")";circ(c,sx,sy,.9);c.fill()}},
     radio:function(c,w,h,t){var M=window.RADIO_MV&&RADIO_MV["11"];
-      if(M){/* 《不按剧本》MV 副歌里火光+纸飞机那段（避开「不按剧本」大字，页面上这四个字已经够多了）：56.5s 起循环 10 秒，首尾各淡 0.8 秒 */
-        var L=10,u=t%L,tt=56.5+u;if(!mvC){mvC=document.createElement("canvas");mvG=mvC.getContext("2d")}
+      if(M){/* 《不按剧本》MV「散场回家」那段：一排路灯、一个小人走在路上，只有金色，安静（参考 ECM 唱片封面的留白和克制）：31s 起循环 8.5 秒，首尾各淡 0.8 秒 */
+        var L=8.5,u=t%L,tt=31+u;if(!mvC){mvC=document.createElement("canvas");mvG=mvC.getContext("2d")}
         var d=Math.min(window.devicePixelRatio||1,2),cw=Math.round(w*d),ch=Math.round(cw*9/16);if(mvC.width!==cw||mvC.height!==ch){mvC.width=cw;mvC.height=ch}
         mvG.setTransform(1,0,0,1,0,0);M.draw(mvG,cw,ch,tt,{noLyr:true,lyr:[],dur:M.dur,en:document.documentElement.lang==="en"});
-        var hh=w*9/16;c.drawImage(mvC,0,(h-hh)/2,w,hh);var f=Math.min(1,u/.8,(L-u)/.8);if(f<1){c.fillStyle="rgba(7,7,8,"+(1-f)+")";c.fillRect(0,0,w,h)}return}
+        var hh=w*9/16,sh=mvC.height*.985;c.drawImage(mvC,0,0,mvC.width,sh,0,(h-hh)/2,w,hh);/* 裁掉 MV 底部的进度条 */var f=Math.min(1,u/.8,(L-u)/.8);if(f<1){c.fillStyle="rgba(7,7,8,"+(1-f)+")";c.fillRect(0,0,w,h)}return}
       var cx=w*.78,cy=h*.5,R=Math.min(w,h)*.62;glow(c,cx,cy,R*1.2,AM,.2);glow(c,w*.12,h*.9,w*.5,BL,.14);
       c.lineWidth=1;for(var r=R*.2;r<R;r+=3.2){c.strokeStyle="rgba("+IV+","+(.04+.03*Math.sin(r*.3))+")";circ(c,cx,cy,r);c.stroke()}
       c.save();c.translate(cx,cy);c.rotate(t*.5);c.strokeStyle="rgba("+IV+",.25)";c.beginPath();c.arc(0,0,R*.7,-.3,.3);c.stroke();c.restore();

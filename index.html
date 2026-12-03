@@ -230,7 +230,7 @@ var _hmt = _hmt || [];
     <div class="sh"><h2><span data-i18n="home.radio">听歌台</span></h2></div>
     <div class="grid">
       <a class="work wide" href="radio/">
-        <div class="frame mvf"><canvas data-k="radio"></canvas></div>
+        <div class="frame"><canvas data-k="radio"></canvas></div>
         <div class="cap"><span class="no mono">01</span><span class="ti"><span data-i18n="w.radio.ti">原创歌曲</span></span><span class="meta mono" data-i18n="w.radio.meta">8 首 · MV</span></div>
       </a>
     </div>
@@ -302,13 +302,8 @@ var _hmt = _hmt || [];
       var cx=w/2,cy=h*.46,R=w*.3;c.strokeStyle="rgba("+AM+",.55)";c.lineWidth=1;circ(c,cx,cy,R);c.stroke();circ(c,cx,cy,R*1.12);c.strokeStyle="rgba("+AM+",.18)";c.stroke();
       c.strokeStyle="rgba("+AM+",.7)";c.beginPath();for(var k=0;k<=8;k++){var a=t*.06+k*3*6.2832/8;var p=[cx+R*Math.cos(a),cy+R*Math.sin(a)];k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}c.stroke();
       for(var s=0;s<26;s++){var sx=(Math.sin(s*12.9898)*43758.5453%1+1)%1*w,sy=(Math.sin(s*78.233)*12345.6789%1+1)%1*h;c.fillStyle="rgba("+IV+","+(.15+.35*(.5+.5*Math.sin(t*1.2+s)))+")";circ(c,sx,sy,.9);c.fill()}},
-    radio:function(c,w,h,t){var M=window.RADIO_MV&&RADIO_MV["11"];
-      if(M){/* 《不按剧本》MV「散场回家」那段：一排路灯、一个小人走在路上，只有金色，安静（参考 ECM 唱片封面的留白和克制）：31s 起循环 8.5 秒，首尾各淡 0.8 秒 */
-        var L=8.5,u=t%L,tt=31+u;if(!mvC){mvC=document.createElement("canvas");mvG=mvC.getContext("2d")}
-        var d=Math.min(window.devicePixelRatio||1,2),cw=Math.round(w*d),ch=Math.round(cw*9/16);if(mvC.width!==cw||mvC.height!==ch){mvC.width=cw;mvC.height=ch}
-        mvG.setTransform(1,0,0,1,0,0);M.draw(mvG,cw,ch,tt,{noLyr:true,lyr:[],dur:M.dur,en:document.documentElement.lang==="en"});
-        var hh=w*9/16,sh=mvC.height*.985;c.drawImage(mvC,0,0,mvC.width,sh,0,(h-hh)/2,w,hh);/* 裁掉 MV 底部的进度条 */var f=Math.min(1,u/.8,(L-u)/.8);if(f<1){c.fillStyle="rgba(7,7,8,"+(1-f)+")";c.fillRect(0,0,w,h)}return}
-      var cx=w*.78,cy=h*.5,R=Math.min(w,h)*.62;glow(c,cx,cy,R*1.2,AM,.2);glow(c,w*.12,h*.9,w*.5,BL,.14);
+    radio:function(c,w,h,t){/* 原来的封面：左边声波、右边唱片（Amber 12-03 说原来的更好看） */
+      var cx=w*.78,cy=h*.5,R=Math.min(w,h)*.62;glow(c,cx,cy,R*1.2,AM,.2);glow(c,w*.12,h*.9,w*.5,"143,163,184",.14);
       c.lineWidth=1;for(var r=R*.2;r<R;r+=3.2){c.strokeStyle="rgba("+IV+","+(.04+.03*Math.sin(r*.3))+")";circ(c,cx,cy,r);c.stroke()}
       c.save();c.translate(cx,cy);c.rotate(t*.5);c.strokeStyle="rgba("+IV+",.25)";c.beginPath();c.arc(0,0,R*.7,-.3,.3);c.stroke();c.restore();
       c.fillStyle="rgba("+AM+",.9)";circ(c,cx,cy,R*.06);c.fill();
@@ -320,7 +315,7 @@ var _hmt = _hmt || [];
           for(var x=-4;x<=w+4;x+=5){var u=x/w,y=h*(.5+dir*(u-.5)*.55)+Math.sin(u*6.2832+t*.4+ph)*h*.1+k*h*.07*Math.cos(u*9.42+t*.3+ph);x>-4?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}}
       c.globalCompositeOperation="source-over"}
   };
-  var mvC=null,mvG=null;(function(){var sc=document.createElement("script");sc.src="radio/mv-11.js?v=4";sc.async=true;document.head.appendChild(sc)})();
+  
   var items=[],visible=new Set();
   document.querySelectorAll("canvas[data-k]").forEach(function(cv){
     var c=cv.getContext("2d"),it={cv:cv,c:c,f:ART[cv.dataset.k],w:0,h:0,pat:null};

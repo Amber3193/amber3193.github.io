@@ -187,7 +187,7 @@ I18N.add("en",{
  "r.title":"Not by the Script Radio","r.share":"Share this track","r.sh.wx":"Tap ··· at the top right → Send to Chat or Share on Moments. It sends this track.","r.sh.link":"Link","r.c1":"Concept / production: Amber","r.c2":"Lyrics: Amber × AI","r.c4":"Cover art: generated in code","r.t.copied":"Link copied — paste it anywhere","r.h1":"Not by the Script","r.tag":"Amber · Instrumental radio","r.dice":"Random","r.lang":"中文",
  "r.seek":"Playback position","r.shufA":"Shuffle","r.shuf":"Shuffle","r.prev":"Previous","r.play":"Play","r.pause":"Pause","r.next":"Next","r.loading":"Loading",
  "r.repA":"Repeat this track","r.rep":"Repeat one","r.vol":"Volume","r.mute":"Mute","r.muted":"Muted","r.unmuted":"Sound on","r.iosVol":"Use your phone's side buttons for volume",
- "r.list":"Playlist · 8 tracks","r.rights":"© 2026 Amber · All rights reserved<br>Feel free to share. For commercial use or adaptations, please ask for written permission first.","r.lyrOpen":"Tap for full-screen lyrics","r.lyrics":"Lyrics","r.close":"Close",
+ "r.list":"Playlist · 8 tracks","r.cred":"Original work by Amber","r.rights":"© 2026 Amber · All rights reserved<br>Feel free to share. For commercial use or adaptations, please ask for written permission first.","r.lyrOpen":"Tap for full-screen lyrics","r.lyrics":"Lyrics","r.close":"Close",
  "r.ticker":"Sink in slowly, then catch fire",
  "r.err.play":"This track couldn't be played. Tap play to try again.","r.err.load":"The audio didn't load. Check your connection, then tap play.",
  "r.t.shufOn":"Shuffle on","r.t.shufOff":"Shuffle off — playing in order","r.t.repOn":"Track repeat on","r.t.repOff":"Track repeat off",
@@ -251,7 +251,7 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.t.copied":"链接已复制�
     <ol id="list"></ol>
   </section>
   <footer class="foot">
-    <div class="cred" id="cred"><span data-i18n="r.c1">企划 / 制作：Amber</span><span id="credL" data-i18n="r.c2">作词：Amber × AI</span><span id="credM"></span><span data-i18n="r.c4">封面：代码生成</span></div>
+    <div class="cred" id="cred"><span data-i18n="r.cred">Amber 原创</span></div>
   </footer>
   <div data-site-more style="margin:18px 0 0;font-size:15px;line-height:1.5;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif"></div>
   <p class="rights" data-i18n-html="r.rights">© 2026 Amber · 保留所有权利<br>欢迎分享；如需商用或改编，请先取得书面授权。</p>
@@ -538,9 +538,8 @@ function shareOpen(){ const x=TRACKS[cur], url="https://amber319.com/"+I18N.pick
 $("share").addEventListener("click",shareOpen);
 $("shX").addEventListener("click",()=>{$("shs").hidden=true});
 $("shs").addEventListener("click",e=>{if(e.target===$("shs"))$("shs").hidden=true});
-/* 制作名单全站统一放在页面最下面一份，不再跟着每首歌变 */
-function credSync(){const v=true; $("credL").hidden=!v;
-  $("credM").textContent=I18N.pick(v?{zh:"作曲 · 编曲 · 演唱：Amber × AI",en:"Music · arrangement · vocals: Amber × AI"}:{zh:"作曲 · 编曲：Amber × AI",en:"Music · arrangement: Amber × AI"})}
+/* 制作名单全站统一放在页面最下面，只留一行 */
+function credSync(){}
 const shareTitle=x=>tt_(x)+" · "+_("r.artist");
 function shareSync(){ if(!shareOn)return; const x=TRACKS[cur];
   document.title=shareTitle(x); $("shImg").src="https://amber319.com/share/radio-"+x.f+".jpg";

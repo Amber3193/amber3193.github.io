@@ -143,6 +143,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .mute svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .cred{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:16px;font-size:11px;line-height:1.7;letter-spacing:.06em;color:var(--dim)}
 .cred [hidden]{display:none}
+.foot{margin:22px 0 4px}
+.foot .shr{margin-top:0}
 .shr{display:flex;justify-content:center;margin-top:14px}
 .shr button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:7px 16px;color:var(--soft);font-size:13px;min-height:40px}
 .shr button:active{transform:translateY(1px)}
@@ -200,7 +202,7 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.t.copied":"链接已复制�
       <h1 data-i18n="r.h1">不按剧本</h1>
       <p data-i18n="r.tag">Amber · Not by the Script · 听歌台</p>
     </div>
-    <span class="hbtn"><button class="dice lang" data-i18n-switch>English</button><button class="dice" id="dice" type="button" data-i18n="r.dice">随机一首</button></span>
+    <span class="hbtn"><button class="dice lang" data-i18n-switch>English</button></span>
   </header>
 
   <div class="air" aria-hidden="true">
@@ -239,8 +241,6 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.t.copied":"链接已复制�
       <span id="volv">80</span>
     </div>
     <div class="mute" id="muterow" hidden><button type="button" id="muteBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></svg><span id="muteTxt">静音</span></button><span data-i18n="r.iosVol">音量请用手机侧边键调</span></div>
-    <div class="shr"><button type="button" id="share"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span data-i18n="r.share">分享这首歌</span></button></div>
-    <div class="cred" id="cred"><span data-i18n="r.c1">企划 / 制作：Amber</span><span id="credL" data-i18n="r.c2">作词：Amber × AI</span><span id="credM"></span><span data-i18n="r.c4">封面：代码生成</span></div>
     <p class="err" id="err" hidden></p>
   </main>
 
@@ -248,6 +248,10 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.t.copied":"链接已复制�
     <h3 data-i18n="r.list">歌单 · 8 首</h3>
     <ol id="list"></ol>
   </section>
+  <footer class="foot">
+    <div class="shr"><button type="button" id="share"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span data-i18n="r.share">分享这首歌</span></button></div>
+    <div class="cred" id="cred"><span data-i18n="r.c1">企划 / 制作：Amber</span><span id="credL" data-i18n="r.c2">作词：Amber × AI</span><span id="credM"></span><span data-i18n="r.c4">封面：代码生成</span></div>
+  </footer>
   <div data-site-more style="margin:18px 0 0;font-size:15px;line-height:1.5;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif"></div>
 </div>
 <audio id="au" preload="metadata" playsinline></audio>
@@ -539,7 +543,8 @@ function shareOpen(){ const x=TRACKS[cur], url="https://amber319.com/"+I18N.pick
 $("share").addEventListener("click",shareOpen);
 $("shX").addEventListener("click",()=>{$("shs").hidden=true});
 $("shs").addEventListener("click",e=>{if(e.target===$("shs"))$("shs").hidden=true});
-function credSync(){const v=TRACKS[cur].s==="D"; $("credL").hidden=!v;
+/* 制作名单全站统一放在页面最下面一份，不再跟着每首歌变 */
+function credSync(){const v=true; $("credL").hidden=!v;
   $("credM").textContent=I18N.pick(v?{zh:"作曲 · 编曲 · 演唱：Amber × AI",en:"Music · arrangement · vocals: Amber × AI"}:{zh:"作曲 · 编曲：Amber × AI",en:"Music · arrangement: Amber × AI"})}
 const shareTitle=x=>tt_(x)+" · "+_("r.artist");
 function shareSync(){ if(!shareOn)return; const x=TRACKS[cur];
@@ -554,7 +559,6 @@ function rand(){let i;do{i=Math.floor(Math.random()*TRACKS.length)}while(i===cur
 $("play").addEventListener("click",toggle);
 $("next").addEventListener("click",()=>step(1));
 $("prev").addEventListener("click",()=>{if(au.currentTime>4){au.currentTime=0}else step(-1)});
-$("dice").addEventListener("click",()=>{select(rand());play()});
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1600)}
 $("shuf").addEventListener("click",e=>{shuffle=!shuffle;e.currentTarget.setAttribute("aria-pressed",shuffle);toast(_(shuffle?"r.t.shufOn":"r.t.shufOff"))});
 $("rep").addEventListener("click",e=>{au.loop=!au.loop;e.currentTarget.setAttribute("aria-pressed",au.loop);toast(_(au.loop?"r.t.repOn":"r.t.repOff"))});

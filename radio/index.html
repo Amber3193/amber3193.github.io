@@ -203,15 +203,10 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.t.copied":"链接已复制�
   <header>
     <div class="brand">
       <h1 data-i18n="r.h1">不按剧本</h1>
-      <p data-i18n="r.tag">Amber · Not by the Script · 听歌台</p>
     </div>
     <span class="hbtn"><button class="dice lang" data-i18n-switch>English</button></span>
   </header>
 
-  <div class="air" aria-hidden="true">
-    <b><i></i>ON AIR</b>
-    <div class="run"><span id="ticker"></span></div>
-  </div>
 
   <main class="card">
     <div class="meta"><span class="side" id="side"></span><span class="mr"><span id="count"></span><button type="button" id="share" aria-label="分享这首歌" data-i18n-attr="aria-label:r.share"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></span></div>
@@ -290,7 +285,7 @@ const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}, load=k=>{try{retur
 const list=$("list");
 const tt_=x=>I18N.pick({zh:x.t,en:x.en});
 function renderList(){
-$("ticker").textContent=(TRACKS.map(tt_).join("　★　")+"　★　").repeat(3);   /* 滚动条和卡片左上角写歌名（原来写 A/B/C/D 面，歌单换过以后对不上了） */
+/* 原来顶部的 ON AIR 滚动歌名条已去掉（2026-12-03，Amber 觉得多余） */   /* 滚动条和卡片左上角写歌名（原来写 A/B/C/D 面，歌单换过以后对不上了） */
 list.innerHTML="";
 TRACKS.forEach((x,i)=>{
   const li=document.createElement("li"), b=document.createElement("button"); b.type="button"; li.dataset.i=i;
@@ -611,7 +606,7 @@ document.addEventListener("langchange",()=>{
   try{navigator.mediaSession.metadata=new MediaMetadata({title:tt_(x),artist:_("r.artist"),album:sideName(x.s)})}catch(e){}
 });
 </script>
-<script src="/radio/browse.js?v=7"></script>
+<script src="/radio/browse.js?v=8"></script>
 <script src="/assets/site.js" defer></script>
 </body>
 </html>

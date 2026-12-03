@@ -41,7 +41,9 @@
   doc.head.appendChild(style);
   var row=doc.createElement("div");row.className="amber-browse-entry";
   var hint=doc.createElement("span"), entry=doc.createElement("button");entry.type="button";row.append(hint,entry);
-  var header=doc.querySelector("#app header");header.insertAdjacentElement("afterend",row);
+  /* 「边听边逛」放在页头右上角，和 English 按钮并排；那句说明文字不再显示（Amber 2026-12-03：页面多余的东西太多） */
+  var hb=doc.querySelector("#app header .hbtn");
+  if(hb){entry.className="dice";hb.appendChild(entry)} else {var header=doc.querySelector("#app header");header.insertAdjacentElement("afterend",row)}
   var mini=doc.createElement("div");mini.className="amber-mini";mini.hidden=true;mini.setAttribute("role","region");doc.body.appendChild(mini);
   var prog=doc.createElement("div");prog.className="amber-mini-progress";
   var elapsed=doc.createElement("span"), duration=doc.createElement("span"), slider=doc.createElement("input");

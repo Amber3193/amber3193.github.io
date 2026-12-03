@@ -487,7 +487,7 @@ function lyrBuild(){const L=LYR[TRACKS[cur].f]; lyrF=TRACKS[cur].f; lyrI=-2; lyr
     else if(i&&L[i-1][3]){const d=document.createElement("div"); d.className="proe"; lyrBox.appendChild(d)}
     const e=document.createElement("span"); e.className="e"; e.textContent=pr[0]; p.appendChild(e);
     if(pr[1]){const z=document.createElement("span"); z.className="z"; z.textContent=pr[1]; p.appendChild(z)}
-    lyrBox.appendChild(p)}); lyrTick()}
+    p.addEventListener("click",ev=>{ev.stopPropagation();try{au.currentTime=r[0]+.05}catch(_e){} if(au.paused)play(); lyrI=-2; setTimeout(lyrTick,60)}); lyrBox.appendChild(p)}); lyrTick()}
 function lyrTick(){const L=LYR[TRACKS[cur].f]; if(!L)return; if(lyrF!==TRACKS[cur].f){lyrBuild();return}
   const t=au.currentTime; let i=-1; for(let k=0;k<L.length;k++){if(L[k][0]<=t+.15)i=k;else break}
   if(i===lyrI)return; lyrI=i; const pr=lyrPair(i<0?L[0]:L[i]);
@@ -496,7 +496,7 @@ function lyrTick(){const L=LYR[TRACKS[cur].f]; if(!L)return; if(lyrF!==TRACKS[cu
   if(!lyrFs.hidden&&i>=0)P[i].scrollIntoView({block:"center",behavior:RM?"auto":"smooth"})}
 lyrBtn.addEventListener("click",()=>{lyrFs.hidden=false;document.body.style.overflow="hidden";const p=lyrBox.querySelectorAll("p")[Math.max(0,lyrI)];if(p)p.scrollIntoView({block:"center"})});
 function lyrClose(){lyrFs.hidden=true;document.body.style.overflow=""}
-/* 全屏歌词：点屏幕任何地方都退出（Amber 2026-12-03）；滑动照常能翻歌词 */
+/* 全屏歌词：点某一句＝跳到那一句；点空白处＝退出（Amber 2026-12-03）；滑动照常能翻歌词 */
 $("lyrX").addEventListener("click",lyrClose); lyrFs.addEventListener("click",lyrClose); document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!lyrFs.hidden)lyrClose()});
 au.addEventListener("timeupdate",lyrTick);
 

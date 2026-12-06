@@ -20,7 +20,7 @@ I18N.add("en",{
  "home.cn":"Not by the Script","home.it":"tests & music",
  "home.intro":"I turn my curiosity into small creations — I hope they bring you a little joy and inspiration, too.",
  "home.fTests":"Tests","home.fTracks":"Tracks","home.fUpdated":"Updated",
- "home.tests":"Tests","home.radio":"Radio","home.duo":"For two",
+ "home.tests":"Tests","home.radio":"Music","home.duo":"For two",
  "w.mbti":"16 Personalities","w.mbti.em":"Personality","w.mbti.me":"See which personality type fits you these days",
  "w.attach":"Your Love Security Guide","w.attach.em":"Attachment","w.attach.me":"Discover your attachment style and what helps you feel secure.",
  "w.mind":"Mood Check-in","w.mind.em":"Mood","w.mind.me":"A look at how you've been. Not a diagnosis.",
@@ -201,6 +201,33 @@ html[lang="en"] nav .links a.dly{font-family:var(--mono);font-size:10px;text-tra
 #radio .frame.mvf{aspect-ratio:16/9;border:0;background:#070708}
 #radio .cap{grid-template-columns:auto 1fr auto}
 #radio .cap .meta{font-size:10px;letter-spacing:.18em;color:var(--dim);white-space:nowrap}
+
+/* 2026-12-07 编辑式排版（参考：杂志/美术馆网站的通行做法——不等分的网格、大小交错制造节奏、细线分区、角标编号、大留白）
+   1. 每个分区上方一条细线，左边分区名，右边编号范围，像画册目录；
+   2. 测试四件不再一样大：一大一小交错，右边那件往下错开，像美术馆墙面挂画；
+   3. 手机：01 和 04 占满一行（横幅），02、03 两张并排且右边下沉一点；
+   4. 电脑：12 栏不等分网格；「双人」靠左不占满，「听歌台」整行宽银幕比例收尾。 */
+.sh{border-top:1px solid var(--line);padding-top:14px;margin-bottom:22px;align-items:baseline}
+.sh .idx{font-size:10px;letter-spacing:.24em;color:var(--dim)}
+#works .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#works .work:nth-child(1),#works .work:nth-child(4){grid-column:1/-1}
+#works .work:nth-child(1) .frame,#works .work:nth-child(4) .frame{aspect-ratio:5/4}
+#works .work:nth-child(3){margin-top:40px}
+#works .work:nth-child(4){margin-top:-6px}
+@media (min-width:760px){
+  #works .grid,#duo .grid,#radio .grid{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:28px;row-gap:72px}
+  #works .work:nth-child(1){grid-column:1/8}
+  #works .work:nth-child(1) .frame{aspect-ratio:4/5}
+  #works .work:nth-child(2){grid-column:9/13;margin-top:38%}
+  #works .work:nth-child(2) .frame{aspect-ratio:3/4}
+  #works .work:nth-child(3){grid-column:2/6;margin-top:0}
+  #works .work:nth-child(3) .frame{aspect-ratio:3/4}
+  #works .work:nth-child(4){grid-column:8/13;margin-top:-8%}
+  #works .work:nth-child(4) .frame{aspect-ratio:4/5}
+  #duo .work.wide{grid-column:1/10}
+  #radio .work.wide{grid-column:1/-1}
+  #radio .work.wide .frame{aspect-ratio:21/9}
+}
 </style>
 <script>
 var _hmt = _hmt || [];
@@ -224,7 +251,7 @@ var _hmt = _hmt || [];
   </header>
 
   <section id="works">
-    <div class="sh"><h2><span data-i18n="home.tests">测试</span></h2></div>
+    <div class="sh"><h2><span data-i18n="home.tests">测试</span></h2><span class="mono idx">01 — 04</span></div>
     <div class="grid">
       <a class="work" href="mbti/index.html">
         <div class="frame"><canvas data-k="mbti"></canvas></div>
@@ -246,7 +273,7 @@ var _hmt = _hmt || [];
   </section>
 
   <section id="duo">
-    <div class="sh"><h2><span data-i18n="home.duo">双人</span></h2></div>
+    <div class="sh"><h2><span data-i18n="home.duo">双人</span></h2><span class="mono idx">05</span></div>
     <div class="grid">
       <a class="work wide" href="guess/">
         <div class="frame"><canvas data-k="guess"></canvas></div>
@@ -256,6 +283,7 @@ var _hmt = _hmt || [];
   </section>
 
   <section id="radio">
+    <div class="sh"><h2><span data-i18n="home.radio">音乐</span></h2><span class="mono idx">06</span></div>
     <div class="grid">
       <a class="work wide" href="radio/">
         <div class="frame"><canvas data-k="radio"></canvas></div>

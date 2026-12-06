@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title data-i18n="g.title">我猜你怎么选 · Amber</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://amber319-guess-relay.netlify.app; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://amber319-guess-relay.netlify.app; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="双人小游戏：猜猜 ta 在 5 个相处场景里会怎么选，ta 作答再猜回你，两个人都拿到双向总账单。不用注册，服务器看不到你们的选择。">
 <meta property="og:title" content="我猜你怎么选 · Amber 不按剧本">
 <meta property="og:description" content="我猜了你 5 个相处习惯，点开看看我猜对了几道，再猜回我。">
@@ -240,5 +240,7 @@ I18N.add("en",{
 <script src="/assets/guess-art.js"></script>
 <script src="/assets/guess.js"></script>
 <script src="/assets/site.js" defer></script>
+<!-- 统计：只装一个沙盒 iframe（/guess/stat.html，不含 allow-same-origin），游戏页的内容、答案、链接都传不过去；打开过 ?me=1 的设备不装 -->
+<script>(function(){try{var q=location.search;if(/[?&]me=1(&|$)/.test(q))localStorage.setItem("amber_me","1");if(/[?&]me=0(&|$)/.test(q))localStorage.removeItem("amber_me");if(localStorage.getItem("amber_me")==="1")return}catch(e){}var f=document.createElement("iframe");f.src="/guess/stat.html";f.setAttribute("sandbox","allow-scripts");f.setAttribute("aria-hidden","true");f.tabIndex=-1;f.style.cssText="position:absolute;width:0;height:0;border:0;visibility:hidden";document.body.appendChild(f)})();</script>
 </body>
 </html>

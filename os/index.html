@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amber OS — MVP Concept</title>
+<meta name="description" content="Amber OS: an AI console for one-person businesses. MVP concept, workflow, interface sketch and business model canvas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F0E8;--card:#FFFDF9;--ink:#1F1B17;--ink2:#5E564C;--mute:#8A8176;--p:#9A6534;--p1:#F2E4CF;--p2:#FBF6EE;--line:#E3DACB}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"DM Sans",-apple-system,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 32px}
+section{padding:72px 0}
+.kick{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--p);text-transform:uppercase;margin-bottom:12px}
+h2{font-size:34px;line-height:1.15;font-weight:700;letter-spacing:-.01em;margin-bottom:12px}
+.lead{color:var(--ink2);font-size:17px;max-width:680px;margin-bottom:32px}
+.card{background:var(--card);border-radius:14px;padding:24px}
+.card h3{font-size:16px;margin-bottom:6px}
+.card p{font-size:14px;color:var(--ink2)}
+.tag{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--p);text-transform:uppercase;margin-bottom:10px;display:block}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.hero{background:#1F1B17;color:#fff;padding:96px 0 88px}
+.hero .kick{color:#F2E4CF}
+.hero h1{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:76px;line-height:1;letter-spacing:-.01em;margin-bottom:20px}
+.hero p{font-size:21px;max-width:640px;color:#FBF3E6}
+.hero .meta{margin-top:40px;font-size:13px;color:#F2E4CF}
+.hero nav{margin-top:28px;display:flex;gap:10px;flex-wrap:wrap}
+.hero nav a{color:#fff;text-decoration:none;font-size:14px;border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:7px 16px}
+.hero nav a:hover{background:rgba(255,255,255,.12)}
+.loop{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;position:relative}
+.step{background:var(--card);border-radius:14px;padding:20px 18px;position:relative}
+.step .n{width:28px;height:28px;border-radius:50%;background:var(--p1);color:var(--p);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.step.you{background:var(--p);color:#fff}.step.you p{color:#FBF3E6}.step.you .n{background:#fff}
+.step h3{font-size:15px;margin-bottom:4px}.step p{font-size:13px;color:var(--ink2)}
+.step:not(:last-child)::after{content:"→";position:absolute;right:-11px;top:50%;transform:translateY(-50%);color:var(--p);font-weight:700;z-index:2}
+.back{margin-top:12px;background:var(--p2);border:1px dashed #D9B98F;border-radius:12px;padding:12px 18px;font-size:13px;color:var(--ink2);text-align:center}
+.back b{color:var(--p)}
+.layers{margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.layers div{font-size:13px;color:var(--ink2);border-top:2px solid var(--p);padding-top:10px}
+.layers b{color:var(--ink);display:block;font-size:13px}
+.mock{background:#fff;border-radius:18px;box-shadow:0 1px 0 var(--line),0 20px 60px -30px rgba(31,27,23,.3);overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.dot{width:10px;height:10px;border-radius:50%;background:#E2E0DC}
+.bar .t{margin-left:8px;color:var(--ink);font-weight:700}
+.bar .pill{margin-left:auto;background:var(--p1);color:var(--p);border-radius:99px;padding:3px 10px;font-weight:700;font-size:12px}
+.mbody{display:grid;grid-template-columns:1.25fr 1fr .9fr;min-height:430px}
+.col{padding:18px;border-right:1px solid var(--line)}.col:last-child{border-right:0;background:#FBF8F2}
+.col h4{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:12px;display:flex;justify-content:space-between}
+.ask{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;transition:.3s}
+.ask .who{font-size:11px;color:var(--p);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.ask .what{font-size:14px;font-weight:700;margin:4px 0 2px}
+.ask .why{font-size:12px;color:var(--ink2);margin-bottom:10px}
+.ask .btns{display:flex;gap:8px}
+.ask button{font:inherit;font-size:12px;font-weight:700;border-radius:8px;padding:6px 12px;cursor:pointer;border:1px solid var(--p)}
+.ok{background:var(--p);color:#fff}.no{background:#fff;color:var(--p)}
+.ask.gone{opacity:0;transform:translateX(12px)}
+.empty{font-size:13px;color:var(--mute);padding:24px 0;text-align:center}
+.task{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #EFE8DC;font-size:13px}
+.st{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:3px 7px;white-space:nowrap}
+.s-w{background:#FFF4DB;color:#8A5A00}.s-d{background:#E3F5EA;color:#1D6B3A}.s-q{background:#F1EBE1;color:var(--mute)}.s-r{background:var(--p1);color:var(--p)}
+.agent{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px}
+.av{width:28px;height:28px;border-radius:8px;background:var(--p1);color:var(--p);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.agent small{display:block;color:var(--mute);font-size:11px}
+.mem{font-size:12px;color:var(--ink2);background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:8px}
+.mem.new{border-color:var(--p);background:var(--p2)}
+.note{font-size:12px;color:var(--mute);margin-top:12px}
+.flow{display:grid;grid-template-columns:1.1fr auto 1fr auto 1fr auto 1fr;gap:10px;align-items:stretch}
+.flow .arr{align-self:center;color:var(--p);font-weight:700}
+.flow .card.free{background:var(--p1)}
+.chip{display:inline-block;font-size:11px;font-weight:700;background:#fff;color:var(--p);border-radius:99px;padding:2px 9px;margin-bottom:10px}
+.bmc{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.bmc .c{background:var(--card);border-radius:12px;padding:16px;font-size:13px;color:var(--ink2)}
+.bmc .c b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--p);margin-bottom:8px}
+.bmc ul{list-style:none}.bmc li{padding:3px 0}
+.kp{grid-column:1;grid-row:1/3}.vp{grid-column:3;grid-row:1/3;background:var(--p1)!important}.cs{grid-column:5;grid-row:1/3}
+.ka{grid-column:2;grid-row:1}.kr{grid-column:2;grid-row:2}.cr{grid-column:4;grid-row:1}.ch{grid-column:4;grid-row:2}
+.co{grid-column:1/3;grid-row:3}.rs{grid-column:3/6;grid-row:3}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:14px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);background:#F7F1E7}
+td:first-child{font-weight:700}
+tr:last-child td{border-bottom:0}
+.pilot{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+.pilot .when{font-size:12px;color:var(--mute);margin-bottom:6px}
+footer{padding:40px 0 56px;font-size:13px;color:var(--mute)}
+footer a{color:var(--p)}
+@media(max-width:860px){
+ .grid3,.loop,.layers,.pilot{grid-template-columns:1fr}
+ .step:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-15px;transform:none}
+ .mbody{grid-template-columns:1fr}.col{border-right:0;border-bottom:1px solid var(--line)}
+ .flow{grid-template-columns:1fr}.flow .arr{transform:rotate(90deg);justify-self:center}
+ .bmc{grid-template-columns:1fr}.bmc .c{grid-column:auto!important;grid-row:auto!important}
+ .hero h1{font-size:44px}h2{font-size:28px}
+}
+@media print{.hero nav{display:none}section{padding:36px 0}}
+</style>
+<script src="/assets/i18n.js"></script>
+</head>
+<body>
+
+<header class="hero">
+ <div class="wrap">
+  <div class="kick">AI Management Theory · Final Term · MVP Concept</div>
+  <h1>Amber OS</h1>
+  <p>An AI console for one-person businesses. Your own AI team, set up for you and trained to your style.</p>
+  <nav>
+   <a href="#how">How it works</a><a href="#sketch">Interface sketch</a><a href="#model">Business model</a><a href="#canvas">Canvas</a><a href="#validate">MVP test plan</a>
+  </nav>
+  <div class="meta">Xu Yuehong · Kyung Hee University · Front door live at <a href="https://amber319.com/en/" style="color:#fff">amber319.com</a></div>
+ </div>
+</header>
+
+<section>
+ <div class="wrap">
+  <div class="kick">01 · The problem</div>
+  <h2>Solo businesses have AI tools, but no AI system</h2>
+  <p class="lead">One person runs content, marketing, customer replies and delivery. AI should help, but most people end up with ten separate tools that never work together.</p>
+  <div class="grid3">
+   <div class="card"><span class="tag">Do everything</span><h3>One person, every role</h3><p>All the work lands on the same person, every day.</p></div>
+   <div class="card"><span class="tag">Scattered</span><h3>Ten tools, ten logins</h3><p>Each AI tool works alone. No shared memory, no shared workflow.</p></div>
+   <div class="card"><span class="tag">Give up</span><h3>Try, then quit</h3><p>People test AI, but the pieces never become a system they run daily.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="how" style="background:#F6F6F4">
+ <div class="wrap">
+  <div class="kick">02 · How it works</div>
+  <h2>One loop: the AI does the work, you make the calls</h2>
+  <p class="lead">Every job goes through the same five steps. The owner only steps in where judgment is needed, and every correction is saved, so next time the AI already knows.</p>
+  <div class="loop">
+   <div class="step"><div class="n">1</div><h3>Ask</h3><p>You send a job in one sentence, from phone or laptop.</p></div>
+   <div class="step"><div class="n">2</div><h3>Assign</h3><p>The console picks the right agent and adds what it knows about you.</p></div>
+   <div class="step"><div class="n">3</div><h3>Work</h3><p>Agents use tools: write, search, edit video, build pages.</p></div>
+   <div class="step"><div class="n">4</div><h3>Check</h3><p>A second AI reviews the result before you see it.</p></div>
+   <div class="step you"><div class="n">5</div><h3>You decide</h3><p>Approve, or send back with one note. Result delivered to Feishu.</p></div>
+  </div>
+  <div class="back"><b>↺ Your notes become memory.</b> Corrections and preferences are stored, so the same mistake is not made twice.</div>
+  <div class="layers">
+   <div><b>Layer 1 · Tool use</b>Steps 2–3: one agent plans and uses tools.</div>
+   <div><b>Layer 2 · Self-evolving</b>The memory loop: feedback changes future work.</div>
+   <div><b>Layer 3 · Multi-agent</b>Step 4: one AI builds, another reviews, the human approves.</div>
+  </div>
+  <p class="note">Layers from Wei et al., <i>A Survey of Agentic Reasoning for Large Language Models</i>, arXiv:2601.12538.</p>
+ </div>
+</section>
+
+<section id="sketch">
+ <div class="wrap">
+  <div class="kick">03 · Interface sketch</div>
+  <h2>The owner's home screen shows only what needs a decision</h2>
+  <p class="lead">Try it: approve or send back a card. Sample data for a pilot user (a solo content creator).</p>
+  <div class="mock">
+   <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="t">Amber OS · Today</span><span class="pill" id="cnt">2 need you</span></div>
+   <div class="mbody">
+    <div class="col">
+     <h4><span>Needs your judgment</span></h4>
+     <div id="asks">
+      <div class="ask" data-id="a1" data-mem="Thumbnails: use a real face, no stock photos.">
+       <div class="who">Video agent · reviewed</div>
+       <div class="what">Thursday video: "3 AI tools I stopped paying for"</div>
+       <div class="why">Script + rough cut ready. Reviewer flagged: thumbnail uses a stock photo.</div>
+       <div class="btns"><button class="ok">Approve</button><button class="no">Send back</button></div>
+      </div>
+      <div class="ask" data-id="a2" data-mem="Customer replies: warm tone, always end with one clear next step.">
+       <div class="who">Reply agent · reviewed</div>
+       <div class="what">Replies to 4 customer questions</div>
+       <div class="why">Drafts follow your tone guide. One asks about price — needs your call.</div>
+       <div class="btns"><button class="ok">Approve</button><button class="no">Send back</button></div>
+      </div>
+     </div>
+     <div class="empty" id="done" style="display:none">All clear. Nothing needs you right now.</div>
+    </div>
+    <div class="col">
+     <h4><span>Jobs</span><span>Status</span></h4>
+     <div id="jobs">
+      <div class="task" id="j-a1"><span style="flex:1">Thursday video</span><span class="st s-r">Waiting for you</span></div>
+      <div class="task" id="j-a2"><span style="flex:1">Customer replies ×4</span><span class="st s-r">Waiting for you</span></div>
+      <div class="task"><span style="flex:1">Weekly community post</span><span class="st s-w">Working</span></div>
+      <div class="task"><span style="flex:1">Topic ideas for next week</span><span class="st s-w">Working</span></div>
+      <div class="task"><span style="flex:1">Update test page (EN)</span><span class="st s-q">Queued</span></div>
+      <div class="task"><span style="flex:1">Monday newsletter</span><span class="st s-d">Done</span></div>
+     </div>
+    </div>
+    <div class="col">
+     <h4><span>Team</span></h4>
+     <div class="agent"><div class="av">W</div><div>Writer<small>scripts, posts, replies</small></div></div>
+     <div class="agent"><div class="av">V</div><div>Video editor<small>cuts, captions, thumbnails</small></div></div>
+     <div class="agent"><div class="av">R</div><div>Reviewer<small>checks before you see it</small></div></div>
+     <h4 style="margin-top:18px"><span>Learned recently</span></h4>
+     <div id="mems">
+      <div class="mem">Open videos with a question, not a greeting.</div>
+      <div class="mem">No jargon. Write like you talk.</div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <p class="note">Sketch only. The real console runs on the creator's own laptop; private content is not shown here.</p>
+ </div>
+</section>
+
+<section id="model" style="background:#F6F6F4">
+ <div class="wrap">
+  <div class="kick">04 · Business model</div>
+  <h2>Free tests bring people in; services make the money</h2>
+  <p class="lead">The tests on amber319.com cost almost nothing to run and are shared in Chinese and English. People who like them join the community; some ask for their own console.</p>
+  <div class="flow">
+   <div class="card free"><span class="chip">Free</span><h3>Website tests</h3><p>MBTI, mood check-in, tarot, relationship test on amber319.com.</p></div>
+   <div class="arr">→</div>
+   <div class="card"><span class="chip">Paid 1 · ¥299</span><h3>Diagnosis</h3><p>One hour: what to hand to AI, what to keep. Credited to setup. Then a free 2-week pilot.</p></div>
+   <div class="arr">→</div>
+   <div class="card"><span class="chip">Paid 2 · ¥1,980 / 3,980 / 6,980</span><h3>Setup + training</h3><p>Three tiers: one workflow, the full console, or console plus two months of support.</p></div>
+   <div class="arr">→</div>
+   <div class="card"><span class="chip">Paid 3 · ¥299 / 499 / 799 a month</span><h3>Monthly upgrades</h3><p>Maintenance and upgrades. Each client becomes a real case that brings the next one in.</p></div>
+  </div>
+  <p class="note">Test prices: diagnosis ¥299 (credited to setup); setup ¥1,980 / 3,980 / 6,980 + ¥299 / 499 / 799 a month. The free pilot rolls into paid unless cancelled. Later: small-business and enterprise projects.</p>
+ </div>
+</section>
+
+<section id="canvas">
+ <div class="wrap">
+  <div class="kick">05 · Business model canvas</div>
+  <h2>Amber OS on one page</h2>
+  <p class="lead" style="margin-bottom:24px">Nine blocks, Osterwalder format.</p>
+  <div class="bmc">
+   <div class="c kp"><b>Key partners</b><ul><li>Claude, ChatGPT and other AI platforms</li><li>Feishu (delivery)</li><li>Open-source Agent-Autoloop</li><li>GitHub / hosting</li></ul></div>
+   <div class="c ka"><b>Key activities</b><ul><li>Build and customise consoles</li><li>Make content</li><li>Train users</li><li>Keep improving</li></ul></div>
+   <div class="c kr"><b>Key resources</b><ul><li>Amber OS and templates</li><li>amber319.com</li><li>Communities</li><li>Hosting and teaching skills</li></ul></div>
+   <div class="c vp"><b>Value propositions</b><p style="color:var(--ink)">Your own AI team in one console: set up for you, trained to your style, learning from your corrections.</p><p style="margin-top:10px">One entry point instead of ten scattered tools.</p></div>
+   <div class="c cr"><b>Customer relationships</b><ul><li>Community trust</li><li>1-on-1 setup</li><li>Ongoing upgrades</li></ul></div>
+   <div class="c ch"><b>Channels</b><ul><li>Free tests on amber319.com (CN + EN)</li><li>Communities</li><li>Social media</li></ul></div>
+   <div class="c cs"><b>Customer segments</b><ul><li>Solo creators</li><li>One-person companies</li><li>Small businesses without a tech team</li></ul><p style="margin-top:10px"><i>Early adopters:</i> test users and community members.</p></div>
+   <div class="c co"><b>Cost structure</b>AI subscriptions and API usage · domain and hosting · setup and training time · content</div>
+   <div class="c rs"><b>Revenue streams</b>Setup fee · training · monthly subscription · later enterprise projects <i>(test prices: ¥1,980–6,980 setup + ¥299–799/month)</i></div>
+  </div>
+ </div>
+</section>
+
+<section id="validate" style="background:#F6F6F4">
+ <div class="wrap">
+  <div class="kick">06 · MVP and how to test it</div>
+  <h2>What already runs, and what the pilot must prove</h2>
+  <p class="lead">The MVP is not a full product. It is the free front door (live) plus the console set up by hand for a few pilot users. The pilot answers one question: will people keep using it, and pay for it?</p>
+  <div class="pilot">
+   <div class="card"><div class="when">Live now</div><h3>Front door</h3><p>Free tests on amber319.com in Chinese and English. Group feedback has already changed the tests.</p></div>
+   <div class="card"><div class="when">Live now</div><h3>Engine</h3><p>Amber OS runs daily content jobs for its builder, built with Claude, Feishu and open-source Agent-Autoloop.</p></div>
+   <div class="card"><div class="when">Next · 2 weeks</div><h3>Pilot</h3><p>Free console setup for 3–5 pilot users from the community. At the end it rolls into a paid tier unless the user cancels.</div>
+  </div>
+  <table>
+   <tr><th>Question</th><th>What I measure</th><th>Pass line (my hypothesis)</th></tr>
+   <tr><td>Do they keep using it?</td><td>Active days in week 2</td><td>3 of 5 pilots use it on 3+ days</td></tr>
+   <tr><td>Does it do real work?</td><td>Jobs finished through the console per week</td><td>5+ per active pilot</td></tr>
+   <tr><td>Is the AI good enough?</td><td>Share of results approved without being sent back</td><td>Rises from week 1 to week 2</td></tr>
+   <tr><td>Will they pay?</td><td>Offer three test tiers: ¥1,980 / ¥3,980 / ¥6,980 setup + ¥299–799 a month</td><td>2 of 5 say yes to a paid package</td></tr>
+   <tr><td>Does the funnel work?</td><td>Test completed → joins community → asks for setup</td><td>Tracked anonymously, no test answers stored</td></tr>
+  </table>
+  <p class="note">If retention fails: simplify to templates + training only. If payment fails: keep the console free and sell setup services to small businesses instead.</p>
+ </div>
+</section>
+
+<footer>
+ <div class="wrap">Amber OS · MVP concept for AI Management Theory (Final Term) · Xu Yuehong · Kyung Hee University · <a href="https://amber319.com/en/">amber319.com</a></div>
+</footer>
+
+<script>
+(function(){
+ var asks=document.getElementById('asks'),cnt=document.getElementById('cnt'),mems=document.getElementById('mems');
+ function left(){return asks.querySelectorAll('.ask:not(.gone)').length}
+ function upd(){var n=left();cnt.textContent=n?n+' need'+(n>1?'':'s')+' you':'All clear';if(!n){document.getElementById('done').style.display='block'}}
+ asks.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var card=b.closest('.ask'),id=card.dataset.id,job=document.getElementById('j-'+id).querySelector('.st');
+  if(b.classList.contains('ok')){job.className='st s-d';job.textContent='Done'}
+  else{
+   job.className='st s-w';job.textContent='Redoing';
+   var m=document.createElement('div');m.className='mem new';m.textContent=card.dataset.mem;mems.insertBefore(m,mems.firstChild);
+  }
+  card.classList.add('gone');setTimeout(function(){card.style.display='none';upd()},300);
+ });
+})();
+</script>
+</body>
+</html>

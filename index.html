@@ -330,18 +330,44 @@ var _hmt = _hmt || [];
       c.strokeStyle="rgba("+IV+",.07)";path(w*.012,h*.016);
       c.strokeStyle="rgba("+AM+",.85)";c.lineWidth=1.2;path(0,0);c.lineWidth=1;
       for(i=0;i<4;i++){glow(c,ks[i].x,ks[i].y,w*.07,AM,.28);c.fillStyle="rgba("+AM+",1)";circ(c,ks[i].x,ks[i].y,Math.max(2,w*.007));c.fill()}},
-    attach:function(c,w,h,t){var cx=w/2,cy=h*.48,d=w*(.2+.09*Math.sin(t*.45)),dy=h*.05*Math.sin(t*.3);
-      c.strokeStyle="rgba("+IV+",.1)";c.lineWidth=1;circ(c,cx,cy,w*.34);c.stroke();circ(c,cx,cy,w*.22);c.stroke();
-      glow(c,cx-d,cy+dy,w*.36,AM,.5);glow(c,cx+d*1.15,cy-dy,w*.34,BL,.42);
-      c.strokeStyle="rgba("+IV+",.35)";c.beginPath();c.moveTo(cx-d,cy+dy);c.lineTo(cx+d*1.15,cy-dy);c.stroke();
-      c.fillStyle="rgba("+IV+",.9)";circ(c,cx-d,cy+dy,2.2);c.fill();circ(c,cx+d*1.15,cy-dy,2.2);c.fill()},
-    mind:function(c,w,h,t){glow(c,w*.5,h*1.05,w*.95,BL,.28);c.lineWidth=1;
-      for(var j=0;j<15;j++){var y0=h*(.16+j*.05),a=.07+.16*(1-Math.abs(j-7)/7);c.strokeStyle="rgba("+IV+","+a+")";c.beginPath();
-        for(var x=0;x<=w;x+=4){var y=y0+Math.sin(x*.018+t*.35+j*.5)*h*.018+Math.sin(x*.041-t*.22+j)*h*.008;x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}},
-    tarot:function(c,w,h,t){c.fillStyle="#141312";c.fillRect(0,0,w,h);glow(c,w*.5,h*.45,w*.7,MV,.14);
-      var cx=w/2,cy=h*.46,R=w*.3;c.strokeStyle="rgba("+AM+",.55)";c.lineWidth=1;circ(c,cx,cy,R);c.stroke();circ(c,cx,cy,R*1.12);c.strokeStyle="rgba("+AM+",.18)";c.stroke();
-      c.strokeStyle="rgba("+AM+",.7)";c.beginPath();for(var k=0;k<=8;k++){var a=t*.06+k*3*6.2832/8;var p=[cx+R*Math.cos(a),cy+R*Math.sin(a)];k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}c.stroke();
-      for(var s=0;s<26;s++){var sx=(Math.sin(s*12.9898)*43758.5453%1+1)%1*w,sy=(Math.sin(s*78.233)*12345.6789%1+1)%1*h;c.fillStyle="rgba("+IV+","+(.15+.35*(.5+.5*Math.sin(t*1.2+s)))+")";circ(c,sx,sy,.9);c.fill()}},
+    /* 2026-12-07 恋爱安全感封面：参考盐田千春的线装置——她用线让人与人之间看不见的联系变得看得见。
+       两个人（两个点）之间拉着几十根细线，其中一根是金线。两个人靠近时线松下来、垂成柔软的弧；
+       离远时线被拉紧、变直——亲密和距离之间的那股拉力，就是安全感。 */
+    attach:function(c,w,h,t){var cx=w/2,cy=h*.5,u=.5+.5*Math.sin(t*.32),d=Math.min(w,h*1.25)*(.2+.12*u),
+        ax=cx-d,bx=cx+d,ay=cy+h*.02*Math.sin(t*.27),by=cy-h*.02*Math.sin(t*.27),slack=(1-u)*.75+.4;
+      glow(c,ax,ay,w*.34,AM,.22);glow(c,bx,by,w*.32,BL,.26);c.lineWidth=1;
+      for(var j=0;j<34;j++){var k=(j-16.5)/16.5,sag=k*h*.2*slack+Math.sin(t*.5+j*1.7)*h*.012,al=.05+.11*(1-Math.abs(k));
+        c.strokeStyle="rgba("+IV+","+al+")";c.beginPath();c.moveTo(ax,ay);
+        c.bezierCurveTo(ax+d*.6,ay+sag*1.25,bx-d*.6,by+sag*1.25,bx,by);c.stroke()}
+      var gs=h*.09*slack+Math.sin(t*.45)*h*.01;c.strokeStyle="rgba("+AM+",.9)";c.lineWidth=1.2;c.beginPath();c.moveTo(ax,ay);
+      c.bezierCurveTo(ax+d*.6,ay+gs*1.25,bx-d*.6,by+gs*1.25,bx,by);c.stroke();c.lineWidth=1;
+      glow(c,ax,ay,w*.05,AM,.45);glow(c,bx,by,w*.05,BL,.45);
+      c.fillStyle="rgba("+IV+",.95)";circ(c,ax,ay,Math.max(2,w*.008));c.fill();circ(c,bx,by,Math.max(2,w*.008));c.fill()},
+    /* 2026-12-07 心境自评封面：参考杉本博司《海景》——永远把画面一分为二的海平线，没有船、没有人，只有光和空气。
+       一轮很淡的光在雾里沿着海平线慢慢移动，天色跟着在冷和暖之间变化：一天里的心情，就是同一片海不同时刻的样子。 */
+    mind:function(c,w,h,t){var hy=h*.5,ph=(t*.025)%1,sx=w*(.12+.76*ph),lift=Math.sin(ph*Math.PI),warm=.5+.5*Math.sin(t*.09);
+      var sky=c.createLinearGradient(0,0,0,hy);sky.addColorStop(0,"rgba(20,19,18,0)");sky.addColorStop(1,"rgba("+(warm>.5?AM:BL)+","+(.06+.08*Math.abs(warm-.5)*2)+")");c.fillStyle=sky;c.fillRect(0,0,w,hy);
+      glow(c,w*.5,hy,w*.9,BL,.10+.06*(1-warm));
+      var sy=hy-h*(.06+.16*lift);glow(c,sx,sy,w*.5,AM,.10+.14*lift);glow(c,sx,sy,w*.12,IV,.10+.12*lift);
+      var sea=c.createLinearGradient(0,hy,0,h);sea.addColorStop(0,"rgba(10,10,10,.25)");sea.addColorStop(1,"rgba(6,6,6,.6)");c.fillStyle=sea;c.fillRect(0,hy,w,h-hy);
+      c.lineWidth=1;for(var j=0;j<26;j++){var y=hy+3+Math.pow(j/25,1.6)*(h-hy-6),al=.03+.06*(1-j/25);c.strokeStyle="rgba("+IV+","+al+")";c.beginPath();
+        for(var x=0;x<=w;x+=w/60){var yy=y+Math.sin(x*.02+t*.25+j*1.3)*(.6+j*.12);x?c.lineTo(x,yy):c.moveTo(x,yy)}c.stroke()}
+      for(var r=0;r<18;r++){var ry=hy+4+r*(h-hy)*.045,rw=w*(.03+.05*(.5+.5*Math.sin(t*1.3+r*2.1)))*(1-r/22)*(.4+.6*lift);c.strokeStyle="rgba("+AM+","+(.18*(1-r/18)*(.3+.7*lift))+")";
+        c.beginPath();c.moveTo(sx-rw,ry);c.lineTo(sx+rw,ry);c.stroke()}
+      c.strokeStyle="rgba("+IV+",.28)";c.beginPath();c.moveTo(0,hy);c.lineTo(w,hy);c.stroke()},
+    /* 2026-12-07 夜曲塔罗封面：参考希尔玛·阿夫·克林特的《祭坛画》——三角形托起一个圆，金箔与几何，灵性从下往上升。
+       细线叠成的三角向上，顶端是一轮由同心细环组成的圆；圆里的金色一半慢慢转动——正位与逆位、明与暗，一直在变。 */
+    tarot:function(c,w,h,t){c.fillStyle="#141312";c.fillRect(0,0,w,h);glow(c,w*.5,h*.4,w*.75,MV,.12);
+      var S=Math.min(w,h*1.05),cx=w/2,base=h*.5+S*.38,apex=h*.5-S*.04,half=S*.34,cy=apex-S*.17,R=S*.15;
+      c.lineWidth=1;for(var n=0;n<12;n++){var f=n/11,ay=apex+f*S*.06,bh=half*(1-f*.55),al=.08+.32*(1-f);
+        c.strokeStyle="rgba("+AM+","+al+")";c.beginPath();c.moveTo(cx-bh,base-f*S*.04);c.lineTo(cx,ay);c.lineTo(cx+bh,base-f*S*.04);c.stroke()}
+      c.strokeStyle="rgba("+AM+",.35)";c.beginPath();c.moveTo(cx-half*1.08,base+S*.025);c.lineTo(cx+half*1.08,base+S*.025);c.stroke();
+      glow(c,cx,cy,R*2.6,AM,.16);var rot=t*.12;
+      c.save();c.beginPath();c.arc(cx,cy,R,0,6.2832);c.clip();c.fillStyle="rgba("+AM+",.75)";c.beginPath();c.arc(cx,cy,R,rot,rot+Math.PI);c.closePath();c.fill();
+      c.fillStyle="rgba(20,19,18,.92)";c.beginPath();c.arc(cx,cy,R,rot+Math.PI,rot+2*Math.PI);c.closePath();c.fill();c.restore();
+      for(var q=0;q<7;q++){c.strokeStyle="rgba("+IV+","+(.06+.22*(1-q/7))+")";circ(c,cx,cy,R*(1.08+q*.16));c.stroke()}
+      c.strokeStyle="rgba("+IV+",.14)";c.beginPath();c.moveTo(cx,cy-R*2.4);c.lineTo(cx,base+S*.06);c.stroke();
+      for(var s=0;s<30;s++){var sx=(Math.sin(s*12.9898)*43758.5453%1+1)%1*w,sy=(Math.sin(s*78.233)*12345.6789%1+1)%1*h;c.fillStyle="rgba("+IV+","+(.1+.3*(.5+.5*Math.sin(t*1.1+s)))+")";circ(c,sx,sy,.8);c.fill()}},
     radio:function(c,w,h,t){/* 原来的封面：左边声波、右边唱片（Amber 12-03 说原来的更好看） */
       var cx=w*.78,cy=h*.5,R=Math.min(w,h)*.62;glow(c,cx,cy,R*1.2,AM,.2);glow(c,w*.12,h*.9,w*.5,"143,163,184",.14);
       c.lineWidth=1;for(var r=R*.2;r<R;r+=3.2){c.strokeStyle="rgba("+IV+","+(.04+.03*Math.sin(r*.3))+")";circ(c,cx,cy,r);c.stroke()}
@@ -349,11 +375,12 @@ var _hmt = _hmt || [];
       c.fillStyle="rgba("+AM+",.9)";circ(c,cx,cy,R*.06);c.fill();
       var n=48,bw=(w*.5)/n;for(var i=0;i<n;i++){var v=.25+.75*Math.abs(Math.sin(i*.35+t*1.1)*Math.cos(i*.13-t*.6));var bh=h*.32*v;
         c.fillStyle="rgba("+IV+","+(.18+.4*v)+")";c.fillRect(w*.07+i*bw,h*.5-bh/2,Math.max(1,bw*.42),bh)}},
-    guess:function(c,w,h,t){glow(c,w*.5,h*.5,w*.5,IV,.06);c.lineWidth=1;c.globalCompositeOperation="lighter";
+    /* 2026-12-07 我猜你怎么选：两束光各走各的，每隔一阵会慢慢并成一束、亮一下——就像两个人全部猜中时，两道光合成一道。 */
+    guess:function(c,w,h,t){var cy=(t%11)/11,gm=cy<.62?0:cy<.74?(1-Math.cos(Math.PI*(cy-.62)/.12))/2:cy<.86?1:cy<.98?(1+Math.cos(Math.PI*(cy-.86)/.12))/2:0;glow(c,w*.5,h*.5,w*.5,IV,.06);c.lineWidth=1;c.globalCompositeOperation="lighter";
       var rb=[[BL,0,1],[AM,2.2,-1]];for(var q=0;q<2;q++){var col=rb[q][0],ph=rb[q][1],dir=rb[q][2];
         for(var j=0;j<22;j++){var k=(j/21-.5)*2;c.strokeStyle="rgba("+col+","+(.05+.1*(1-Math.abs(k)))+")";c.beginPath();
-          for(var x=-4;x<=w+4;x+=5){var u=x/w,y=h*(.5+dir*(u-.5)*.55)+Math.sin(u*6.2832+t*.4+ph)*h*.1+k*h*.07*Math.cos(u*9.42+t*.3+ph);x>-4?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}}
-      c.globalCompositeOperation="source-over"}
+          for(var x=-4;x<=w+4;x+=5){var u=x/w,m=1-gm*.92,y=h*(.5+dir*(u-.5)*.55*m)+Math.sin(u*6.2832+t*.4+ph*m)*h*.1+k*h*.07*m*Math.cos(u*9.42+t*.3+ph*m);x>-4?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}}
+      c.globalCompositeOperation="source-over";if(gm>.05){glow(c,w*.5,h*.5,w*.45,AM,.22*gm)}}
   };
   
   var items=[],visible=new Set();

@@ -368,13 +368,23 @@ var _hmt = _hmt || [];
       for(var q=0;q<7;q++){c.strokeStyle="rgba("+IV+","+(.06+.22*(1-q/7))+")";circ(c,cx,cy,R*(1.08+q*.16));c.stroke()}
       c.strokeStyle="rgba("+IV+",.14)";c.beginPath();c.moveTo(cx,cy-R*2.4);c.lineTo(cx,base+S*.06);c.stroke();
       for(var s=0;s<30;s++){var sx=(Math.sin(s*12.9898)*43758.5453%1+1)%1*w,sy=(Math.sin(s*78.233)*12345.6789%1+1)%1*h;c.fillStyle="rgba("+IV+","+(.1+.3*(.5+.5*Math.sin(t*1.1+s)))+")";circ(c,sx,sy,.8);c.fill()}},
-    radio:function(c,w,h,t){/* 原来的封面：左边声波、右边唱片（Amber 12-03 说原来的更好看） */
-      var cx=w*.78,cy=h*.5,R=Math.min(w,h)*.62;glow(c,cx,cy,R*1.2,AM,.2);glow(c,w*.12,h*.9,w*.5,"143,163,184",.14);
-      c.lineWidth=1;for(var r=R*.2;r<R;r+=3.2){c.strokeStyle="rgba("+IV+","+(.04+.03*Math.sin(r*.3))+")";circ(c,cx,cy,r);c.stroke()}
-      c.save();c.translate(cx,cy);c.rotate(t*.5);c.strokeStyle="rgba("+IV+",.25)";c.beginPath();c.arc(0,0,R*.7,-.3,.3);c.stroke();c.restore();
-      c.fillStyle="rgba("+AM+",.9)";circ(c,cx,cy,R*.06);c.fill();
-      var n=48,bw=(w*.5)/n;for(var i=0;i<n;i++){var v=.25+.75*Math.abs(Math.sin(i*.35+t*1.1)*Math.cos(i*.13-t*.6));var bh=h*.32*v;
-        c.fillStyle="rgba("+IV+","+(.18+.4*v)+")";c.fillRect(w*.07+i*bw,h*.5-bh/2,Math.max(1,bw*.42),bh)}},
+    /* 2026-12-07 听歌台封面：保留 Amber 定的「左边声波、右边唱片」，按 ECM 唱片封面的思路重画——简化、留白、安静。
+       声波改成一根根发丝细线，从左边的空白里慢慢浮现、越靠近唱片越亮；一条细线像地平线一样把声音送进唱片的纹路；
+       唱片纹路更细，表面有两道随转动滑过的反光，一根金色唱臂搭在外圈。 */
+    radio:function(c,w,h,t){var cy=h*.5,R=Math.min(w*.29,h*.42),cx=Math.min(w*.76,w-R*1.22);glow(c,cx,cy,R*1.5,AM,.14);glow(c,w*.1,h*.85,w*.5,BL,.12);
+      c.lineWidth=1;var x0=w*.05,x1=cx-R*1.08,n=Math.floor((x1-x0)/5);
+      for(var i=0;i<=n;i++){var u=i/n,x=x0+(x1-x0)*u,fade=Math.pow(u,1.4),
+          v=.15+.85*Math.abs(Math.sin(u*9+t*.9)*.6+Math.sin(u*23-t*1.7)*.3+Math.sin(u*4.1+t*.4)*.25),bh=h*.34*v*(.35+.65*fade);
+        var g=c.createLinearGradient(0,cy-bh/2,0,cy+bh/2);g.addColorStop(0,"rgba("+IV+",0)");g.addColorStop(.5,"rgba("+(u>.7?AM:IV)+","+(.12+.5*fade)+")");g.addColorStop(1,"rgba("+IV+",0)");
+        c.strokeStyle=g;c.beginPath();c.moveTo(x,cy-bh/2);c.lineTo(x,cy+bh/2);c.stroke()}
+      var hl=c.createLinearGradient(x0,0,cx,0);hl.addColorStop(0,"rgba("+IV+",0)");hl.addColorStop(1,"rgba("+AM+",.45)");c.strokeStyle=hl;c.beginPath();c.moveTo(x0,cy);c.lineTo(cx-R*.98,cy);c.stroke();
+      for(var r=R*.24;r<R;r+=Math.max(1.6,R/90)){c.strokeStyle="rgba("+IV+","+(.035+.03*Math.sin(r*.21)+(r>R*.97?.12:0))+")";circ(c,cx,cy,r);c.stroke()}
+      c.save();c.translate(cx,cy);c.rotate(t*.35);for(var q=0;q<2;q++){c.rotate(Math.PI);for(var k=0;k<5;k++){c.strokeStyle="rgba("+IV+","+(.16-k*.03)+")";c.beginPath();c.arc(0,0,R*(.42+k*.11),-.22,.22);c.stroke()}}c.restore();
+      glow(c,cx,cy,R*.3,AM,.25);c.fillStyle="rgba("+AM+",.85)";circ(c,cx,cy,R*.16);c.fill();
+      c.strokeStyle="rgba(20,19,18,.35)";circ(c,cx,cy,R*.11);c.stroke();c.fillStyle="#141312";circ(c,cx,cy,Math.max(1.5,R*.022));c.fill();
+      var px=cx+R*.95,py=cy-R*.88,ang=2.2+Math.sin(t*.2)*.015,ex=px+Math.cos(ang)*R*.82,ey=py+Math.sin(ang)*R*.82;
+      c.strokeStyle="rgba("+AM+",.8)";c.lineWidth=1.2;c.beginPath();c.moveTo(px,py);c.lineTo(ex,ey);c.stroke();c.lineWidth=1;
+      c.strokeStyle="rgba("+AM+",.5)";circ(c,px,py,Math.max(3,R*.035));c.stroke();c.fillStyle="rgba("+AM+",.9)";circ(c,ex,ey,Math.max(1.6,R*.012));c.fill()},
     /* 2026-12-07 我猜你怎么选：两束光各走各的，每隔一阵会慢慢并成一束、亮一下——就像两个人全部猜中时，两道光合成一道。 */
     guess:function(c,w,h,t){var cy=(t%11)/11,gm=cy<.62?0:cy<.74?(1-Math.cos(Math.PI*(cy-.62)/.12))/2:cy<.86?1:cy<.98?(1+Math.cos(Math.PI*(cy-.86)/.12))/2:0;glow(c,w*.5,h*.5,w*.5,IV,.06);c.lineWidth=1;c.globalCompositeOperation="lighter";
       var rb=[[BL,0,1],[AM,2.2,-1]];for(var q=0;q<2;q++){var col=rb[q][0],ph=rb[q][1],dir=rb[q][2];

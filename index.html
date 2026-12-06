@@ -182,19 +182,17 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding-top:14px;display
    1. 名字区收小一点，让第一屏就能看到听歌台；2. 听歌台封面直接放《不按剧本》MV 副歌那一段（静音循环），不再是声波+唱片；
    3. 听歌台的卡片去掉边框，像海报一样铺满；标题右边一行小字说明「7 首 · MV」 */
 @media (max-width:759px){
-  .hero{padding:clamp(22px,6vw,44px) 0 6px}
-  h1{font-size:clamp(72px,23vw,180px)}
   .intro{margin-top:10px}
 }
 /* 品牌是「Amber 不按剧本」：两行连成一个字标——「不按剧本」紧贴在 Amber 下面，左右两端和 Amber 对齐 */
 /* 品牌字标：中文「Amber 不按剧本」一行（12-03 17:23 上线的样子）；英文 Amber 下面一行小号大写字距拉开（Amber 说英文这个好看） */
-.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .16em;font-size:clamp(72px,19.5vw,200px);margin-top:18px}
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .16em;font-size:clamp(84px,25vw,212px);margin-top:18px}
 .brand h1{font-size:1em!important;margin:0 0 0 -.035em;line-height:.9}
 .brand .cn{font-size:.33em;letter-spacing:.06em!important;line-height:1;color:var(--paper);white-space:nowrap}
 html[lang="en"] .brand{display:inline-block}
 html[lang="en"] .brand .cn{display:block;font-family:var(--mono);font-size:.13em;text-transform:uppercase;letter-spacing:.54em!important;margin-top:.8em;color:var(--soft)}
 .brand+.line2{margin-top:clamp(14px,3vw,24px)}
-@media (max-width:759px){.brand{margin-top:0}}
+@media (max-width:759px){.brand{margin-top:0;font-size:clamp(84px,29vw,212px)}html:not([lang="en"]) .brand .cn{font-size:.2em;flex-basis:100%;margin-top:.5em}}
 html[lang="en"] .sh h2{font-family:var(--mono);font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--dim)}
 /* 「今天」「画像」放到最上面导航栏，和 English 一排，小字 */
 nav .links{display:flex;align-items:center;gap:clamp(10px,3.5vw,22px)}

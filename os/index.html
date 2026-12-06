@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Amber OS — MVP Concept</title>
+<title data-i18n="os.title">Amber OS — MVP 概念</title>
 <meta name="description" content="Amber OS: an AI console for one-person businesses. MVP concept, workflow, interface sketch and business model canvas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
@@ -97,186 +97,198 @@ footer a{color:var(--p)}
 @media print{.hero nav{display:none}section{padding:36px 0}}
 </style>
 <script src="/assets/i18n.js"></script>
+<script>
+I18N.add("en",{"os.1": "AI Management Theory · Final Term · MVP Concept", "os.2": "An AI console for one-person businesses. Your own AI team, set up for you and trained to your style.", "os.3": "How it works", "os.4": "Interface sketch", "os.5": "Business model", "os.6": "Canvas", "os.7": "MVP test plan", "os.8": "Xu Yuehong · Kyung Hee University · Front door live at <a href=\"https://amber319.com/en/\" style=\"color:#fff\">amber319.com</a>", "os.9": "01 · The problem", "os.10": "Solo businesses have AI tools, but no AI system", "os.11": "One person runs content, marketing, customer replies and delivery. AI should help, but most people end up with ten separate tools that never work together.", "os.12": "Do everything", "os.13": "One person, every role", "os.14": "All the work lands on the same person, every day.", "os.15": "Scattered", "os.16": "Ten tools, ten logins", "os.17": "Each AI tool works alone. No shared memory, no shared workflow.", "os.18": "Give up", "os.19": "Try, then quit", "os.20": "People test AI, but the pieces never become a system they run daily.", "os.21": "02 · How it works", "os.22": "One loop: the AI does the work, you make the calls", "os.23": "Every job goes through the same five steps. The owner only steps in where judgment is needed, and every correction is saved, so next time the AI already knows.", "os.24": "Ask", "os.25": "You send a job in one sentence, from phone or laptop.", "os.26": "Assign", "os.27": "The console picks the right agent and adds what it knows about you.", "os.28": "Work", "os.29": "Agents use tools: write, search, edit video, build pages.", "os.30": "Check", "os.31": "A second AI reviews the result before you see it.", "os.32": "You decide", "os.33": "Approve, or send back with one note. Result delivered to Feishu.", "os.34": "<b>↺ Your notes become memory.</b> Corrections and preferences are stored, so the same mistake is not made twice.", "os.35": "<b>Layer 1 · Tool use</b>Steps 2–3: one agent plans and uses tools.", "os.36": "<b>Layer 2 · Self-evolving</b>The memory loop: feedback changes future work.", "os.37": "<b>Layer 3 · Multi-agent</b>Step 4: one AI builds, another reviews, the human approves.", "os.38": "Layers from Wei et al., <i>A Survey of Agentic Reasoning for Large Language Models</i>, arXiv:2601.12538.", "os.39": "03 · Interface sketch", "os.40": "The owner's home screen shows only what needs a decision", "os.41": "Try it: approve or send back a card. Sample data for a pilot user (a solo content creator).", "os.42": "Amber OS · Today", "os.43": "Needs your judgment", "os.44": "Video agent · reviewed", "os.45": "Thursday video: \"3 AI tools I stopped paying for\"", "os.46": "Script + rough cut ready. Reviewer flagged: thumbnail uses a stock photo.", "os.47": "Approve", "os.48": "Send back", "os.49": "Reply agent · reviewed", "os.50": "Replies to 4 customer questions", "os.51": "Drafts follow your tone guide. One asks about price — needs your call.", "os.52": "All clear. Nothing needs you right now.", "os.53": "Jobs", "os.54": "Status", "os.55": "Thursday video", "os.56": "Customer replies ×4", "os.57": "Weekly community post", "os.58": "Topic ideas for next week", "os.59": "Update test page (EN)", "os.60": "Monday newsletter", "os.61": "Team", "os.62": "Writer<small>scripts, posts, replies</small>", "os.63": "Video editor<small>cuts, captions, thumbnails</small>", "os.64": "Reviewer<small>checks before you see it</small>", "os.65": "Learned recently", "os.66": "Open videos with a question, not a greeting.", "os.67": "No jargon. Write like you talk.", "os.68": "Sketch only. The real console runs on the creator's own laptop; private content is not shown here.", "os.69": "04 · Business model", "os.70": "Free tests bring people in; services make the money", "os.71": "The tests on amber319.com cost almost nothing to run and are shared in Chinese and English. People who like them join the community; some ask for their own console.", "os.72": "Free", "os.73": "Website tests", "os.74": "MBTI, mood check-in, tarot, relationship test on amber319.com.", "os.75": "Paid 1 · ¥299", "os.76": "Diagnosis", "os.77": "One hour: what to hand to AI, what to keep. Credited to setup. Then a free 2-week pilot.", "os.78": "Paid 2 · ¥1,980 / 3,980 / 6,980", "os.79": "Setup + training", "os.80": "Three tiers: one workflow, the full console, or console plus two months of support.", "os.81": "Paid 3 · ¥299 / 499 / 799 a month", "os.82": "Monthly upgrades", "os.83": "Maintenance and upgrades. Each client becomes a real case that brings the next one in.", "os.84": "Test prices (RMB): diagnosis ¥299 (credited to setup); setup ¥1,980 / 3,980 / 6,980 + ¥299 / 499 / 799 a month. The free pilot rolls into paid unless cancelled. Later: small-business and enterprise projects.", "os.85": "05 · Business model canvas", "os.86": "Amber OS on one page", "os.87": "Nine blocks, Osterwalder format.", "os.88": "<b>Key partners</b><ul><li>Claude, ChatGPT and other AI platforms</li><li>Feishu (delivery)</li><li>Open-source Agent-Autoloop</li><li>GitHub / hosting</li></ul>", "os.89": "<b>Key activities</b><ul><li>Build and customise consoles</li><li>Make content</li><li>Train users</li><li>Keep improving</li></ul>", "os.90": "<b>Key resources</b><ul><li>Amber OS and templates</li><li>amber319.com</li><li>Communities</li><li>Hosting and teaching skills</li></ul>", "os.91": "<b>Value propositions</b><p style=\"color:var(--ink)\">Your own AI team in one console: set up for you, trained to your style, learning from your corrections.</p><p style=\"margin-top:10px\">One entry point instead of ten scattered tools.</p>", "os.92": "<b>Customer relationships</b><ul><li>Community trust</li><li>1-on-1 setup</li><li>Ongoing upgrades</li></ul>", "os.93": "<b>Channels</b><ul><li>Free tests on amber319.com (CN + EN)</li><li>Communities</li><li>Social media</li></ul>", "os.94": "<b>Customer segments</b><ul><li>Solo creators</li><li>One-person companies</li><li>Small businesses without a tech team</li></ul><p style=\"margin-top:10px\"><i>Early adopters:</i> test users and community members.</p>", "os.95": "<b>Cost structure</b>AI subscriptions and API usage · domain and hosting · setup and training time · content", "os.96": "<b>Revenue streams</b>Diagnosis · setup + training · monthly upgrades · later enterprise projects <i>(test prices in RMB: diagnosis ¥299; setup ¥1,980–6,980 + ¥299–799/month)</i>", "os.97": "06 · MVP and how to test it", "os.98": "What already runs, and what the pilot must prove", "os.99": "The MVP is not a full product. It is the free front door (live) plus the console set up by hand for a few pilot users. The pilot answers one question: will people keep using it, and pay for it?", "os.100": "Live now", "os.101": "Front door", "os.102": "Free tests on amber319.com in Chinese and English. Group feedback has already changed the tests.", "os.103": "Engine", "os.104": "Amber OS runs daily content jobs for its builder, built with Claude, Feishu and open-source Agent-Autoloop.", "os.105": "Next · 2 weeks", "os.106": "Pilot", "os.107": "3–5 users from the community: diagnosis waived, one workflow set up free for 2 weeks. A reminder goes out 2 days before the end; then it rolls into a paid tier unless the user cancels.", "os.108": "Question", "os.109": "What I measure", "os.110": "Pass line (my hypothesis)", "os.111": "Do they keep using it?", "os.112": "Active days in week 2", "os.113": "3 of 5 pilots use it on 3+ days", "os.114": "Does it do real work?", "os.115": "Jobs finished through the console per week", "os.116": "5+ per active pilot", "os.117": "Is the AI good enough?", "os.118": "Share of results approved without being sent back", "os.119": "Rises from week 1 to week 2", "os.120": "Will they pay?", "os.121": "Offer three test tiers (RMB): ¥1,980 / ¥3,980 / ¥6,980 setup + ¥299–799 a month", "os.122": "2 of 5 say yes to a paid package", "os.123": "Does the funnel work?", "os.124": "Test completed → joins community → asks for setup", "os.125": "Tracked anonymously, no test answers stored", "os.126": "If retention fails: simplify to templates + training only. If payment fails: keep the console free and sell setup services to small businesses instead.", "os.127": "Amber OS · MVP concept for AI Management Theory (Final Term) · Xu Yuehong · Kyung Hee University · <a href=\"https://amber319.com/en/\">amber319.com</a>", "os.st.wait": "Waiting for you", "os.st.work": "Working", "os.st.queue": "Queued", "os.st.done": "Done", "os.st.redo": "Redoing", "os.clear": "All clear", "os.mem1": "Thumbnails: use a real face, no stock photos.", "os.mem2": "Customer replies: warm tone, always end with one clear next step.", "os.title": "Amber OS — MVP Concept"});
+I18N.add("en",{"os.cnt":function(p){return p.n+(p.n>1?" need you":" needs you")}});
+I18N.add("zh",{"os.st.wait": "等你决定", "os.st.work": "进行中", "os.st.queue": "排队中", "os.st.done": "已完成", "os.st.redo": "重做中", "os.clear": "都处理完了", "os.mem1": "封面：用真人照片，不用图库图。", "os.mem2": "客户回复：语气温暖，结尾总给一个明确的下一步。"});
+I18N.add("zh",{"os.cnt":function(p){return p.n+" 件等你"}});
+</script>
 </head>
 <body>
 
-<header class="hero">
+<header class="hero" style="position:relative">
+ <button class="i18n-fab" data-i18n-switch style="color:#fff">English</button>
  <div class="wrap">
-  <div class="kick">AI Management Theory · Final Term · MVP Concept</div>
+  <div data-i18n-html="os.1" class="kick">AI经营论 · 期末作业 · MVP 概念</div>
   <h1>Amber OS</h1>
-  <p>An AI console for one-person businesses. Your own AI team, set up for you and trained to your style.</p>
+  <p data-i18n-html="os.2">给一人公司的 AI 总控台。你的专属 AI 团队，帮你搭好，按你的风格训练。</p>
   <nav>
-   <a href="#how">How it works</a><a href="#sketch">Interface sketch</a><a href="#model">Business model</a><a href="#canvas">Canvas</a><a href="#validate">MVP test plan</a>
+   <a data-i18n-html="os.3" href="#how">怎么运作</a><a data-i18n-html="os.4" href="#sketch">界面草图</a><a data-i18n-html="os.5" href="#model">商业模式</a><a data-i18n-html="os.6" href="#canvas">商业模式画布</a><a data-i18n-html="os.7" href="#validate">MVP 验证计划</a>
   </nav>
-  <div class="meta">Xu Yuehong · Kyung Hee University · Front door live at <a href="https://amber319.com/en/" style="color:#fff">amber319.com</a></div>
+  <div data-i18n-html="os.8" class="meta">徐粤宏 · 庆熙大学 · 免费入口已上线：<a href="https://amber319.com/" style="color:#fff">amber319.com</a></div>
  </div>
 </header>
 
 <section>
  <div class="wrap">
-  <div class="kick">01 · The problem</div>
-  <h2>Solo businesses have AI tools, but no AI system</h2>
-  <p class="lead">One person runs content, marketing, customer replies and delivery. AI should help, but most people end up with ten separate tools that never work together.</p>
+  <div data-i18n-html="os.9" class="kick">01 · 问题</div>
+  <h2 data-i18n-html="os.10">一人公司有很多 AI 工具，却没有一套 AI 系统</h2>
+  <p data-i18n-html="os.11" class="lead">一个人要做内容、营销、回复客户和交付。AI 本该帮忙，但大多数人最后手里是十个互不相通的工具。</p>
   <div class="grid3">
-   <div class="card"><span class="tag">Do everything</span><h3>One person, every role</h3><p>All the work lands on the same person, every day.</p></div>
-   <div class="card"><span class="tag">Scattered</span><h3>Ten tools, ten logins</h3><p>Each AI tool works alone. No shared memory, no shared workflow.</p></div>
-   <div class="card"><span class="tag">Give up</span><h3>Try, then quit</h3><p>People test AI, but the pieces never become a system they run daily.</p></div>
+   <div class="card"><span data-i18n-html="os.12" class="tag">什么都做</span><h3 data-i18n-html="os.13">一个人，所有角色</h3><p data-i18n-html="os.14">所有工作每天都落在同一个人身上。</p></div>
+   <div class="card"><span data-i18n-html="os.15" class="tag">零散</span><h3 data-i18n-html="os.16">十个工具，十个账号</h3><p data-i18n-html="os.17">每个 AI 工具各干各的，没有共同的记忆，也没有共同的流程。</p></div>
+   <div class="card"><span data-i18n-html="os.18" class="tag">放弃</span><h3 data-i18n-html="os.19">试了，然后放弃</h3><p data-i18n-html="os.20">大家都试过 AI，但零散的工具始终没变成每天在用的系统。</p></div>
   </div>
  </div>
 </section>
 
 <section id="how" style="background:#F6F6F4">
  <div class="wrap">
-  <div class="kick">02 · How it works</div>
-  <h2>One loop: the AI does the work, you make the calls</h2>
-  <p class="lead">Every job goes through the same five steps. The owner only steps in where judgment is needed, and every correction is saved, so next time the AI already knows.</p>
+  <div data-i18n-html="os.21" class="kick">02 · 怎么运作</div>
+  <h2 data-i18n-html="os.22">一个循环：AI 干活，你拍板</h2>
+  <p data-i18n-html="os.23" class="lead">每件事都走同样的五步。只有需要判断的地方才需要你出手；你的每次修改都会被记住，下次 AI 就知道了。</p>
   <div class="loop">
-   <div class="step"><div class="n">1</div><h3>Ask</h3><p>You send a job in one sentence, from phone or laptop.</p></div>
-   <div class="step"><div class="n">2</div><h3>Assign</h3><p>The console picks the right agent and adds what it knows about you.</p></div>
-   <div class="step"><div class="n">3</div><h3>Work</h3><p>Agents use tools: write, search, edit video, build pages.</p></div>
-   <div class="step"><div class="n">4</div><h3>Check</h3><p>A second AI reviews the result before you see it.</p></div>
-   <div class="step you"><div class="n">5</div><h3>You decide</h3><p>Approve, or send back with one note. Result delivered to Feishu.</p></div>
+   <div class="step"><div class="n">1</div><h3 data-i18n-html="os.24">提需求</h3><p data-i18n-html="os.25">用一句话派活，手机或电脑都行。</p></div>
+   <div class="step"><div class="n">2</div><h3 data-i18n-html="os.26">分配</h3><p data-i18n-html="os.27">总控台挑合适的智能体，并带上它对你的了解。</p></div>
+   <div class="step"><div class="n">3</div><h3 data-i18n-html="os.28">执行</h3><p data-i18n-html="os.29">智能体用工具干活：写作、搜索、剪视频、做网页。</p></div>
+   <div class="step"><div class="n">4</div><h3 data-i18n-html="os.30">检查</h3><p data-i18n-html="os.31">另一个 AI 先审一遍，再给你看。</p></div>
+   <div class="step you"><div class="n">5</div><h3 data-i18n-html="os.32">你来决定</h3><p data-i18n-html="os.33">通过，或写一句意见打回。结果推送到飞书。</p></div>
   </div>
-  <div class="back"><b>↺ Your notes become memory.</b> Corrections and preferences are stored, so the same mistake is not made twice.</div>
+  <div data-i18n-html="os.34" class="back"><b>↺ 你的意见会变成记忆。</b>修改和偏好都会存下来，同样的错不会犯第二次。</div>
   <div class="layers">
-   <div><b>Layer 1 · Tool use</b>Steps 2–3: one agent plans and uses tools.</div>
-   <div><b>Layer 2 · Self-evolving</b>The memory loop: feedback changes future work.</div>
-   <div><b>Layer 3 · Multi-agent</b>Step 4: one AI builds, another reviews, the human approves.</div>
+   <div data-i18n-html="os.35"><b>第一层 · 工具使用</b>第 2–3 步：一个智能体规划并使用工具。</div>
+   <div data-i18n-html="os.36"><b>第二层 · 自我进化</b>记忆循环：反馈会改变以后的工作。</div>
+   <div data-i18n-html="os.37"><b>第三层 · 多智能体</b>第 4 步：一个 AI 做，另一个审，人来批准。</div>
   </div>
-  <p class="note">Layers from Wei et al., <i>A Survey of Agentic Reasoning for Large Language Models</i>, arXiv:2601.12538.</p>
+  <p data-i18n-html="os.38" class="note">三层框架出自 Wei 等人，<i>A Survey of Agentic Reasoning for Large Language Models</i>，arXiv:2601.12538。</p>
  </div>
 </section>
 
 <section id="sketch">
  <div class="wrap">
-  <div class="kick">03 · Interface sketch</div>
-  <h2>The owner's home screen shows only what needs a decision</h2>
-  <p class="lead">Try it: approve or send back a card. Sample data for a pilot user (a solo content creator).</p>
+  <div data-i18n-html="os.39" class="kick">03 · 界面草图</div>
+  <h2 data-i18n-html="os.40">首页只显示需要你拍板的事</h2>
+  <p data-i18n-html="os.41" class="lead">试一下：点“通过”或“打回”。示例数据来自一位试点用户（独立内容创作者）。</p>
   <div class="mock">
-   <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="t">Amber OS · Today</span><span class="pill" id="cnt">2 need you</span></div>
+   <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span data-i18n-html="os.42" class="t">Amber OS · 今天</span><span class="pill" id="cnt"></span></div>
    <div class="mbody">
     <div class="col">
-     <h4><span>Needs your judgment</span></h4>
+     <h4><span data-i18n-html="os.43">需要你判断</span></h4>
      <div id="asks">
-      <div class="ask" data-id="a1" data-mem="Thumbnails: use a real face, no stock photos.">
-       <div class="who">Video agent · reviewed</div>
-       <div class="what">Thursday video: "3 AI tools I stopped paying for"</div>
-       <div class="why">Script + rough cut ready. Reviewer flagged: thumbnail uses a stock photo.</div>
-       <div class="btns"><button class="ok">Approve</button><button class="no">Send back</button></div>
+      <div class="ask" data-id="a1" data-mem="os.mem1">
+       <div data-i18n-html="os.44" class="who">视频智能体 · 已审</div>
+       <div data-i18n-html="os.45" class="what">周四视频：《我不再付费的 3 个 AI 工具》</div>
+       <div data-i18n-html="os.46" class="why">脚本和粗剪已完成。审核提醒：封面用了图库照片。</div>
+       <div class="btns"><button data-i18n-html="os.47" class="ok">通过</button><button data-i18n-html="os.48" class="no">打回</button></div>
       </div>
-      <div class="ask" data-id="a2" data-mem="Customer replies: warm tone, always end with one clear next step.">
-       <div class="who">Reply agent · reviewed</div>
-       <div class="what">Replies to 4 customer questions</div>
-       <div class="why">Drafts follow your tone guide. One asks about price — needs your call.</div>
-       <div class="btns"><button class="ok">Approve</button><button class="no">Send back</button></div>
+      <div class="ask" data-id="a2" data-mem="os.mem2">
+       <div data-i18n-html="os.49" class="who">回复智能体 · 已审</div>
+       <div data-i18n-html="os.50" class="what">回复 4 个客户问题</div>
+       <div data-i18n-html="os.51" class="why">草稿按你的语气写好了。其中一条问价格，需要你决定。</div>
+       <div class="btns"><button data-i18n-html="os.47" class="ok">通过</button><button data-i18n-html="os.48" class="no">打回</button></div>
       </div>
      </div>
-     <div class="empty" id="done" style="display:none">All clear. Nothing needs you right now.</div>
+     <div data-i18n-html="os.52" class="empty" id="done" style="display:none">都处理完了，现在没有要你决定的事。</div>
     </div>
     <div class="col">
-     <h4><span>Jobs</span><span>Status</span></h4>
+     <h4><span data-i18n-html="os.53">任务</span><span data-i18n-html="os.54">状态</span></h4>
      <div id="jobs">
-      <div class="task" id="j-a1"><span style="flex:1">Thursday video</span><span class="st s-r">Waiting for you</span></div>
-      <div class="task" id="j-a2"><span style="flex:1">Customer replies ×4</span><span class="st s-r">Waiting for you</span></div>
-      <div class="task"><span style="flex:1">Weekly community post</span><span class="st s-w">Working</span></div>
-      <div class="task"><span style="flex:1">Topic ideas for next week</span><span class="st s-w">Working</span></div>
-      <div class="task"><span style="flex:1">Update test page (EN)</span><span class="st s-q">Queued</span></div>
-      <div class="task"><span style="flex:1">Monday newsletter</span><span class="st s-d">Done</span></div>
+      <div class="task" id="j-a1"><span data-i18n-html="os.55" style="flex:1">周四视频</span><span class="st s-r" data-st="wait"></span></div>
+      <div class="task" id="j-a2"><span data-i18n-html="os.56" style="flex:1">客户回复 ×4</span><span class="st s-r" data-st="wait"></span></div>
+      <div class="task"><span data-i18n-html="os.57" style="flex:1">每周社群帖子</span><span class="st s-w" data-st="work"></span></div>
+      <div class="task"><span data-i18n-html="os.58" style="flex:1">下周选题</span><span class="st s-w" data-st="work"></span></div>
+      <div class="task"><span data-i18n-html="os.59" style="flex:1">更新测试页面（英文）</span><span class="st s-q" data-st="queue"></span></div>
+      <div class="task"><span data-i18n-html="os.60" style="flex:1">周一通讯</span><span class="st s-d" data-st="done"></span></div>
      </div>
     </div>
     <div class="col">
-     <h4><span>Team</span></h4>
-     <div class="agent"><div class="av">W</div><div>Writer<small>scripts, posts, replies</small></div></div>
-     <div class="agent"><div class="av">V</div><div>Video editor<small>cuts, captions, thumbnails</small></div></div>
-     <div class="agent"><div class="av">R</div><div>Reviewer<small>checks before you see it</small></div></div>
-     <h4 style="margin-top:18px"><span>Learned recently</span></h4>
+     <h4><span data-i18n-html="os.61">团队</span></h4>
+     <div class="agent"><div class="av">W</div><div data-i18n-html="os.62">写手<small>脚本、帖子、回复</small></div></div>
+     <div class="agent"><div class="av">V</div><div data-i18n-html="os.63">剪辑<small>剪辑、字幕、封面</small></div></div>
+     <div class="agent"><div class="av">R</div><div data-i18n-html="os.64">审核<small>在你看到之前先检查</small></div></div>
+     <h4 style="margin-top:18px"><span data-i18n-html="os.65">最近学到的</span></h4>
      <div id="mems">
-      <div class="mem">Open videos with a question, not a greeting.</div>
-      <div class="mem">No jargon. Write like you talk.</div>
+      <div data-i18n-html="os.66" class="mem">视频开头用一个问题，不要先打招呼。</div>
+      <div data-i18n-html="os.67" class="mem">不用术语，像说话一样写。</div>
      </div>
     </div>
    </div>
   </div>
-  <p class="note">Sketch only. The real console runs on the creator's own laptop; private content is not shown here.</p>
+  <p data-i18n-html="os.68" class="note">这只是草图。真实的总控台运行在创作者自己的电脑上，这里不展示私人内容。</p>
  </div>
 </section>
 
 <section id="model" style="background:#F6F6F4">
  <div class="wrap">
-  <div class="kick">04 · Business model</div>
-  <h2>Free tests bring people in; services make the money</h2>
-  <p class="lead">The tests on amber319.com cost almost nothing to run and are shared in Chinese and English. People who like them join the community; some ask for their own console.</p>
+  <div data-i18n-html="os.69" class="kick">04 · 商业模式</div>
+  <h2 data-i18n-html="os.70">免费测试带来人，服务赚钱</h2>
+  <p data-i18n-html="os.71" class="lead">amber319.com 上的测试几乎没有运行成本，中英文都有人分享。喜欢的人会加入社群，其中一些人会来要自己的总控台。</p>
   <div class="flow">
-   <div class="card free"><span class="chip">Free</span><h3>Website tests</h3><p>MBTI, mood check-in, tarot, relationship test on amber319.com.</p></div>
+   <div class="card free"><span data-i18n-html="os.72" class="chip">免费</span><h3 data-i18n-html="os.73">网站测试</h3><p data-i18n-html="os.74">amber319.com 上的 MBTI、心情打卡、塔罗、恋爱测试。</p></div>
    <div class="arr">→</div>
-   <div class="card"><span class="chip">Paid 1 · ¥299</span><h3>Diagnosis</h3><p>One hour: what to hand to AI, what to keep. Credited to setup. Then a free 2-week pilot.</p></div>
+   <div class="card"><span data-i18n-html="os.75" class="chip">付费 1 · ¥299</span><h3 data-i18n-html="os.76">诊断</h3><p data-i18n-html="os.77">一小时：哪些交给 AI，哪些自己做。费用可抵搭建费。之后免费试用 2 周。</p></div>
    <div class="arr">→</div>
-   <div class="card"><span class="chip">Paid 2 · ¥1,980 / 3,980 / 6,980</span><h3>Setup + training</h3><p>Three tiers: one workflow, the full console, or console plus two months of support.</p></div>
+   <div class="card"><span data-i18n-html="os.78" class="chip">付费 2 · ¥1,980 / 3,980 / 6,980</span><h3 data-i18n-html="os.79">搭建 + 培训</h3><p data-i18n-html="os.80">三档：一条工作流、完整总控台、总控台加两个月陪跑。</p></div>
    <div class="arr">→</div>
-   <div class="card"><span class="chip">Paid 3 · ¥299 / 499 / 799 a month</span><h3>Monthly upgrades</h3><p>Maintenance and upgrades. Each client becomes a real case that brings the next one in.</p></div>
+   <div class="card"><span data-i18n-html="os.81" class="chip">付费 3 · 每月 ¥299 / 499 / 799</span><h3 data-i18n-html="os.82">月度升级</h3><p data-i18n-html="os.83">维护和升级。每个客户都会变成真实案例，带来下一个客户。</p></div>
   </div>
-  <p class="note">Test prices (RMB): diagnosis ¥299 (credited to setup); setup ¥1,980 / 3,980 / 6,980 + ¥299 / 499 / 799 a month. The free pilot rolls into paid unless cancelled. Later: small-business and enterprise projects.</p>
+  <p data-i18n-html="os.84" class="note">人民币测试价：诊断 ¥299（可抵搭建费）；搭建 ¥1,980 / 3,980 / 6,980，月费 ¥299 / 499 / 799。免费试点到期不取消，自动转付费。以后再做小企业和企业项目。</p>
  </div>
 </section>
 
 <section id="canvas">
  <div class="wrap">
-  <div class="kick">05 · Business model canvas</div>
-  <h2>Amber OS on one page</h2>
-  <p class="lead" style="margin-bottom:24px">Nine blocks, Osterwalder format.</p>
+  <div data-i18n-html="os.85" class="kick">05 · 商业模式画布</div>
+  <h2 data-i18n-html="os.86">Amber OS 一页看懂</h2>
+  <p data-i18n-html="os.87" class="lead" style="margin-bottom:24px">九个模块，Osterwalder 格式。</p>
   <div class="bmc">
-   <div class="c kp"><b>Key partners</b><ul><li>Claude, ChatGPT and other AI platforms</li><li>Feishu (delivery)</li><li>Open-source Agent-Autoloop</li><li>GitHub / hosting</li></ul></div>
-   <div class="c ka"><b>Key activities</b><ul><li>Build and customise consoles</li><li>Make content</li><li>Train users</li><li>Keep improving</li></ul></div>
-   <div class="c kr"><b>Key resources</b><ul><li>Amber OS and templates</li><li>amber319.com</li><li>Communities</li><li>Hosting and teaching skills</li></ul></div>
-   <div class="c vp"><b>Value propositions</b><p style="color:var(--ink)">Your own AI team in one console: set up for you, trained to your style, learning from your corrections.</p><p style="margin-top:10px">One entry point instead of ten scattered tools.</p></div>
-   <div class="c cr"><b>Customer relationships</b><ul><li>Community trust</li><li>1-on-1 setup</li><li>Ongoing upgrades</li></ul></div>
-   <div class="c ch"><b>Channels</b><ul><li>Free tests on amber319.com (CN + EN)</li><li>Communities</li><li>Social media</li></ul></div>
-   <div class="c cs"><b>Customer segments</b><ul><li>Solo creators</li><li>One-person companies</li><li>Small businesses without a tech team</li></ul><p style="margin-top:10px"><i>Early adopters:</i> test users and community members.</p></div>
-   <div class="c co"><b>Cost structure</b>AI subscriptions and API usage · domain and hosting · setup and training time · content</div>
-   <div class="c rs"><b>Revenue streams</b>Setup fee · training · monthly subscription · later enterprise projects <i>(test prices: ¥1,980–6,980 setup + ¥299–799/month)</i></div>
+   <div data-i18n-html="os.88" class="c kp"><b>关键合作伙伴</b><ul><li>Claude、ChatGPT 等 AI 平台</li><li>飞书（推送结果）</li><li>开源的 Agent-Autoloop</li><li>GitHub / 托管</li></ul></div>
+   <div data-i18n-html="os.89" class="c ka"><b>关键业务</b><ul><li>搭建和定制总控台</li><li>做内容</li><li>培训用户</li><li>持续改进</li></ul></div>
+   <div data-i18n-html="os.90" class="c kr"><b>核心资源</b><ul><li>Amber OS 和模板</li><li>amber319.com</li><li>社群</li><li>主持和教学能力</li></ul></div>
+   <div data-i18n-html="os.91" class="c vp"><b>价值主张</b><p style="color:var(--ink)">一个总控台里的专属 AI 团队：帮你搭好，按你的风格训练，从你的修改中学习。</p><p style="margin-top:10px">一个入口，代替十个零散工具。</p></div>
+   <div data-i18n-html="os.92" class="c cr"><b>客户关系</b><ul><li>社群信任</li><li>一对一搭建</li><li>持续升级</li></ul></div>
+   <div data-i18n-html="os.93" class="c ch"><b>渠道通路</b><ul><li>amber319.com 免费测试（中英文）</li><li>社群</li><li>社交媒体</li></ul></div>
+   <div data-i18n-html="os.94" class="c cs"><b>客户细分</b><ul><li>独立创作者</li><li>一人公司</li><li>没有技术团队的小企业</li></ul><p style="margin-top:10px"><i>早期用户：</i>测试用户和社群成员。</p></div>
+   <div data-i18n-html="os.95" class="c co"><b>成本结构</b>AI 订阅和 API 用量 · 域名和托管 · 搭建和培训的时间 · 内容</div>
+   <div data-i18n-html="os.96" class="c rs"><b>收入来源</b>诊断 · 搭建 + 培训 · 月度升级 · 以后做企业项目 <i>（人民币测试价：诊断 ¥299；搭建 ¥1,980–6,980，月费 ¥299–799）</i></div>
   </div>
  </div>
 </section>
 
 <section id="validate" style="background:#F6F6F4">
  <div class="wrap">
-  <div class="kick">06 · MVP and how to test it</div>
-  <h2>What already runs, and what the pilot must prove</h2>
-  <p class="lead">The MVP is not a full product. It is the free front door (live) plus the console set up by hand for a few pilot users. The pilot answers one question: will people keep using it, and pay for it?</p>
+  <div data-i18n-html="os.97" class="kick">06 · MVP 和验证方法</div>
+  <h2 data-i18n-html="os.98">已经在跑的部分，和试点要证明的事</h2>
+  <p data-i18n-html="os.99" class="lead">MVP 不是完整产品。它是已上线的免费入口，加上为几位试点用户手动搭好的总控台。试点只回答一个问题：大家会不会一直用，愿不愿意付钱？</p>
   <div class="pilot">
-   <div class="card"><div class="when">Live now</div><h3>Front door</h3><p>Free tests on amber319.com in Chinese and English. Group feedback has already changed the tests.</p></div>
-   <div class="card"><div class="when">Live now</div><h3>Engine</h3><p>Amber OS runs daily content jobs for its builder, built with Claude, Feishu and open-source Agent-Autoloop.</p></div>
-   <div class="card"><div class="when">Next · 2 weeks</div><h3>Pilot</h3><p>3–5 users from the community: diagnosis waived, one workflow set up free for 2 weeks. A reminder goes out 2 days before the end; then it rolls into a paid tier unless the user cancels.</div>
+   <div class="card"><div data-i18n-html="os.100" class="when">已上线</div><h3 data-i18n-html="os.101">免费入口</h3><p data-i18n-html="os.102">amber319.com 上的中英文免费测试。群里的反馈已经改进过这些测试。</p></div>
+   <div class="card"><div data-i18n-html="os.100" class="when">已上线</div><h3 data-i18n-html="os.103">引擎</h3><p data-i18n-html="os.104">Amber OS 每天为它的搭建者处理内容工作，用 Claude、飞书和开源的 Agent-Autoloop 搭成。</p></div>
+   <div class="card"><div data-i18n-html="os.105" class="when">下一步 · 2 周</div><h3 data-i18n-html="os.106">试点</h3><p data-i18n-html="os.107">从社群里找 3–5 位用户：免诊断费，免费搭一条工作流，用 2 周。到期前 2 天提醒；不取消就转成付费套餐。</p></div>
   </div>
   <table>
-   <tr><th>Question</th><th>What I measure</th><th>Pass line (my hypothesis)</th></tr>
-   <tr><td>Do they keep using it?</td><td>Active days in week 2</td><td>3 of 5 pilots use it on 3+ days</td></tr>
-   <tr><td>Does it do real work?</td><td>Jobs finished through the console per week</td><td>5+ per active pilot</td></tr>
-   <tr><td>Is the AI good enough?</td><td>Share of results approved without being sent back</td><td>Rises from week 1 to week 2</td></tr>
-   <tr><td>Will they pay?</td><td>Offer three test tiers (RMB): ¥1,980 / ¥3,980 / ¥6,980 setup + ¥299–799 a month</td><td>2 of 5 say yes to a paid package</td></tr>
-   <tr><td>Does the funnel work?</td><td>Test completed → joins community → asks for setup</td><td>Tracked anonymously, no test answers stored</td></tr>
+   <tr><th data-i18n-html="os.108">问题</th><th data-i18n-html="os.109">测什么</th><th data-i18n-html="os.110">合格线（我的假设）</th></tr>
+   <tr><td data-i18n-html="os.111">会一直用吗？</td><td data-i18n-html="os.112">第 2 周的活跃天数</td><td data-i18n-html="os.113">5 人里有 3 人用了 3 天以上</td></tr>
+   <tr><td data-i18n-html="os.114">能干实事吗？</td><td data-i18n-html="os.115">每周通过总控台完成的任务数</td><td data-i18n-html="os.116">每位活跃用户 5 个以上</td></tr>
+   <tr><td data-i18n-html="os.117">AI 够好吗？</td><td data-i18n-html="os.118">一次通过、没被打回的比例</td><td data-i18n-html="os.119">第 2 周比第 1 周高</td></tr>
+   <tr><td data-i18n-html="os.120">愿意付钱吗？</td><td data-i18n-html="os.121">给出三档人民币测试价：搭建 ¥1,980 / ¥3,980 / ¥6,980，月费 ¥299–799</td><td data-i18n-html="os.122">5 人里有 2 人选了付费套餐</td></tr>
+   <tr><td data-i18n-html="os.123">引流漏斗有效吗？</td><td data-i18n-html="os.124">做完测试 → 加入社群 → 来问搭建</td><td data-i18n-html="os.125">匿名统计，不保存答题内容</td></tr>
   </table>
-  <p class="note">If retention fails: simplify to templates + training only. If payment fails: keep the console free and sell setup services to small businesses instead.</p>
+  <p data-i18n-html="os.126" class="note">如果留不住人：简化成只卖模板 + 培训。如果没人付钱：总控台免费，改为给小企业卖搭建服务。</p>
  </div>
 </section>
 
 <footer>
- <div class="wrap">Amber OS · MVP concept for AI Management Theory (Final Term) · Xu Yuehong · Kyung Hee University · <a href="https://amber319.com/en/">amber319.com</a></div>
+ <div data-i18n-html="os.127" class="wrap">Amber OS · AI经营论期末作业 MVP 概念 · 徐粤宏 · 庆熙大学 · <a href="https://amber319.com/">amber319.com</a></div>
 </footer>
 
 <script>
 (function(){
  var asks=document.getElementById('asks'),cnt=document.getElementById('cnt'),mems=document.getElementById('mems');
  function left(){return asks.querySelectorAll('.ask:not(.gone)').length}
- function upd(){var n=left();cnt.textContent=n?n+' need'+(n>1?'':'s')+' you':'All clear';if(!n){document.getElementById('done').style.display='block'}}
+ function upd(){var n=left();cnt.textContent=n?I18N.t('os.cnt',{n:n}):I18N.t('os.clear');if(!n){document.getElementById('done').style.display='block'}}
+ function sts(){var a=document.querySelectorAll('[data-st]');for(var i=0;i<a.length;i++)a[i].textContent=I18N.t('os.st.'+a[i].getAttribute('data-st'))}
+ function all(){sts();upd()}
+ document.addEventListener('langchange',all);
+ if(window.I18N&&I18N.lang)all();
  asks.addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
   var card=b.closest('.ask'),id=card.dataset.id,job=document.getElementById('j-'+id).querySelector('.st');
-  if(b.classList.contains('ok')){job.className='st s-d';job.textContent='Done'}
+  if(b.classList.contains('ok')){job.className='st s-d';job.setAttribute('data-st','done')}
   else{
-   job.className='st s-w';job.textContent='Redoing';
-   var m=document.createElement('div');m.className='mem new';m.textContent=card.dataset.mem;mems.insertBefore(m,mems.firstChild);
+   job.className='st s-w';job.setAttribute('data-st','redo');
+   var m=document.createElement('div');m.className='mem new';m.setAttribute('data-i18n',card.dataset.mem);m.textContent=I18N.t(card.dataset.mem);mems.insertBefore(m,mems.firstChild);
   }
+  sts();
   card.classList.add('gone');setTimeout(function(){card.style.display='none';upd()},300);
  });
 })();

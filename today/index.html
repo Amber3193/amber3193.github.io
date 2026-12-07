@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="en" href="https://amber319.com/today/?lang=en">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Noto+Serif+SC:wght@300;500&family=DM+Mono&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/assets/daily.css">
+<link rel="stylesheet" href="/assets/daily.css?v=20261207c">
 <script src="/assets/i18n.js"></script>
 <script src="/assets/portrait-names.js"></script>
 <script src="/assets/portrait.js"></script>
@@ -79,6 +79,24 @@ section.blk[aria-labelledby="hq"]{border-top:0;padding-top:0}
 .tile .big{font-size:17px}
 html[lang="en"] .tile .big{font-size:20px}
 #meLine:empty::before{content:"—"}
+/* 2026-12-07 第二轮：再少一点。打开只看到问候和五颗光球，点一下就记完；其他都退到很轻的位置 */
+#hw{position:absolute!important;left:-9999px!important}
+section.blk[aria-labelledby="hw"]{border-top:0;padding-top:28px}
+.what{display:none!important}
+.tags{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:18px;padding-bottom:2px}
+.tags::-webkit-scrollbar{display:none}
+.tags button{flex:0 0 auto;min-height:30px;padding:4px 11px;font-size:12px;color:var(--dim)}
+.strip{margin-top:26px}
+.strip i{border-color:rgba(31,26,20,.10)}
+#ans{height:40px;border:0!important;border-bottom:1px solid rgba(31,26,20,.14)!important;background:transparent!important;padding:8px 0;font-size:14px}
+#ans:focus{height:96px;border-bottom-color:rgba(154,103,58,.6)!important}
+section.blk[aria-labelledby="hq"] .row{display:none}
+section.blk:has(.duo){border-top:0;padding-top:4px}
+.duo{display:flex!important;gap:22px;justify-content:flex-start}
+.duo .tile{min-height:0;padding:0;border:0;background:none;flex-direction:row;align-items:baseline;gap:8px}
+.duo .tile .big{display:none}
+.duo .tile .k{color:var(--soft);font-size:12px;letter-spacing:.14em}
+.duo .tile .go{font-size:12px}
 </style>
 <link rel="stylesheet" href="/assets/paper.css?v=1">
 </head>
@@ -138,7 +156,7 @@ html[lang="en"] .tile .big{font-size:20px}
   <footer><span>© 2026 Amber</span><span data-i18n="foot.private">只存在你这里。</span></footer>
 </div>
 <audio id="au" preload="none"></audio>
-<script src="/assets/today.js"></script>
+<script src="/assets/today.js?v=20261207c"></script>
 <script src="/assets/site.js" defer></script>
 </body>
 </html>

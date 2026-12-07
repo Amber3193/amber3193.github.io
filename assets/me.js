@@ -245,18 +245,18 @@
     var lq = I18N.en ? "?lang=en" : "";
     var F = [];
     F.push(m.mb
-      ? fact(L("人格", "Personality"), m.mb.code, L("最近一次 · ", "Latest · ") + fmtDate(m.mb.at) + (p.mbti.length > 1 ? L(" · 共 " + p.mbti.length + " 次", " · " + p.mbti.length + " results") : ""), "/mbti/" + lq, L("再测一次 →", "Retake →"))
-      : fact(L("人格", "Personality"), "—", L("做完 16 型人格，这里会出现你的星云。", "Finish the 16 Personalities test to add your nebula."), "/mbti/" + lq, L("去测 →", "Take it →")));
+      ? fact(L("人格", "Personality"), m.mb.code, fmtDate(m.mb.at), "/mbti/" + lq, L("再测 →", "Retake →"))
+      : fact(L("人格", "Personality"), "—", "", "/mbti/" + lq, L("去测 →", "Take it →")));
     F.push(m.at
-      ? fact(L("依恋", "Attachment"), attName(m.at.type), L("怕失去 ", "Fear of loss ") + m.at.anx + "% · " + L("怕靠近 ", "Fear of closeness ") + m.at.avo + "%", "/attachment/" + lq, L("看说明书 →", "Open guide →"), true)
-      : fact(L("依恋", "Attachment"), "—", L("做完恋爱安全感说明书，画里会多出两颗互相绕行的星。", "Take the Love Security Guide to add two orbiting stars."), "/attachment/" + lq, L("去测 →", "Take it →")));
+      ? fact(L("依恋", "Attachment"), attName(m.at.type), L("怕失去 ", "Loss ") + m.at.anx + "% · " + L("怕靠近 ", "Closeness ") + m.at.avo + "%", "/attachment/" + lq, L("看说明书 →", "Open →"), true)
+      : fact(L("依恋", "Attachment"), "—", "", "/attachment/" + lq, L("去测 →", "Take it →")));
     var dom = null;
     if (m.moods.length) { var cnt = [0, 0, 0, 0, 0, 0]; m.moods.forEach(function (x) { cnt[x.v]++; }); dom = WX[cnt.indexOf(Math.max.apply(null, cnt)) - 1]; }
     F.push(fact(L("心情天气", "Inner weather"), m.moods.length ? String(m.moods.length) : "0",
-      dom ? (m.moods.length >= MIN_DAYS ? (function (q) { var nm = q.ties.map(function (v) { return L(WXW[v][0], WXW[v][1]); }); return (q.ties.length > 1 ? L("一样多：", "Tied: ") + nm.join(L("、", ", ")) + L("（各 ", " (") + q.k + L(" 天）", " days each)") : L("最多：", "Most often: ") + nm[0] + L("（" + q.k + "/" + m.moods.length + " 天）", " (" + q.k + "/" + m.moods.length + " days)")); })(moodStats(m)) : L("还差 " + (MIN_DAYS - m.moods.length) + " 天才开始总结", (MIN_DAYS - m.moods.length) + " more days before any summary")) : L("在「今天」里点一下，就是一天。", "One tap in Today adds a day."), "/today/" + lq, L("今天 →", "Today →")));
-    F.push(fact(L("塔罗", "Tarot"), String(m.draws), m.cards.length ? L("见过 " + m.cards.length + " / 78 张牌，每一张都是画里的一颗星。", m.cards.length + " of 78 cards seen — each one a star in the picture.") : L("每一张牌都是画里的一颗星。", "Every card becomes a star in the picture."), "/tarot/" + lq, L("抽一张 →", "Draw →")));
-    if (m.mind) F.push(fact(L("心境自评", "Mood check-ins"), String(m.mind), L("保存在心境自评里，分数不在画像中显示。", "Kept inside Mood Check-in; scores are not shown here."), "/mind/" + lq, L("查看 →", "View →")));
-    if (m.notes) F.push(fact(L("写给今天", "Notes to today"), String(m.notes), L("你写下的话，只有你看得到。", "What you've written — visible only to you."), "/today/" + lq, ""));
+      dom ? (m.moods.length >= MIN_DAYS ? (function (q) { var nm = q.ties.map(function (v) { return L(WXW[v][0], WXW[v][1]); }); return (q.ties.length > 1 ? L("一样多：", "Tied: ") + nm.join(L("、", ", ")) + L("（各 ", " (") + q.k + L(" 天）", " days each)") : L("最多：", "Most often: ") + nm[0] + L("（" + q.k + "/" + m.moods.length + " 天）", " (" + q.k + "/" + m.moods.length + " days)")); })(moodStats(m)) : L("再记 " + (MIN_DAYS - m.moods.length) + " 天", (MIN_DAYS - m.moods.length) + " more days")) : "", "/today/" + lq, L("记一天 →", "Add today →")));
+    F.push(fact(L("塔罗", "Tarot"), String(m.draws), m.cards.length ? L("见过 " + m.cards.length + " / 78 张", m.cards.length + " / 78 cards") : "", "/tarot/" + lq, L("抽一张 →", "Draw →")));
+    if (m.mind) F.push(fact(L("心境自评", "Mood check-ins"), String(m.mind), "", "/mind/" + lq, L("查看 →", "View →")));
+    if (m.notes) F.push(fact(L("写给今天", "Notes to today"), String(m.notes), "", "/today/" + lq, ""));
     $("facts").innerHTML = '<div class="facts">' + F.join("") + "</div>";
 
     // 日历：最近 12 周，周一开头
@@ -317,6 +317,7 @@
       }).join("") + "</div></details></li>";
     });
     if (more > 0) items.push('<li class="more"><button class="btn" id="tlMore">' + esc(L("更早的 " + Math.min(more, 14) + " 天", "Earlier — " + Math.min(more, 14) + " more days")) + "</button></li>");
+    var tn = $("tlN"); if (tn) tn.textContent = rows.length ? String(rows.length) : "";
     $("tl").innerHTML = items.length ? items.join("")
       : '<li style="display:block" class="empty">' + L('还没有痕迹。从<a href="/today/">今天</a>开始，或者去做一个<a href="/mbti/">测试</a>。',
         'Nothing here yet. Start with <a href="/today/?lang=en">Today</a>, or take a <a href="/mbti/?lang=en">test</a>.') + "</li>";

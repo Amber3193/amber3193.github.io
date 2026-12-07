@@ -81,6 +81,27 @@ nav .back{color:var(--soft);padding-left:0;justify-content:flex-start}
 .msg{margin-top:12px;font-size:13px;line-height:1.6;color:var(--amber)}
 .msg.bad{color:#e9b49a}
 .msg[hidden]{display:none}
+/* 2026-12-07 更简洁：画是主角；一个主按钮；文字只留结论；时间线收起；备份/恢复/清空放到最后 */
+#ptitle{position:absolute!important;left:-9999px!important}
+.hero{padding-bottom:12px}
+.acts.one{justify-content:center;margin-top:16px}
+.seen li{padding:12px 0}
+.seen .sl{font-size:15.5px;line-height:1.65}
+.seen .sb{font-size:10px;opacity:.8}
+.fact{padding:12px 0;gap:4px}
+.fact .v{font-size:28px}
+.fact .s:empty{display:none}
+.cal{gap:3px}
+.cal i{background:rgba(31,26,20,.07);border-radius:3px}
+.tlw>summary{cursor:pointer;list-style:none;margin-bottom:0}
+.tlw>summary::-webkit-details-marker{display:none}
+.tlw>summary h2::after{content:" +";color:var(--dim)}
+.tlw[open]>summary h2::after{content:" −"}
+.tlw[open]>summary{margin-bottom:14px}
+.blk.end{border-top:0;padding-top:0}
+.blk.end .acts{margin-top:10px}
+.blk.end .btn{min-height:38px;font-size:12.5px;color:var(--soft)}
+.msg{text-align:center}
 </style>
 <script src="/assets/i18n.js"></script>
 <script src="/assets/portrait-names.js"></script>
@@ -93,8 +114,8 @@ I18N.add("en",{
  "nav.today":"Today","nav.me":"Portrait",
  "me.lead":"Every test you take, every mood you note, adds a stroke.",
  "me.save":"Save image","me.export":"Back up","me.import":"Restore","me.clear":"Erase everything",
- "me.facts":"What it's made of","me.seen":"What it sees in you","me.seenNote":"It only says what your own records support, with the basis under each line. A mirror, not a diagnosis.","me.wx":"Inner weather","me.cards":"Cards you've drawn","me.tl":"Timeline",
- "me.priv":"Everything here lives only in this browser on this device. Nothing is uploaded, and there is no account. Back it up if you switch phones.",
+ "me.facts":"What it's made of","me.seen":"What it sees in you","me.seenNote":"A mirror, not a diagnosis.","me.wx":"Inner weather","me.cards":"Cards you've drawn","me.tl":"Timeline",
+ "me.priv":"Stays on this device. Nothing uploaded, no account. Back up before you switch phones.",
  "me.confirm":"Erase your portrait on this device — including all your answers and any protective copies made earlier? Results kept inside each test aren't affected. This can't be undone.",
  "me.bad":"That file doesn't look like a portrait backup. Nothing was changed.","me.ok":"Restored.",
  "me.same":"Nothing new in this backup — your portrait already has all of it.",
@@ -132,23 +153,19 @@ I18N.add("zh",{"me.confirm":"清空这台设备上的画像（包括所有回答
   <header class="hero">
     <div class="eyebrow mono" id="since">My Portrait</div>
     <h1 id="ptitle">Portrait</h1>
-    <p data-i18n="me.lead">每做一个测试、记一次心情，它就多一笔。</p>
   </header>
 
   <div class="pwrap" id="artwrap"><div class="veil" aria-hidden="true"><span class="mono">显影中 · DEVELOPING</span></div></div>
   <p class="fresh mono" id="fresh" role="status" hidden></p>
-  <div class="acts">
+  <div class="acts one">
     <button class="btn pri" id="bSave" data-i18n="me.save">保存图片</button>
-    <button class="btn" id="bExp" data-i18n="me.export">备份</button>
-    <button class="btn" id="bImp" data-i18n="me.import">恢复</button>
-    <input type="file" id="file" accept="application/json,.json">
   </div>
   <p class="msg" id="msg" role="status" aria-live="polite" hidden></p>
 
   <section class="blk" style="margin-top:30px">
     <div class="bh"><h2 data-i18n="me.seen">它看到的你</h2></div>
     <ul class="seen" id="seen"></ul>
-    <p class="priv" data-i18n="me.seenNote">只说你的记录撑得住的话，每句下面写着依据。只是了解自己的参考，不是诊断。</p>
+    <p class="priv" data-i18n="me.seenNote">只是参考，不是诊断。</p>
   </section>
 
   <section class="blk">
@@ -167,11 +184,15 @@ I18N.add("zh",{"me.confirm":"清空这台设备上的画像（包括所有回答
   </section>
 
   <section class="blk">
-    <div class="bh"><h2 data-i18n="me.tl">时间线</h2></div>
+    <details class="tlw"><summary class="bh"><h2 data-i18n="me.tl">时间线</h2><span class="mono" id="tlN"></span></summary>
     <div class="kinds" id="tlKinds" role="group" aria-label="筛选"></div>
     <ul class="tl" id="tl"></ul>
-    <p class="priv" data-i18n="me.priv">这里的一切只存在这台设备的浏览器里，不会上传，也没有账号。换手机前记得先备份。</p>
-    <div class="acts"><button class="btn" id="bClr" data-i18n="me.clear">全部清空</button></div>
+    </details>
+  </section>
+
+  <section class="blk end">
+    <p class="priv" data-i18n="me.priv">只存在这台设备，不上传，也没有账号。换手机前先备份。</p>
+    <div class="acts"><button class="btn" id="bExp" data-i18n="me.export">备份</button><button class="btn" id="bImp" data-i18n="me.import">恢复</button><button class="btn" id="bClr" data-i18n="me.clear">全部清空</button><input type="file" id="file" accept="application/json,.json"></div>
   </section>
 
   <div class="site-more" data-site-more style="margin:44px 0 0;font-size:15px;line-height:1.5"></div>

@@ -22,12 +22,12 @@ I18N.add("en",{
  "d.title":"Today · Amber",
  "nav.today":"Today","nav.me":"Portrait","nav.home":"Home",
  "d.lead":"One minute a day: a question, the weather inside, a card, a song. Everything stays on this device.",
- "d.q":"A note to today","d.qph":"A line for yourself. Only you will see it.",
+ "d.q":"A note to today","d.qph":"A line for yourself (only you see it)",
  "d.saved":"Saved on this device",
- "d.wx":"What's the weather inside you today?",
+ "d.wx":"Your weather today",
  "d.what":"Because of…?",
  "d.card":"Today's card","d.song":"Today's song",
- "d.cardGo":"Turn today's card →","d.cardSeen":"Read it again →",
+ "d.cardGo":"Turn it →","d.cardSeen":"Again →",
  "d.play":"Play","d.pause":"Pause","d.radioGo":"The whole station →",
  "d.me":"Your portrait","d.meGo":"Open →",
  "foot.private":"It stays with you.",
@@ -35,7 +35,7 @@ I18N.add("en",{
  "d.full":"Storage on this device is full, so this wasn't saved. Back up your portrait, then free some space.",
  "d.recovered":"Your saved portrait data was damaged and couldn't be read. A copy was kept on this device; starting fresh from here."
 });
-I18N.add("zh",{"d.cardGo":"翻开今日一张牌 →","d.cardSeen":"再看一眼 →","d.play":"播放","d.pause":"暂停",
+I18N.add("zh",{"d.cardGo":"翻开 →","d.cardSeen":"再看一眼 →","d.play":"播放","d.pause":"暂停",
  "d.warn":"这个浏览器现在不允许保存（可能是无痕模式），这里的记录不会留下。",
  "d.full":"这台设备的存储满了，刚才的内容没存上。可以先在「画像」里备份，再清理一些空间。",
  "d.recovered":"之前保存的画像数据损坏了，读不出来。原文已另存在这台设备上，从现在开始重新记录。"});
@@ -48,7 +48,38 @@ I18N.add("zh",{"d.cardGo":"翻开今日一张牌 →","d.cardSeen":"再看一眼
 #question,#qno{display:none}
 #hw{font-size:clamp(20px,5.6vw,26px);letter-spacing:.06em;line-height:1.4}
 /* 用户反馈：今天这一页不需要「今日一首」，只留一张牌 */
-#songTile{display:none}.duo{grid-template-columns:1fr!important}</style>
+#songTile{display:none}
+/* 2026-12-07 更简洁：先点天气（一下就记完），再写一句；能用图说的就不写字，少一层点击 */
+.hero{padding-bottom:6px}
+#greet{font-size:clamp(40px,11vw,76px)}
+section.blk{padding:16px 0 26px}
+.bh{margin-bottom:18px}
+#hw{font-size:clamp(17px,4.6vw,20px);letter-spacing:.18em}
+html[lang="en"] #hw{letter-spacing:.04em}
+#wxCount{display:none}
+.wx{gap:4px}
+.wx button{border:0!important;background:none!important;padding:6px 0 4px;gap:10px;color:var(--dim)}
+.wx .orb{width:46px;height:46px;transition:transform .35s var(--ease),box-shadow .5s var(--ease)}
+.wx button[aria-pressed="true"]{color:var(--paper)}
+.wx button[aria-pressed="true"] .orb{transform:scale(1.12);box-shadow:0 0 0 2px #f3efe8,0 0 0 3px var(--c),0 10px 26px -6px var(--c)}
+.wx span{font-size:12.5px;letter-spacing:.12em}
+.what{margin-top:20px;font-size:12px;letter-spacing:.14em}
+.what.off,.tags.off{display:none!important}
+.tags{gap:6px;margin-top:10px}
+.tags button{min-height:32px;padding:5px 12px;font-size:12.5px}
+.strip{margin-top:22px;gap:6px}
+.strip i{border-width:1px}
+.insight:empty{display:none}
+#ans{min-height:0;height:48px;resize:none;margin-top:0;font-size:14.5px;line-height:1.6;padding:12px 14px;overflow:hidden}
+#ans:focus{height:112px;overflow:auto}
+section.blk[aria-labelledby="hq"] .bh{display:none}
+section.blk[aria-labelledby="hq"]{border-top:0;padding-top:0}
+.duo{grid-template-columns:1fr 1fr!important;gap:10px}
+.tile{min-height:132px;padding:14px;gap:10px}
+.tile .big{font-size:17px}
+html[lang="en"] .tile .big{font-size:20px}
+#meLine:empty::before{content:"—"}
+</style>
 <link rel="stylesheet" href="/assets/paper.css?v=1">
 </head>
 <body>
@@ -61,29 +92,35 @@ I18N.add("zh",{"d.cardGo":"翻开今日一张牌 →","d.cardSeen":"再看一眼
     <h1 id="greet">Today</h1>
   </header>
 
-  <section class="blk" aria-labelledby="hq">
-    <div class="bh"><h2 id="hq" data-i18n="d.q">写给今天</h2><span class="mono" id="qno"></span></div>
-    <p class="q fade" id="question"></p>
-    <label class="sr" for="ans" style="position:absolute;left:-9999px" data-i18n="d.qph">写一句给自己。只有你看得到。</label>
-    <textarea id="ans" rows="3" maxlength="600" data-i18n-attr="placeholder:d.qph" placeholder="写一句给自己。只有你看得到。"></textarea>
-    <div class="row"><span class="muted saved mono" id="ansSaved" data-i18n="d.saved">已存在这台设备</span><span class="muted mono" id="cnt" aria-live="polite"></span></div>
-  </section>
-
   <section class="blk" aria-labelledby="hw">
-    <div class="bh"><h2 id="hw" data-i18n="d.wx">今天的你，是什么天气？</h2><span class="mono" id="wxCount"></span></div>
+    <div class="bh"><h2 id="hw" data-i18n="d.wx">今天的天气</h2><span class="mono" id="wxCount"></span></div>
     <div class="wx" id="wx" role="group"></div>
-    <p class="muted" style="margin-top:18px" data-i18n="d.what">因为什么？</p>
+    <p class="muted what off" id="whatL" data-i18n="d.what">因为什么？</p>
     <div class="tags off" id="tags"></div>
     <div class="strip" id="strip" aria-hidden="true"></div>
     <p class="insight" id="insight" aria-live="polite"></p>
   </section>
+
+  <section class="blk" aria-labelledby="hq">
+    <div class="bh"><h2 id="hq" data-i18n="d.q">写给今天</h2><span class="mono" id="qno"></span></div>
+    <p class="q fade" id="question"></p>
+    <label class="sr" for="ans" style="position:absolute;left:-9999px" data-i18n="d.qph">写一句给自己。只有你看得到。</label>
+    <textarea id="ans" rows="1" maxlength="600" data-i18n-attr="placeholder:d.qph" placeholder="写一句给自己（只有你看得到）"></textarea>
+    <div class="row"><span class="muted saved mono" id="ansSaved" data-i18n="d.saved">已存在这台设备</span><span class="muted mono" id="cnt" aria-live="polite"></span></div>
+  </section>
+
 
   <section class="blk">
     <div class="duo">
       <a class="tile" id="cardTile" href="/tarot/">
         <span class="k mono" data-i18n="d.card">今日一张牌</span>
         <span class="big" id="cardName">Nocturne</span>
-        <span class="go mono" id="cardGo" data-i18n="d.cardGo">翻开今日一张牌 →</span>
+        <span class="go mono" id="cardGo" data-i18n="d.cardGo">翻开 →</span>
+      </a>
+      <a class="tile" id="meTile" href="/me/">
+        <span class="k mono" data-i18n="d.me">你的画像</span>
+        <span class="big" id="meLine"></span>
+        <span class="go mono" data-i18n="d.meGo">打开 →</span>
       </a>
       <div class="tile" id="songTile">
         <span class="k mono" data-i18n="d.song">今日一首</span>
@@ -96,8 +133,6 @@ I18N.add("zh",{"d.cardGo":"翻开今日一张牌 →","d.cardSeen":"再看一眼
       </div>
     </div>
   </section>
-
-  <a class="cta" href="/me/"><span><span class="mono" style="color:var(--dim);display:block;margin-bottom:6px" data-i18n="d.me">你的画像</span><span class="t" id="meLine"></span></span><span class="go mono" data-i18n="d.meGo">打开 →</span></a>
 
   <div class="site-more" data-site-more style="margin:44px 0 0;font-size:15px;line-height:1.5"></div>
   <footer><span>© 2026 Amber</span><span data-i18n="foot.private">只存在你这里。</span></footer>

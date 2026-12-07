@@ -296,6 +296,7 @@ nav .lang{color:rgba(31,26,20,.7);border-color:rgba(31,26,20,.2)}
 html[lang="en"] #os h3 i{color:#9a673a}
 a:focus-visible{outline-color:#9a673a}
 #work .mail-zh{margin-top:20px}#work .mail-zh .lb{color:var(--dim);margin-right:12px}#work .mail-zh a{color:#1f1a14;text-decoration:none;border-bottom:1px solid rgba(154,103,58,.7);padding-bottom:2px;font-family:var(--mono);font-size:14px;letter-spacing:.04em}html[lang="en"] #work .mail-zh{display:none}
+#work .wxl{margin-top:-8px;display:flex;align-items:baseline}#work .wxl .lb{color:var(--dim);margin-right:12px}#work .wxid{font-family:var(--mono);font-size:14px;letter-spacing:.04em;color:#1f1a14;background:none;border:0;border-bottom:1px solid rgba(154,103,58,.7);padding:0 0 2px;cursor:pointer;-webkit-tap-highlight-color:transparent}#work .wxn{margin-top:8px;font-size:12px;color:var(--dim)}#work .qr{max-width:none}
 </style>
 </head>
 <body>
@@ -343,10 +344,7 @@ a:focus-visible{outline-color:#9a673a}
         <div class="mail-zh"><span class="lb mono">邮箱</span><a href="mailto:amberai319@qq.com">amberai319@qq.com</a></div>
       </div>
       <div class="qr">
-        <div class="wx">
-          <img src="/assets/contact/wechat-amber.jpg" alt="Amber 微信二维码" width="408" height="408" loading="lazy">
-          <p><span class="mono" data-i18n="c.wx">微信</span> · <span data-i18n="c.wxNote">扫码或搜微信号 Amber3193，备注「AI 团队」或「网站」。</span></p>
-        </div>
+        <div class="wx"><p class="wxl"><span class="lb mono">微信</span><button type="button" class="wxid" data-copy="Amber3193">Amber3193</button></p><p class="wxn">点一下复制微信号，加我时备注「AI 团队」或「网站」。</p></div>
         <div class="ig">
           <p class="igl"><span class="mono">Instagram</span><a href="https://www.instagram.com/amber_ambivert/" target="_blank" rel="noopener">@amber_ambivert ↗</a></p>
         </div>
@@ -356,5 +354,11 @@ a:focus-visible{outline-color:#9a673a}
 
   <footer><span>© 2026 Amber</span><span data-i18n="foot.share">欢迎分享；商用或改编请先取得书面授权</span></footer>
 </div>
+<script>
+(function(){var b=document.querySelector("#work .wxid");if(!b)return;var t0=b.textContent;
+b.addEventListener("click",function(){var v=b.getAttribute("data-copy");function done(){b.textContent="已复制 "+v;setTimeout(function(){b.textContent=t0},1800)}
+ function fb(){var x=document.createElement("textarea");x.value=v;x.setAttribute("readonly","");x.style.position="fixed";x.style.opacity="0";document.body.appendChild(x);x.select();try{document.execCommand("copy");done()}catch(e){}document.body.removeChild(x)}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done,fb)}else fb()});})();
+</script>
 </body>
 </html>

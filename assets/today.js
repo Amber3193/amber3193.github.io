@@ -48,6 +48,7 @@
       return '<button type="button" style="--c:' + x.c + '" data-v="' + x.v + '" aria-pressed="' + (m && m.v === x.v) + '"><i class="orb" aria-hidden="true"></i><span>' + L(x.zh, x.en) + "</span></button>";
     }).join("");
     $("tags").className = "tags" + (m ? "" : " off");
+    var wl = $("whatL"); if (wl) wl.className = "muted what" + (m ? "" : " off");
     $("tags").innerHTML = TAGS.map(function (t) {
       return '<button type="button" data-t="' + t[0] + '" aria-pressed="' + (state.tags.indexOf(t[0]) > -1) + '">' + L(t[1], t[2]) + "</button>";
     }).join("");
@@ -80,12 +81,12 @@
     if (mb) parts.push(mb.code);
     if (at) parts.push(P.name("attach", at.type, I18N.lang));
     if (n) parts.push(I18N.en ? n + " days of weather" : n + " 天的天气");
-    $("meLine").textContent = parts.length ? parts.join(" · ") : L("你的光，正在慢慢显影", "Your light, slowly developing");
+    $("meLine").textContent = parts.length ? parts.join(" · ") : L("正在显影", "Developing");
   }
 
   /* 只在数据够时说话；说“在你的记录里”，不说因果 */
   function insight(mood) {
-    var ks = Object.keys(mood); if (ks.length < 5) return ks.length ? L("再记几天，这里会出现只属于你的小发现。", "A few more days and a small pattern of your own will show up here.") : "";
+    var ks = Object.keys(mood); if (ks.length < 5) return "";   // 数据不够就不说话，圆点本身就是记录
     var all = 0; ks.forEach(function (k) { all += mood[k].v; }); all /= ks.length;
     var best = null;
     TAGS.forEach(function (t) {

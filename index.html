@@ -40,7 +40,7 @@ I18N.add("en",{
  "os.s1":"Home","os.s1d":"Only what needs my decision","os.s2":"Task registry","os.s2d":"Every job has one owner and one deliverable","os.s3":"AI team","os.s3d":"Claude, ChatGPT, Codex and more, each with a role",
  "os.cta":"The first 5 pilot spots are free — two weeks, one workflow set up for you.","os.cta1":"Get a pilot spot →",
  "c.mail":"Email",
- "home.work":"Work with me",
+ "home.work":"Work with me","foot.ct":"Contact",
  "c.h":"Want an AI team of your own?",
  "c.do":"I set up AI consoles and workbenches, and build portfolios and custom websites.",
  "c.wx":"WeChat","c.wxNote":"Scan to add me. Mention “AI team” or “site”.",
@@ -191,6 +191,10 @@ section,#works{padding-top:clamp(48px,9vw,88px)}
 .line2{margin-top:clamp(14px,3vw,22px)}
 footer{margin-top:72px;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:11px;color:var(--dim);line-height:1.6}
 @media (max-width:759px){footer{margin-top:42px}}
+footer .fc{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;margin-bottom:10px;font-size:13px;color:var(--soft)}
+footer .fc .mono{font-size:10px;color:var(--dim)}
+footer .fc a{color:var(--paper);border-bottom:1px solid rgba(201,162,122,.55);padding-bottom:1px}
+footer .fc a:hover{border-bottom-color:var(--paper)}
 @media (prefers-reduced-motion:reduce){.frame canvas{transition:none}.frame .tag i{animation:none}}
 
 /* 2026-12-03：听歌台放到最前；「今天」「画像」不再占大格子，只在页脚上面留一行小字入口 */
@@ -383,7 +387,7 @@ var _hmt = _hmt || [];
 
 
 
-  <footer><span>© 2026 Amber</span><span data-i18n="foot.share">欢迎分享；商用或改编请先取得书面授权</span></footer>
+  <footer><div class="fc"><span class="mono" data-i18n="foot.ct">联系</span><a class="zh-only" href="amber-os/#work">微信 ↗</a><a class="en-only" href="mailto:ambersely319@gmail.com">ambersely319@gmail.com</a><a class="en-only" href="https://www.instagram.com/amber_ambivert/" target="_blank" rel="noopener">Instagram ↗</a></div><span>© 2026 Amber</span><span data-i18n="foot.share">欢迎分享；商用或改编请先取得书面授权</span></footer>
 </div>
 <script>
 (function(){

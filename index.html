@@ -27,12 +27,23 @@ I18N.add("en",{
  "w.tarot":"Nocturne Tarot","w.tarot.em":"Tarot","w.tarot.me":"Draw three cards and hear what they say",
  "w.radio":"Not by the Script Radio","w.radio.em":"Small works","w.radio.ti":"Radio","w.radio.meta":"7 tracks · MV","w.radio.me":"Three moods — Stardust, Film, Ignite. Press play.",
  "w.guess":"Guess Me","w.guess.em":"A game for two","w.guess.me":"Guess their 5 choices, swap links — you both get the same light-painting card.",
+ "home.os":"Amber OS",
+ "os.h":"One person. <i>A whole AI team.</i>",
+ "os.lead":"This is the console I use every day. The AIs do the work, check each other, and only bring me what needs my yes.",
+ "os.vid":"2-minute tour · everything you see is real and running",
+ "os.c1t":"Only what needs you","os.c1":"The home screen shows just the jobs waiting for your decision. The rest runs in the background.",
+ "os.c2t":"One AI does it, another checks it","os.c2":"Every first draft is reviewed by a second AI before you see it.",
+ "os.c3t":"It learns your style","os.c3":"Every note you give becomes memory. The same mistake is not made twice.",
+ "os.c4t":"Nothing goes out without you","os.c4":"No posting, messaging or paying on its own. You approve every output.",
+ "os.n1":"runs in 11 days","os.n2":"first drafts caught by the checking AI","os.n3":"workstations, each with its own job",
+ "os.s1":"Home","os.s1d":"Only what needs my decision","os.s2":"Task registry","os.s2d":"Every job has one owner and one deliverable","os.s3":"AI team","os.s3d":"Claude, ChatGPT, Codex and more, each with a role",
+ "os.cta":"The first 5 pilot spots are free — two weeks, one workflow set up for you.","os.cta1":"Get a pilot spot →","os.cta2":"How it works, in detail →",
+ "c.mail":"Email",
  "home.work":"Work with me",
  "c.h":"Want an AI team like mine — or a site like this?",
  "c.do":"AI console setup · personal sites like this one · AI content workflows · AI training and bilingual event hosting",
  "c.first":"Start with a free 15-minute chat.",
  "c.wx":"WeChat","c.wxNote":"Scan to add me on WeChat.",
- "c.os":"See how Amber OS works →",
  "foot.share":"Feel free to share. For commercial use or adaptations, please ask for written permission first."
 });
 </script>
@@ -252,6 +263,42 @@ html[lang="en"] #work .wx{display:none}
 html:not([lang="en"]) #work .ig{display:none}
 #work .ig a{color:var(--paper);text-decoration:none;border-bottom:1px solid rgba(201,162,122,.6)}
 @media (min-width:760px){#work .wk{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:28px}#work .tx{grid-column:1/9}#work .qr{grid-column:10/13;max-width:none}}
+/* 2026-12-07 Amber OS 展示：放在「合作」前面。参考产品官网的通行做法——一句话标题 + 真实演示视频 + 三张真实截图 + 四个好处 + 三个真实数字 + 名额有限的行动按钮 */
+#os .lead{margin-top:14px;color:var(--soft);font-size:15px;line-height:1.8;max-width:640px}
+#os h3{font-family:var(--serif);font-weight:300;font-size:clamp(26px,7vw,46px);line-height:1.2;letter-spacing:.04em}
+#os h3 i{font-style:normal;color:rgba(201,162,122,1)}
+html[lang="en"] #os h3{font-family:var(--disp);letter-spacing:0;font-size:clamp(30px,8vw,56px);line-height:1.08}
+html[lang="en"] #os h3 i{font-style:italic}
+#os .vid{margin-top:26px}
+#os video{width:100%;display:block;border-radius:12px;background:#070708;aspect-ratio:16/9}
+#os .vid p{margin-top:10px;font-size:11px;color:var(--dim)}
+#os .nums{margin-top:34px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0}
+#os .nums b{display:block;font-family:var(--disp);font-weight:300;font-size:clamp(34px,10vw,60px);line-height:1;color:rgba(201,162,122,1);font-variant-numeric:tabular-nums}
+#os .nums span{display:block;margin-top:8px;font-size:11px;line-height:1.5;color:var(--soft)}
+#os .cards{margin-top:30px;display:grid;grid-template-columns:1fr;gap:12px}
+#os .card{border:1px solid var(--line);border-radius:12px;padding:18px 18px 20px;background:rgba(236,230,220,.03)}
+#os .card .n{font-size:10px;color:rgba(201,162,122,1)}
+#os .card h4{margin-top:8px;font-family:var(--serif);font-weight:500;font-size:17px;letter-spacing:.04em}
+html[lang="en"] #os .card h4{font-family:var(--disp);font-size:21px;letter-spacing:0}
+#os .card p{margin-top:6px;font-size:13px;line-height:1.7;color:var(--soft)}
+#os .shots{margin-top:30px;display:grid;grid-template-columns:1fr;gap:18px}
+#os .shots img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+#os .shots figcaption{margin-top:8px;font-size:12px;color:var(--dim)}
+#os .shots figcaption b{color:var(--paper);font-weight:400;margin-right:8px}
+#os .cta{margin-top:30px;padding:20px;border-radius:12px;border:1px solid rgba(201,162,122,.45);background:rgba(201,162,122,.08)}
+#os .cta p{font-size:15px;line-height:1.7}
+#os .cta .go{margin-top:12px;display:flex;flex-wrap:wrap;gap:12px 22px}
+#os .cta a{color:var(--paper);text-decoration:none;border-bottom:1px solid rgba(201,162,122,.7);padding-bottom:2px;font-size:14px}
+#os .cta a.sec{color:var(--soft);border-bottom-color:var(--line)}
+@media (min-width:760px){
+  #os .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #os .shots{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* 英文版也放邮箱（海外正式合作习惯发邮件）；中文版只放微信 */
+#work .mail{margin-top:20px}
+#work .mail .lb{color:var(--dim);margin-right:12px}
+#work .mail a{color:var(--paper);text-decoration:none;border-bottom:1px solid rgba(201,162,122,.6);padding-bottom:2px;font-family:var(--mono);font-size:14px;letter-spacing:.04em;word-break:break-all}
+html:not([lang="en"]) #work .mail{display:none}
 </style>
 <script>
 var _hmt = _hmt || [];
@@ -317,14 +364,44 @@ var _hmt = _hmt || [];
   </section>
 
 
+  <section id="os">
+    <div class="sh"><h2><span data-i18n="home.os">AI 总控台</span></h2><span class="mono idx">07</span></div>
+    <h3 data-i18n-html="os.h">一个人，<i>一支 AI 团队。</i></h3>
+    <p class="lead" data-i18n="os.lead">这是我每天在用的总控台：AI 干活、互相检查，只把需要我拍板的事拿给我。</p>
+    <div class="vid">
+      <video controls playsinline preload="none" poster="/assets/os/poster.jpg" src="/assets/os/amber-os-showcase.mp4"></video>
+      <p class="mono" data-i18n="os.vid">2 分钟导览 · 画面里的一切都是真的、正在运行的</p>
+    </div>
+    <div class="nums">
+      <div><b>5,912</b><span data-i18n="os.n1">11 天里的运行次数</span></div>
+      <div><b>8 / 8</b><span data-i18n="os.n2">被检查 AI 拦下的初稿</span></div>
+      <div><b>6</b><span data-i18n="os.n3">个工作位，各有分工</span></div>
+    </div>
+    <div class="cards">
+      <div class="card"><span class="n mono">01</span><h4 data-i18n="os.c1t">只看需要你的事</h4><p data-i18n="os.c1">首页只显示等你拍板的活，其他的都在后台自己跑。</p></div>
+      <div class="card"><span class="n mono">02</span><h4 data-i18n="os.c2t">一个做，一个查</h4><p data-i18n="os.c2">每份初稿先过另一个 AI 的检查，你看到的已经是查过的。</p></div>
+      <div class="card"><span class="n mono">03</span><h4 data-i18n="os.c3t">越用越懂你</h4><p data-i18n="os.c3">你说过的每条意见都会变成记忆，同样的错不犯第二次。</p></div>
+      <div class="card"><span class="n mono">04</span><h4 data-i18n="os.c4t">没有你点头，什么都不发</h4><p data-i18n="os.c4">不会自己发帖、发消息、付钱，每个结果都由你批准。</p></div>
+    </div>
+    <div class="shots">
+      <figure><img src="/assets/os/home.jpg" alt="Amber OS home" width="1200" height="671" loading="lazy"><figcaption><b data-i18n="os.s1">首页</b><span data-i18n="os.s1d">只显示需要我决定的事</span></figcaption></figure>
+      <figure><img src="/assets/os/registry.jpg" alt="Amber OS task registry" width="1200" height="671" loading="lazy"><figcaption><b data-i18n="os.s2">任务台账</b><span data-i18n="os.s2d">每件活一个负责人、一个交付物</span></figcaption></figure>
+      <figure><img src="/assets/os/team.jpg" alt="Amber OS AI team" width="1200" height="671" loading="lazy"><figcaption><b data-i18n="os.s3">AI 团队</b><span data-i18n="os.s3d">Claude、ChatGPT、Codex 等，各管一摊</span></figcaption></figure>
+    </div>
+    <div class="cta">
+      <p data-i18n="os.cta">首批只开放 5 个免费试点名额：两周时间，帮你搭好一条工作流。</p>
+      <div class="go"><a href="#work" data-i18n="os.cta1">申请试点名额 →</a><a class="sec" href="/os/" data-i18n="os.cta2">详细了解怎么运作 →</a></div>
+    </div>
+  </section>
+
   <section id="work">
-    <div class="sh"><h2><span data-i18n="home.work">合作</span></h2><span class="mono idx">07</span></div>
+    <div class="sh"><h2><span data-i18n="home.work">合作</span></h2><span class="mono idx">08</span></div>
     <div class="wk">
       <div class="tx">
         <h3 data-i18n="c.h">想要一个像我这样的 AI 团队，或者一个这样的网站？</h3>
         <p class="do" data-i18n="c.do">搭建 AI 总控台 · 做这样的个人网站 · AI 内容工作流 · AI 培训与双语主持</p>
         <p class="first" data-i18n="c.first">先免费聊 15 分钟。</p>
-        <a class="os" href="/os/" data-i18n="c.os">看看 Amber OS 是怎么运作的 →</a>
+        <div class="mail"><span class="lb mono" data-i18n="c.mail">邮箱</span><a href="mailto:ambersely319@gmail.com">ambersely319@gmail.com</a></div>
       </div>
       <div class="qr">
         <div class="wx">

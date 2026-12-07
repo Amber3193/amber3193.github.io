@@ -239,6 +239,7 @@
     $("since").textContent = any ? (I18N.en ? "Since " : "开始于 ") + fmtDate(s.since) : "My Portrait";
     drawScreen(m);
     var ins = insight(m);
+    var sb = $("seenBlk"); if (sb) sb.classList.toggle("quiet", ins.need > 0 && !hasPct(m.mb) && !m.at);   // 还说不准的时候，这一块整块不出现
     $("seen").innerHTML = ins.lines.length ? ins.lines.map(function (x) { return '<li><p class="sl">' + esc(x[0]) + '</p><p class="sb mono">' + esc(x[1]) + "</p></li>"; }).join("")
       : '<li><p class="sl">' + esc(L("还没有可以说的。记几天心情、做一个测试，它才开始认识你。", "Nothing to say yet. Note a few days of mood or take a test, and it starts to know you.")) + "</p></li>";
 
@@ -255,9 +256,8 @@
     F.push(fact(L("心情天气", "Inner weather"), m.moods.length ? String(m.moods.length) : "0",
       dom ? (m.moods.length >= MIN_DAYS ? (function (q) { var nm = q.ties.map(function (v) { return L(WXW[v][0], WXW[v][1]); }); return (q.ties.length > 1 ? L("一样多：", "Tied: ") + nm.join(L("、", ", ")) + L("（各 ", " (") + q.k + L(" 天）", " days each)") : L("最多：", "Most often: ") + nm[0] + L("（" + q.k + "/" + m.moods.length + " 天）", " (" + q.k + "/" + m.moods.length + " days)")); })(moodStats(m)) : L("再记 " + (MIN_DAYS - m.moods.length) + " 天", (MIN_DAYS - m.moods.length) + " more days")) : "", "/today/" + lq, L("记一天 →", "Add today →")));
     F.push(fact(L("塔罗", "Tarot"), String(m.draws), m.cards.length ? L("见过 " + m.cards.length + " / 78 张", m.cards.length + " / 78 cards") : "", "/tarot/" + lq, L("抽一张 →", "Draw →")));
-    if (m.mind) F.push(fact(L("心境自评", "Mood check-ins"), String(m.mind), "", "/mind/" + lq, L("查看 →", "View →")));
-    if (m.notes) F.push(fact(L("写给今天", "Notes to today"), String(m.notes), "", "/today/" + lq, ""));
-    $("facts").innerHTML = '<div class="facts">' + F.join("") + "</div>";
+
+    $("facts").innerHTML = '<div class="fxs">' + F.join("") + "</div>";
 
     // 日历：最近 12 周，周一开头
     var today = new Date(), start = new Date(); start.setDate(start.getDate() - 7 * 11 - ((today.getDay() + 6) % 7));
@@ -322,10 +322,10 @@
       : '<li style="display:block" class="empty">' + L('还没有痕迹。从<a href="/today/">今天</a>开始，或者去做一个<a href="/mbti/">测试</a>。',
         'Nothing here yet. Start with <a href="/today/?lang=en">Today</a>, or take a <a href="/mbti/?lang=en">test</a>.') + "</li>";
   }
+  /* 一排四个数字：有数就显示数，没有就显示「去测」，整格都能点 */
   function fact(k, v, s, href, go, cn) {
-    var isCn = cn || /[一-鿿]/.test(v);
-    return '<div class="fact"><span class="k mono">' + esc(k) + '</span><span class="v' + (isCn ? " cn" : "") + '">' + esc(v) + '</span><span class="s">' + esc(s) + "</span>" +
-      (go ? '<a class="s mono" href="' + href + '">' + esc(go) + "</a>" : "") + "</div>";
+    var none = v === "—" || v === "0", isCn = cn || /[一-鿿]/.test(v), shown = none && go ? go.replace(/\s*→\s*$/, "") : v;
+    return '<a class="fx' + (none ? " none" : "") + '" href="' + href + '"><b class="' + (isCn || none ? "cn" : "") + '">' + esc(shown) + '</b><span class="k mono">' + esc(k) + '</span>' + (s ? '<span class="s">' + esc(s) + "</span>" : "") + "</a>";
   }
 
   /* ---------- 动作 ---------- */

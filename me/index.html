@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#f3efe8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Noto+Serif+SC:wght@300;500&family=DM+Mono&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/assets/daily.css">
+<link rel="stylesheet" href="/assets/daily.css?v=20261207c">
 <style>
 .art{position:relative;aspect-ratio:4/5;background:var(--tile);border:1px solid var(--line);overflow:hidden}
 .art canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -102,6 +102,18 @@ nav .back{color:var(--soft);padding-left:0;justify-content:flex-start}
 .blk.end .acts{margin-top:10px}
 .blk.end .btn{min-height:38px;font-size:12.5px;color:var(--soft)}
 .msg{text-align:center}
+/* 第二轮：再少一点——画、一个按钮、一排数字、一张颜色格子；话不够准时不说话 */
+.sr{position:absolute!important;left:-9999px!important}
+#seenBlk.quiet{display:none}
+#factsBlk{border-top:0;padding-top:6px;padding-bottom:10px}
+.fxs{display:flex;justify-content:space-between;gap:6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0}
+.fx{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;flex:1;text-decoration:none}
+.fx b{font-family:var(--sans);font-weight:300;font-size:22px;line-height:1;color:var(--paper);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.fx b.cn{font-family:var(--serif);font-size:15px;line-height:1.75}
+.fx .k{font-size:10.5px;letter-spacing:.14em;color:var(--dim)}
+.fx .s{position:absolute;left:-9999px}
+.fx.none b{color:var(--amber);font-size:15px;font-family:var(--serif);line-height:1.75}
+section.blk .bh .mono[data-i18n="me.wx"]{color:var(--dim)}
 </style>
 <script src="/assets/i18n.js"></script>
 <script src="/assets/portrait-names.js"></script>
@@ -162,19 +174,19 @@ I18N.add("zh",{"me.confirm":"清空这台设备上的画像（包括所有回答
   </div>
   <p class="msg" id="msg" role="status" aria-live="polite" hidden></p>
 
-  <section class="blk" style="margin-top:30px">
+  <section class="blk" id="seenBlk" style="margin-top:30px">
     <div class="bh"><h2 data-i18n="me.seen">它看到的你</h2></div>
     <ul class="seen" id="seen"></ul>
     <p class="priv" data-i18n="me.seenNote">只是参考，不是诊断。</p>
   </section>
 
-  <section class="blk">
-    <div class="bh"><h2 data-i18n="me.facts">它由什么组成</h2></div>
+  <section class="blk" id="factsBlk">
+    <h2 class="sr" data-i18n="me.facts">它由什么组成</h2>
     <div id="facts"></div>
   </section>
 
   <section class="blk">
-    <div class="bh"><h2 data-i18n="me.wx">心情天气</h2><span class="mono" id="calHead"></span></div>
+    <div class="bh"><span class="mono" data-i18n="me.wx">心情天气</span><span class="mono" id="calHead"></span></div>
     <div id="cal"></div>
   </section>
 
@@ -198,7 +210,7 @@ I18N.add("zh",{"me.confirm":"清空这台设备上的画像（包括所有回答
   <div class="site-more" data-site-more style="margin:44px 0 0;font-size:15px;line-height:1.5"></div>
   <footer><span>© 2026 Amber</span><span data-i18n="site.share">欢迎分享；商用或改编请先取得书面授权</span></footer>
 </div>
-<script src="/assets/me.js"></script>
+<script src="/assets/me.js?v=20261207c"></script>
 <script src="/assets/site.js" defer></script>
 </body>
 </html>

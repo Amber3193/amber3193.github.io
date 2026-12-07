@@ -27,6 +27,12 @@ I18N.add("en",{
  "w.tarot":"Nocturne Tarot","w.tarot.em":"Tarot","w.tarot.me":"Draw three cards and hear what they say",
  "w.radio":"Not by the Script Radio","w.radio.em":"Small works","w.radio.ti":"Radio","w.radio.meta":"7 tracks · MV","w.radio.me":"Three moods — Stardust, Film, Ignite. Press play.",
  "w.guess":"Guess Me","w.guess.em":"A game for two","w.guess.me":"Guess their 5 choices, swap links — you both get the same light-painting card.",
+ "home.work":"Work with me",
+ "c.h":"Want an AI team like mine — or a site like this?",
+ "c.do":"AI console setup · personal sites like this one · AI content workflows · AI training and bilingual event hosting",
+ "c.first":"Start with a free 15-minute chat.",
+ "c.wx":"WeChat","c.wxNote":"Scan to add me on WeChat.",
+ "c.os":"See how Amber OS works →",
  "foot.share":"Feel free to share. For commercial use or adaptations, please ask for written permission first."
 });
 </script>
@@ -228,6 +234,24 @@ html[lang="en"] nav .links a.dly{font-family:var(--mono);font-size:10px;text-tra
   #radio .work.wide{grid-column:1/-1}
   #radio .work.wide .frame{aspect-ratio:21/9}
 }
+/* 2026-12-07 合作：首页最后一个分区，跟其他分区同一套细线标题；左边说能做什么，中文版右边放微信二维码，英文版放 Instagram */
+#work .wk{display:grid;gap:28px}
+#work .wk h3{font-family:var(--serif);font-weight:300;font-size:clamp(22px,6vw,34px);line-height:1.35;letter-spacing:.04em;text-wrap:balance}
+html[lang="en"] #work .wk h3{font-family:var(--disp);letter-spacing:0;font-size:clamp(26px,7vw,40px);line-height:1.15}
+#work .do{margin-top:14px;color:var(--soft);font-size:15px;line-height:1.8}
+#work .first{margin-top:10px;color:var(--paper);font-size:15px}
+#work .ct{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+#work .ct .lb{color:var(--dim);margin-right:12px}
+#work .ct a{color:var(--paper);text-decoration:none;border-bottom:1px solid rgba(201,162,122,.6);padding-bottom:2px;font-family:var(--mono);font-size:14px;letter-spacing:.04em;word-break:break-all}
+#work .os{display:inline-block;margin-top:18px;color:var(--soft);text-decoration:none;font-size:14px;letter-spacing:.06em}
+#work .qr{max-width:220px}
+#work .qr img{width:100%;height:auto;border-radius:10px;display:block;background:#fff}
+#work .qr p{margin-top:10px;color:var(--dim);font-size:12px;line-height:1.6}
+/* 国内看中文版：放微信二维码；海外看英文版：放 Instagram（海外不用微信）。中文版不放 Instagram */
+html[lang="en"] #work .wx{display:none}
+html:not([lang="en"]) #work .ig{display:none}
+#work .ig a{color:var(--paper);text-decoration:none;border-bottom:1px solid rgba(201,162,122,.6)}
+@media (min-width:760px){#work .wk{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:28px}#work .tx{grid-column:1/9}#work .qr{grid-column:10/13;max-width:none}}
 </style>
 <script>
 var _hmt = _hmt || [];
@@ -292,6 +316,28 @@ var _hmt = _hmt || [];
     </div>
   </section>
 
+
+  <section id="work">
+    <div class="sh"><h2><span data-i18n="home.work">合作</span></h2><span class="mono idx">07</span></div>
+    <div class="wk">
+      <div class="tx">
+        <h3 data-i18n="c.h">想要一个像我这样的 AI 团队，或者一个这样的网站？</h3>
+        <p class="do" data-i18n="c.do">搭建 AI 总控台 · 做这样的个人网站 · AI 内容工作流 · AI 培训与双语主持</p>
+        <p class="first" data-i18n="c.first">先免费聊 15 分钟。</p>
+        <a class="os" href="/os/" data-i18n="c.os">看看 Amber OS 是怎么运作的 →</a>
+      </div>
+      <div class="qr">
+        <div class="wx">
+          <img src="/assets/contact/wechat-amber.jpg" alt="Amber 微信二维码" width="540" height="687" loading="lazy">
+          <p><span class="mono" data-i18n="c.wx">微信</span> · <span data-i18n="c.wxNote">扫码加我微信，备注来意。</span></p>
+        </div>
+        <div class="ig">
+          <img src="/assets/contact/instagram-amber.jpg" alt="Instagram @amber_ambivert" width="540" height="540" loading="lazy">
+          <p><span class="mono">Instagram</span> · <a href="https://www.instagram.com/amber_ambivert/" target="_blank" rel="noopener">@amber_ambivert</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <footer><span>© 2026 Amber</span><span data-i18n="foot.share">欢迎分享；商用或改编请先取得书面授权</span></footer>
 </div>

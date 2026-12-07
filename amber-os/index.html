@@ -11,6 +11,11 @@
 <script src="/assets/i18n.js"></script>
 <script>
 I18N.add("en",{
+ "c.mail":"Email",
+ "c.h":"Want an AI team of your own?",
+ "c.do":"I set up AI consoles and workbenches, and build portfolios and custom websites.",
+ "c.wx":"WeChat","c.wxNote":"Scan to add me. Mention “AI team” or “site”.",
+ "home.work":"Work with me",
  "aos.title":"Amber OS · One person, a whole AI team","aos.back":"← Home",
  "home.os":"Amber OS","home.osline":"Built by me and my AI team →",
  "os.h":"One person. <i>A whole AI team.</i>",
@@ -272,6 +277,7 @@ html[lang="en"] #os .shots img.zh-only,html:not([lang="en"]) #os .shots img.en-o
 #work .mail .lb{color:var(--dim);margin-right:12px}
 #work .mail a{color:var(--paper);text-decoration:none;border-bottom:1px solid rgba(201,162,122,.6);padding-bottom:2px;font-family:var(--mono);font-size:14px;letter-spacing:.04em;word-break:break-all}
 html:not([lang="en"]) #work .mail{display:none}
+#work .ig .igl{margin-top:0;display:flex;gap:12px;align-items:baseline;font-size:14px}#work .ig .igl .mono{color:var(--dim)}#work .ig .igl a{font-family:var(--mono);letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -305,7 +311,27 @@ html:not([lang="en"]) #work .mail{display:none}
     </div>
     <div class="cta">
       <p data-i18n="os.cta">首批只开放 5 个免费试点名额：两周时间，帮你搭好一条工作流。</p>
-      <div class="go"><a href="/#work" data-i18n="os.cta1">申请试点名额 →</a></div>
+      <div class="go"><a href="#work" data-i18n="os.cta1">申请试点名额 →</a></div>
+    </div>
+  </section>
+
+  <section id="work">
+    <div class="sh"><h2><span data-i18n="home.work">合作</span></h2></div>
+    <div class="wk">
+      <div class="tx">
+        <h3 data-i18n="c.h">想要一支自己的 AI 团队？</h3>
+        <p class="do" data-i18n="c.do">我帮你搭 AI 总控台和工作台，也做个人作品集和定制网站。</p>
+        <div class="mail"><span class="lb mono" data-i18n="c.mail">邮箱</span><a href="mailto:ambersely319@gmail.com">ambersely319@gmail.com</a></div>
+      </div>
+      <div class="qr">
+        <div class="wx">
+          <img src="/assets/contact/wechat-amber.jpg" alt="Amber 微信二维码" width="408" height="408" loading="lazy">
+          <p><span class="mono" data-i18n="c.wx">微信</span> · <span data-i18n="c.wxNote">扫码加我，备注「AI 团队」或「网站」。</span></p>
+        </div>
+        <div class="ig">
+          <p class="igl"><span class="mono">Instagram</span><a href="https://www.instagram.com/amber_ambivert/" target="_blank" rel="noopener">@amber_ambivert ↗</a></p>
+        </div>
+      </div>
     </div>
   </section>
 

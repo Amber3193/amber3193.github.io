@@ -27,7 +27,7 @@ I18N.add("en",{
  "w.tarot":"Nocturne Tarot","w.tarot.em":"Tarot","w.tarot.me":"Draw three cards and hear what they say",
  "w.radio":"Not by the Script Radio","w.radio.em":"Small works","w.radio.ti":"Radio","w.radio.meta":"7 tracks · MV","w.radio.me":"Three moods — Stardust, Film, Ignite. Press play.",
  "w.guess":"Guess Me","w.guess.em":"A game for two","w.guess.me":"Guess their 5 choices, swap links — you both get the same light-painting card.",
- "home.os":"Amber OS","home.osline":"Built by me and my AI team →",
+ "home.os":"Amber OS","w.os.ti":"One person, a whole AI team","w.os.meta":"Console · 6 workbenches","home.osline":"Built by me and my AI team →",
  "os.h":"One person. <i>A whole AI team.</i>",
  "os.lead":"This is the console I use every day. The AIs do the work, check each other, and only bring me what needs my yes.",
  "os.wbT":"6 workbenches under one console","os.wb":"Research · Content · Community · Business · Knowledge · Oversight",
@@ -42,7 +42,7 @@ I18N.add("en",{
  "c.mail":"Email",
  "home.work":"Work with me",
  "c.h":"Want an AI team of your own?",
- "c.do":"I set up your console and workbenches — and build sites like this one.",
+ "c.do":"I set up AI consoles and workbenches, and build portfolios and custom websites.",
  "c.wx":"WeChat","c.wxNote":"Scan to add me. Mention “AI team” or “site”.",
  "foot.share":"Feel free to share. For commercial use or adaptations, please ask for written permission first."
 });
@@ -219,8 +219,8 @@ nav .links{display:flex;align-items:center;gap:clamp(10px,3.5vw,22px)}
 nav .links a.dly{color:var(--soft);text-decoration:none;font-family:var(--serif);font-size:13px;letter-spacing:.2em}
 html[lang="en"] nav .links a.dly{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.18em}
 #radio .frame.mvf{aspect-ratio:16/9;border:0;background:#070708}
-#radio .cap{grid-template-columns:auto 1fr auto}
-#radio .cap .meta{font-size:10px;letter-spacing:.18em;color:var(--dim);white-space:nowrap}
+#radio .cap,#os .cap{grid-template-columns:auto 1fr auto}
+#radio .cap .meta,#os .cap .meta{font-size:10px;letter-spacing:.18em;color:var(--dim);white-space:nowrap}
 
 /* 2026-12-07 编辑式排版（参考：杂志/美术馆网站的通行做法——不等分的网格、大小交错制造节奏、细线分区、角标编号、大留白）
    1. 每个分区上方一条细线，左边分区名，右边编号范围，像画册目录；
@@ -235,7 +235,7 @@ html[lang="en"] nav .links a.dly{font-family:var(--mono);font-size:10px;text-tra
 #works .work:nth-child(3){margin-top:40px}
 #works .work:nth-child(4){margin-top:-6px}
 @media (min-width:760px){
-  #works .grid,#duo .grid,#radio .grid{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:28px;row-gap:72px}
+  #works .grid,#duo .grid,#radio .grid,#os .grid{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:28px;row-gap:72px}
   #works .work:nth-child(1){grid-column:1/8}
   #works .work:nth-child(1) .frame{aspect-ratio:4/5}
   #works .work:nth-child(2){grid-column:9/13;margin-top:38%}
@@ -245,8 +245,8 @@ html[lang="en"] nav .links a.dly{font-family:var(--mono);font-size:10px;text-tra
   #works .work:nth-child(4){grid-column:8/13;margin-top:-8%}
   #works .work:nth-child(4) .frame{aspect-ratio:4/5}
   #duo .work.wide{grid-column:1/10}
-  #radio .work.wide{grid-column:1/-1}
-  #radio .work.wide .frame{aspect-ratio:21/9}
+  #radio .work.wide,#os .work.wide{grid-column:1/-1}
+  #radio .work.wide .frame,#os .work.wide .frame{aspect-ratio:21/9}
 }
 /* 2026-12-07 合作：首页最后一个分区，跟其他分区同一套细线标题；左边说能做什么，中文版右边放微信二维码，英文版放 Instagram */
 #work .wk{display:grid;gap:28px}
@@ -352,32 +352,11 @@ var _hmt = _hmt || [];
 
   <section id="os">
     <div class="sh"><h2><span data-i18n="home.os">AI 总控台</span></h2><span class="mono idx">05</span></div>
-    <h3 data-i18n-html="os.h">一个人，<i>一支 AI 团队。</i></h3>
-    <p class="lead" data-i18n="os.lead">这是我每天在用的总控台：AI 干活、互相检查，只把需要我拍板的事拿给我。</p>
-    <p class="wb"><span class="mono" data-i18n="os.wbT">总控台下面的 6 个工作台</span><span data-i18n="os.wb">情报台 · 内容台 · 社群台 · 商业台 · 知识台 · 监管台</span></p>
-    <div class="vid">
-      <video controls playsinline preload="none" poster="/assets/os/poster.jpg" src="/assets/os/amber-os-showcase.mp4"></video>
-      <p class="mono" data-i18n="os.vid">2 分钟导览 · 画面里的一切都是真的、正在运行的</p>
-    </div>
-    <div class="nums">
-      <div><b>5,912</b><span data-i18n="os.n1">累计运行次数</span></div>
-      <div><b>8 / 8</b><span data-i18n="os.n2">被检查 AI 拦下的初稿</span></div>
-      <div><b>4 / 6</b><span data-i18n="os.n3">个工作台已在运行</span></div>
-    </div>
-    <div class="cards">
-      <div class="card"><span class="n mono">01</span><h4 data-i18n="os.c1t">只看需要你的事</h4><p data-i18n="os.c1">首页只显示等你拍板的活，其他的都在后台自己跑。</p></div>
-      <div class="card"><span class="n mono">02</span><h4 data-i18n="os.c2t">一个做，一个查</h4><p data-i18n="os.c2">每份初稿先过另一个 AI 的检查，你看到的已经是查过的。</p></div>
-      <div class="card"><span class="n mono">03</span><h4 data-i18n="os.c3t">越用越懂你</h4><p data-i18n="os.c3">你说过的每条意见都会变成记忆，同样的错不犯第二次。</p></div>
-      <div class="card"><span class="n mono">04</span><h4 data-i18n="os.c4t">没有你点头，什么都不发</h4><p data-i18n="os.c4">不会自己发帖、发消息、付钱，每个结果都由你批准。</p></div>
-    </div>
-    <div class="shots">
-      <figure><img class="zh-only" src="/assets/os/home-zh.jpg" alt="Amber OS home" width="1600" height="895" loading="lazy"><img class="en-only" src="/assets/os/home.jpg" alt="Amber OS home" width="1600" height="895" loading="lazy"><figcaption><b data-i18n="os.s1">首页</b><span data-i18n="os.s1d">只显示需要我决定的事</span></figcaption></figure>
-      <figure><img class="zh-only" src="/assets/os/registry-zh.jpg" alt="Amber OS task registry" width="1600" height="895" loading="lazy"><img class="en-only" src="/assets/os/registry.jpg" alt="Amber OS task registry" width="1600" height="895" loading="lazy"><figcaption><b data-i18n="os.s2">任务台账</b><span data-i18n="os.s2d">每件活一个负责人、一个交付物</span></figcaption></figure>
-      <figure><img class="zh-only" src="/assets/os/team-zh.jpg" alt="Amber OS AI team" width="1600" height="895" loading="lazy"><img class="en-only" src="/assets/os/team.jpg" alt="Amber OS AI team" width="1600" height="895" loading="lazy"><figcaption><b data-i18n="os.s3">AI 团队</b><span data-i18n="os.s3d">Claude、ChatGPT、Codex 等，各管一摊</span></figcaption></figure>
-    </div>
-    <div class="cta">
-      <p data-i18n="os.cta">首批只开放 5 个免费试点名额：两周时间，帮你搭好一条工作流。</p>
-      <div class="go"><a href="#work" data-i18n="os.cta1">申请试点名额 →</a></div>
+    <div class="grid">
+      <a class="work wide" href="amber-os/">
+        <div class="frame"><canvas data-k="os"></canvas></div>
+        <div class="cap"><span class="no mono">05</span><span class="ti"><span data-i18n="w.os.ti">一个人，一支 AI 团队</span></span><span class="meta mono" data-i18n="w.os.meta">总控台 · 6 个工作台</span></div>
+      </a>
     </div>
   </section>
 
@@ -386,7 +365,7 @@ var _hmt = _hmt || [];
     <div class="grid">
       <a class="work wide" href="guess/">
         <div class="frame"><canvas data-k="guess"></canvas></div>
-        <div class="cap"><span class="no mono">05</span><span class="ti"><span data-i18n="w.guess">我猜你怎么选</span></span></div>
+        <div class="cap"><span class="no mono">06</span><span class="ti"><span data-i18n="w.guess">我猜你怎么选</span></span></div>
       </a>
     </div>
   </section>
@@ -396,7 +375,7 @@ var _hmt = _hmt || [];
     <div class="grid">
       <a class="work wide" href="radio/">
         <div class="frame"><canvas data-k="radio"></canvas></div>
-        <div class="cap"><span class="no mono">06</span><span class="ti"><span data-i18n="w.radio.ti">听歌台</span></span><span class="meta mono" data-i18n="w.radio.meta">7 首 · MV</span></div>
+        <div class="cap"><span class="no mono">07</span><span class="ti"><span data-i18n="w.radio.ti">听歌台</span></span><span class="meta mono" data-i18n="w.radio.meta">7 首 · MV</span></div>
       </a>
     </div>
   </section>
@@ -408,7 +387,7 @@ var _hmt = _hmt || [];
     <div class="wk">
       <div class="tx">
         <h3 data-i18n="c.h">想要一支自己的 AI 团队？</h3>
-        <p class="do" data-i18n="c.do">我帮你搭总控台和工作台，也做像这样的网站。</p>
+        <p class="do" data-i18n="c.do">我帮你搭 AI 总控台和工作台，也做个人作品集和定制网站。</p>
         <div class="mail"><span class="lb mono" data-i18n="c.mail">邮箱</span><a href="mailto:ambersely319@gmail.com">ambersely319@gmail.com</a></div>
       </div>
       <div class="qr">
@@ -502,6 +481,12 @@ var _hmt = _hmt || [];
     /* 2026-12-07 听歌台封面：保留 Amber 定的「左边声波、右边唱片」，按 ECM 唱片封面的思路重画——简化、留白、安静。
        声波改成一根根发丝细线，从左边的空白里慢慢浮现、越靠近唱片越亮；一条细线像地平线一样把声音送进唱片的纹路；
        唱片纹路更细，表面有两道随转动滑过的反光，一根金色唱臂搭在外圈。 */
+    os:function(c,w,h,t){var cx=w*.5,cy=h*.5,R=Math.min(w*.3,h*.36);glow(c,cx,cy,R*1.9,AM,.16);c.lineWidth=1;
+      for(var k=1;k<=3;k++){c.strokeStyle="rgba("+IV+","+(.07-k*.015)+")";c.beginPath();c.ellipse(cx,cy,R*k*.55*1.6,R*k*.55,0,0,6.2832);c.stroke()}
+      for(var i=0;i<6;i++){var a=t*.08+i*Math.PI/3,x=cx+Math.cos(a)*R*1.45,y=cy+Math.sin(a)*R*.9,on=i<4;
+        var g=c.createLinearGradient(cx,cy,x,y);g.addColorStop(0,"rgba("+AM+",.55)");g.addColorStop(1,"rgba("+IV+","+(on?.18:.05)+")");c.strokeStyle=g;c.beginPath();c.moveTo(cx,cy);c.lineTo(x,y);c.stroke();
+        glow(c,x,y,R*.28,on?AM:BL,on?.2:.06);c.fillStyle="rgba("+(on?AM:IV)+","+(on?.9:.3)+")";circ(c,x,y,on?3:2);c.fill()}
+      c.fillStyle="rgba("+IV+",.95)";circ(c,cx,cy,4.5+Math.sin(t*1.2)*.8);c.fill()},
     radio:function(c,w,h,t){var cy=h*.5,R=Math.min(w*.29,h*.42),cx=Math.min(w*.76,w-R*1.22);glow(c,cx,cy,R*1.5,AM,.14);glow(c,w*.1,h*.85,w*.5,BL,.12);
       c.lineWidth=1;var x0=w*.05,x1=cx-R*1.08,n=Math.floor((x1-x0)/5);
       for(var i=0;i<=n;i++){var u=i/n,x=x0+(x1-x0)*u,fade=Math.pow(u,1.4),

@@ -30,18 +30,19 @@ I18N.add("en",{
  "home.os":"Amber OS",
  "os.h":"One person. <i>A whole AI team.</i>",
  "os.lead":"This is the console I use every day. The AIs do the work, check each other, and only bring me what needs my yes.",
+ "os.wbT":"6 workbenches under one console","os.wb":"Research · Content · Community · Business · Knowledge · Oversight",
  "os.vid":"2-minute tour · everything you see is real and running",
  "os.c1t":"Only what needs you","os.c1":"The home screen shows just the jobs waiting for your decision. The rest runs in the background.",
  "os.c2t":"One AI does it, another checks it","os.c2":"Every first draft is reviewed by a second AI before you see it.",
  "os.c3t":"It learns your style","os.c3":"Every note you give becomes memory. The same mistake is not made twice.",
  "os.c4t":"Nothing goes out without you","os.c4":"No posting, messaging or paying on its own. You approve every output.",
- "os.n1":"runs in 11 days","os.n2":"first drafts caught by the checking AI","os.n3":"workstations, each with its own job",
+ "os.n1":"runs in 11 days","os.n2":"first drafts caught by the checking AI","os.n3":"workbenches already running",
  "os.s1":"Home","os.s1d":"Only what needs my decision","os.s2":"Task registry","os.s2d":"Every job has one owner and one deliverable","os.s3":"AI team","os.s3d":"Claude, ChatGPT, Codex and more, each with a role",
  "os.cta":"The first 5 pilot spots are free — two weeks, one workflow set up for you.","os.cta1":"Get a pilot spot →","os.cta2":"How it works, in detail →",
  "c.mail":"Email",
  "home.work":"Work with me",
  "c.h":"Want an AI team like mine — or a site like this?",
- "c.do":"AI console setup · personal sites like this one · AI content workflows · AI training and bilingual event hosting",
+ "c.do":"An AI console plus custom workbenches (research, content, community, business, knowledge…) · personal sites like this one · AI content workflows · AI training and bilingual event hosting",
  "c.first":"Start with a free 15-minute chat.",
  "c.wx":"WeChat","c.wxNote":"Scan to add me on WeChat.",
  "foot.share":"Feel free to share. For commercial use or adaptations, please ask for written permission first."
@@ -269,6 +270,8 @@ html:not([lang="en"]) #work .ig{display:none}
 #os h3 i{font-style:normal;color:rgba(201,162,122,1)}
 html[lang="en"] #os h3{font-family:var(--disp);letter-spacing:0;font-size:clamp(30px,8vw,56px);line-height:1.08}
 html[lang="en"] #os h3 i{font-style:italic}
+#os .wb{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:14px;color:var(--paper)}
+#os .wb .mono{font-size:10px;color:rgba(201,162,122,1)}
 #os .vid{margin-top:26px}
 #os video{width:100%;display:block;border-radius:12px;background:#070708;aspect-ratio:16/9}
 #os .vid p{margin-top:10px;font-size:11px;color:var(--dim)}
@@ -368,6 +371,7 @@ var _hmt = _hmt || [];
     <div class="sh"><h2><span data-i18n="home.os">AI 总控台</span></h2><span class="mono idx">07</span></div>
     <h3 data-i18n-html="os.h">一个人，<i>一支 AI 团队。</i></h3>
     <p class="lead" data-i18n="os.lead">这是我每天在用的总控台：AI 干活、互相检查，只把需要我拍板的事拿给我。</p>
+    <p class="wb"><span class="mono" data-i18n="os.wbT">总控台下面的 6 个工作台</span><span data-i18n="os.wb">情报台 · 内容台 · 社群台 · 商业台 · 知识台 · 监管台</span></p>
     <div class="vid">
       <video controls playsinline preload="none" poster="/assets/os/poster.jpg" src="/assets/os/amber-os-showcase.mp4"></video>
       <p class="mono" data-i18n="os.vid">2 分钟导览 · 画面里的一切都是真的、正在运行的</p>
@@ -375,7 +379,7 @@ var _hmt = _hmt || [];
     <div class="nums">
       <div><b>5,912</b><span data-i18n="os.n1">11 天里的运行次数</span></div>
       <div><b>8 / 8</b><span data-i18n="os.n2">被检查 AI 拦下的初稿</span></div>
-      <div><b>6</b><span data-i18n="os.n3">个工作位，各有分工</span></div>
+      <div><b>4 / 6</b><span data-i18n="os.n3">个工作台已在运行</span></div>
     </div>
     <div class="cards">
       <div class="card"><span class="n mono">01</span><h4 data-i18n="os.c1t">只看需要你的事</h4><p data-i18n="os.c1">首页只显示等你拍板的活，其他的都在后台自己跑。</p></div>
@@ -399,7 +403,7 @@ var _hmt = _hmt || [];
     <div class="wk">
       <div class="tx">
         <h3 data-i18n="c.h">想要一个像我这样的 AI 团队，或者一个这样的网站？</h3>
-        <p class="do" data-i18n="c.do">搭建 AI 总控台 · 做这样的个人网站 · AI 内容工作流 · AI 培训与双语主持</p>
+        <p class="do" data-i18n="c.do">搭建 AI 总控台和专属工作台（情报、内容、社群、商业、知识……）· 做这样的个人网站 · AI 内容工作流 · AI 培训与双语主持</p>
         <p class="first" data-i18n="c.first">先免费聊 15 分钟。</p>
         <div class="mail"><span class="lb mono" data-i18n="c.mail">邮箱</span><a href="mailto:ambersely319@gmail.com">ambersely319@gmail.com</a></div>
       </div>

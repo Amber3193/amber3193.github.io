@@ -3,3 +3,5 @@ Disallow: /next/
 Disallow: /radio/live/
 Disallow: /radio/compare/
 Disallow: /tests/
+
+Sitemap: https://amber319.com/sitemap.xml

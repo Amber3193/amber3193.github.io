@@ -27,7 +27,7 @@ I18N.add("en",{
  "w.tarot":"Nocturne Tarot","w.tarot.em":"Tarot","w.tarot.me":"Draw three cards and hear what they say",
  "w.radio":"Not by the Script Radio","w.radio.em":"Small works","w.radio.ti":"Radio","w.radio.meta":"7 tracks · MV","w.radio.me":"Three moods — Stardust, Film, Ignite. Press play.",
  "w.guess":"Guess Me","w.guess.em":"A game for two","w.guess.me":"Guess their 5 choices, swap links — you both get the same light-painting card.",
- "home.os":"Amber OS",
+ "home.os":"Amber OS","home.osline":"Built by me and my AI team →",
  "os.h":"One person. <i>A whole AI team.</i>",
  "os.lead":"This is the console I use every day. The AIs do the work, check each other, and only bring me what needs my yes.",
  "os.wbT":"6 workbenches under one console","os.wb":"Research · Content · Community · Business · Knowledge · Oversight",
@@ -36,7 +36,7 @@ I18N.add("en",{
  "os.c2t":"One AI does it, another checks it","os.c2":"Every first draft is reviewed by a second AI before you see it.",
  "os.c3t":"It learns your style","os.c3":"Every note you give becomes memory. The same mistake is not made twice.",
  "os.c4t":"Nothing goes out without you","os.c4":"No posting, messaging or paying on its own. You approve every output.",
- "os.n1":"runs in 11 days","os.n2":"first drafts caught by the checking AI","os.n3":"workbenches already running",
+ "os.n1":"runs so far","os.n2":"first drafts caught by the checking AI","os.n3":"workbenches already running",
  "os.s1":"Home","os.s1d":"Only what needs my decision","os.s2":"Task registry","os.s2d":"Every job has one owner and one deliverable","os.s3":"AI team","os.s3d":"Claude, ChatGPT, Codex and more, each with a role",
  "os.cta":"The first 5 pilot spots are free — two weeks, one workflow set up for you.","os.cta1":"Get a pilot spot →",
  "c.mail":"Email",
@@ -85,6 +85,9 @@ nav .links{display:flex;gap:18px}
 nav .links a:hover{color:var(--paper)}
 nav .lang{font:inherit;letter-spacing:inherit;text-transform:none;color:var(--soft);background:none;border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
 html[lang="en"] .zh-only{display:none}
+html:not([lang="en"]) .en-only{display:none}
+.osline{display:inline-block;margin-top:16px;color:var(--soft);font-size:13px;letter-spacing:.04em;border-bottom:1px solid rgba(201,162,122,.55);padding-bottom:2px}
+.osline:hover{color:var(--paper)}
 nav .lang:hover{color:var(--paper);border-color:var(--soft)}
 html[lang="en"] .cn{font-family:var(--disp);font-style:normal;letter-spacing:.06em;font-size:clamp(20px,5.2vw,28px)}
 html[lang="en"] .sh h2{letter-spacing:.08em;font-family:var(--disp);font-size:26px}
@@ -285,6 +288,7 @@ html[lang="en"] #os .card h4{font-family:var(--disp);font-size:21px;letter-spaci
 #os .card p{margin-top:6px;font-size:13px;line-height:1.7;color:var(--soft)}
 #os .shots{margin-top:30px;display:grid;grid-template-columns:1fr;gap:18px}
 #os .shots img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+html[lang="en"] #os .shots img.zh-only,html:not([lang="en"]) #os .shots img.en-only{display:none}
 #os .shots figcaption{margin-top:8px;font-size:12px;color:var(--dim)}
 #os .shots figcaption b{color:var(--paper);font-weight:400;margin-right:8px}
 #os .cta{margin-top:30px;padding:20px;border-radius:12px;border:1px solid rgba(201,162,122,.45);background:rgba(201,162,122,.08)}
@@ -321,6 +325,7 @@ var _hmt = _hmt || [];
     <div class="brand"><h1>Amber</h1><span class="cn" data-i18n="home.cn">不按剧本</span></div>
     <div class="line2"><span class="it" data-i18n="home.it">tests &amp; music</span></div>
     <p class="intro" data-i18n="home.intro">我把好奇心做成了一些小作品，希望它们也能给你带来一点快乐和启发。</p>
+    <a class="osline" href="#os" data-i18n="home.osline">这个网站由我和我的 AI 团队一起搭建 →</a>
   </header>
 
   <section id="works">
@@ -345,29 +350,8 @@ var _hmt = _hmt || [];
     </div>
   </section>
 
-  <section id="duo">
-    <div class="sh"><h2><span data-i18n="home.duo">双人</span></h2><span class="mono idx">05</span></div>
-    <div class="grid">
-      <a class="work wide" href="guess/">
-        <div class="frame"><canvas data-k="guess"></canvas></div>
-        <div class="cap"><span class="no mono">05</span><span class="ti"><span data-i18n="w.guess">我猜你怎么选</span></span></div>
-      </a>
-    </div>
-  </section>
-
-  <section id="radio">
-    <div class="sh"><h2><span data-i18n="home.radio">音乐</span></h2><span class="mono idx">06</span></div>
-    <div class="grid">
-      <a class="work wide" href="radio/">
-        <div class="frame"><canvas data-k="radio"></canvas></div>
-        <div class="cap"><span class="no mono">06</span><span class="ti"><span data-i18n="w.radio.ti">听歌台</span></span><span class="meta mono" data-i18n="w.radio.meta">7 首 · MV</span></div>
-      </a>
-    </div>
-  </section>
-
-
   <section id="os">
-    <div class="sh"><h2><span data-i18n="home.os">AI 总控台</span></h2><span class="mono idx">07</span></div>
+    <div class="sh"><h2><span data-i18n="home.os">AI 总控台</span></h2><span class="mono idx">05</span></div>
     <h3 data-i18n-html="os.h">一个人，<i>一支 AI 团队。</i></h3>
     <p class="lead" data-i18n="os.lead">这是我每天在用的总控台：AI 干活、互相检查，只把需要我拍板的事拿给我。</p>
     <p class="wb"><span class="mono" data-i18n="os.wbT">总控台下面的 6 个工作台</span><span data-i18n="os.wb">情报台 · 内容台 · 社群台 · 商业台 · 知识台 · 监管台</span></p>
@@ -376,7 +360,7 @@ var _hmt = _hmt || [];
       <p class="mono" data-i18n="os.vid">2 分钟导览 · 画面里的一切都是真的、正在运行的</p>
     </div>
     <div class="nums">
-      <div><b>5,912</b><span data-i18n="os.n1">11 天里的运行次数</span></div>
+      <div><b>5,912</b><span data-i18n="os.n1">累计运行次数</span></div>
       <div><b>8 / 8</b><span data-i18n="os.n2">被检查 AI 拦下的初稿</span></div>
       <div><b>4 / 6</b><span data-i18n="os.n3">个工作台已在运行</span></div>
     </div>
@@ -387,15 +371,37 @@ var _hmt = _hmt || [];
       <div class="card"><span class="n mono">04</span><h4 data-i18n="os.c4t">没有你点头，什么都不发</h4><p data-i18n="os.c4">不会自己发帖、发消息、付钱，每个结果都由你批准。</p></div>
     </div>
     <div class="shots">
-      <figure><img src="/assets/os/home.jpg" alt="Amber OS home" width="1200" height="671" loading="lazy"><figcaption><b data-i18n="os.s1">首页</b><span data-i18n="os.s1d">只显示需要我决定的事</span></figcaption></figure>
-      <figure><img src="/assets/os/registry.jpg" alt="Amber OS task registry" width="1200" height="671" loading="lazy"><figcaption><b data-i18n="os.s2">任务台账</b><span data-i18n="os.s2d">每件活一个负责人、一个交付物</span></figcaption></figure>
-      <figure><img src="/assets/os/team.jpg" alt="Amber OS AI team" width="1200" height="671" loading="lazy"><figcaption><b data-i18n="os.s3">AI 团队</b><span data-i18n="os.s3d">Claude、ChatGPT、Codex 等，各管一摊</span></figcaption></figure>
+      <figure><img class="zh-only" src="/assets/os/home-zh.jpg" alt="Amber OS home" width="1200" height="671" loading="lazy"><img class="en-only" src="/assets/os/home.jpg" alt="Amber OS home" width="1200" height="671" loading="lazy"><figcaption><b data-i18n="os.s1">首页</b><span data-i18n="os.s1d">只显示需要我决定的事</span></figcaption></figure>
+      <figure><img class="zh-only" src="/assets/os/registry-zh.jpg" alt="Amber OS task registry" width="1200" height="671" loading="lazy"><img class="en-only" src="/assets/os/registry.jpg" alt="Amber OS task registry" width="1200" height="671" loading="lazy"><figcaption><b data-i18n="os.s2">任务台账</b><span data-i18n="os.s2d">每件活一个负责人、一个交付物</span></figcaption></figure>
+      <figure><img class="zh-only" src="/assets/os/team-zh.jpg" alt="Amber OS AI team" width="1200" height="671" loading="lazy"><img class="en-only" src="/assets/os/team.jpg" alt="Amber OS AI team" width="1200" height="671" loading="lazy"><figcaption><b data-i18n="os.s3">AI 团队</b><span data-i18n="os.s3d">Claude、ChatGPT、Codex 等，各管一摊</span></figcaption></figure>
     </div>
     <div class="cta">
       <p data-i18n="os.cta">首批只开放 5 个免费试点名额：两周时间，帮你搭好一条工作流。</p>
       <div class="go"><a href="#work" data-i18n="os.cta1">申请试点名额 →</a></div>
     </div>
   </section>
+
+  <section id="duo">
+    <div class="sh"><h2><span data-i18n="home.duo">双人</span></h2><span class="mono idx">06</span></div>
+    <div class="grid">
+      <a class="work wide" href="guess/">
+        <div class="frame"><canvas data-k="guess"></canvas></div>
+        <div class="cap"><span class="no mono">05</span><span class="ti"><span data-i18n="w.guess">我猜你怎么选</span></span></div>
+      </a>
+    </div>
+  </section>
+
+  <section id="radio">
+    <div class="sh"><h2><span data-i18n="home.radio">音乐</span></h2><span class="mono idx">07</span></div>
+    <div class="grid">
+      <a class="work wide" href="radio/">
+        <div class="frame"><canvas data-k="radio"></canvas></div>
+        <div class="cap"><span class="no mono">06</span><span class="ti"><span data-i18n="w.radio.ti">听歌台</span></span><span class="meta mono" data-i18n="w.radio.meta">7 首 · MV</span></div>
+      </a>
+    </div>
+  </section>
+
+
 
   <section id="work">
     <div class="sh"><h2><span data-i18n="home.work">合作</span></h2><span class="mono idx">08</span></div>

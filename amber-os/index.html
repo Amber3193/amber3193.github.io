@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n="aos.title">Amber OS · 一个人，一支 AI 团队</title>
+<meta name="description" content="Amber 每天在用的 AI 总控台：AI 干活、互相检查，只把需要她拍板的事拿给她。">
+<meta name="theme-color" content="#0c0b0a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+SC:wght@300;500&family=DM+Mono&display=swap" media="print" onload="this.media='all'">
+<script src="/assets/i18n.js"></script>
+<script>
+I18N.add("en",{
+ "aos.title":"Amber OS · One person, a whole AI team","aos.back":"← Home",
+ "home.os":"Amber OS","home.osline":"Built by me and my AI team →",
+ "os.h":"One person. <i>A whole AI team.</i>",
+ "os.lead":"This is the console I use every day. The AIs do the work, check each other, and only bring me what needs my yes.",
+ "os.wbT":"6 workbenches under one console","os.wb":"Research · Content · Community · Business · Knowledge · Oversight",
+ "os.vid":"2-minute tour · everything you see is real and running",
+ "os.c1t":"Only what needs you","os.c1":"The home screen shows just the jobs waiting for your decision. The rest runs in the background.",
+ "os.c2t":"One AI does it, another checks it","os.c2":"Every first draft is reviewed by a second AI before you see it.",
+ "os.c3t":"It learns your style","os.c3":"Every note you give becomes memory. The same mistake is not made twice.",
+ "os.c4t":"Nothing goes out without you","os.c4":"No posting, messaging or paying on its own. You approve every output.",
+ "os.n1":"runs so far","os.n2":"first drafts caught by the checking AI","os.n3":"workbenches already running",
+ "os.s1":"Home","os.s1d":"Only what needs my decision","os.s2":"Task registry","os.s2d":"Every job has one owner and one deliverable","os.s3":"AI team","os.s3d":"Claude, ChatGPT, Codex and more, each with a role",
+ "os.cta":"The first 5 pilot spots are free — two weeks, one workflow set up for you.","os.cta1":"Get a pilot spot →",
+ "foot.share":"Feel free to share. For commercial use or adaptations, please ask for written permission first."
+});
+</script>
+<style>
+:root{
+  /* 画廊图录：暖黑底、象牙白字、低饱和生成画；说明文字放在画下面 */
+  color-scheme:dark;
+  --bg:#0c0b0a;--tile:#141312;--paper:#ece6dc;--soft:rgba(236,230,220,.66);--dim:rgba(236,230,220,.42);--line:rgba(236,230,220,.14);
+  --amber:#c9a27a;
+  --disp:"Cormorant Garamond","Cormorant",Georgia,"Times New Roman",serif;
+  --serif:"Noto Serif SC","Songti SC","STSong",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+  --mono:"DM Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--paper);-webkit-font-smoothing:antialiased}
+body{font-family:var(--sans);background:radial-gradient(70% 50vh at 18% -8%,rgba(201,162,122,.10),transparent 70%),var(--bg);background-repeat:no-repeat}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:1px solid var(--amber);outline-offset:4px}
+.page{max-width:1040px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px;color:var(--dim)}
+nav b{color:var(--paper);font-weight:400;letter-spacing:.32em}
+nav .links{display:flex;gap:18px}
+nav .links a:hover{color:var(--paper)}
+nav .lang{font:inherit;letter-spacing:inherit;text-transform:none;color:var(--soft);background:none;border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
+html[lang="en"] .zh-only{display:none}
+html:not([lang="en"]) .en-only{display:none}
+.osline{display:inline-block;margin-top:16px;color:var(--soft);font-size:13px;letter-spacing:.04em;border-bottom:1px solid rgba(201,162,122,.55);padding-bottom:2px}
+.osline:hover{color:var(--paper)}
+nav .lang:hover{color:var(--paper);border-color:var(--soft)}
+html[lang="en"] .cn{font-family:var(--disp);font-style:normal;letter-spacing:.06em;font-size:clamp(20px,5.2vw,28px)}
+html[lang="en"] .sh h2{letter-spacing:.08em;font-family:var(--disp);font-size:26px}
+html[lang="en"] .cap .ti{letter-spacing:.01em;font-family:var(--disp);font-size:clamp(18px,4.8vw,22px)}
+
+.hero{padding:clamp(52px,9vh,100px) 0 clamp(30px,5vh,56px)}
+.eyebrow{color:var(--dim)}
+h1{margin-top:18px;font-family:var(--disp);font-weight:300;font-size:clamp(84px,25vw,212px);line-height:.82;letter-spacing:-.025em;margin-left:-.04em}
+.line2{margin-top:22px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+.cn{font-family:var(--serif);font-weight:300;font-size:clamp(19px,5vw,26px);letter-spacing:.5em}
+.it:empty{display:none}
+.it{font-family:var(--disp);font-style:italic;font-weight:300;font-size:clamp(18px,4.6vw,24px);color:var(--soft)}
+.intro{margin-top:20px;max-width:38em;font-size:15px;line-height:1.75;color:var(--soft);overflow-wrap:anywhere}
+.facts{margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.facts div{padding:12px 0 0;display:flex;flex-direction:column;gap:6px}
+.facts span{color:var(--dim)}
+.facts strong{font-family:var(--disp);font-weight:300;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+
+section{padding-top:36px}
+#works{padding-top:0}
+section{scroll-margin-top:16px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid var(--line);padding-top:14px;margin-bottom:22px}
+.sh h2{font-family:var(--serif);font-weight:300;font-size:22px;letter-spacing:.3em;text-wrap:balance}
+.sh h2 i{margin-left:12px;font-family:var(--disp);font-weight:300;font-size:20px;letter-spacing:0;color:var(--dim)}
+.sh .mono{color:var(--dim)}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 14px}
+@media (min-width:760px){.grid{gap:56px 28px}}
+.work{display:flex;flex-direction:column;gap:12px;min-width:0}
+.work.wide{grid-column:1/-1}
+.frame{position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--tile);border:1px solid var(--line)}
+.work.wide .frame{aspect-ratio:16/9}
+@media (max-width:520px){.work.wide .frame{aspect-ratio:4/3}}
+.frame canvas{position:absolute;inset:0;width:100%;height:100%;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.work:hover canvas{transform:scale(1.035)}
+.frame .tag{position:absolute;left:10px;top:10px;color:var(--soft);display:flex;align-items:center;gap:8px;z-index:2}
+.frame .tag i{width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber);animation:blink 1.8s ease-in-out infinite}
+@keyframes blink{50%{opacity:.3}}
+.cap{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline}
+.cap .no{color:var(--dim)}
+.cap .ti{font-family:var(--serif);font-weight:500;font-size:clamp(16px,4.4vw,20px);letter-spacing:.06em;line-height:1.35}
+.cap .ti em{font-family:var(--disp);font-style:italic;font-weight:300;letter-spacing:0;color:var(--dim);margin-left:8px;font-size:.95em}
+.cap .me{grid-column:2;font-size:12.5px;line-height:1.6;color:var(--soft)}
+.work:hover .ti{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+@media (max-width:759px){
+  .page{padding:calc(10px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+  nav{gap:8px;flex-wrap:wrap}
+  nav b{letter-spacing:.22em}
+  nav .links{gap:clamp(8px,3vw,16px);align-items:center;flex-wrap:wrap}
+  nav .links a,nav .lang{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+  nav .lang{padding:4px 10px}
+  nav.mono{font-size:10px;letter-spacing:.10em}
+  .hero{padding:clamp(32px,8vw,60px) 0 28px}
+  h1{margin-top:0;font-size:clamp(84px,29vw,212px);line-height:.9;margin-left:-.035em}
+  .line2{margin-top:14px;flex-direction:column;gap:4px;align-items:flex-start}
+  .cn{font-size:20px;letter-spacing:.28em}
+  html[lang="en"] .cn{font-size:clamp(20px,5.5vw,26px);letter-spacing:.025em}
+  .it{font-size:18px}
+  .intro{margin-top:12px;font-size:14px;line-height:1.65;max-width:35em}
+  section{padding-top:30px}
+  .sh{padding-top:12px;margin-bottom:14px;gap:8px}
+  .sh h2{font-size:20px;letter-spacing:.2em}
+  .sh h2 i{margin-left:8px;font-size:18px}
+  .sh .mono{font-size:10px;white-space:nowrap}
+  .grid{gap:22px 12px}
+  .work{gap:8px}
+  .frame{aspect-ratio:4/5}
+  .cap{grid-template-columns:minmax(0,1fr);gap:3px}
+  .cap .no{font-size:10px}
+  .cap .ti{font-size:16px;line-height:1.35;letter-spacing:0;overflow-wrap:anywhere}
+  html[lang="en"] .cap .ti{font-size:clamp(16px,4.6vw,20px);line-height:1.2}
+  .cap .ti>span{display:block}
+  html[lang="en"] #works .cap .ti>span{min-height:2.4em}
+  .cap .ti em{display:block;margin:3px 0 0;font-size:13px;color:var(--soft)}
+  .cap .me{grid-column:1;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+}
+@media (max-width:350px){
+  .page{padding-left:14px;padding-right:14px}
+  nav .links{gap:7px}
+  .grid{column-gap:10px}
+  html[lang="en"] .cap .ti{font-size:16px}
+}
+
+#daily .daily+.daily{border-top:1px solid var(--line);margin-top:-22px}
+#daily{padding-top:0}
+.daily{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;border-top:1px solid var(--line);padding:16px 0 18px;margin:0 0 22px}
+.daily .dk{color:var(--amber)}
+.daily .dq{font-family:var(--serif);font-weight:300;font-size:15px;line-height:1.55;color:var(--soft)}
+html[lang="en"] .daily .dq{font-family:var(--disp);font-size:18px}
+.daily .dg{color:var(--dim);transition:transform .3s}
+.daily:hover .dg{transform:translateX(4px);color:var(--paper)}
+/* 首页只留作品和名字：大留白、标题一行、不写说明 */
+.sh{border-top:0;padding-top:0;margin-bottom:16px}
+.sh h2{font-size:13px;font-family:var(--mono);font-weight:400;letter-spacing:.32em;color:var(--dim)}
+section,#works{padding-top:clamp(48px,9vw,88px)}
+#daily{padding-top:clamp(20px,5vw,40px)}
+.cap{grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline}
+.cap .ti{font-size:clamp(15px,4vw,18px);font-weight:300;letter-spacing:.12em}
+.cap .ti>span{display:inline!important}
+.cap .no{font-size:10px}
+.line2{margin-top:clamp(14px,3vw,22px)}
+footer{margin-top:72px;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:11px;color:var(--dim);line-height:1.6}
+@media (max-width:759px){footer{margin-top:42px}}
+@media (prefers-reduced-motion:reduce){.frame canvas{transition:none}.frame .tag i{animation:none}}
+
+/* 2026-12-03：听歌台放到最前；「今天」「画像」不再占大格子，只在页脚上面留一行小字入口 */
+.minor{margin-top:56px;display:flex;gap:18px;align-items:baseline;font-family:var(--mono);font-size:12px;letter-spacing:.24em;color:var(--dim)}
+.minor a{color:var(--soft);text-decoration:none;font-family:var(--serif);font-size:14px;letter-spacing:.2em}
+.minor + footer{margin-top:14px}
+
+/* 2026-12-03 重新排版（参考：作品集/音乐人首页的通行做法——第一屏只放一件最想让人看的东西，用会动的画面代替静图，下面是精选的几件作品，文字越少越好）
+   1. 名字区收小一点，让第一屏就能看到听歌台；2. 听歌台封面直接放《不按剧本》MV 副歌那一段（静音循环），不再是声波+唱片；
+   3. 听歌台的卡片去掉边框，像海报一样铺满；标题右边一行小字说明「7 首 · MV」 */
+@media (max-width:759px){
+  .intro{margin-top:10px}
+}
+/* 品牌是「Amber 不按剧本」：两行连成一个字标——「不按剧本」紧贴在 Amber 下面，左右两端和 Amber 对齐 */
+/* 品牌字标：中文「Amber 不按剧本」一行（12-03 17:23 上线的样子）；英文 Amber 下面一行小号大写字距拉开（Amber 说英文这个好看） */
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .16em;font-size:clamp(84px,25vw,212px);margin-top:18px}
+.brand h1{font-size:1em!important;margin:0 0 0 -.035em;line-height:.9}
+.brand .cn{font-size:.33em;letter-spacing:.06em!important;line-height:1;color:var(--paper);white-space:nowrap}
+html[lang="en"] .brand{display:inline-block}
+html[lang="en"] .brand .cn{display:block;font-family:var(--mono);font-size:.13em;text-transform:uppercase;letter-spacing:.54em!important;margin-top:.8em;color:var(--soft)}
+.brand+.line2{margin-top:clamp(14px,3vw,24px)}
+@media (max-width:759px){.brand{margin-top:0;font-size:clamp(84px,29vw,212px)}html:not([lang="en"]) .brand .cn{font-size:.2em;flex-basis:100%;margin-top:.5em}}
+html[lang="en"] .sh h2{font-family:var(--mono);font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--dim)}
+/* 「今天」「画像」放到最上面导航栏，和 English 一排，小字 */
+nav .links{display:flex;align-items:center;gap:clamp(10px,3.5vw,22px)}
+nav .links a.dly{color:var(--soft);text-decoration:none;font-family:var(--serif);font-size:13px;letter-spacing:.2em}
+html[lang="en"] nav .links a.dly{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.18em}
+#radio .frame.mvf{aspect-ratio:16/9;border:0;background:#070708}
+#radio .cap{grid-template-columns:auto 1fr auto}
+#radio .cap .meta{font-size:10px;letter-spacing:.18em;color:var(--dim);white-space:nowrap}
+
+/* 2026-12-07 编辑式排版（参考：杂志/美术馆网站的通行做法——不等分的网格、大小交错制造节奏、细线分区、角标编号、大留白）
+   1. 每个分区上方一条细线，左边分区名，右边编号范围，像画册目录；
+   2. 测试四件不再一样大：一大一小交错，右边那件往下错开，像美术馆墙面挂画；
+   3. 手机：01 和 04 占满一行（横幅），02、03 两张并排且右边下沉一点；
+   4. 电脑：12 栏不等分网格；「双人」靠左不占满，「听歌台」整行宽银幕比例收尾。 */
+.sh{border-top:1px solid var(--line);padding-top:14px;margin-bottom:22px;align-items:baseline}
+.sh .idx{font-size:10px;letter-spacing:.24em;color:var(--dim)}
+#works .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#works .work:nth-child(1),#works .work:nth-child(4){grid-column:1/-1}
+#works .work:nth-child(1) .frame,#works .work:nth-child(4) .frame{aspect-ratio:5/4}
+#works .work:nth-child(3){margin-top:40px}
+#works .work:nth-child(4){margin-top:-6px}
+@media (min-width:760px){
+  #works .grid,#duo .grid,#radio .grid{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:28px;row-gap:72px}
+  #works .work:nth-child(1){grid-column:1/8}
+  #works .work:nth-child(1) .frame{aspect-ratio:4/5}
+  #works .work:nth-child(2){grid-column:9/13;margin-top:38%}
+  #works .work:nth-child(2) .frame{aspect-ratio:3/4}
+  #works .work:nth-child(3){grid-column:2/6;margin-top:0}
+  #works .work:nth-child(3) .frame{aspect-ratio:3/4}
+  #works .work:nth-child(4){grid-column:8/13;margin-top:-8%}
+  #works .work:nth-child(4) .frame{aspect-ratio:4/5}
+  #duo .work.wide{grid-column:1/10}
+  #radio .work.wide{grid-column:1/-1}
+  #radio .work.wide .frame{aspect-ratio:21/9}
+}
+/* 2026-12-07 合作：首页最后一个分区，跟其他分区同一套细线标题；左边说能做什么，中文版右边放微信二维码，英文版放 Instagram */
+#work .wk{display:grid;gap:28px}
+#work .wk h3{font-family:var(--serif);font-weight:300;font-size:clamp(22px,6vw,34px);line-height:1.35;letter-spacing:.04em;text-wrap:balance}
+html[lang="en"] #work .wk h3{font-family:var(--disp);letter-spacing:0;font-size:clamp(26px,7vw,40px);line-height:1.15}
+#work .do{margin-top:14px;color:var(--soft);font-size:15px;line-height:1.8}
+#work .first{margin-top:10px;color:var(--paper);font-size:15px}
+#work .ct{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+#work .ct .lb{color:var(--dim);margin-right:12px}
+#work .ct a{color:var(--paper);text-decoration:none;border-bottom:1px solid rgba(201,162,122,.6);padding-bottom:2px;font-family:var(--mono);font-size:14px;letter-spacing:.04em;word-break:break-all}
+#work .os{display:inline-block;margin-top:18px;color:var(--soft);text-decoration:none;font-size:14px;letter-spacing:.06em}
+#work .qr{max-width:170px}
+#work .qr img{width:100%;height:auto;border-radius:10px;display:block;background:#fff}
+#work .qr p{margin-top:10px;color:var(--dim);font-size:12px;line-height:1.6}
+/* 国内看中文版：放微信二维码；海外看英文版：放 Instagram（海外不用微信）。中文版不放 Instagram */
+html[lang="en"] #work .wx{display:none}
+html:not([lang="en"]) #work .ig{display:none}
+#work .ig a{color:var(--paper);text-decoration:none;border-bottom:1px solid rgba(201,162,122,.6)}
+@media (min-width:760px){#work .wk{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:28px}#work .tx{grid-column:1/9}#work .qr{grid-column:10/13;max-width:none}}
+/* 2026-12-07 Amber OS 展示：放在「合作」前面。参考产品官网的通行做法——一句话标题 + 真实演示视频 + 三张真实截图 + 四个好处 + 三个真实数字 + 名额有限的行动按钮 */
+#os .lead{margin-top:14px;color:var(--soft);font-size:15px;line-height:1.8;max-width:640px}
+#os h3{font-family:var(--serif);font-weight:300;font-size:clamp(26px,7vw,46px);line-height:1.2;letter-spacing:.04em}
+#os h3 i{font-style:normal;color:rgba(201,162,122,1)}
+html[lang="en"] #os h3{font-family:var(--disp);letter-spacing:0;font-size:clamp(30px,8vw,56px);line-height:1.08}
+html[lang="en"] #os h3 i{font-style:italic}
+#os .wb{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:14px;color:var(--paper)}
+#os .wb .mono{font-size:10px;color:rgba(201,162,122,1)}
+#os .vid{margin-top:26px}
+#os video{width:100%;display:block;border-radius:12px;background:#070708;aspect-ratio:16/9}
+#os .vid p{margin-top:10px;font-size:11px;color:var(--dim)}
+#os .nums{margin-top:34px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0}
+#os .nums b{display:block;font-family:var(--disp);font-weight:300;font-size:clamp(34px,10vw,60px);line-height:1;color:rgba(201,162,122,1);font-variant-numeric:tabular-nums}
+#os .nums span{display:block;margin-top:8px;font-size:11px;line-height:1.5;color:var(--soft)}
+#os .cards{margin-top:30px;display:grid;grid-template-columns:1fr;gap:12px}
+#os .card{border:1px solid var(--line);border-radius:12px;padding:18px 18px 20px;background:rgba(236,230,220,.03)}
+#os .card .n{font-size:10px;color:rgba(201,162,122,1)}
+#os .card h4{margin-top:8px;font-family:var(--serif);font-weight:500;font-size:17px;letter-spacing:.04em}
+html[lang="en"] #os .card h4{font-family:var(--disp);font-size:21px;letter-spacing:0}
+#os .card p{margin-top:6px;font-size:13px;line-height:1.7;color:var(--soft)}
+#os .shots{margin-top:30px;display:grid;grid-template-columns:1fr;gap:18px}
+#os .shots img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+html[lang="en"] #os .shots img.zh-only,html:not([lang="en"]) #os .shots img.en-only{display:none}
+#os .shots figcaption{margin-top:8px;font-size:12px;color:var(--dim)}
+#os .shots figcaption b{color:var(--paper);font-weight:400;margin-right:8px}
+#os .cta{margin-top:30px;padding:20px;border-radius:12px;border:1px solid rgba(201,162,122,.45);background:rgba(201,162,122,.08)}
+#os .cta p{font-size:15px;line-height:1.7}
+#os .cta .go{margin-top:12px;display:flex;flex-wrap:wrap;gap:12px 22px}
+#os .cta a{color:var(--paper);text-decoration:none;border-bottom:1px solid rgba(201,162,122,.7);padding-bottom:2px;font-size:14px}
+#os .cta a.sec{color:var(--soft);border-bottom-color:var(--line)}
+@media (min-width:760px){
+  #os .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #os .shots{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* 英文版也放邮箱（海外正式合作习惯发邮件）；中文版只放微信 */
+#work .mail{margin-top:20px}
+#work .mail .lb{color:var(--dim);margin-right:12px}
+#work .mail a{color:var(--paper);text-decoration:none;border-bottom:1px solid rgba(201,162,122,.6);padding-bottom:2px;font-family:var(--mono);font-size:14px;letter-spacing:.04em;word-break:break-all}
+html:not([lang="en"]) #work .mail{display:none}
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="mono"><a href="/"><b>AMBER</b></a><span class="links"><a class="dly" href="/today/"><span data-i18n="home.today">今天</span></a><a class="dly" href="/me/"><span data-i18n="home.me">画像</span></a><button class="lang" data-i18n-switch>English</button></span></nav>
+
+  <section id="os">
+    <div class="sh"><h2><span data-i18n="home.os">AI 总控台</span></h2><a class="mono idx" href="/" data-i18n="aos.back">← 返回首页</a></div>
+    <h3 data-i18n-html="os.h">一个人，<i>一支 AI 团队。</i></h3>
+    <p class="lead" data-i18n="os.lead">这是我每天在用的总控台：AI 干活、互相检查，只把需要我拍板的事拿给我。</p>
+    <p class="wb"><span class="mono" data-i18n="os.wbT">总控台下面的 6 个工作台</span><span data-i18n="os.wb">情报台 · 内容台 · 社群台 · 商业台 · 知识台 · 监管台</span></p>
+    <div class="vid">
+      <video controls playsinline preload="none" poster="/assets/os/poster.jpg" src="/assets/os/amber-os-showcase.mp4"></video>
+      <p class="mono" data-i18n="os.vid">2 分钟导览 · 画面里的一切都是真的、正在运行的</p>
+    </div>
+    <div class="nums">
+      <div><b>5,912</b><span data-i18n="os.n1">累计运行次数</span></div>
+      <div><b>8 / 8</b><span data-i18n="os.n2">被检查 AI 拦下的初稿</span></div>
+      <div><b>4 / 6</b><span data-i18n="os.n3">个工作台已在运行</span></div>
+    </div>
+    <div class="cards">
+      <div class="card"><span class="n mono">01</span><h4 data-i18n="os.c1t">只看需要你的事</h4><p data-i18n="os.c1">首页只显示等你拍板的活，其他的都在后台自己跑。</p></div>
+      <div class="card"><span class="n mono">02</span><h4 data-i18n="os.c2t">一个做，一个查</h4><p data-i18n="os.c2">每份初稿先过另一个 AI 的检查，你看到的已经是查过的。</p></div>
+      <div class="card"><span class="n mono">03</span><h4 data-i18n="os.c3t">越用越懂你</h4><p data-i18n="os.c3">你说过的每条意见都会变成记忆，同样的错不犯第二次。</p></div>
+      <div class="card"><span class="n mono">04</span><h4 data-i18n="os.c4t">没有你点头，什么都不发</h4><p data-i18n="os.c4">不会自己发帖、发消息、付钱，每个结果都由你批准。</p></div>
+    </div>
+    <div class="shots">
+      <figure><img class="zh-only" src="/assets/os/home-zh.jpg" alt="Amber OS home" width="1600" height="895" loading="lazy"><img class="en-only" src="/assets/os/home.jpg" alt="Amber OS home" width="1200" height="671" loading="lazy"><figcaption><b data-i18n="os.s1">首页</b><span data-i18n="os.s1d">只显示需要我决定的事</span></figcaption></figure>
+      <figure><img class="zh-only" src="/assets/os/registry-zh.jpg" alt="Amber OS task registry" width="1600" height="895" loading="lazy"><img class="en-only" src="/assets/os/registry.jpg" alt="Amber OS task registry" width="1200" height="671" loading="lazy"><figcaption><b data-i18n="os.s2">任务台账</b><span data-i18n="os.s2d">每件活一个负责人、一个交付物</span></figcaption></figure>
+      <figure><img class="zh-only" src="/assets/os/team-zh.jpg" alt="Amber OS AI team" width="1600" height="895" loading="lazy"><img class="en-only" src="/assets/os/team.jpg" alt="Amber OS AI team" width="1200" height="671" loading="lazy"><figcaption><b data-i18n="os.s3">AI 团队</b><span data-i18n="os.s3d">Claude、ChatGPT、Codex 等，各管一摊</span></figcaption></figure>
+    </div>
+    <div class="cta">
+      <p data-i18n="os.cta">首批只开放 5 个免费试点名额：两周时间，帮你搭好一条工作流。</p>
+      <div class="go"><a href="/#work" data-i18n="os.cta1">申请试点名额 →</a></div>
+    </div>
+  </section>
+
+  <footer><span>© 2026 Amber</span><span data-i18n="foot.share">欢迎分享；商用或改编请先取得书面授权</span></footer>
+</div>
+</body>
+</html>

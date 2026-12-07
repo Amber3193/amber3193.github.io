@@ -195,6 +195,7 @@ footer .fc{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:
 footer .fc .mono{font-size:10px;color:var(--dim)}
 footer .fc a{color:var(--paper);border-bottom:1px solid rgba(201,162,122,.55);padding-bottom:1px}
 footer .fc a:hover{border-bottom-color:var(--paper)}
+footer .fc .wxid{font:inherit;color:var(--paper);background:none;border:0;border-bottom:1px solid rgba(201,162,122,.55);padding:0 0 1px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){.frame canvas{transition:none}.frame .tag i{animation:none}}
 
 /* 2026-12-03：听歌台放到最前；「今天」「画像」不再占大格子，只在页脚上面留一行小字入口 */
@@ -387,7 +388,7 @@ var _hmt = _hmt || [];
 
 
 
-  <footer><div class="fc"><span class="mono" data-i18n="foot.ct">联系</span><a class="zh-only" href="amber-os/#work">微信 ↗</a><a class="en-only" href="mailto:ambersely319@gmail.com">ambersely319@gmail.com</a><a class="en-only" href="https://www.instagram.com/amber_ambivert/" target="_blank" rel="noopener">Instagram ↗</a></div><span>© 2026 Amber</span><span data-i18n="foot.share">欢迎分享；商用或改编请先取得书面授权</span></footer>
+  <footer><div class="fc"><span class="mono" data-i18n="foot.ct">联系</span><button type="button" class="zh-only wxid" data-copy="Amber3193">微信 Amber3193</button><a class="en-only" href="mailto:ambersely319@gmail.com">ambersely319@gmail.com</a><a class="en-only" href="https://www.instagram.com/amber_ambivert/" target="_blank" rel="noopener">Instagram ↗</a></div><span>© 2026 Amber</span><span data-i18n="foot.share">欢迎分享；商用或改编请先取得书面授权</span></footer>
 </div>
 <script>
 (function(){
@@ -505,6 +506,12 @@ var _hmt = _hmt || [];
   if(reduce){items.forEach(function(it){draw(it,8)});return}
   (function loop(now){var t=(now-t0)/1000;visible.forEach(function(it){draw(it,t)});requestAnimationFrame(loop)})(t0);
 })();
+</script>
+<script>
+(function(){var b=document.querySelector("footer .wxid");if(!b)return;var t0=b.textContent;
+b.addEventListener("click",function(){var v=b.getAttribute("data-copy");function done(){b.textContent="已复制微信号 "+v;setTimeout(function(){b.textContent=t0},1800)}
+ function fb(){var x=document.createElement("textarea");x.value=v;x.setAttribute("readonly","");x.style.position="fixed";x.style.opacity="0";document.body.appendChild(x);x.select();try{document.execCommand("copy");done()}catch(e){}document.body.removeChild(x)}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done,fb)}else fb()});})();
 </script>
 </body>
 </html>

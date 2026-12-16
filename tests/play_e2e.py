@@ -45,12 +45,15 @@ with sync_playwright() as p:
                 pg.locator(".oo button").nth((n * 7 + len(i)) % 4).click(); pg.wait_for_timeout(330)
         pg.wait_for_selector(".ap.on", timeout=6000); pg.wait_for_timeout(1400)
     for lang in ("zh", "en"):
-        c, pg = ctx(lang); pg.goto(B + "/play/"); N = pg.evaluate("PlayData.ORDER.length"); DUO = pg.evaluate("PlayData.ORDER.filter(k=>PlayData.T[k].kind==='duo').length"); ck(N >= 14 and pg.locator(".tiles a").count() == N, "列表要列出全部测试"); ck((N + pg.locator(".tiles a.wide").count()) % 2 == 0, "手机两列不能留落单的空格"); nofit(pg, "列表")
+        c, pg = ctx(lang); pg.goto(B + "/quiz/"); pg.wait_for_function("window.PlayData"); N = pg.evaluate("PlayData.ORDER.length"); DUO = pg.evaluate("PlayData.ORDER.filter(k=>PlayData.T[k].kind==='duo').length"); pg.goto(B + "/play/"); pg.wait_for_url("**/quiz/**"); ck(N >= 14 and pg.locator(".pg a[data-k]").count() == N - DUO and pg.locator("nav a[href='/']").count() == 1, "只有一个列表页：/play/ 转到 /quiz/，有返回键"); nofit(pg, "列表")
+        ck(pg.evaluate("[...document.querySelectorAll('.pg a')].every(a=>Math.abs(a.getBoundingClientRect().width-document.querySelector('.pg a').getBoundingClientRect().width)<2)"), "列表里不能有哪一格无缘无故比别的大")
+        ck(pg.evaluate("(()=>{const c=getComputedStyle(document.body).backgroundColor.match(/[0-9]+/g).map(Number);return c[0]>220&&c[1]>215&&c[2]>205})()"), "列表页是暖白底")
         ids = pg.evaluate("PlayData.ORDER")
         for i in ids:
-            pg.goto(B + f"/play/{i}/"); pg.wait_for_selector(".pl")
+            pg.goto(B + f"/play/{i}/"); pg.wait_for_selector(".pl"); ck(pg.locator("nav a[href='/quiz/']").count() == 1, f"{i} 没有返回键")
             if OUT and i in ("ten", "dusk", "stroke"): pg.screenshot(path=OUT / f"start-{i}-{lang}.png")
-            play(pg, i); tx = pg.locator("body").inner_text(); nofit(pg, f"{i} 结果")
+            play(pg, i); tx = pg.locator("body").inner_text(); nofit(pg, f"{i} 结果"); ck("加出来的" not in tx and "added up" not in tx, f"{i} 结果页不解释分数怎么加的")
+            if i == "stroke": ck("明亮" not in tx and "Bright" not in tx, "一笔的结果里混进了脉轮的词"); ck(pg.locator(".ms div").count() == 3, "一笔要有三个量到的读数")
             ck("undefined" not in tx and "NaN" not in tx, f"{i} {lang} 有 undefined/NaN"); 
             if lang == "en": ck(not ZH.search(tx.replace("中文", "")), f"{i} 英文页有中文: {ZH.findall(tx)}")
             if OUT: pg.screenshot(path=OUT / f"res-{i}-{lang}.png", full_page=True)
@@ -60,7 +63,7 @@ with sync_playwright() as p:
             pg.keyboard.press("Escape"); ck(pg.locator(".ov").count() == 0, "Esc 关不掉")
             if i == "love":   # 结果页换语言：结果不变、不重新开始
                 n0 = pg.locator(".nm").inner_text(); pg.locator("[data-i18n-switch]").click(); pg.wait_for_timeout(200); n1 = pg.locator(".nm").inner_text(); ck(n0 != n1, "换语言没生效"); pg.locator("[data-i18n-switch]").click(); ck(pg.locator(".nm").inner_text() == n0, "换回来结果变了")
-        pg.goto(B + "/play/"); ck(pg.locator(".tiles i").count() == N - DUO, "列表没记住结果")
+        pg.goto(B + "/quiz/"); pg.wait_for_timeout(500); ck(pg.locator(".pg em").count() == N - DUO, "列表没记住结果")
         if OUT: pg.wait_for_timeout(300); pg.screenshot(path=OUT / f"list-{lang}.png", full_page=True)
         evs = pg.evaluate("JSON.stringify(window._hmt||[])"); pg.goto(B + "/"); pg.wait_for_timeout(700); ck(pg.locator("#works a.more").count() == 1 and pg.locator("section .work.wide").count() == 5, "首页每区一个 + 更多测试"); pg.goto(B + "/quiz/"); pg.wait_for_timeout(400); ck(pg.locator(".pg a").count() == N - DUO + 1 and pg.locator("a.row").count() == 5, "全部测试页：每个小测试都在，外加塔罗；慢慢测 3 个 + 两个人玩 2 个"); ck(all(pg.locator(f'a[href="/play/{k}/"]').count() == 1 for k in ids), "全部测试页漏了测试"); nofit(pg, "全部测试页"); pg.goto(B + "/"); pg.wait_for_timeout(500); nofit(pg, "首页")
         if OUT: pg.screenshot(path=OUT / f"homefull-{lang}.png", full_page=True)

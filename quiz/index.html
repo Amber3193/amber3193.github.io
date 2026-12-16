@@ -52,6 +52,7 @@ html[lang="en"] .row b{font-family:var(--disp);font-size:27px;letter-spacing:.01
 .row:hover b{color:var(--amber)}
 .pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 10px;margin-top:22px}
 .pg img{width:100%;height:auto;aspect-ratio:1;display:block;background:#f3efe8;border:1px solid var(--line)}
+.pg em{display:block;margin-top:2px;font-style:normal;font-size:11.5px;line-height:1.4;color:var(--amber)}
 .pg span{display:block;margin-top:8px;font-family:var(--serif);font-weight:300;font-size:13.5px;letter-spacing:.08em;line-height:1.4}
 html[lang="en"] .pg span{font-family:var(--disp);font-size:17px;letter-spacing:.01em;line-height:1.15}
 .fun{margin-top:26px;color:var(--dim);font-size:12.5px}
@@ -72,8 +73,8 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding-top:14px;display
 
   <div class="sh mono" data-i18n="q.mid">两三分钟</div>
   <div class="pg">
-    <a href="/play/ennea/"><img src="/assets/play/ennea.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.ennea">九型人格</span></a>
-    <a href="/play/chakra/"><img src="/assets/play/chakra.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.chakra">脉轮</span></a>
+    <a href="/play/ennea/" data-k="ennea"><img src="/assets/play/ennea.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.ennea">九型人格</span></a>
+    <a href="/play/chakra/" data-k="chakra"><img src="/assets/play/chakra.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.chakra">脉轮</span></a>
     <a href="/tarot/"><img src="/assets/play/tarot.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.tarot">夜曲塔罗</span></a>
   </div>
 
@@ -83,21 +84,30 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding-top:14px;display
 
   <div class="sh mono" data-i18n="q.quick">几十秒</div>
   <div class="pg">
-    <a href="/play/tea/"><img src="/assets/play/tea.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.tea">奶茶</span></a>
-    <a href="/play/crush/"><img src="/assets/play/crush.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.crush">恋爱脑指数</span></a>
-    <a href="/play/city/"><img src="/assets/play/city.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.city">灵魂老家</span></a>
-    <a href="/play/love/"><img src="/assets/play/love.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.love">恋爱剧本</span></a>
-    <a href="/play/animal/"><img src="/assets/play/animal.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.animal">深夜动物</span></a>
-    <a href="/play/ten/"><img src="/assets/play/ten.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.ten">十秒</span></a>
-    <a href="/play/ancient/"><img src="/assets/play/ancient.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.ancient">古代身份</span></a>
-    <a href="/play/talent/"><img src="/assets/play/talent.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.talent">隐藏天赋</span></a>
-    <a href="/play/dusk/"><img src="/assets/play/dusk.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.dusk">天黑</span></a>
-    <a href="/play/work/"><img src="/assets/play/work.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.work">打工人</span></a>
-    <a href="/play/stroke/"><img src="/assets/play/stroke.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.stroke">一笔</span></a>
+    <a href="/play/tea/" data-k="tea"><img src="/assets/play/tea.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.tea">奶茶</span></a>
+    <a href="/play/crush/" data-k="crush"><img src="/assets/play/crush.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.crush">恋爱脑指数</span></a>
+    <a href="/play/city/" data-k="city"><img src="/assets/play/city.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.city">灵魂老家</span></a>
+    <a href="/play/love/" data-k="love"><img src="/assets/play/love.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.love">恋爱剧本</span></a>
+    <a href="/play/animal/" data-k="animal"><img src="/assets/play/animal.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.animal">深夜动物</span></a>
+    <a href="/play/ten/" data-k="ten"><img src="/assets/play/ten.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.ten">十秒</span></a>
+    <a href="/play/ancient/" data-k="ancient"><img src="/assets/play/ancient.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.ancient">古代身份</span></a>
+    <a href="/play/talent/" data-k="talent"><img src="/assets/play/talent.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.talent">隐藏天赋</span></a>
+    <a href="/play/dusk/" data-k="dusk"><img src="/assets/play/dusk.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.dusk">天黑</span></a>
+    <a href="/play/work/" data-k="work"><img src="/assets/play/work.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.work">打工人</span></a>
+    <a href="/play/stroke/" data-k="stroke"><img src="/assets/play/stroke.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.stroke">一笔</span></a>
   </div>
   <p class="fun" data-i18n="q.fun">小测试仅供娱乐。</p>
 
   <footer><span>© 2026 Amber</span><span data-i18n="foot.share">欢迎分享；商用或改编请先取得书面授权</span></footer>
 </div>
+<script defer src="/assets/play-data.js"></script>
+<script>
+/* 玩过的小测试，在名字下面写一句「你：……」。只读本机，读不到就不显示 */
+window.addEventListener("DOMContentLoaded",function(){
+  function draw(){var D=window.PlayData,m={};if(!D)return;try{m=JSON.parse(localStorage.getItem("amber_play_v1")||"{}")||{}}catch(e){}
+    var en=I18N.lang==="en";[].forEach.call(document.querySelectorAll(".pg a[data-k]"),function(a){var k=a.getAttribute("data-k"),T=D.T[k],o=a.querySelector("em");if(o)o.remove();
+      if(T&&m[k]&&T.r[m[k]]){o=document.createElement("em");o.textContent=(en?"You: ":"你：")+(en?T.r[m[k]].en:T.r[m[k]].zh)[0];a.appendChild(o)}})}
+  draw();document.addEventListener("langchange",draw)});
+</script>
 </body>
 </html>

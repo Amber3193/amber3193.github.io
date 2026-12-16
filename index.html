@@ -45,7 +45,7 @@ I18N.add("en",{
  "c.h":"Want an AI team of your own?",
  "c.do":"I help you turn AI into a team and keep your know-how in a knowledge base. I also build portfolios and custom websites.",
  "c.wx":"WeChat","c.wxNote":"Scan to add me. Mention “AI team” or “site”.",
- "home.games":"GAMES","w.games":"Mini games, open and play","home.guide":"GUIDE","w.gift":"ChatGPT & Claude by gift card",
+ "home.games":"GAMES","w.games":"Mini games, open and play","home.tools":"TOOLS","w.cue":"Cue Sheet (for Chinese speeches)","w.say":"How Do I Say This?","w.kit":"AI Starter Kit","home.guide":"GUIDE","w.gift":"ChatGPT & Claude by gift card",
  "foot.share":"Feel free to share. For commercial use or adaptations, please ask for written permission first."
 });
 </script>
@@ -207,6 +207,7 @@ footer .fc .wxid{font:inherit;color:var(--paper);background:none;border:0;border
 .minor{margin-top:56px;display:flex;gap:18px;align-items:baseline;font-family:var(--mono);font-size:12px;letter-spacing:.24em;color:var(--dim)}
 .minor a{color:var(--soft);text-decoration:none;font-family:var(--serif);font-size:14px;letter-spacing:.2em}
 .minor + footer{margin-top:14px}
+.tl div{display:flex;flex-direction:column}.tl a{padding:10px 0}.tl a:first-child{padding-top:0}.tl a:last-child{padding-bottom:0}
 
 /* 2026-12-03 重新排版（参考：作品集/音乐人首页的通行做法——第一屏只放一件最想让人看的东西，用会动的画面代替静图，下面是精选的几件作品，文字越少越好）
    1. 名字区收小一点，让第一屏就能看到听歌台；2. 听歌台封面直接放《不按剧本》MV 副歌那一段（静音循环），不再是声波+唱片；
@@ -400,6 +401,7 @@ var _hmt = _hmt || [];
   </section>
 
   <div class="minor"><span data-i18n="home.games">游戏</span><a href="game/" data-i18n="w.games">打开就玩的小游戏</a></div>
+  <div class="minor tl" style="margin-top:14px"><span data-i18n="home.tools">工具</span><div><a href="cue/" data-i18n="w.cue">上台小助手</a><a href="say/" data-i18n="w.say">这句话怎么说</a><a href="prompts/" data-i18n="w.kit">AI 新手包</a></div></div>
   <div class="minor" style="margin-top:14px"><span data-i18n="home.guide">指南</span><a href="gift-card/" data-i18n="w.gift">用礼品卡订 ChatGPT 和 Claude</a></div>
 
   <footer><span>© 2026 Amber</span><span data-i18n="foot.share">欢迎分享；商用或改编请先取得书面授权</span></footer>

@@ -50,10 +50,34 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:"+";color:var(--amber);font-family:var(--mono)}
 details[open] summary::after{content:"–"}
 details p{margin:0 0 16px}
-.flow{display:flex;margin-top:30px;border:1px solid var(--line);background:rgba(255,255,255,.45)}
-.flow span{flex:1;padding:12px 2px;text-align:center;font-size:13px;white-space:nowrap;border-left:1px solid var(--line)}
-.flow span:first-child{border-left:0}
-html[lang="en"] .flow span{font-size:11.5px}
+.lead b{font-weight:500;color:var(--paper)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:16px;font-size:13px;color:var(--dim)}
+.meta b{font-weight:500;color:var(--paper)}
+nav.flow{display:flex;margin:24px 0 0;border:1px solid var(--line);background:rgba(255,255,255,.45)}
+nav.flow a{flex:1;justify-content:center;min-height:44px;padding:0 2px;font:13px/1.2 inherit;font-family:inherit;font-size:13px;letter-spacing:0;white-space:nowrap;color:var(--paper);border-left:1px solid var(--line);transition:background .3s,color .3s}
+nav.flow a:first-child{border-left:0}
+nav.flow a.on+a.on{border-left-color:rgba(243,239,232,.35)}
+nav.flow a.on{background:var(--paper);color:var(--bg)}
+html[lang="en"] nav.flow a{font-size:11.5px}
+h2{scroll-margin-top:8px}
+.ok{display:flex;align-items:center;gap:16px;margin-top:26px;padding:14px 14px 14px 16px;border-left:2px solid #9a7444;background:rgba(255,255,255,.45)}
+.ok p{flex:1;margin:0;font-size:14px;line-height:1.65}
+.ok button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--paper);border-radius:2px;background:none;color:var(--paper);font:inherit;font-size:13px;cursor:pointer;transition:background .25s,color .25s}
+.ok button[aria-pressed="true"]{background:var(--paper);color:var(--bg)}
+.key{margin-top:48px;padding:28px 22px 26px;background:#eadfcd;border:1px solid rgba(154,116,68,.45);border-radius:2px}
+.key small{font:11px/1.4 var(--mono);letter-spacing:.2em;color:#76531f}
+.key strong{display:block;margin-top:12px;font-family:var(--serif);font-weight:400;font-size:25px;line-height:1.5;letter-spacing:.03em}
+.key p{margin-top:10px}
+.key ol{display:flex;margin-top:18px;border:1px solid rgba(154,116,68,.45)}
+.key ol>li{flex:1;padding:12px 8px;text-align:center;font-size:13px;line-height:1.5;border-left:1px solid rgba(154,116,68,.45)}
+.key ol>li:first-child{border-left:0}
+.key ol>li::before{position:static;display:block;font-size:24px;color:#76531f}
+.tabs{display:flex;margin-top:16px;border:1px solid var(--paper);border-radius:2px}
+.tabs button{flex:1;min-height:46px;border:0;background:none;color:var(--paper);font:inherit;font-size:15px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--paper);color:var(--bg)}
+.pane{padding:12px 2px 4px}.pane[hidden]{display:none}
+.prog{margin-bottom:22px;font-size:14px;color:var(--soft)}
+.prog b{font-family:var(--disp);font-weight:400;font-size:40px;line-height:1;color:#9a7444}
 .m td{padding:14px 0;line-height:1.7}
 .m td:first-child{width:46%;font-family:var(--serif);font-weight:500}
 .end{margin-top:64px;padding:36px 0 4px;border-top:1px solid var(--line);text-align:center}
@@ -81,11 +105,12 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
 
 <section lang="zh-CN">
   <h1>用<i>苹果礼品卡</i>，<br>订 GPT 和 Claude。</h1>
-  <p class="lead">到处缺货，就去苹果官网买。不用找代充，从头到尾自己来。</p>
+  <p class="lead">到处缺货，就去苹果官网买。核心就一句：<b>去官网买卡，充进同地区的苹果账号，再到 App 里用余额订。</b></p>
+  <p class="meta"><span>填写约 <b>10 分钟</b></span><span>等卡通常 <b>1 小时内</b></span><span>共 <b>5 步</b></span></p>
 
-  <div class="flow"><span>准备</span><span>对一致</span><span>买卡</span><span>充值</span><span>订阅</span></div>
+  <nav class="flow" aria-label="五步流程"><a href="#zh1" data-s="1">准备</a><a href="#zh2" data-s="2">对一致</a><a href="#zh3" data-s="3">买卡</a><a href="#zh4" data-s="4">充值</a><a href="#zh5" data-s="5">订阅</a></nav>
 
-  <h2>01　要先有什么</h2>
+  <h2 id="zh1">01　要先有什么</h2>
   <ol>
     <li><h3>一台 iPhone 或 iPad</h3><p>ChatGPT 和 Claude 都能在 App 里订阅，由苹果收款，所以能用苹果余额付。</p></li>
     <li><h3>一个苹果账号，先看清是哪个地区</h3><p>App Store → 右上角头像 → 点你的名字 → 国家/地区。这篇以<b>美区账号</b>为例。</p></li>
@@ -94,7 +119,9 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
     <li><h3>一个能收信的邮箱</h3><p>兑换码会发到这里。</p></li>
   </ol>
 
-  <h2>02　一致，是哪几样要一致</h2>
+  <div class="ok" data-s="1"><p>这五样都在手边，AI 账号已经登录进 App。</p><button type="button" aria-pressed="false">标记完成</button></div>
+
+  <h2 id="zh2">02　一致，是哪几样要一致</h2>
   <p>买不了、充不进、订不上，先从这几行查起。</p>
   <table class="m">
     <tr><td>礼品卡地区<br>＝ 苹果账号地区</td><td>美区卡只能充美区账号。<b>不一致就兑换不了</b>，通常也不能退。</td></tr>
@@ -105,7 +132,11 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
     <tr><td>你所在的地方<br>＝ 官方支持的地区</td><td>两家都只在名单内的国家和地区提供服务，中国大陆目前不在名单里。看<a class="t" href="https://help.openai.com/en/articles/7947663-chatgpt-supported-countries" target="_blank" rel="noopener">ChatGPT 名单</a>、<a class="t" href="https://www.anthropic.com/supported-countries" target="_blank" rel="noopener">Claude 名单</a>。</td></tr>
   </table>
 
-  <h2>03　去苹果官网买</h2>
+  <div class="ok" data-s="2"><p>上面六行，每一行都对得上。</p><button type="button" aria-pressed="false">标记完成</button></div>
+
+  <aside class="key"><small>最重要的一条</small><strong>先看地区，再看美元，<br>最后才下单。</strong><p>地区买错，卡兑换不了，通常也退不了。</p><ol><li>账号是美区</li><li>卡里美元够</li><li>再点下单</li></ol></aside>
+
+  <h2 id="zh3">03　去苹果官网买</h2>
   <ol>
     <li><h3>打开苹果美国官网</h3><p>这里卖的是美区卡。认准网址 apple.com。</p>
       <a class="go" href="https://www.apple.com/shop/buy-giftcard/giftcard" target="_blank" rel="noopener"><span>去官网买礼品卡</span><span>↗</span></a></li>
@@ -125,19 +156,24 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
     <li><h3>核对后，只点一次 Place Order</h3><p>点了才会付款。看到订单号，是订单已提交；<b>收到兑换码才算买到</b>。</p></li>
   </ol>
 
-  <h2>04　充进苹果账号</h2>
+  <div class="ok" data-s="3"><p>看到订单号，收到第一封订单确认邮件。</p><button type="button" aria-pressed="false">标记完成</button></div>
+
+  <h2 id="zh4">04　充进苹果账号</h2>
   <ol>
     <li><h3>等第二封邮件</h3><p>第一封只是订单确认，带<b>兑换码</b>的那封才是卡。官网写的是通常 1 小时内到，垃圾箱也看看。</p></li>
     <li><h3>App Store → 右上角头像 → 兑换</h3><p>粘贴兑换码。头像下面的余额变多，就是充好了。</p></li>
   </ol>
 
-  <h2>05　在 App 里订阅</h2>
-  <p>两家一样：登录要长期用的账号，点升级，选套餐，苹果会从余额里扣。</p>
-  <table class="m">
-    <tr><td>ChatGPT</td><td>打开 App，点 Upgrade（升级）。</td></tr>
-    <tr><td>Claude</td><td>打开 App，点自己的头像 → Billing（账单），选套餐。</td></tr>
-  </table>
+  <div class="ok" data-s="4"><p>App Store 头像下面，余额变多了。</p><button type="button" aria-pressed="false">标记完成</button></div>
+
+  <h2 id="zh5">05　在 App 里订阅</h2>
+  <p>两家都由苹果从余额里扣，入口不一样。选你要订的：</p>
+  <div class="tabs" role="tablist"><button type="button" role="tab" data-t="gpt">ChatGPT</button><button type="button" role="tab" data-t="claude">Claude</button></div>
+  <div class="pane" data-p="gpt"><p>1. 打开 ChatGPT，登录要长期用的账号。<br>2. 点 <b>Upgrade（升级）</b>，选套餐。<br>3. 弹出苹果付款窗口，核对价格，确认。</p><p>没生效：设置 → Restore purchases（恢复购买）。</p></div>
+  <div class="pane" data-p="claude"><p>1. 打开 Claude，登录要长期用的账号。<br>2. 点自己的头像 → <b>Billing（账单）</b>，选套餐。<br>3. 弹出苹果付款窗口，核对价格，确认。</p><p>没生效：头像 → Billing → Restore purchases（恢复购买）。</p></div>
   <p>价格以 App 里显示的为准。订好后，用同一个账号登录网页版，也能用。</p>
+
+  <div class="ok" data-s="5"><p>App 里显示的是付费套餐，不再是免费版。</p><button type="button" aria-pressed="false">标记完成</button></div>
 
   <h2>06　订完以后</h2>
   <ol>
@@ -160,7 +196,7 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
   <p>· 地址和姓名填真实的，和银行登记的一致。</p>
   <p>· 在不支持的地区使用，账号可能被停用，钱不一定退得回来。</p>
 
-  <div class="end"><p>付款失败，不一定是卡不行。<br>先看哪一样没对上。</p>
+  <div class="end"><div class="prog"><b>0</b> / 5 步已完成</div><p>付款失败，不一定是卡不行。<br>先看哪一样没对上。</p>
     <div class="qr">
       <figure id="qr-group"><img src="/assets/contact/group-ai-20261223.png" width="280" height="280" alt="微信群「AI跨界交流群」二维码"><figcaption><b>AI 跨界交流群</b>12 月 23 日前有效</figcaption></figure>
       <figure><img src="/assets/contact/wechat-amber.png" width="280" height="280" alt="Amber 的微信二维码"><figcaption><b>加 Amber 微信</b>Amber3193</figcaption></figure>
@@ -172,11 +208,12 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
 
 <section lang="en">
   <h1>ChatGPT and Claude, paid with an <i>Apple Gift Card</i>.</h1>
-  <p class="lead">Sold out everywhere? Buy it from Apple. No middleman, start to finish.</p>
+  <p class="lead">Sold out everywhere? Buy it from Apple. In one line: <b>buy the card from Apple, add it to an account in the same region, then subscribe in the app with your balance.</b></p>
+  <p class="meta"><span>About <b>10 min</b> of forms</span><span>Card usually within <b>1 hour</b></span><span><b>5</b> steps</span></p>
 
-  <div class="flow"><span>Prepare</span><span>Match</span><span>Buy</span><span>Redeem</span><span>Subscribe</span></div>
+  <nav class="flow" aria-label="Five steps"><a href="#en1" data-s="1">Prepare</a><a href="#en2" data-s="2">Match</a><a href="#en3" data-s="3">Buy</a><a href="#en4" data-s="4">Redeem</a><a href="#en5" data-s="5">Subscribe</a></nav>
 
-  <h2>01 What you need</h2>
+  <h2 id="en1">01 What you need</h2>
   <ol>
     <li><h3>An iPhone or iPad</h3><p>Both ChatGPT and Claude can be subscribed to in the app, with Apple taking the payment. That's why Apple balance works.</p></li>
     <li><h3>An Apple Account, and its region</h3><p>App Store → your photo → your name → Country/Region. This guide uses a <b>US account</b> as the example.</p></li>
@@ -185,7 +222,9 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
     <li><h3>An email inbox</h3><p>The code arrives there.</p></li>
   </ol>
 
-  <h2>02 What has to match</h2>
+  <div class="ok" data-s="1"><p>All five are ready, and your AI account is signed in to the app.</p><button type="button" aria-pressed="false">Mark done</button></div>
+
+  <h2 id="en2">02 What has to match</h2>
   <p>Can't buy, redeem or subscribe? Start with these rows.</p>
   <table class="m">
     <tr><td>Gift card region<br>= Apple Account region</td><td>US cards work only on US accounts. A mismatch <b>can't be redeemed</b>, and usually can't be returned.</td></tr>
@@ -196,7 +235,11 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
     <tr><td>Where you are<br>= a supported place</td><td>Both are offered only in listed places; mainland China isn't currently on either list. See <a class="t" href="https://help.openai.com/en/articles/7947663-chatgpt-supported-countries" target="_blank" rel="noopener">ChatGPT's list</a> and <a class="t" href="https://www.anthropic.com/supported-countries" target="_blank" rel="noopener">Claude's list</a>.</td></tr>
   </table>
 
-  <h2>03 Buy it from Apple</h2>
+  <div class="ok" data-s="2"><p>Every one of the six rows matches.</p><button type="button" aria-pressed="false">Mark done</button></div>
+
+  <aside class="key"><small>The one that matters most</small><strong>Check the region, then the dollars. Only then order.</strong><p>A card for the wrong region can't be redeemed, and usually can't be returned.</p><ol><li>US account</li><li>Enough dollars on this card</li><li>Place the order</li></ol></aside>
+
+  <h2 id="en3">03 Buy it from Apple</h2>
   <ol>
     <li><h3>Open Apple's US store</h3><p>It sells US-region cards. Make sure the address is apple.com.</p>
       <a class="go" href="https://www.apple.com/shop/buy-giftcard/giftcard" target="_blank" rel="noopener"><span>Buy on apple.com</span><span>↗</span></a></li>
@@ -206,19 +249,24 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
     <li><h3>Review, then tap Place Order once</h3><p>This submits your payment. An order number means it was placed; <b>you have the card once the code arrives</b>.</p></li>
   </ol>
 
-  <h2>04 Add it to your Apple Account</h2>
+  <div class="ok" data-s="3"><p>You see an order number and the first confirmation email.</p><button type="button" aria-pressed="false">Mark done</button></div>
+
+  <h2 id="en4">04 Add it to your Apple Account</h2>
   <ol>
     <li><h3>Wait for the second email</h3><p>The first only confirms the order. The one with the <b>code</b> is your card. Apple says it usually arrives within an hour; check spam too.</p></li>
     <li><h3>App Store → your photo → Redeem</h3><p>Paste the code. When the balance under your photo goes up, you're done.</p></li>
   </ol>
 
-  <h2>05 Subscribe in the app</h2>
-  <p>Same for both: sign in to the account you'll keep, tap upgrade and pick a plan. Apple takes it from your balance.</p>
-  <table class="m">
-    <tr><td>ChatGPT</td><td>Open the app and tap Upgrade.</td></tr>
-    <tr><td>Claude</td><td>Open the app, tap your initials → Billing, then pick a plan.</td></tr>
-  </table>
+  <div class="ok" data-s="4"><p>The balance under your App Store photo has gone up.</p><button type="button" aria-pressed="false">Mark done</button></div>
+
+  <h2 id="en5">05 Subscribe in the app</h2>
+  <p>Apple charges your balance for both; only the button differs. Pick yours:</p>
+  <div class="tabs" role="tablist"><button type="button" role="tab" data-t="gpt">ChatGPT</button><button type="button" role="tab" data-t="claude">Claude</button></div>
+  <div class="pane" data-p="gpt"><p>1. Open ChatGPT, signed in to the account you'll keep.<br>2. Tap <b>Upgrade</b> and pick a plan.<br>3. Check the price in Apple's payment sheet and confirm.</p><p>Not active? Settings → Restore purchases.</p></div>
+  <div class="pane" data-p="claude"><p>1. Open Claude, signed in to the account you'll keep.<br>2. Tap your initials → <b>Billing</b> and pick a plan.<br>3. Check the price in Apple's payment sheet and confirm.</p><p>Not active? Initials → Billing → Restore purchases.</p></div>
   <p>Go by the price shown in the app. Sign in to the website with the same account and the plan works there too.</p>
+
+  <div class="ok" data-s="5"><p>The app shows a paid plan, not Free.</p><button type="button" aria-pressed="false">Mark done</button></div>
 
   <h2>06 Afterwards</h2>
   <ol>
@@ -241,7 +289,7 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
   <p>· Use your real name and address, as your bank has them.</p>
   <p>· Using either service somewhere unsupported can get an account suspended, and a refund isn't guaranteed.</p>
 
-  <div class="end"><p>A failed payment doesn't always mean a bad card.<br>Check what didn't match.</p><a href="/?lang=en">See Amber's other small works →</a></div>
+  <div class="end"><div class="prog"><b>0</b> / 5 steps done</div><p>A failed payment doesn't always mean a bad card.<br>Check what didn't match.</p><a href="/?lang=en">See Amber's other small works →</a></div>
 
   <div class="src">Tested 16 December 2026: an order on Apple's US store went through with a Mastercard debit card issued in China. Other cards may behave differently.<br>Sources: <a href="https://www.apple.com/shop/help/payments" target="_blank" rel="noopener">Apple payment methods</a> · <a href="https://support.apple.com/en-us/108285" target="_blank" rel="noopener">Apple redemption help</a> · <a href="https://help.openai.com/en/articles/20001056" target="_blank" rel="noopener">ChatGPT subscription accounts</a> · <a href="https://support.claude.com/en/articles/8325618" target="_blank" rel="noopener">Claude subscriptions</a><br>Not affiliated with Apple, OpenAI or Anthropic. Official rules come first.</div>
 </section>
@@ -249,6 +297,23 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
 <script>
 /* 群二维码 7 天一换：过了有效期自动隐藏，只留个人微信。换新码时改图片文件名、图注和这里的日期 */
 if(Date.now()>=Date.parse("2026-12-23T00:00:00+08:00"))document.getElementById("qr-group").remove();
+</script>
+<script>
+/* 五步进度 + ChatGPT / Claude 切换：只记在这台手机上，不上传 */
+(function(){
+  var K="amber_giftcard",q=function(x){return [].slice.call(document.querySelectorAll(x))},st={d:[],t:"gpt"};
+  try{var r=JSON.parse(localStorage.getItem(K)||"null");if(r){st.d=(Array.isArray(r.d)?r.d:[]).filter(function(n,i,a){return n>=1&&n<=5&&n%1===0&&a.indexOf(n)===i});if(r.t==="claude")st.t="claude"}}catch(e){}
+  function save(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
+  function paint(){
+    q(".flow a").forEach(function(a){a.classList.toggle("on",st.d.indexOf(+a.dataset.s)>-1)});
+    q(".ok").forEach(function(o){var on=st.d.indexOf(+o.dataset.s)>-1,b=o.querySelector("button"),en=!!o.closest('section[lang="en"]');b.setAttribute("aria-pressed",on);b.textContent=on?(en?"Done ✓":"完成 ✓"):(en?"Mark done":"标记完成")});
+    q(".prog b").forEach(function(b){b.textContent=st.d.length});
+    q(".tabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.t===st.t)});
+    q(".pane").forEach(function(p){p.hidden=p.dataset.p!==st.t})}
+  q(".ok button").forEach(function(b){b.onclick=function(){var n=+b.parentNode.dataset.s,i=st.d.indexOf(n);i>-1?st.d.splice(i,1):st.d.push(n);save();paint()}});
+  q(".tabs button").forEach(function(b){b.onclick=function(){st.t=b.dataset.t;save();paint()}});
+  paint();
+})();
 </script>
 <script>
 /* 细线画：一张层层叠起的卡片，系着一条金色丝带 */

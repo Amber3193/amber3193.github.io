@@ -58,6 +58,13 @@ html[lang="en"] .flow span{font-size:11.5px}
 .m td:first-child{width:46%;font-family:var(--serif);font-weight:500}
 .end{margin-top:64px;padding:36px 0 4px;border-top:1px solid var(--line);text-align:center}
 .end p{font-family:var(--serif);font-size:20px;line-height:1.8;color:var(--paper);margin:0 0 18px}
+.qr{display:flex;flex-wrap:wrap;justify-content:center;gap:28px 16px;margin:10px 0 14px}
+.qr figure{width:152px}
+#qr-group{width:232px}
+.qr img{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:2px}
+.qr figcaption{margin-top:10px;font-size:12px;line-height:1.7;color:var(--dim)}
+.qr b{display:block;font-family:var(--serif);font-weight:600;font-size:14px;color:var(--paper)}
+.end .qn{font:13px/1.8 inherit;font-family:inherit;font-size:13px;color:var(--soft);margin:0 0 26px}
 .end a{font-size:14px;color:var(--soft);text-decoration:none;border-bottom:1px solid rgba(133,97,47,.6);padding-bottom:2px}
 .src{margin-top:40px;font-size:12px;line-height:1.9;color:var(--dim)}
 .src a{color:var(--soft)}
@@ -94,7 +101,7 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
     <tr><td>兑换的账号<br>＝ App Store 登录的账号</td><td>兑换前看一眼头像，别充到另一个账号里。</td></tr>
     <tr><td>付款信息<br>＝ 银行登记的信息</td><td>姓名拼音、地址、手机号，都照银行留的填。</td></tr>
     <tr><td>付款的卡<br>＝ 有美元的那张卡</td><td>有的卡只扣<b>美元</b>。换好的美元要在<b>这张卡</b>里，别看总余额。</td></tr>
-    <tr><td>订阅时登录的账号<br>＝ 以后要用的账号</td><td>订阅跟着当时登录的 ChatGPT 或 Claude 账号走，<b>订错了很难换</b>。</td></tr>
+    <tr><td>订阅时登录的账号<br>＝ 以后要用的账号</td><td>订阅跟着当时登录的 ChatGPT 或 Claude 账号走，<b>订错了很难换</b>。ChatGPT 的不能转移；这个苹果账号给别的 ChatGPT 账号订过，也可能订不了。</td></tr>
     <tr><td>你所在的地方<br>＝ 官方支持的地区</td><td>两家都只在名单内的国家和地区提供服务，中国大陆目前不在名单里。看<a class="t" href="https://help.openai.com/en/articles/7947663-chatgpt-supported-countries" target="_blank" rel="noopener">ChatGPT 名单</a>、<a class="t" href="https://www.anthropic.com/supported-countries" target="_blank" rel="noopener">Claude 名单</a>。</td></tr>
   </table>
 
@@ -136,7 +143,7 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
   <ol>
     <li><h3>每月自动续费</h3><p>到期前看余额够不够，不够就提前再充一张。</p></li>
     <li><h3>不想续了</h3><p>iPhone 设置 → 最上面你的名字 → 订阅 → 取消。<b>至少提前 24 小时</b>。</p></li>
-    <li><h3>付了钱，却还显示免费版</h3><p>先确认登录的是订阅时那个账号，再到 App 设置里点 Restore purchases（恢复购买）。<b>别再付第二次</b>。</p></li>
+    <li><h3>付了钱，却还显示免费版</h3><p>先确认登录的是订阅时那个账号，再点 Restore purchases（恢复购买）：ChatGPT 在设置里，Claude 在 Billing 里。<b>别再付第二次</b>。</p></li>
   </ol>
 
   <h2>07　付款失败，先查这些</h2>
@@ -153,9 +160,14 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
   <p>· 地址和姓名填真实的，和银行登记的一致。</p>
   <p>· 在不支持的地区使用，账号可能被停用，钱不一定退得回来。</p>
 
-  <div class="end"><p>付款失败，不一定是卡不行。<br>先看哪一样没对上。</p><a href="/">看看 Amber 的其他小作品 →</a></div>
+  <div class="end"><p>付款失败，不一定是卡不行。<br>先看哪一样没对上。</p>
+    <div class="qr">
+      <figure id="qr-group"><img src="/assets/contact/group-ai-20261223.png" width="280" height="280" alt="微信群「AI跨界交流群」二维码"><figcaption><b>AI 跨界交流群</b>12 月 23 日前有效</figcaption></figure>
+      <figure><img src="/assets/contact/wechat-amber.png" width="280" height="280" alt="Amber 的微信二维码"><figcaption><b>加 Amber 微信</b>Amber3193</figcaption></figure>
+    </div>
+    <p class="qn">用微信扫，或长按识别。<br>不代充、不卖卡，也别把兑换码发给任何人。</p><a href="/">看看 Amber 的其他小作品 →</a></div>
 
-  <div class="src">2026 年 12 月 16 日实测：一张国内银行的万事达借记卡，在苹果美国官网下单成功。不同的卡结果可能不一样。<br>依据：<a href="https://www.apple.com/shop/help/payments" target="_blank" rel="noopener">苹果付款方式</a> · <a href="https://support.apple.com/zh-cn/108285" target="_blank" rel="noopener">苹果兑换说明</a> · <a href="https://help.openai.com/en/articles/20001056" target="_blank" rel="noopener">ChatGPT 订阅归属</a> · <a href="https://support.claude.com/en/articles/8325617" target="_blank" rel="noopener">Claude 订阅说明</a><br>本页和苹果、OpenAI、Anthropic 没有关系，规则以官方为准。</div>
+  <div class="src">2026 年 12 月 16 日实测：一张国内银行的万事达借记卡，在苹果美国官网下单成功。不同的卡结果可能不一样。<br>依据：<a href="https://www.apple.com/shop/help/payments" target="_blank" rel="noopener">苹果付款方式</a> · <a href="https://support.apple.com/zh-cn/108285" target="_blank" rel="noopener">苹果兑换说明</a> · <a href="https://help.openai.com/en/articles/20001056" target="_blank" rel="noopener">ChatGPT 订阅归属</a> · <a href="https://support.claude.com/en/articles/8325618" target="_blank" rel="noopener">Claude 订阅说明</a><br>本页和苹果、OpenAI、Anthropic 没有关系，规则以官方为准。</div>
 </section>
 
 <section lang="en">
@@ -180,7 +192,7 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
     <tr><td>Account you redeem on<br>= account in the App Store</td><td>Check the photo first, so it doesn't land on another account.</td></tr>
     <tr><td>Payment details<br>= your bank's records</td><td>Name, address and phone, exactly as your bank has them.</td></tr>
     <tr><td>Card you pay with<br>= card holding the dollars</td><td>Some cards only spend <b>US dollars</b>. Check <b>that card's</b> balance, not your total.</td></tr>
-    <tr><td>Account signed in<br>= account you'll keep</td><td>The plan stays with the ChatGPT or Claude account used to buy it, and is <b>hard to move</b>.</td></tr>
+    <tr><td>Account signed in<br>= account you'll keep</td><td>The plan stays with the ChatGPT or Claude account used to buy it, and is <b>hard to move</b>. ChatGPT plans can't be transferred, and an Apple Account already used for another ChatGPT account may be blocked.</td></tr>
     <tr><td>Where you are<br>= a supported place</td><td>Both are offered only in listed places; mainland China isn't currently on either list. See <a class="t" href="https://help.openai.com/en/articles/7947663-chatgpt-supported-countries" target="_blank" rel="noopener">ChatGPT's list</a> and <a class="t" href="https://www.anthropic.com/supported-countries" target="_blank" rel="noopener">Claude's list</a>.</td></tr>
   </table>
 
@@ -189,8 +201,8 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
     <li><h3>Open Apple's US store</h3><p>It sells US-region cards. Make sure the address is apple.com.</p>
       <a class="go" href="https://www.apple.com/shop/buy-giftcard/giftcard" target="_blank" rel="noopener"><span>Buy on apple.com</span><span>↗</span></a></li>
     <li><h3>Choose Email, then an amount</h3><p>Check the plan price in the app first, then use Other Amount. <b>Go slightly over</b> to leave room for tax.</p></li>
-    <li><h3>For yourself? Put your own details in both</h3><p>The code goes to the <b>recipient email</b>, so check it twice.</p></li>
-    <li><h3>Check out as a guest, pay by card</h3><p>PayPal can't be used for gift cards. Set <b>Country/Region</b> first, then enter the name and billing address your bank has on file.</p></li>
+    <li><h3>For yourself? Put your own details in both</h3><p>Enter your own name and email as both Recipient and Sender, and choose No message. The code goes to the <b>recipient email</b>, so check it twice.</p></li>
+    <li><h3>Check out as a guest, pay by card</h3><p>Check Out → Continue as Guest → Credit or Debit Card. PayPal can't be used for gift cards. Set <b>Country/Region</b> first, then enter the name and billing address your bank has on file.</p></li>
     <li><h3>Review, then tap Place Order once</h3><p>This submits your payment. An order number means it was placed; <b>you have the card once the code arrives</b>.</p></li>
   </ol>
 
@@ -212,7 +224,7 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
   <ol>
     <li><h3>It renews monthly</h3><p>Check your balance before the date and top up early if it's short.</p></li>
     <li><h3>To stop</h3><p>iPhone Settings → your name → Subscriptions → Cancel, <b>at least 24 hours ahead</b>.</p></li>
-    <li><h3>Paid, but still shows Free</h3><p>Make sure it's the account you subscribed on, then tap Restore purchases in the app's settings. <b>Don't pay twice</b>.</p></li>
+    <li><h3>Paid, but still shows Free</h3><p>Make sure it's the account you subscribed on, then tap Restore purchases: in Settings for ChatGPT, in Billing for Claude. <b>Don't pay twice</b>.</p></li>
   </ol>
 
   <h2>07 If the payment fails</h2>
@@ -231,9 +243,13 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
 
   <div class="end"><p>A failed payment doesn't always mean a bad card.<br>Check what didn't match.</p><a href="/?lang=en">See Amber's other small works →</a></div>
 
-  <div class="src">Tested 16 December 2026: an order on Apple's US store went through with a Mastercard debit card issued in China. Other cards may behave differently.<br>Sources: <a href="https://www.apple.com/shop/help/payments" target="_blank" rel="noopener">Apple payment methods</a> · <a href="https://support.apple.com/en-us/108285" target="_blank" rel="noopener">Apple redemption help</a> · <a href="https://help.openai.com/en/articles/20001056" target="_blank" rel="noopener">ChatGPT subscription accounts</a> · <a href="https://support.claude.com/en/articles/8325617" target="_blank" rel="noopener">Claude subscriptions</a><br>Not affiliated with Apple, OpenAI or Anthropic. Official rules come first.</div>
+  <div class="src">Tested 16 December 2026: an order on Apple's US store went through with a Mastercard debit card issued in China. Other cards may behave differently.<br>Sources: <a href="https://www.apple.com/shop/help/payments" target="_blank" rel="noopener">Apple payment methods</a> · <a href="https://support.apple.com/en-us/108285" target="_blank" rel="noopener">Apple redemption help</a> · <a href="https://help.openai.com/en/articles/20001056" target="_blank" rel="noopener">ChatGPT subscription accounts</a> · <a href="https://support.claude.com/en/articles/8325618" target="_blank" rel="noopener">Claude subscriptions</a><br>Not affiliated with Apple, OpenAI or Anthropic. Official rules come first.</div>
 </section>
 </main>
+<script>
+/* 群二维码 7 天一换：过了有效期自动隐藏，只留个人微信。换新码时改图片文件名、图注和这里的日期 */
+if(Date.now()>=Date.parse("2026-12-23T00:00:00+08:00"))document.getElementById("qr-group").remove();
+</script>
 <script>
 /* 细线画：一张层层叠起的卡片，系着一条金色丝带 */
 (function(){

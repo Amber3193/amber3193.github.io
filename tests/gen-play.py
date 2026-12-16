@@ -31,11 +31,12 @@ def page(i, title, desc):
 <meta property="og:url" content="{u}">
 <link rel="image_src" href="{img}">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#0c0b0a">
+<meta name="theme-color" content="#f3efe8">
 <script src="/assets/i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Noto+Serif+SC:wght@300;500&family=DM+Mono&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/assets/daily.css">
+<link rel="stylesheet" href="/assets/paper.css">
 <link rel="stylesheet" href="/assets/play.css?v={V}">
 {HMT}
 </head>
@@ -68,7 +69,7 @@ if "--covers" in sys.argv:
         import math
         ART["stroke"]["pts"] = [[.1 + .75 * t + .12 * math.sin(t * 9), .75 - .5 * t + .16 * math.sin(t * 7 + .5), 0] for t in [k / 140 for k in range(141)]]
         for k in D["o"]:
-            a = ART.get(D["t"][k].get("k")) or {"e": D["t"][k]["e"], "style": D["t"][k]["s"], "gap": 15}
+            a = ART.get(D["t"][k].get("k")) or {"e": D["t"][k]["e"], "style": D["t"][k]["s"], "gap": 15.5}
             (R / f"assets/play/{k}.webp").write_bytes(base64.b64decode(pg.evaluate(JS, [a, 480, "image/webp"])))
             (R / f"share/play-{k}.jpg").write_bytes(base64.b64decode(pg.evaluate(JS, [a, 600, "image/jpeg"])))
         (R / "share/play-all.jpg").write_bytes((R / "share/play-animal.jpg").read_bytes()); b.close()

@@ -1,13 +1,13 @@
 /*! 小测试 · 画面（纯 Canvas，无图片素材、无依赖）
  *
- * 一套画法：一组细线经过一个看不见的形状，被它顶起来、照亮——和首页「一根金线」是同一种语言。
+ * 一套画法：画面分成黑、白两块，同一个形象横跨两边——在白纸上是黑线，进到黑里翻成白线。
  * 形状取自系统自带的图形字（只拿轮廓和明暗，不直接显示），六个答题类各用一种线：
  *   h 横线（城市）  v 竖线（古代）  s 螺旋（恋爱）  d 斜线（天赋）  c 同心圆（动物）  x 波纹（打工人）
- * 十秒 = 一圈光；天黑 = 你说「已经是夜」那一刻的天；一笔 = 你自己画的那条线。
+ * 十秒 = 一圈 100 根线；天黑 = 黑线一点点变粗，把白吃掉；一笔 = 你自己画的那条线。
  */
 (function (root) {
   "use strict";
-  var BG = "#0c0b0a", IV = [236, 230, 220], AM = [214, 172, 126];
+  var BG = "#f3efe8", INK = "#1a1816", GOLD = "#9a7444", IV = [26, 24, 22], AM = [140, 102, 56];   /* 和三个测试内页同一张暖白纸、同一种墨、同一点金 */
   var F = { serif: '"Noto Serif SC","Songti SC","STSong","Noto Serif CJK SC",serif', disp: '"Cormorant Garamond","Cormorant",Georgia,"Times New Roman",serif',
     mono: '"DM Mono",ui-monospace,Menlo,monospace', sans: '-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif' };
   function mk(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
@@ -16,7 +16,7 @@
   function rng(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
   /* 把图形字变成一张「高度图」：alpha 决定哪里隆起，明暗决定哪里亮 */
-  var N = 220, cache = {};
+  var N = 340, cache = {};
   function field(emoji) {
     if (cache[emoji]) return cache[emoji];
     var c = mk(N, N), g = c.getContext("2d", { willReadFrequently: true });
@@ -25,103 +25,118 @@
     var d = g.getImageData(0, 0, N, N).data, A = new Float32Array(N * N), L = new Float32Array(N * N), i, x, y, sx = 0, sy = 0, m = 0;
     for (i = 0; i < N * N; i++) { A[i] = d[i * 4 + 3] / 255; L[i] = (d[i * 4] * 0.35 + d[i * 4 + 1] * 0.5 + d[i * 4 + 2] * 0.15) / 255; x = i % N; y = (i / N) | 0; sx += x * A[i]; sy += y * A[i]; m += A[i]; }
     /* 明暗按这个图形自己的范围拉开，黑猫和白兔都看得清 */
-    var lo = 1, hi = 0; for (i = 0; i < N * N; i++) if (A[i] > 0.8) { if (L[i] < lo) lo = L[i]; if (L[i] > hi) hi = L[i]; }
-    for (i = 0; i < N * N; i++) L[i] = A[i] * (0.4 + 0.6 * Math.pow(hi - lo > 0.08 ? Math.max(0, Math.min(1, (L[i] - lo) / (hi - lo))) : 0.7, 0.75));
+    var B = new Uint32Array(64), cnt = 0, acc = 0, lo = 0, hi = 1; for (i = 0; i < N * N; i++) if (A[i] > 0.8) { B[Math.min(63, (L[i] * 64) | 0)]++; cnt++; }
+    for (i = 0; i < 64; i++) { acc += B[i]; if (acc < cnt * 0.06) lo = (i + 1) / 64; if (acc < cnt * 0.94) hi = (i + 1) / 64; }
+    for (i = 0; i < N * N; i++) L[i] = A[i] * (hi - lo > 0.06 ? Math.max(0, Math.min(1, (L[i] - lo) / (hi - lo))) : 0.6);
     function blur(src, r) { var t = new Float32Array(N * N), o = new Float32Array(N * N), a, b, k, s, p;
       for (b = 0; b < N; b++) { s = 0; for (k = -r; k <= r; k++) s += src[b * N + Math.max(0, Math.min(N - 1, k))]; for (a = 0; a < N; a++) { t[b * N + a] = s / (2 * r + 1); s += src[b * N + Math.min(N - 1, a + r + 1)] - src[b * N + Math.max(0, a - r)]; } }
       for (a = 0; a < N; a++) { s = 0; for (k = -r; k <= r; k++) s += t[Math.max(0, Math.min(N - 1, k)) * N + a]; for (b = 0; b < N; b++) { o[b * N + a] = s / (2 * r + 1); p = Math.min(N - 1, b + r + 1); s += t[p * N + a] - t[Math.max(0, b - r) * N + a]; } }
       return o; }
-    var res = { h: blur(blur(A, 5), 4), l: blur(L, 1), a: blur(A, 1), cx: m ? sx / m : N / 2, cy: m ? sy / m : N / 2, ok: m > N * N * 0.02 };
+    var res = { h: blur(blur(A, 7), 6), l: blur(L, 1), a: blur(A, 1), cx: m ? sx / m : N / 2, cy: m ? sy / m : N / 2, ok: m > N * N * 0.02 };
     return cache[emoji] = res;
   }
   function at(arr, x, y) { if (x < 0 || y < 0 || x >= N - 1 || y >= N - 1) return 0; var x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i = y0 * N + x0;
     return (arr[i] * (1 - fx) + arr[i + 1] * fx) * (1 - fy) + (arr[i + N] * (1 - fx) + arr[i + N + 1] * fx) * fy; }
 
-  /* k：0 = 一组平静的细线，1 = 形状完全浮现；t：轻轻的呼吸 */
+  /* ---------- 黑白各占一块 ----------
+   * 参考：瓦萨雷里《斑马》（没有轮廓线，只靠黑白条纹显形）、布里奇特·莱利（黑白的边界就是画面）、
+   *       比亚兹莱（大块黑对大块白）、杉本博司《海景》（一条海平线分开明暗）。只取方法，画面全部由代码生成。
+   * 黑的那一块怎么切，跟测试内容有关： */
+  function zone(g, w, h, style) {
+    var S = Math.min(w, h), x = w / 2, y = h / 2, i; g.beginPath();
+    if (style === "h") { g.moveTo(0, h * 0.56); for (i = 0; i <= 40; i++) g.lineTo(w * i / 40, h * 0.56 + Math.sin(i / 40 * 7 + 0.6) * S * 0.018 + Math.sin(i / 40 * 3) * S * 0.02); g.lineTo(w, h); g.lineTo(0, h); }   // 城市：天和地
+    else if (style === "s") { g.moveTo(x, 0); g.bezierCurveTo(x + S * 0.34, h * 0.28, x - S * 0.34, h * 0.72, x, h); g.lineTo(w, h); g.lineTo(w, 0); }        // 恋爱：两个人，边界互相让一点
+    else if (style === "c") g.arc(x + S * 0.13, y - S * 0.07, S * 0.33, 0, 7);                                                                                 // 深夜动物：一轮黑月亮
+    else if (style === "v") { var d = S * 0.25; g.moveTo(x - d, h); g.lineTo(x - d, y - S * 0.1); g.arc(x, y - S * 0.1, d, Math.PI, 0); g.lineTo(x + d, h); }   // 古代：一道门
+    else if (style === "d") { g.moveTo(w, 0); g.lineTo(w, h); g.lineTo(0, h); }                                                                                // 天赋：一半露在外面，一半藏着
+    else { g.rect(0, 0, x, y); g.rect(x, y, w - x, h - y); }                                                                                                   // 打工人：格子间
+    g.closePath();
+  }
+  function clipOut(g, w, h, fn) { g.beginPath(); fn(g); g.rect(0, 0, w, h); g.clip("evenodd"); }
+
+  /* k：0 = 一组平静的细线，1 = 形状完全浮现。线的粗细就是明暗 */
   function emblem(g, w, h, emoji, style, k, t, gap) {
-    var f = field(emoji), S = Math.min(w, h), u = S / 1000, scale = N / (S * 1.04), ox = w / 2, oy = h / 2, LV = 9, paths = [], i;
-    t = t || 0; gap = (gap || 9.5) * u; var amp = 20 * u * k, stp = 5 * u;
-    for (i = 0; i < LV; i++) paths.push(new Path2D());
+    var f = field(emoji), S = Math.min(w, h), u = S / 1000, scale = N / (S * 1.04), ox = w / 2, oy = h / 2, stp = 6 * u, amp = 9 * u * k; gap = (gap || 10.5) * u;
     function smp(x, y) { var fx = (x - ox) * scale + f.cx, fy = (y - oy) * scale + f.cy; return [at(f.h, fx, fy), at(f.l, fx, fy), at(f.a, fx, fy)]; }
-    function line(fn, n) {   /* fn(j) → [x, y, 法线x, 法线y, 边缘淡出] */
-      var px, py, has = false, lv0 = -1;
-      for (var j = 0; j <= n; j++) { var q = fn(j), s = smp(q[0], q[1]), d = s[0] * amp + Math.sin(q[0] * 0.006 / u + q[1] * 0.004 / u + t * 0.5) * 2.2 * u,
-          x = q[0] + q[2] * d, y = q[1] + q[3] * d, b = q[4] * (0.1 + 0.02 * (1 - k)) * (1 - 0.35 * s[2] * k) + s[1] * k * 0.95, lv = Math.max(0, Math.min(LV - 1, Math.round(b * (LV - 1))));
-        if (has) { if (lv !== lv0) { paths[lv].moveTo(px, py); lv0 = lv; } paths[lv].lineTo(x, y); }
-        px = x; py = y; if (!has) { has = true; lv0 = -1; } }
+    var INKP = new Path2D(), PAPP = new Path2D();
+    function line(fn, n) {
+      var P = [], j, q, s, d;
+      for (j = 0; j <= n; j++) { q = fn(j); s = smp(q[0], q[1]); d = s[0] * amp; var A = Math.max(0, Math.min(1, (s[2] - 0.3) * 2.5)) * k, l = s[2] > 0.05 ? Math.min(1, s[1] / s[2]) : 0;
+        P.push([q[0] + q[2] * d, q[1] + q[3] * d, 0.06 * (1 - A) + A * (0.3 + 0.62 * (1 - l)), 0.06 * (1 - A) + A * (0.3 + 0.62 * l), q[2], q[3]]); }
+      [[INKP, 2], [PAPP, 3]].forEach(function (o) { var p = o[0], c = o[1], i; for (i = 0; i <= n; i++) { var z = P[i], r = z[c] * gap / 2; i ? p.lineTo(z[0] + z[4] * r, z[1] + z[5] * r) : p.moveTo(z[0] + z[4] * r, z[1] + z[5] * r); } for (i = n; i >= 0; i--) { z = P[i]; r = z[c] * gap / 2; p.lineTo(z[0] - z[4] * r, z[1] - z[5] * r); } p.closePath(); });
     }
-    function fade(x, y) { var r = Math.hypot((x - ox) / (w * 0.56), (y - oy) / (h * 0.56)); return Math.max(0, Math.min(1, (1.05 - r) * 2.4)); }
     var a, b, n;
-    if (style === "h" || style === "x") { for (b = gap / 2; b < h; b += gap) (function (b) { line(function (j) { var x = j * stp, y = b + (style === "x" ? Math.sin(x / (46 * u)) * 5 * u : 0); return [x, y, 0, -1, fade(x, y)]; }, Math.ceil(w / stp)); })(b); }
-    else if (style === "v") { for (a = gap / 2; a < w; a += gap) (function (a) { line(function (j) { var y = j * stp; return [a, y, -1, 0, fade(a, y)]; }, Math.ceil(h / stp)); })(a); }
-    else if (style === "d") { var R2 = Math.hypot(w, h) / 2, c45 = Math.SQRT1_2; for (a = -R2; a < R2; a += gap) (function (a) { line(function (j) { var q = -R2 + j * stp, x = ox + (q + a) * c45, y = oy + (-q + a) * c45; return [x, y, -c45, -c45, fade(x, y)]; }, Math.ceil(2 * R2 / stp)); })(a); }
-    else if (style === "c") { for (a = gap; a < Math.hypot(w, h) / 2; a += gap) (function (a) { n = Math.max(24, Math.ceil(2 * Math.PI * a / stp)); line(function (j) { var q = j / n * 2 * Math.PI, cx = Math.cos(q), cy = Math.sin(q), x = ox + cx * a, y = oy + cy * a; return [x, y, cx * 0.7, cy * 0.7, fade(x, y)]; }, n); })(a); }
-    else { /* s 螺旋：整幅画是一根线 */ var turns = Math.hypot(w, h) / 2 / gap, total = turns * 2 * Math.PI, pts = [], q0 = 0.6;
-      while (q0 < total) { pts.push(q0); q0 += stp / Math.max(stp * 1.5, gap * q0 / (2 * Math.PI)); }
-      line(function (j) { var q = pts[j], r = gap * q / (2 * Math.PI), cx = Math.cos(q), cy = Math.sin(q), x = ox + cx * r, y = oy + cy * r; return [x, y, cx * 0.7, cy * 0.7, fade(x, y)]; }, pts.length - 1); }
-    g.save(); g.lineJoin = "round";
-    for (i = 1; i < LV; i++) { var v = i / (LV - 1); g.strokeStyle = rgba(mix(IV, v > 0.75 ? [255, 226, 186] : AM, Math.min(1, v * 1.7)), (0.1 + 0.86 * v).toFixed(3)); g.lineWidth = (0.9 + v * 2.4) * u; g.stroke(paths[i]); }
-    g.restore();
+    if (style === "h" || style === "x") { for (b = gap / 2; b < h; b += gap) (function (b) { line(function (j) { return [j * stp, b, 0, -1]; }, Math.ceil(w / stp)); })(b); }
+    else if (style === "v") { for (a = gap / 2; a < w; a += gap) (function (a) { line(function (j) { return [a, j * stp, -1, 0]; }, Math.ceil(h / stp)); })(a); }
+    else if (style === "d") { var R2 = Math.hypot(w, h) / 2, c45 = Math.SQRT1_2; for (a = -R2; a < R2; a += gap) (function (a) { line(function (j) { var q = -R2 + j * stp; return [ox + (q + a) * c45, oy + (-q + a) * c45, -c45, -c45]; }, Math.ceil(2 * R2 / stp)); })(a); }
+    else if (style === "c") { for (a = gap * 0.5; a < Math.hypot(w, h) / 2; a += gap) (function (a) { n = Math.max(24, Math.ceil(2 * Math.PI * a / stp)); line(function (j) { var q = j / n * 2 * Math.PI, cx = Math.cos(q), cy = Math.sin(q); return [ox + cx * a, oy + cy * a, cx, cy]; }, n); })(a); }
+    else { var total = Math.hypot(w, h) / 2 / gap * 2 * Math.PI, pts = [], q0 = 0.4; while (q0 < total) { pts.push(q0); q0 += stp / Math.max(stp * 1.5, gap * q0 / (2 * Math.PI)); }
+      line(function (j) { var q = pts[j], r = gap * q / (2 * Math.PI), cx = Math.cos(q), cy = Math.sin(q); return [ox + cx * r, oy + cy * r, cx, cy]; }, pts.length - 1); }
+    var rule = style === "s" || style === "c" ? "nonzero" : "nonzero";
+    g.fillStyle = INK; g.save(); clipOut(g, w, h, function (g) { zoneInto(g, w, h, style); }); g.fill(INKP, rule); g.restore();
+    g.save(); zone(g, w, h, style); g.fillStyle = INK; g.fill(); g.clip(); g.fillStyle = BG; g.fill(PAPP, rule); g.restore();
   }
-  function glow(g, x, y, r, c, a) { var q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, rgba(c, a)); q.addColorStop(1, rgba(c, 0)); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  /* evenodd 反选：同一条边界再描一次，不清掉当前路径 */
+  function zoneInto(g, w, h, style) { var bp = g.beginPath; g.beginPath = function () {}; zone(g, w, h, style); g.beginPath = bp; }
 
-  /* 十秒：外圈是真正的十秒，金线是你的十秒；多出来的部分绕进里圈 */
-  function ring(g, w, h, sec, k, t) {
-    var S = Math.min(w, h), x = w / 2, y = h / 2, R = S * 0.33, i, total = sec / 10 * 2 * Math.PI * k, n = 46;
-    glow(g, x, y, S * 0.62, AM, 0.10);
-    for (i = 0; i < 100; i++) { var a = i / 100 * 2 * Math.PI - Math.PI / 2, big = i % 10 === 0; g.strokeStyle = rgba(IV, big ? 0.5 : 0.16); g.lineWidth = S * 0.0014; g.beginPath(); g.moveTo(x + Math.cos(a) * R * 1.2, y + Math.sin(a) * R * 1.2); g.lineTo(x + Math.cos(a) * R * (big ? 1.27 : 1.235), y + Math.sin(a) * R * (big ? 1.27 : 1.235)); g.stroke(); }
-    for (i = 0; i < n; i++) { var e = (i / (n - 1) - 0.5) * 2; g.strokeStyle = rgba(mix(AM, [255, 232, 200], 1 - Math.abs(e)), (0.10 + 0.5 * (1 - Math.abs(e))).toFixed(3)); g.lineWidth = S * 0.0016; g.beginPath();
-      for (var q = 0; ; q += 0.03) { if (q > total) q = total; var rr = R * (1 - 0.09 * q / (2 * Math.PI)) + e * S * 0.034 * Math.sin(q * 1.5 + 0.6 + (t || 0) * 0.25) + Math.sin(q * 5 + i) * S * 0.0012, an = q - Math.PI / 2; q ? g.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr) : g.moveTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); if (q >= total) break; } g.stroke(); }
-    var end = total - Math.PI / 2, er = R * (1 - 0.09 * total / (2 * Math.PI)); glow(g, x + Math.cos(end) * er, y + Math.sin(end) * er, S * 0.07, [255, 236, 210], 0.9);
+  /* 十秒：一圈 100 根线 = 十秒。你等到哪里，黑就铺到哪里；超过十秒的部分反过来吃掉黑 */
+  function ring(g, w, h, sec, k) {
+    var S = Math.min(w, h), x = w / 2, y = h / 2, r0 = S * 0.235, r1 = S * 0.43, v = sec * k, M = 100, i, half = Math.PI / M;
+    for (i = 0; i < M; i++) { var a = i / M * 2 * Math.PI - Math.PI / 2 + half, e = i / M * 10, over = v - 10 > e, on = v > e, q = on ? (over ? 0.36 : 0.86) : 0.09, rr = r1 * (on ? 1 : 0.965) + (over ? S * 0.03 : 0);
+      g.fillStyle = INK; g.beginPath(); g.moveTo(x + Math.cos(a - half * q) * r0, y + Math.sin(a - half * q) * r0); g.lineTo(x + Math.cos(a - half * q) * rr, y + Math.sin(a - half * q) * rr); g.lineTo(x + Math.cos(a + half * q) * rr, y + Math.sin(a + half * q) * rr); g.lineTo(x + Math.cos(a + half * q) * r0, y + Math.sin(a + half * q) * r0); g.closePath(); g.fill(); }
+    var z = (v % 10) / 10 * 2 * Math.PI - Math.PI / 2; g.strokeStyle = GOLD; g.lineWidth = S * 0.005; g.beginPath(); g.moveTo(x + Math.cos(z) * r0 * 0.94, y + Math.sin(z) * r0 * 0.94); g.lineTo(x + Math.cos(z) * r1 * 1.09, y + Math.sin(z) * r1 * 1.09); g.stroke();
   }
 
-  /* 天：t 0 = 日落前的金色，1 = 全黑的夜。颜色都压过饱和度 */
-  var SKY = [[0, [92, 104, 124], [206, 150, 106], [232, 188, 136]], [0.28, [56, 66, 92], [150, 104, 92], [214, 148, 104]], [0.5, [32, 40, 64], [78, 74, 96], [160, 110, 92]], [0.72, [17, 21, 36], [34, 40, 62], [74, 64, 76]], [1, [7, 8, 13], [10, 12, 19], [15, 17, 25]]];
-  function skyAt(t) { for (var i = 1; i < SKY.length; i++) if (t <= SKY[i][0]) { var a = SKY[i - 1], b = SKY[i], k = (t - a[0]) / (b[0] - a[0]); return [1, 2, 3].map(function (j) { return mix(a[j], b[j], k); }); } return SKY[4].slice(1); }
+  /* 天黑：整片天由横线织成，夜不是变暗，是黑线一点点变粗，把白吃掉。t 0 = 白天的末尾，1 = 全黑 */
   function sky(g, w, h, t, line) {
-    var c = skyAt(t), hy = h * 0.7, q = g.createLinearGradient(0, 0, 0, hy), i; q.addColorStop(0, rgba(c[0], 1)); q.addColorStop(0.62, rgba(c[1], 1)); q.addColorStop(1, rgba(c[2], 1)); g.fillStyle = q; g.fillRect(0, 0, w, hy + 1);
-    q = g.createLinearGradient(0, hy, 0, h); q.addColorStop(0, rgba(mix(c[2], [8, 8, 10], 0.55), 1)); q.addColorStop(1, rgba(mix(c[0], [8, 8, 10], 0.72), 1)); g.fillStyle = q; g.fillRect(0, hy, w, h - hy);
-    var r = rng(7), st = Math.max(0, (t - 0.42) / 0.58); for (i = 0; i < 90; i++) { var x = r() * w, y = Math.pow(r(), 1.4) * hy * 0.9, m = r(), s = r(); if (m < st) { g.fillStyle = rgba([240, 236, 226], (0.25 + 0.6 * s) * Math.min(1, (st - m) * 3)); g.beginPath(); g.arc(x, y, w * (0.0009 + 0.0012 * s), 0, 7); g.fill(); } }
-    g.lineWidth = Math.max(0.6, w * 0.001); for (i = 0; i < 22; i++) { var yy = hy + Math.pow(i / 21, 1.7) * (h - hy); g.strokeStyle = rgba(mix(c[2], IV, 0.3), 0.16 * (1 - i / 24)); g.beginPath(); for (x = 0; x <= w; x += w / 60) { var y2 = yy + Math.sin(x / w * 18 + i * 1.7) * w * 0.0012 * (1 + i * 0.3); x ? g.lineTo(x, y2) : g.moveTo(x, y2); } g.stroke(); }
-    g.strokeStyle = line ? rgba([255, 214, 160], 0.95) : rgba(IV, 0.22); g.lineWidth = line ? w * 0.002 : Math.max(0.6, w * 0.001); g.beginPath(); g.moveTo(0, hy); g.lineTo(w, hy); g.stroke();
+    var S = Math.min(w, h), hy = h * 0.7, gap = S * 0.0165, y, i; g.fillStyle = BG; g.fillRect(0, 0, w, h); g.fillStyle = INK;
+    function cov(v) { return Math.max(0.05, Math.min(1, v)); }
+    for (y = hy - gap / 2, i = 0; y > -gap; y -= gap, i++) { var up = (hy - y) / hy, c = cov(t * 1.28 - 0.2 + (up - 0.42) * 0.5 * (1 - Math.abs(t - 0.5))); g.fillRect(0, y - gap * c / 2, w, gap * c + (c >= 1 ? 1 : 0)); }
+    for (y = hy + gap / 2; y < h + gap; y += gap) { var dn = (y - hy) / (h - hy); c = cov(0.34 + t * 0.95 + dn * 0.25); g.beginPath(); for (var x = 0; x <= w + 1; x += w / 70) { var o = Math.sin(x / w * 26 + y * 0.11) * gap * 0.16 * (1 - c); x ? g.lineTo(x, y - gap * c / 2 + o) : g.moveTo(x, y - gap * c / 2 + o); } for (x = w; x >= -1; x -= w / 70) g.lineTo(x, y + gap * c / 2 + Math.sin(x / w * 26 + y * 0.11) * gap * 0.16 * (1 - c) + (c >= 1 ? 1 : 0)); g.closePath(); g.fill(); }
+    /* 一轮太阳慢慢落下去，颜色永远和天相反 */
+    var R = S * 0.105, sy = h * 0.3 + t * h * 0.36; g.save(); g.beginPath(); g.rect(0, 0, w, hy); g.clip(); g.beginPath(); g.arc(w * 0.68, sy, R, 0, 7); g.fillStyle = t < 0.5 ? INK : BG; g.fill(); g.restore();
+    g.fillStyle = line ? GOLD : INK; g.fillRect(0, hy - S * 0.002, w, S * (line ? 0.006 : 0.004));
   }
 
-  /* 一笔：用你画的那条线，拉出一束光 */
-  function strokeArt(g, w, h, pts, k, t) {
+  /* 一笔：你画的那条线变成一束墨线；穿过黑圆的那一段，翻成白 */
+  function strokeArt(g, w, h, pts, k) {
     var minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9; pts.forEach(function (p) { minx = Math.min(minx, p[0]); maxx = Math.max(maxx, p[0]); miny = Math.min(miny, p[1]); maxy = Math.max(maxy, p[1]); });
-    var S = Math.min(w, h), tiny = Math.hypot(maxx - minx, maxy - miny) < 0.07, sc = tiny ? S * 0.5 : Math.min(w * 0.7 / Math.max(0.2, maxx - minx), h * 0.66 / Math.max(0.2, maxy - miny)), cx = (minx + maxx) / 2, cy = (miny + maxy) / 2, P = [], i, j;
-    pts.forEach(function (p) { var x = w / 2 + (p[0] - cx) * sc, y = h / 2 + (p[1] - cy) * sc, l = P[P.length - 1]; if (!l || Math.hypot(x - l[0], y - l[1]) > S * 0.006) P.push([x, y]); });
-    for (var r = 0; r < 3; r++) P = P.map(function (p, i) { var a = P[i - 1], b = P[i + 1]; return a && b ? [(a[0] + 2 * p[0] + b[0]) / 4, (a[1] + 2 * p[1] + b[1]) / 4] : p; });
-    var m = P.length, L = Math.max(1, Math.round((m - 1) * k));
-    if (tiny || m < 4) { glow(g, w / 2, h / 2, S * 0.5 * k, AM, 0.22); glow(g, w / 2, h / 2, S * 0.13 * k, [255, 238, 214], 0.95); for (i = 1; i < 40; i++) { g.strokeStyle = rgba(AM, (0.26 * (1 - i / 40) * k).toFixed(3)); g.lineWidth = S * 0.0013; g.beginPath(); g.arc(w / 2, h / 2, S * 0.013 * i * k, 0, 7); g.stroke(); } return; }
-    var nn = P.map(function (p, i) { var a = P[Math.max(0, i - 2)], b = P[Math.min(m - 1, i + 2)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
-    g.globalCompositeOperation = "lighter"; g.lineJoin = "round";
-    for (j = 0; j < 64; j++) { var e = (j / 63 - 0.5) * 2; g.strokeStyle = rgba(mix([196, 150, 112], [255, 234, 206], Math.pow(1 - Math.abs(e), 1.5)), (0.07 + 0.24 * (1 - Math.abs(e))).toFixed(3)); g.lineWidth = S * 0.0015; g.beginPath();
-      for (i = 0; i <= L; i++) { var q = i / (m - 1), o = e * S * 0.075 * (0.25 + Math.sin(q * Math.PI)) * Math.cos(q * 5 + 0.5 + (t || 0) * 0.3), x = P[i][0] + nn[i][0] * o, y = P[i][1] + nn[i][1] * o; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
-    g.globalCompositeOperation = "source-over"; glow(g, P[L][0], P[L][1], S * 0.06, [255, 238, 214], 0.85);
+    var S = Math.min(w, h), tiny = Math.hypot(maxx - minx, maxy - miny) < 0.07, sc = Math.min(w * 0.72 / Math.max(0.2, maxx - minx), h * 0.66 / Math.max(0.2, maxy - miny)), cx = (minx + maxx) / 2, cy = (miny + maxy) / 2, P = [], i, j, x = w / 2, y = h / 2;
+    if (tiny) { g.fillStyle = INK; g.beginPath(); g.arc(x, y, S * 0.31 * k, 0, 7); g.fill(); g.fillStyle = BG; g.beginPath(); g.arc(x + S * 0.07, y - S * 0.06, S * 0.022 * k, 0, 7); g.fill(); return; }
+    pts.forEach(function (p) { var X = x + (p[0] - cx) * sc, Y = y + (p[1] - cy) * sc, l = P[P.length - 1]; if (!l || Math.hypot(X - l[0], Y - l[1]) > S * 0.006) P.push([X, Y]); });
+    for (var r = 0; r < 4; r++) P = P.map(function (p, i) { var a = P[i - 1], b = P[i + 1]; return a && b ? [(a[0] + 2 * p[0] + b[0]) / 4, (a[1] + 2 * p[1] + b[1]) / 4] : p; });
+    var m = P.length, L = Math.max(1, Math.round((m - 1) * k)), mid = P[Math.round((m - 1) * 0.6)], nn = P.map(function (p, i) { var a = P[Math.max(0, i - 3)], b = P[Math.min(m - 1, i + 3)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
+    var C = [x + (mid[0] - x) * 0.5, y + (mid[1] - y) * 0.5, S * 0.25];
+    function draw(col) { g.strokeStyle = col; g.lineJoin = "round"; g.lineCap = "butt"; for (j = 0; j < 13; j++) { var e = (j / 12 - 0.5) * 2; g.lineWidth = S * (0.0018 + 0.0062 * (1 - Math.abs(e))); g.beginPath(); for (i = 0; i <= L; i++) { var q = i / (m - 1), o = e * S * 0.062 * (0.12 + Math.pow(Math.sin(q * Math.PI), 0.8)) * Math.cos(q * 4.2 + 0.35), X = P[i][0] + nn[i][0] * o, Y = P[i][1] + nn[i][1] * o; i ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.stroke(); } }
+    draw(INK); g.save(); g.beginPath(); g.arc(C[0], C[1], C[2], 0, 7); g.fillStyle = INK; g.fill(); g.clip(); draw(BG); g.restore();
+    g.fillStyle = GOLD; g.beginPath(); g.arc(P[L][0], P[L][1], S * 0.011, 0, 7); g.fill();
   }
 
   function art(g, w, h, o, k, t) {
     g.fillStyle = BG; g.fillRect(0, 0, w, h);
-    if (o.kind === "ten") ring(g, w, h, o.sec, k, t); else if (o.kind === "dusk") { sky(g, w, h, k < 1 ? o.t * k : o.t, true); }
-    else if (o.kind === "stroke") strokeArt(g, w, h, o.pts, k, t);
-    else { glow(g, w / 2, h / 2, Math.min(w, h) * 0.6, AM, 0.07 * k); emblem(g, w, h, o.e, o.style, k, t, o.gap); }
+    if (o.kind === "ten") ring(g, w, h, o.sec, k); else if (o.kind === "dusk") sky(g, w, h, k < 1 ? o.t * k : o.t, true); else if (o.kind === "stroke") strokeArt(g, w, h, o.pts, k); else emblem(g, w, h, o.e, o.style, k, t, o.gap);
   }
 
   /* 结果卡 1080×1440：上面是画，下面像展签一样写字 */
   function wrap(g, s, max, en) { var out = [], line = "", parts = en ? s.split(/(?<= )/) : s.split(""); parts.forEach(function (p) { if (g.measureText(line + p).width > max && line) { if (!en && /[，。、！？”：；]/.test(p)) { line += p; return; } out.push(line.trim()); line = p; } else line += p; }); if (line.trim()) out.push(line.trim()); return out; }
+  /* 数字：十秒写在圆心的空白里；天黑写成一张展签，贴在海面上 */
+  function plate(g, w, h, a, num, unit, en) {
+    if (!num) return; var S = Math.min(w, h), uf = "300 " + Math.round(S * (en ? 0.034 : 0.028)) + "px " + (en ? F.disp : F.serif); g.save();
+    if (a.kind === "ten") { g.textAlign = "center"; g.fillStyle = INK; g.font = "300 " + Math.round(S * 0.15) + "px " + F.disp; g.fillText(num, w / 2, h / 2 + S * 0.035); g.font = uf; g.fillStyle = rgba(IV, 0.62); g.fillText(unit, w / 2, h / 2 + S * 0.095); }
+    else { g.font = uf; var pw = Math.max(S * 0.3, g.measureText(unit).width) + S * 0.08, ph = S * 0.205, x = S * 0.09, y = h - ph - S * 0.048; g.fillStyle = BG; g.fillRect(x, y, pw, ph); g.fillStyle = INK; g.font = "300 " + Math.round(S * 0.115) + "px " + F.disp; g.fillText(num, x + S * 0.036, y + S * 0.108); g.font = uf; g.fillStyle = rgba(IV, 0.62); g.fillText(unit, x + S * 0.04, y + S * 0.165); }
+    g.restore();
+  }
   function card(o) {
-    var W = 1080, H = 1440, c = mk(W, H), g = c.getContext("2d"), en = o.en, M = 84, aH = 930; g.fillStyle = BG; g.fillRect(0, 0, W, H);
+    var W = 1080, H = 1440, c = mk(W, H), g = c.getContext("2d"), en = o.en, M = 84, aH = 920; g.fillStyle = BG; g.fillRect(0, 0, W, H);
     var a = mk(W, aH), ag = a.getContext("2d"); art(ag, W, aH, o.art, 1, 0); g.drawImage(a, 0, 0);
-    if (o.art.kind !== "dusk") { var q = g.createLinearGradient(0, aH - 160, 0, aH); q.addColorStop(0, "rgba(12,11,10,0)"); q.addColorStop(1, BG); g.fillStyle = q; g.fillRect(0, aH - 160, W, 160); }
-    g.textBaseline = "alphabetic"; g.fillStyle = rgba(IV, 0.62); g.font = "300 " + (en ? 32 : 28) + "px " + (en ? F.disp : F.serif); g.fillText(o.title, M, 92);
-    if (o.num) { g.textAlign = "center"; g.fillStyle = rgba(IV, 1); g.font = "300 168px " + F.disp; g.fillText(o.num, W / 2, aH * (o.art.kind === "dusk" ? 0.4 : 0.5) + 44); g.font = "300 " + (en ? 36 : 30) + "px " + (en ? F.disp : F.serif); g.fillStyle = rgba(IV, 0.72); g.fillText(o.unit || "", W / 2, aH * (o.art.kind === "dusk" ? 0.4 : 0.5) + 108); g.textAlign = "left"; }
-    var y = aH + 104, big = en ? 92 : 78; g.fillStyle = rgba(IV, 1); do { g.font = "300 " + big + "px " + (en ? F.disp : F.serif); big -= 4; } while (g.measureText(o.name).width > W - 2 * M && big > 40); g.fillText(o.name, M, y);
-    y += 76; g.fillStyle = rgba(AM, 1); g.font = "300 " + (en ? 42 : 36) + "px " + (en ? F.disp : F.serif); wrap(g, o.line, W - 2 * M, en).slice(0, 2).forEach(function (l) { g.fillText(l, M, y); y += 56; });
-    if (o.sub) { y += 14; g.fillStyle = rgba(IV, 0.58); g.font = "300 " + (en ? 32 : 27) + "px " + (en ? F.disp : F.serif); wrap(g, o.sub, W - 2 * M, en).slice(0, 2).forEach(function (l) { g.fillText(l, M, y); y += 44; }); }
+    g.textBaseline = "alphabetic"; plate(g, W, aH, o.art, o.num, o.unit, en);
+    g.fillStyle = rgba(IV, 0.58); g.font = "300 " + (en ? 32 : 27) + "px " + (en ? F.disp : F.serif); g.fillText(o.title, M, aH + 66);
+    var y = aH + 162, big = en ? 92 : 78; g.fillStyle = rgba(IV, 1); do { g.font = "300 " + big + "px " + (en ? F.disp : F.serif); big -= 4; } while (g.measureText(o.name).width > W - 2 * M && big > 40); g.fillText(o.name, M, y);
+    y += 70; g.fillStyle = rgba(AM, 1); g.font = "300 " + (en ? 42 : 36) + "px " + (en ? F.disp : F.serif); wrap(g, o.line, W - 2 * M, en).slice(0, 2).forEach(function (l) { g.fillText(l, M, y); y += 56; });
+    if (o.sub) { y += 6; g.fillStyle = rgba(IV, 0.58); g.font = "300 " + (en ? 32 : 27) + "px " + (en ? F.disp : F.serif); wrap(g, o.sub, W - 2 * M, en).slice(0, 2).forEach(function (l) { g.fillText(l, M, y); y += 44; }); }
     g.strokeStyle = rgba(IV, 0.16); g.lineWidth = 1; g.beginPath(); g.moveTo(M, H - 116); g.lineTo(W - M, H - 116); g.stroke();
     g.fillStyle = rgba(IV, 0.6); g.font = "24px " + F.mono; g.fillText("amber319.com/play", M, H - 66); g.textAlign = "right"; g.font = "300 " + (en ? 28 : 24) + "px " + (en ? F.disp : F.serif); g.fillText(en ? "Just for fun" : "仅供娱乐", W - M, H - 66);
     return c;
   }
-  root.PlayArt = { art: art, card: card, sky: sky, strokeArt: strokeArt, mk: mk, BG: BG };
+  root.PlayArt = { art: art, card: card, plate: plate, sky: sky, mk: mk, BG: BG };
 })(window);

@@ -71,7 +71,7 @@
     var b = head(T), h = el("h1", "qq", t("st")), s = el("p", "tt", t("stS")), c = el("canvas", "pad"); h.style.marginBottom = "8px"; s.style.marginBottom = "18px"; b.appendChild(h); b.appendChild(s); b.appendChild(c); c.setAttribute("aria-label", t("stS"));
     var P = [], W, g, on = null; function size() { W = c.clientWidth || 340; var d = Math.min(2, window.devicePixelRatio || 1); c.width = W * d; c.height = W * 1.08 * d; g = c.getContext("2d"); g.scale(d, d); g.lineCap = g.lineJoin = "round"; } size();
     function pos(e) { var r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.width, performance.now()]; }
-    function seg(a, z) { g.strokeStyle = "rgba(255,232,204,.95)"; g.shadowColor = "rgba(214,172,126,.9)"; g.shadowBlur = 14; g.lineWidth = 2.4; g.beginPath(); g.moveTo(a[0] * W, a[1] * W); g.lineTo(z[0] * W, z[1] * W); g.stroke(); }
+    function seg(a, z) { g.strokeStyle = "#1a1816"; g.lineWidth = 5; g.beginPath(); g.moveTo(a[0] * W, a[1] * W); g.lineTo(z[0] * W, z[1] * W); g.stroke(); }
     c.addEventListener("pointerdown", function (e) { if (on !== null) return; e.preventDefault(); on = e.pointerId; try { c.setPointerCapture(on); } catch (x) {} P = [pos(e)]; seg(P[0], [P[0][0] + 0.0001, P[0][1]]); ev(id, "start"); });
     c.addEventListener("pointermove", function (e) { if (e.pointerId !== on) return; e.preventDefault(); (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]).forEach(function (z) { var p = pos(z); if (P.length < 4000) { seg(P[P.length - 1], p); P.push(p); } }); });
     c.addEventListener("pointerup", function (e) { if (e.pointerId !== on) return; on = -1; P.push(pos(e)); S.f = D.strokeFacts(P); var pts = P; setTimeout(function () { finish(D.strokeType(S.f), { kind: "stroke", pts: pts }); }, RM ? 0 : 350); });
@@ -89,7 +89,7 @@
   }
   function result(T) {
     var R = T.r[S.res], r = L(R), b = head(T), st = el("div", "stage"), c = A.mk(900, 800), g = c.getContext("2d"), w = el("div", "ap"), x; st.appendChild(c); b.appendChild(st); b.appendChild(w); c.setAttribute("role", "img"); c.setAttribute("aria-label", r[0]);
-    function num() { if (!S.art.kind || S.art.kind === "stroke") return; var d = S.art.kind === "dusk", y = d ? 290 : 400; g.textAlign = "center"; g.fillStyle = "rgba(236,230,220,1)"; g.font = '300 140px "Cormorant Garamond",Georgia,serif'; g.fillText(d ? clock(S.t) : S.sec.toFixed(2), 450, y + 38); g.font = '300 ' + (en() ? 32 : 27) + 'px ' + (en() ? '"Cormorant Garamond",Georgia,serif' : '"Noto Serif SC","Songti SC",serif'); g.fillStyle = "rgba(236,230,220,.72)"; g.fillText(d ? t("duskU") : t("sec"), 450, y + 92); }
+    function num() { if (S.art.kind === "ten") A.plate(g, 900, 800, S.art, S.sec.toFixed(2), t("sec"), en()); else if (S.art.kind === "dusk") A.plate(g, 900, 800, S.art, clock(S.t), t("duskU"), en()); }
     var t0 = performance.now(), go = S.fresh && !RM; S.fresh = false;
     function dr(now) { var k = go ? Math.min(1, (now - t0) / 1900) : 1, e = 1 - Math.pow(1 - k, 3); A.art(g, 900, 800, S.art, e, 0); if (k > 0.75) num(); if (k > 0.55) w.className = "ap on"; if (k < 1) raf = requestAnimationFrame(dr); } dr(t0);
     w.appendChild(el("div", "tt", L(T)[0])); w.appendChild(el("h1", "nm", r[0])); w.appendChild(el("p", "ln", r[1])); w.appendChild(el("p", "de", r[2]));

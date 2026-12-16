@@ -40,7 +40,7 @@ with sync_playwright() as p:
         n = pg.evaluate("""() => { let n = 0, badList = []; const qs = EN ? ["Will it work?", "When?", "How does he feel about me?", "What should I do?", "Why?", "What am I missing?", "How will it turn out?", "More"] : ["会成吗", "什么时候", "他喜欢我吗", "我该怎么做", "为什么", "我忽略了什么", "结果会怎样", "再说说"];
           for (const k of Object.keys(SPREADS)) { playKey = k; lastReading = { q: "", tp: SPREADS[k].tp || "general", cards: shuffle(DECK).slice(0, SPREADS[k].count).map(c => ({ ...c, rev: rand() < .3 })) };
             for (const c of DECK) for (const rev of [false, true]) { pool = Array(SPREADS[k].count).fill(c).concat([{ ...c, rev }]); followCount = 1; readingTs = 0;
-              for (const q of qs) { const h = ruleFollow(q); n++; if (/undefined|NaN|\\[object|>\\s*<\\/p>/.test(h) || h.split("<p>").length < 3) badList.push(k + c.id + rev + q); } } }
+              for (const q of qs) { const h = ruleFollow(q); n++; if (/undefined|NaN|\\[object|<p>\\s*<\\/p>/.test(h) || h.split("<p>").length < 3) badList.push(k + c.id + rev + q); } } }
           return [n, badList.slice(0, 5)]; }""")
         check(not n[1], f"{lang}: 有答不完整的组合 {n[1]}"); print(lang, "逐张检查", n[0], "次")
         # 真实走一遍：追问 3 次封顶；危机那句不占次数

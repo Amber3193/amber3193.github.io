@@ -1,0 +1,34 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { run, view, expired, newCode, handle, WAIT } from './lib/core.mjs'; import R from './lib/rules.cjs';
+const mem = () => { const m = new Map(); let n = 0; return { m, get: async c => { const r = m.get(c); await 0; return r ? { data: JSON.parse(r.d), etag: r.e } : null; }, put: async (c, d, e) => { const r = m.get(c); if (e ? r?.e !== e : r) return false; m.set(c, { d: JSON.stringify(d), e: 'e' + ++n }); return true; }, raw: c => JSON.parse(m.get(c).d) }; };
+const er = (p, e) => assert.rejects(p, x => x.e === e);
+async function table(g, n) { const db = mem(), K = []; const h = await run(db, { a: 'new', g, n: 'A' }); K.push(h.k); for (let i = 1; i < n; i++) K.push((await run(db, { a: 'join', c: h.c, n: 'P' + i })).k); const c = h.c; return { db, K, c, go: (i, a, x = {}, now) => run(db, { a, c, k: K[i], ...x }, now) }; }
+const step = async (go, db, c, i, now) => { const S = db.raw(c), s = S.s; if (s.st === 'bid') return go(i, 'bid', { x: R.aiBid(s, i) }, now); const a = R.aiPlay(s, i); return a ? go(i, 'play', { x: a }, now) : go(i, 'pass', {}, now); };
+test('斗地主三个人：打完整局，别人的牌从不外泄，分数加起来是 0', async () => {
+  for (let z = 0; z < 60; z++) { const { db, c, go } = await table('ddz', 3); await er(go(1, 'start'), 'host'); await go(0, 'start'); let k = 0;
+    while (db.raw(c).s.st !== 'over') { assert.ok(++k < 400); const S = db.raw(c), t = S.s.turn; await er(go((t + 1) % 3, S.s.st === 'bid' ? 'bid' : 'pass', { x: 0 }), 'turn');
+      for (let i = 0; i < 3; i++) { const v = view(S, i, Date.now()), j = JSON.stringify(v); assert.deepEqual(v.s.me, S.s.h[i]); assert.equal(v.s.all, null); assert.equal(v.s.h, undefined); if (S.s.st === 'bid') assert.equal(v.s.low, null); S.P.forEach(p => assert.ok(!j.includes(p.k))); }
+      await step(go, db, c, t); }
+    const S = db.raw(c); assert.equal(S.P.reduce((a, p) => a + p.pt, 0), 0); const w = S.s.res.i; assert.ok(S.P[w].pt > 0); await go(2, 'again', { id: S.id }); await er(go(1, 'again', { id: S.id }), 'stale'); assert.ok(['bid'].includes(db.raw(c).s.st)); } });
+test('斗地主：空位由电脑打，没人动手也会往下走；朋友中途进来接电脑的位子', async () => {
+  const { db, c, go } = await table('ddz', 1); let now = Date.now(); await go(0, 'start', {}, now); let k = 0, joined = false;
+  while (db.raw(c).s.st !== 'over') { assert.ok(++k < 600); const S = db.raw(c); now += WAIT.bot + 1; if (S.s.turn === 0) await step(go, db, c, 0, now); else { const v = await go(0, 'poll', { v: S.v }, now); assert.ok(!v.same); }
+    if (k === 8 && db.raw(c).s.st !== 'over') { const b = db.raw(c).P.findIndex(p => p.bot), h = db.raw(c).s.h[b]; const j = await run(db, { a: 'join', c, n: '朋友' }, now); assert.equal(j.me, b); assert.deepEqual(j.s.me, h); joined = true; await run(db, { a: 'leave', c, k: j.k }, now); assert.equal(db.raw(c).P[b].bot, 1); await er(run(db, { a: 'poll', c, k: j.k }, now), 'seat'); } }
+  assert.ok(joined || k < 9); });
+test('斗地主：掉线 40 秒后电脑代打，人一回来就还给他', async () => {
+  const { db, c, go } = await table('ddz', 3); let now = Date.now(); await go(0, 'start', {}, now); const t = db.raw(c).s.turn, o = (t + 1) % 3;
+  assert.deepEqual(await go(o, 'poll', { v: db.raw(c).v }, now + 39e3), { same: 1 }); const v = await go(o, 'poll', { v: db.raw(c).v }, now + 41e3); assert.equal(v.P[t].away, 1);
+  const S = db.raw(c); if (S.s.st !== 'over') { const b = await go(t, 'back', {}, now + 42e3); assert.equal(b.P[t].away, 0); assert.equal(db.raw(c).upd, S.upd); } });
+test('斗地主：不合规的出牌不算', async () => { const { db, c, go } = await table('ddz', 3); await go(0, 'start'); const S = db.raw(c), t = S.s.turn; await go(t, 'bid', { x: 3 }); const h = db.raw(c).s.h[t]; assert.equal(h.length, 20);
+  for (const x of [null, [], 'x', [h[0], h[0]], [999], db.raw(c).s.h[(t + 1) % 3].slice(0, 1), Array(30).fill(1)]) await er(go(t, 'play', { x }), 'input'); await er(go(t, 'pass'), 'lead'); await er(go(t, 'bid', { x: 1 }), 'turn'); });
+test('斗地主坐满 3 人；21 点坐满 6 人', async () => { const a = await table('ddz', 3); await er(run(a.db, { a: 'join', c: a.c }), 'full'); const b = await table('bj', 6); await er(run(b.db, { a: 'join', c: b.c }), 'full'); });
+test('21 点：庄家暗牌和牌堆不外泄，筹码算得对，同时操作不丢', async () => {
+  for (let z = 0; z < 40; z++) { const { db, c, go } = await table('bj', 3); await go(0, 'start'); await er(go(0, 'bet', { x: 7 }), 'input'); await Promise.all([0, 1, 2].map(i => go(i, 'bet', { x: [10, 50, 100][i] })));
+    let S = db.raw(c), k = 0; while (S.s.st !== 'over') { assert.ok(++k < 60); const v = view(S, 1, Date.now()); assert.equal(v.s.d[1], -1); assert.ok(!JSON.stringify(v).includes('shoe')); await Promise.all([0, 1, 2].filter(i => S.s.h[i].st === 'play').map(i => go(i, R.sum(S.s.h[i].c).t < 16 ? 'hit' : k === 1 && i === 2 ? 'dbl' : 'stand'))); S = db.raw(c); }
+    S.P.forEach((p, i) => { const h = S.s.h[i]; assert.equal(p.chip, 1000 + h.w); if (h.st === 'bust') assert.equal(h.w, -h.b); }); } });
+test('21 点：不下注的歇一局；打到一半不动的自动停牌；中途来的下一局再玩；输光了重新领', async () => {
+  const { db, c, go } = await table('bj', 2); let now = Date.now(); await go(0, 'start', {}, now); await go(0, 'bet', { x: 10 }, now); await go(0, 'poll', { v: 0 }, now + 26e3); let S = db.raw(c); assert.equal(S.s.h[1].st, 'out');
+  if (S.s.st === 'play') { const j = await run(db, { a: 'join', c, n: 'late' }, now + 27e3); assert.equal(db.raw(c).s.h[j.me], undefined); await go(1, 'poll', { v: 0 }, now + 60e3); assert.equal(db.raw(c).s.st, 'play'); await go(1, 'poll', { v: 0 }, now + 67e3); S = db.raw(c); assert.equal(S.s.st, 'over'); }
+  S.P[0].chip = 0; db.m.get(c).d = JSON.stringify(S); await go(1, 'again', { id: S.id }); assert.equal(db.raw(c).P[0].chip, 1000); await er(go(0, 'dbl'), 'stale'); await go(0, 'bet', { x: 100 }); await er(go(0, 'hit'), 'stale'); });
+test('桌主走了有人接手；桌号两天后过期', async () => { const { db, c, go } = await table('bj', 3); await go(0, 'leave'); assert.equal(db.raw(c).host, 1); await go(1, 'start'); const t = Date.now(), x = newCode(t); assert.ok(!expired(x, t) && !expired(x, t + 864e5) && expired(x, t + 2 * 864e5)); });
+test('只接 amber319.com；乱发的东西不会出错', async () => { const db = mem(), q = (b, o = 'https://amber319.com') => handle(new Request('http://x/c', { method: 'POST', body: b, headers: { origin: o } }), db); assert.equal((await q('{}', 'https://evil.com')).status, 403); for (const b of ['', 'null', '[]', '{"a":"new","g":"__proto__"}', '{"a":"constructor","c":"222222"}', '{"a":"poll"}', 'x'.repeat(700)]) assert.ok((await (await q(b)).json()).err, b); const r = await (await q('{"a":"new","g":"ddz","n":"<b>很长很长很长的名字"}')).json(); assert.equal(Array.from(r.P[0].n).length, 8); const z = await (await q(JSON.stringify({ a: 'constructor', c: r.c, k: r.k }))).json(); assert.equal(z.err, 'input'); const y = await (await q(JSON.stringify({ a: 'join', c: r.c }))).json(); assert.equal(y.me, 1); });

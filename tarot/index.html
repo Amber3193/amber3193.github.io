@@ -185,6 +185,9 @@ textarea:focus { border-color: var(--gold); }
 .pstar.dim::before { opacity: 0.25; animation: none; }
 .pstar .lbl { position: absolute; top: 30px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 0.78rem; color: var(--gold); letter-spacing: 0.1em; opacity: 0; transition: opacity 0.6s; }
 .pstar.lit .lbl { opacity: 1; }
+.pstar .lbl.up { top: auto; bottom: 30px; }
+body:has(#stagePick.active) { cursor: pointer; }
+#stagePick.active { min-height: 100vh; min-height: 100lvh; max-width: none; }  /* 占满一屏，底部的站内链接不会和边上的星抢点击 */
 .burst { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; border-radius: 50%; background: var(--gold); pointer-events: none; animation: burst 0.9s ease-out forwards; }
 @keyframes burst { to { transform: translate(var(--bx), var(--by)) scale(0.2); opacity: 0; } }
 @keyframes twinkle { 50% { opacity: 0.35; transform: translate(-50%, -50%) scale(0.7); } }
@@ -351,6 +354,7 @@ details.more[open] summary::before { transform:translateY(2px) rotate(-135deg); 
 details.more summary:hover { color: var(--gold); }
 .spread-desc { display: none; }
 @media (max-width: 700px) {
+  #spreadCats { flex-wrap: nowrap; }
   .hero { padding: 1.2rem 1rem 2rem; justify-content: flex-start; min-height: 0; }
   .logo { margin-top: 2.8rem; }
   .ornament { margin: 0.6rem auto 0.9rem; }
@@ -360,11 +364,11 @@ details.more summary:hover { color: var(--gold); }
   .question-box h2 { font-size: 1.12rem; margin-bottom: 0.7rem; }
   textarea { min-height: 76px; }
   .step-label { margin: 0.9rem 0 0.4rem; }
+  #spreadCats { gap: 0.3rem; } #spreadCats .chip { flex: 1 1 auto; padding: 0.35rem 0.3rem; font-size: 0.84rem; text-align: center; white-space: nowrap; }
   #topicChips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
   #topicChips::-webkit-scrollbar { display: none; }
   #topicChips .chip { flex: 0 0 auto; }
   .spread-options { grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
-  .spread-opt { text-align: center; padding: 0.6rem 0.3rem; display: flex; align-items: center; justify-content: center; min-height: 52px; }
   .spread-opt b { font-size: 0.84rem; line-height: 1.35; }
   .spread-opt span { display: none; }
   .spread-desc { display: block; font-size: 0.8rem; color: var(--muted); text-align: left; margin-top: 0.4rem; }
@@ -379,6 +383,40 @@ details.more summary:hover { color: var(--gold); }
   .card-meta .pos { letter-spacing: 0.04em; font-size: 0.68rem; line-height: 1.35; }
   .card-meta .nm { font-size: 0.86rem; line-height: 1.3; }
 }
+
+/* ---------- 抽牌前的提问：高度固定，换问题时星空不会跳动 ---------- */
+.pick-ask { height: 8.2rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-shadow: 0 0 8px var(--bg), 0 0 4px var(--bg); }
+.pick-ask b { color: var(--gold); font-weight: 600; font-size: 0.95rem; letter-spacing: 0.12em; line-height: 1.5; }
+.pick-ask p { color: var(--bone); font-size: 1.32rem; line-height: 1.4; margin: 0.15rem 0 0.4rem; text-wrap: balance; }
+.pick-ask span { color: var(--muted); font-size: 0.88rem; line-height: 1.5; min-height: 1.5em; }
+.pick-ask.in > * { animation: askin 0.6s ease both; }
+.pick-ask.in > p { animation-delay: 0.08s; } .pick-ask.in > span { animation-delay: 0.16s; }
+@keyframes askin { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .pick-ask.in > * { animation: none; } }
+#stagePick .stage-title { font-size: 1.15rem; margin-bottom: 0; opacity: 0.75; }
+
+/* ---------- 牌阵选择：分类 + 三个小图；解读页按牌阵的样子摆牌 ---------- */
+#spreadCats { margin-bottom: 0.6rem; }
+.spread-options { grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.spread-opt { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.45rem; padding: 0.8rem 0.3rem 0.6rem; }
+.spread-opt b { font-size: 0.88rem; line-height: 1.35; }
+.sp-ic { height: 44px; max-width: 74%; width: auto; overflow: visible; }
+.sp-ic rect { fill: rgba(233,207,134,0.10); stroke: rgba(233,207,134,0.55); stroke-width: 1; vector-effect: non-scaling-stroke; transition: fill 0.3s, stroke 0.3s; }
+.spread-opt.active .sp-ic rect { fill: rgba(233,207,134,0.32); stroke: var(--gold); }
+.spread-desc { display: block; font-size: 0.84rem; color: var(--muted); text-align: left; margin-top: 0.5rem; }
+.cards-row.table { --cw: min(112px, (100vw - 1.6rem) / var(--cols) - 8px); --mh: 4.9rem; --rh: calc(var(--cw) * 1.692 + var(--mh)); position: relative; display: block;
+  width: calc(var(--cols) * (var(--cw) + 8px)); height: calc(var(--rows) * var(--rh)); margin: 1rem auto 1.5rem; }
+.cards-row.table.crossed { --mh: 6rem; }
+.cards-row.table .card-wrap { position: absolute; left: calc(var(--x) * (var(--cw) + 8px) + 4px); top: calc(var(--y) * var(--rh)); width: var(--cw); }
+.cards-row.table .card-container { width: 100%; height: auto; aspect-ratio: 104 / 176; }
+.cards-row.table .card-face { box-shadow: 0 8px 22px rgba(0,0,0,0.55); }
+.cards-row.table .card-meta { width: calc(100% + 6px); margin: 0.4rem -3px 0; line-height: 1.3; overflow-wrap: anywhere; }
+.cards-row.table .card-meta { text-shadow: 0 0 6px var(--bg), 0 0 3px var(--bg); }
+.cards-row.table .card-meta .pos { color: rgba(233,207,134,0.78); font-size: 0.68rem; letter-spacing: 0.02em; line-height: 1.3; }
+.cards-row.table .card-meta .nm { font-size: 0.78rem; line-height: 1.25; }
+.cards-row.table .card-meta .ori { display: none; }
+.cards-row.table .card-wrap.cross { z-index: 2; transform: rotate(90deg) scale(0.6); }
+.cards-row.table .card-wrap.cross .card-meta { display: none; }
 
 /* ---------- 首屏：星盘缓缓转动，牌在下方展开成扇形 ---------- */
 .scene { position: relative; width: 100%; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1rem 0 2rem; overflow: hidden; }
@@ -474,6 +512,7 @@ var _hmt = _hmt || [];
     <div class="chips" id="topicChips"></div>
 
     <div class="step-label">牌阵</div>
+    <div class="chips" id="spreadCats"></div>
     <div class="spread-options" id="spreadOpts"></div>
     <div class="spread-desc" id="spreadDesc"></div>
 
@@ -490,7 +529,7 @@ var _hmt = _hmt || [];
 
 <section class="stage" id="stagePick">
   <h2 class="stage-title">点亮你的星</h2>
-  <p class="stage-hint" id="pickHint">每一颗星背后都藏着一张牌，凭直觉点亮它们</p>
+  <div class="pick-ask" id="pickAsk" aria-live="polite"><b></b><p></p><span></span></div>
   <div class="starfield" id="deckGrid"><svg id="constellation"></svg></div>
   <p class="pick-count" id="pickCount"></p>
 </section>
@@ -1035,8 +1074,10 @@ const mkSPREADS = () => EN ? {
 };
 
 const mkT = () => EN ? {
+  spreadDesc: v => `${v.count} ${v.count === 1 ? "card" : "cards"} · ${v.desc}`,
   detected: (l, d) => "Detected: " + l + (d ? " · a decision question" : ""),
-  pickHint: n => `Every star hides a card. Trust your instinct and light ${n}.`,
+  askLead: (i, n) => n === 1 ? "Hold this question in mind and light a star" : i === 0 ? "Hold this question in mind and light the first star" : i === n - 1 ? "Last one. Light the star that calls you" : `Now light star ${i + 1}`,
+  askDone: ["The stars are in place", "Turning your cards over…"],
   pickCount: (a, b) => `Lit ${a} of ${b}`,
   starAria: "Light this star",
   more: "More about this card: the picture, and how it applies to your question",
@@ -1054,10 +1095,10 @@ const mkT = () => EN ? {
   bShare: "Share with a friend", bCopy: "Copy reading", bAgain: "Draw again for this question", bNew: "Ask a new question",
   endNote: "This reading is generated from traditional Rider-Waite-Smith symbolism, card positions and the type of question. It is a tool for seeing yourself more clearly; the answer is always in your own hands.",
   followTitle: "Want to ask a follow-up?",
-  chips: love => ["What exactly should I do?", "Where is this really stuck?", love ? "What are they thinking?" : "What am I missing?"],
-  followPh: "Or type your own follow-up", followSend: "Send",
+  chips: love => ["What exactly should I do?", "Where is this really stuck?", love ? "What are they thinking?" : "What am I missing?", "When will things change?"],
+  followPh: "Type your own question", followSend: "Send",
   hintAI: "The AI answers using the cards you have already drawn. Up to 3 follow-ups per question.",
-  hintRule: "Each follow-up draws one extra card to answer you. Up to 3 follow-ups per question.",
+  hintRule: "Ask one specific thing at a time. Each follow-up draws one extra card to answer exactly that. Up to 3 follow-ups per question.",
   hintDone: "You have asked 3 follow-ups on this question. To go on, ask a new question and draw again.",
   groupText: "Want to talk tarot and AI with other people?", groupBtn: "Join Amber's group chat",
   copied: "Copied. Ready to send to a friend.", copyFail: "Couldn't copy. Please select the text and copy it manually.",
@@ -1096,10 +1137,13 @@ const mkT = () => EN ? {
   sRev0: "<b>No reversed cards:</b> the energy flows fairly smoothly, and the obstacle isn't mainly outside you.",
   sRev1: n => `<b>One reversed card (${n}):</b> that is where this is stuck, and it deserves special attention.`,
   sRevN: n => `<b>${n} reversed cards:</b> inner resistance or timing is clearly an issue; deal with the sticking points before pushing on.`,
+  sRevAt: p => `<b>Reversed:</b> ${p}. Take these parts a little more slowly.`,
   sSuit: (n, s, f) => `<b>${n} ${s} cards:</b> the weight of this is on ${f}.`
 } : {
+  spreadDesc: v => `${v.count} 张 · ${v.desc}`,
   detected: (l, d) => "识别为：" + l + (d ? " · 决定类问题" : ""),
-  pickHint: n => `每一颗星背后都藏着一张牌，凭直觉点亮 ${n} 颗`,
+  askLead: (i, n) => n === 1 ? "心里想着这个问题，点亮一颗星" : i === 0 ? "心里想着这个问题，点亮第 1 颗星" : i === n - 1 ? "最后一颗，凭直觉点亮它" : `接着想这个问题，点亮第 ${i + 1} 颗星`,
+  askDone: ["星星都亮了", "正在为你翻牌……"],
   pickCount: (a, b) => `已点亮 ${a} / ${b}`,
   starAria: "点亮这颗星",
   more: "展开这张牌：画面里有什么、放到你的问题里",
@@ -1109,7 +1153,7 @@ const mkT = () => EN ? {
   lInLove: "放在感情里", lOne: "一句话", lPic: "画面里有什么", lApply: "放到你的问题里", lDo: "你可以做什么",
   revNote: "这张牌是倒过来的，代表这股能量受阻、过度，或者还在你内心里运作，没有表现出来。",
   apply: (lead, kw, own, frame) => `${lead}落在「${kw}」上。${own ? "这张牌本身的意思是：" + own : ""}${frame}`,
-  synthTitle: "三张牌连起来看",
+  synthTitle: "把牌连起来看",
   explainSum: "看不懂？什么是正位、逆位、大阿卡纳",
   explain: `<p><b>正位</b>：牌是正着出现的，这张牌的能量在顺畅地表达。<b>逆位</b>：牌是倒着出现的，代表这股能量受阻、过度，或者还藏在心里。</p>
     <p><b>大阿卡纳</b>（22 张，如愚者、恋人、死神）代表人生课题和大的转折；<b>小阿卡纳</b>（56 张）代表日常层面的事，分四种花色：权杖 = 行动和热情，圣杯 = 感受和关系，宝剑 = 想法和沟通，星币 = 物质和现实。</p>
@@ -1117,10 +1161,10 @@ const mkT = () => EN ? {
   bShare: "分享给朋友", bCopy: "复制解读", bAgain: "同一问题再抽一次", bNew: "问新问题",
   endNote: "本解读基于传统 Rider-Waite-Smith 象征、牌位和问题类型生成，是帮你看清自己的工具，答案始终在你自己手里。",
   followTitle: "还想追问？",
-  chips: love => ["我具体该怎么做？", "卡点到底在哪？", love ? "对方是怎么想的？" : "我忽略了什么？"],
-  followPh: "也可以自己写一句追问", followSend: "发送追问",
+  chips: love => ["我具体该怎么做？", "卡点到底在哪？", love ? "对方是怎么想的？" : "我忽略了什么？", "什么时候会有变化？"],
+  followPh: "写下你想问的", followSend: "发送追问",
   hintAI: "AI 会结合你已经抽到的牌来回答，同一个问题最多追问 3 次。",
-  hintRule: "每次追问会为你补抽一张牌来回答，同一个问题最多追问 3 次。",
+  hintRule: "一次问一件具体的事，问得越具体，答得越准。每次追问会补抽一张牌来回答，同一个问题最多追问 3 次。",
   hintDone: "这个问题已经追问 3 次了。想继续，可以换一个新问题重新抽牌。",
   groupText: "想和其他人聊聊牌、聊聊 AI？", groupBtn: "加入 Amber 的交流群",
   copied: "已复制，可以发给朋友了", copyFail: "复制失败，请手动选择文字复制",
@@ -1159,13 +1203,177 @@ const mkT = () => EN ? {
   sRev0: "<b>没有逆位：</b>能量比较顺，阻力主要不在外面。",
   sRev1: n => `<b>一张逆位（${n}）：</b>那里就是这件事的卡点，值得特别留意。`,
   sRevN: n => `<b>${n} 张逆位：</b>内在阻力或时机问题比较明显，先处理卡点，再推进。`,
+  sRevAt: p => `<b>逆位落在：</b>${p}。这几处可以走慢一点。`,
   sSuit: (n, s, f) => `<b>${n} 张${s}：</b>这件事的重心在「${f}」上。`
 };
+
+/* ---------- 牌阵 ----------
+   SPREAD_META：与语言无关的部分。cat 分类；lay 每张牌摆在哪（以一张牌为单位的 x / y）；
+   table 为 true 时按 lay 摆成牌阵，否则排成一行；tp 是没写问题时默认的问题类型；
+   w 是每张牌在“一句话答案”里的分量。每个牌阵最多 10 张（画像档案的上限）。 */
+const SPREAD_META = {
+  one: { cat: "base", lay: [[0, 0]] },
+  three: { cat: "base", lay: [[0, 0], [1, 0], [2, 0]] },
+  choice: { cat: "base", lay: [[0, 0], [2, 0], [1, 0.4]] },
+  us: { cat: "love", tp: "love", table: true, lay: [[0, 1], [2, 1], [1, 0], [1, 1], [1, 2]], w: [1, 2, 1, 1, 2] },
+  crush: { cat: "love", tp: "love", table: true, lay: [[0, 0.3], [1, 0], [2, 0.3], [3, 0]], w: [2, 0, 2, 2] },
+  again: { cat: "love", tp: "love", table: true, lay: [[0, 0], [2, 0], [1, 0.5], [0, 1], [2, 1]], w: [0, 0, 1, 2, 0] },
+  stay: { cat: "work", tp: "career", table: true, lay: [[1, 0], [0, 0.6], [2, 0.6], [1, 1], [1, 2]] },
+  chance: { cat: "work", tp: "career", table: true, lay: [[0, 0.5], [2, 0.5], [1, 0], [1, 1]], w: [1, 1, 1, 2] },
+  money: { cat: "work", tp: "money", table: true, lay: [[0, 0.75], [1, 0.5], [2, 0.25], [3, 0]], w: [1, 1, 2, 1] },
+  unstick: { cat: "self", table: true, lay: [[0, 0], [1, 0.35], [2, 0]], w: [1, 1, 2] },
+  body: { cat: "self", tp: "self", table: true, lay: [[0, 0.6], [2, 0.6], [1, 0]], w: [1, 1, 1] },
+  week: { cat: "self", table: true, dated: true, lay: [[0, 0], [1, 0], [2, 0], [3, 0], [0.5, 1], [1.5, 1], [2.5, 1]] },
+  half: { cat: "big", table: true, dated: true, lay: [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]] },
+  horseshoe: { cat: "big", table: true, lay: [[0, 0], [0, 1], [0.45, 2], [1.5, 2.3], [2.55, 2], [3, 1], [3, 0]], w: [0, 1, 0, 1, 1, 1, 3] },
+  celtic: { cat: "big", table: true, cross: true, lay: [[1, 1.5], [1, 1.5], [1, 2.5], [0, 1.5], [1, 0.5], [2, 1.5], [3, 3], [3, 2], [3, 1], [3, 0]], w: [1, 1, 0, 0, 1, 2, 1, 1, 0, 3] }
+};
+const SPREAD_CATS = { base: ["常用", "Basics"], love: ["感情", "Love"], work: ["工作 · 钱", "Work"], self: ["自己", "Myself"], big: ["大牌阵", "In depth"] };
+/* 一句话答案的三档：整体偏顺 / 调整中 / 有阻力 */
+const level = (t, w) => { const sum = w.reduce((a, b) => a + b, 0), v = t.reduce((a, x, i) => a + x * (w[i] || 0), 0) / sum; return v >= 0.34 ? 0 : v <= -0.34 ? 2 : 1; };
+const peak = (t, cards, sign) => t.map((x, i) => [x * sign + (cards[i].major ? 0.5 : 0), i]).sort((a, b) => b[0] - a[0] || a[1] - b[1])[0][1];
+const weekNames = () => Array.from({ length: 7 }, (_, i) => {
+  const d = new Date(); d.setDate(d.getDate() + i);
+  return i === 0 ? (EN ? "Today" : "今天") : i === 1 ? (EN ? "Tomorrow" : "明天") : d.toLocaleDateString(EN ? "en-US" : "zh-CN", { weekday: EN ? "long" : "short" });
+});
+const midDay = d => /^To/.test(d) ? d.toLowerCase() : d;   // 英文句子中间的 today / tomorrow 用小写
+const monthNames = () => Array.from({ length: 6 }, (_, i) => {
+  const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + i);
+  return EN ? d.toLocaleDateString("en-US", { month: "long" }) : (d.getMonth() + 1) + " 月";
+});
+/* k = 每张牌的关键词，p = 牌位名，t = 每张牌的顺逆，cards = 牌 */
+const timeline = (t, cards, p, zh, en) => {
+  const hi = peak(t, cards, 1), lo = peak(t, cards, -1);
+  if (t[hi] <= 0) return EN ? en[1](p[lo]) : zh[1](p[lo]);
+  if (t[lo] >= 0) return EN ? en[2](p[hi]) : zh[2](p[hi]);
+  return EN ? en[0](p[hi], p[lo]) : zh[0](p[hi], p[lo]);
+};
+const mkMORE = () => EN ? {
+  us: { name: "You & Them", desc: "What each of you feels, and where it's heading", positions: ["Your heart", "Their side", "What connects you", "What's in the way", "Where it's heading"],
+    ans: k => [`This seems to go both ways. The word between you is “${k[2]}”, and it is worth one honest step forward.`, `There is a bond here, but something to do with “${k[3]}” hasn't been talked through. Once it is, the rest will move.`, `You may be carrying more of this than they are right now. Before giving more, take a clear look at whatever “${k[3]}” points to.`],
+    story: k => `<b>The two of you:</b> on your side, “${k[0]}”; on theirs, “${k[1]}”. The bond is about “${k[2]}”, and the obstacle has to do with “${k[3]}”.` },
+  crush: { name: "Mixed Signals", desc: "Do they like you, and should you make a move?", positions: ["The signal they give", "What you're not seeing", "If you make a move", "What comes next"],
+    ans: k => [`The signal is warm. You can make a light first move; no need to make it heavy.`, `They are interested but unsure. Keep it easy, and watch for details to do with “${k[1]}”.`, `It isn't clear enough to bet your heart on yet. Let them come a little closer too.`],
+    story: k => `<b>Reading the signal:</b> on the surface it is “${k[0]}”, underneath it is “${k[1]}”. If you move, you will meet “${k[2]}”.` },
+  again: { name: "Back Together?", desc: "Why it ended, and whether it can begin again", positions: ["Why it really ended", "What you still hold on to", "Where they are now", "Chance of a new start", "What to do for yourself"],
+    ans: k => [`The door isn't closed. But whatever “${k[0]}” points to in the ending has to be handled differently this time.`, `It could go either way. Look after yourself first and take the reminder in “${k[4]}”; the answer will be clearer from there.`, `Going back now would likely repeat the old pattern. What you hold on to has to do with “${k[1]}”, and you can make peace with it without going back.`],
+    story: k => `<b>Then and now:</b> the ending had to do with “${k[0]}”; what you still hold on to is “${k[1]}”.` },
+  stay: { name: "Stay or Go", desc: "A job, a city, a relationship: leave or stay?", positions: ["Where you are now", "If you stay", "If you go", "What you've overlooked", "Advice"],
+    pick: (t, k) => t[1] > t[2] ? `Staying looks smoother for now. Before you decide, put whatever “${k[3]}” points to on the scale too.` : t[2] > t[1] ? `Leaving looks smoother. Think through whatever “${k[3]}” points to and prepare the landing first.` : `Neither side is clearly better. What decides it is the thing you've overlooked, and it has to do with “${k[3]}”.`,
+    story: k => `<b>Side by side:</b> staying is about “${k[1]}”, going is about “${k[2]}”.` },
+  chance: { name: "New Opportunity", desc: "An interview, an exam, an offer, a project", positions: ["Your strength", "Your weak spot", "What it's really like", "How it may turn out"],
+    ans: k => [`Worth going for; your hand is good this time. Check the details to do with “${k[2]}”, prepare well, and go.`, `The chance is real. Work on the weak spot to do with “${k[1]}” first and your odds go up a lot.`, `It may look better than it is. Before you say yes, ask about whatever “${k[2]}” points to.`],
+    story: k => `<b>You and this chance:</b> your strength is in “${k[0]}”, your weak spot in “${k[1]}”, and the thing itself is about “${k[2]}”.` },
+  money: { name: "Money Path", desc: "Where money leaks, and where the chance is", positions: ["Where you stand", "Where it leaks", "Where the chance is", "Your next step"],
+    ans: k => [`There is room to grow, and it has to do with “${k[2]}”. Take it one solid step at a time.`, `Close the leak before chasing more. Start with whatever “${k[1]}” points to.`, `Be conservative for now. Protect the basics, and leave big decisions for later.`],
+    story: k => `<b>In and out:</b> the leak has to do with “${k[1]}”, the chance with “${k[2]}”.` },
+  unstick: { name: "Unstuck", desc: "What is blocking me, and how to get through", positions: ["Where you are", "What's blocking you", "The way through"],
+    ans: k => [`The way out is already open, and it has to do with “${k[2]}”. Take one very small step.`, `This knot can be loosened. What blocks you has to do with “${k[1]}”; look for the way through in “${k[2]}”.`, `Don't push harder right now. Rest first, then come back to whatever “${k[1]}” points to.`],
+    story: k => `<b>From stuck to moving:</b> “${k[0]}” → “${k[1]}” → “${k[2]}”.` },
+  body: { name: "Body · Heart · Mind", desc: "How am I, really?", positions: ["Body", "Feelings", "Inner self"],
+    ans: k => [`You're in better shape than you think. Keep the rhythm you have.`, `One part of you is asking for attention. Give it a little time this week.`, `You've been running on empty. Put yourself first for a few days.`],
+    story: k => `<b>The three of you:</b> your body says “${k[0]}”, your feelings say “${k[1]}”, your inner self says “${k[2]}”.` },
+  week: { name: "Next 7 Days", desc: "One card for each day, starting today", positions: weekNames(),
+    tl: [(a, b) => `Your smoothest day is ${midDay(a)}: save what matters most for it. Keep ${midDay(b)} light.`, b => `A week to go slowly, especially ${midDay(b)}. Doing less is fine.`, a => `A smooth week overall, and ${midDay(a)} is the brightest day.`],
+    story: k => `<b>How the week moves:</b> it opens with “${k[0]}”, turns on “${k[3]}” midway, and closes with “${k[6]}”.` },
+  half: { name: "Next 6 Months", desc: "One card for each month, starting this month", positions: monthNames(),
+    tl: [(a, b) => `${a} is the month to push forward. In ${b}, slow down and leave yourself some room.`, b => `These months are for building a base, not for rushing. Be gentlest with yourself in ${b}.`, a => `The half year leans your way, and ${a} is the strongest month.`],
+    story: k => `<b>How the half year moves:</b> it starts with “${k[0]}” and arrives at “${k[5]}”.` },
+  horseshoe: { name: "Horseshoe", desc: "The classic seven: the whole story of one matter", positions: ["Past", "Present", "Hidden influence", "Obstacle", "People around you", "Advice", "Outcome"],
+    ans: k => [`This is moving your way. Keep the advice card's reminder in mind, “${k[5]}”, and it should settle well.`, `The outcome is still open. The turning point is the obstacle card: “${k[3]}”.`, `There is real resistance on this road. Rather than pushing harder, try another way; the advice card's reminder is “${k[5]}”.`],
+    story: k => `<b>Under the surface:</b> what you see is “${k[1]}”, what is quietly at work is “${k[2]}”.` },
+  celtic: { name: "Celtic Cross", desc: "The classic ten: when it's tangled and you want to see it all", positions: ["The situation", "What crosses it", "The root", "Recent past", "What you aim for", "Near future", "You", "Your surroundings", "Hopes and fears", "Outcome"],
+    ans: k => [`The whole picture leans your way. Deal with whatever “${k[1]}” points to, and the road opens up.`, `Everything is still in motion. The root has to do with “${k[2]}”; settle that and the outcome will shift with it.`, `It is heavy right now, and the root has to do with “${k[2]}”. Don't rush the result; untangle one thread first.`],
+    story: k => `<b>Inside and out:</b> on your side, “${k[6]}”; around you, “${k[7]}”. What you both hope for and fear has to do with “${k[8]}”.` }
+} : {
+  us: { name: "你和 TA", desc: "两个人各自的心意，会走到哪里", positions: ["你的心意", "TA 的状态", "你们的连接", "中间的阻碍", "接下来的走向"],
+    ans: k => [`这份心意看起来是双向的。你们之间的关键词是「${k[2]}」，值得你坦诚地往前走一步。`, `你们之间有连接，只是有件和「${k[3]}」有关的事还没说开。说开了，后面会顺很多。`, `眼下你付出得可能比 TA 多。先别急着再给，看清和「${k[3]}」有关的那件事。`],
+    story: k => `<b>你们两个：</b>你这边是「${k[0]}」，TA 那边是「${k[1]}」；你们的连接落在「${k[2]}」，阻碍和「${k[3]}」有关。` },
+  crush: { name: "暧昧", desc: "TA 喜欢我吗？我要不要主动", positions: ["TA 给的信号", "你没看清的", "如果你主动", "接下来"],
+    ans: k => [`信号是暖的。你可以轻轻主动一下，不用想得太重。`, `TA 有兴趣，但还没想清楚。先轻松相处，多留意和「${k[1]}」有关的细节。`, `现在还不够清楚，先别把整颗心押上去。让 TA 也走近一点。`],
+    story: k => `<b>看懂信号：</b>表面是「${k[0]}」，底下是「${k[1]}」；你若主动，会碰到「${k[2]}」。` },
+  again: { name: "复合", desc: "为什么分开，还能不能重新开始", positions: ["分开的真正原因", "你还放不下的", "TA 现在的状态", "重新开始的可能", "你该为自己做的"],
+    ans: k => [`门没有关死。但前提是，当初和「${k[0]}」有关的那个问题，这次要换一种方式处理。`, `两种可能都在。先把自己照顾好，留意「${k[4]}」这个提醒，答案会清楚很多。`, `现在回头，多半会重演旧的剧情。你放不下的和「${k[1]}」有关，它不一定要靠回去才能放下。`],
+    story: k => `<b>从前和现在：</b>当初分开和「${k[0]}」有关，你还放不下的是「${k[1]}」。` },
+  stay: { name: "去留", desc: "一份工作、一座城、一段关系，走还是留", positions: ["现在的处境", "留下会怎样", "离开会怎样", "你忽略的事", "给你的建议"],
+    pick: (t, k) => t[1] > t[2] ? `眼下留下更顺。不过做决定前，先把和「${k[3]}」有关的事也放上天平。` : t[2] > t[1] ? `离开的能量更顺。先把和「${k[3]}」有关的事想清楚，备好落脚点，再决定。` : `两边没有明显的高下。真正决定答案的，是你忽略的那件事，它和「${k[3]}」有关。`,
+    story: k => `<b>放在一起看：</b>留下的关键词是「${k[1]}」，离开的关键词是「${k[2]}」。` },
+  chance: { name: "新机会", desc: "面试、考试、offer、新项目", positions: ["你的优势", "你的短板", "机会的真面目", "可能的结果"],
+    ans: k => [`值得争取，这次你手里的牌不错。留意和「${k[2]}」有关的细节，准备充分就上。`, `机会是真的。先把和「${k[1]}」有关的短板补上，胜算会大很多。`, `它可能没有看上去那么好。答应之前，先把和「${k[2]}」有关的事问清楚。`],
+    story: k => `<b>你和这个机会：</b>你的优势落在「${k[0]}」，短板落在「${k[1]}」，而它本身关乎「${k[2]}」。` },
+  money: { name: "财路", desc: "钱从哪里漏走，机会又在哪里", positions: ["现在的底子", "钱漏在哪里", "机会在哪里", "下一步"],
+    ans: k => [`有往上走的空间，机会和「${k[2]}」有关。一步一步踩实就好。`, `先堵漏，再开源。先看看和「${k[1]}」有关的地方。`, `眼下宜守。先护住基本盘，大的决定往后放一放。`],
+    story: k => `<b>一进一出：</b>漏钱的地方和「${k[1]}」有关，机会和「${k[2]}」有关。` },
+  unstick: { name: "破局", desc: "我卡在哪里，怎么走出去", positions: ["你在哪里", "卡住你的", "出路"],
+    ans: k => [`出口已经开着了，方向和「${k[2]}」有关。先迈很小的一步。`, `这个结能松开。卡住你的和「${k[1]}」有关，出路到「${k[2]}」里找。`, `现在别再硬顶了。先歇一歇，再回来处理和「${k[1]}」有关的事。`],
+    story: k => `<b>从卡住到松动：</b>「${k[0]}」→「${k[1]}」→「${k[2]}」。` },
+  body: { name: "身心灵", desc: "我现在，到底好不好", positions: ["身体", "情绪", "内心"],
+    ans: k => [`你的状态比你以为的好，保持现在的节奏就行。`, `你身上有一处在等你留意，这周分一点时间给它。`, `你透支了一阵子。这几天，先把自己放在第一位。`],
+    story: k => `<b>三个你：</b>身体在说「${k[0]}」，情绪在说「${k[1]}」，内心在说「${k[2]}」。` },
+  week: { name: "未来七天", desc: "从今天起，一天一张", positions: weekNames(),
+    tl: [(a, b) => `最顺的是${a}，重要的事留给它；${b}放轻松一点。`, b => `这一周适合慢慢来，尤其是${b}，少做一点也没关系。`, a => `这一周整体很顺，最亮的是${a}。`],
+    story: k => `<b>这一周的起伏：</b>从「${k[0]}」开始，中间转到「${k[3]}」，最后落在「${k[6]}」。` },
+  half: { name: "未来半年", desc: "从这个月起，一月一张", positions: monthNames(),
+    tl: [(a, b) => `${a}适合往前冲；${b}放慢一点，给自己留些余地。`, b => `这半年适合打底子，不赶路。${b}对自己最要温柔。`, a => `这半年整体在帮你，最有力的是${a}。`],
+    story: k => `<b>这半年的走向：</b>从「${k[0]}」出发，走到「${k[5]}」。` },
+  horseshoe: { name: "马蹄铁", desc: "经典七张，把一件事的来龙去脉看完整", positions: ["过去", "现在", "暗中的影响", "阻碍", "身边的人", "建议", "结果"],
+    ans: k => [`事情在往你这边走。记住建议牌的提醒「${k[5]}」，会有不错的落点。`, `结果还没定。转折点在阻碍那张牌：「${k[3]}」。`, `这条路眼下阻力不小。与其更用力，不如换一种走法，建议牌给的提醒是「${k[5]}」。`],
+    story: k => `<b>水面之下：</b>你看得见的是「${k[1]}」，悄悄起作用的是「${k[2]}」。` },
+  celtic: { name: "凯尔特十字", desc: "经典十张，事情复杂、想一次看清的时候用", positions: ["现状", "横在面前的", "根源", "刚过去的", "你想要的", "即将到来", "你自己", "周围环境", "期待与害怕", "结果"],
+    ans: k => [`整个局面在向你倾斜。处理好和「${k[1]}」有关的事，后面会越走越开。`, `一切还在变动里。根源和「${k[2]}」有关，把它理顺，结果也会跟着变。`, `眼下确实有点重，根源和「${k[2]}」有关。别急着要结果，先解开一根线头。`],
+    story: k => `<b>里与外：</b>你这边是「${k[6]}」，环境那边是「${k[7]}」，而心里既期待又害怕的，和「${k[8]}」有关。` }
+};
+/* 抽每一张之前先告诉你：这一颗星在问什么（顺序和牌位一致） */
+const mkASKS = () => EN ? {
+  one: ["What do I most need to hear right now?"],
+  three: ["What led to this?", "What is really going on now?", "Where is this heading?"],
+  choice: ["Picture option A. How would it go?", "Picture option B. How would it go?", "What matters most to me here?"],
+  us: ["How do I really feel about them?", "Where are they in this right now?", "What holds us together?", "What stands between us?", "Where are we heading?"],
+  crush: ["What are they trying to tell me?", "What am I not seeing?", "What happens if I make a move?", "What comes next for us?"],
+  again: ["Why did we really break up?", "What am I still holding on to?", "Where are they now?", "Can we start again?", "What should I do for myself?"],
+  stay: ["What is my situation really like?", "What happens if I stay?", "What happens if I go?", "What have I overlooked?", "What would help me decide?"],
+  chance: ["What do I have going for me?", "Where am I likely to slip?", "What is this really like?", "How might it turn out?"],
+  money: ["What do I have to build on?", "Where is my money slipping away?", "Where can more come from?", "What should I do next?"],
+  unstick: ["Where am I right now?", "What is really blocking me?", "How do I get through?"],
+  body: ["How is my body doing?", "What am I feeling?", "What do I need deep down?"],
+  week: SPREAD_META.week.lay.map((_, i) => i === 0 ? "What will today be like?" : i === 1 ? "What will tomorrow be like?" : "What will this day be like?"),
+  half: SPREAD_META.half.lay.map((_, i) => i === 0 ? "What is this month about?" : "What will this month bring?"),
+  horseshoe: ["Where did this begin?", "Where does it stand now?", "What is quietly at work?", "What is in the way?", "How do others affect this?", "What should I do?", "How might it turn out?"],
+  celtic: ["What is really going on?", "What is standing in my way?", "Where does it come from?", "What has just passed?", "What do I truly want?", "What is about to happen?", "Where am I in this?", "How do people around me affect it?", "What do I hope for, and fear?", "Where will it end up?"]
+} : {
+  one: ["此刻，我最需要听到什么？"],
+  three: ["这件事是怎么来的？", "现在真正的核心是什么？", "接下来会往哪里走？"],
+  choice: ["想着选项 A：选它会怎样？", "想着选项 B：选它会怎样？", "我心里真正在意的是什么？"],
+  us: ["我对 TA，到底是什么感觉？", "TA 现在是什么状态？", "是什么把我们连在一起？", "我们中间隔着什么？", "我们会走到哪里？"],
+  crush: ["TA 想告诉我什么？", "有什么是我没看清的？", "我主动的话，会怎样？", "我们接下来会怎样？"],
+  again: ["我们到底为什么分开？", "我还放不下什么？", "TA 现在是什么状态？", "还有可能重新开始吗？", "我该为自己做点什么？"],
+  stay: ["我现在的处境，到底怎么样？", "留下来，会怎样？", "离开了，会怎样？", "有什么是我忽略的？", "我该怎么决定？"],
+  chance: ["我手里最好的牌是什么？", "我容易在哪里丢分？", "这个机会，到底怎么样？", "最后可能是什么结果？"],
+  money: ["我现在的底子怎么样？", "我的钱，漏在了哪里？", "新的机会在哪里？", "我下一步该做什么？"],
+  unstick: ["我现在在哪里？", "真正卡住我的是什么？", "我要怎么走出去？"],
+  body: ["我的身体，还好吗？", "我现在是什么心情？", "我内心真正需要什么？"],
+  week: SPREAD_META.week.lay.map((_, i) => i === 0 ? "今天会是怎样的一天？" : i === 1 ? "明天会是怎样的一天？" : "这一天会怎么样？"),
+  half: SPREAD_META.half.lay.map((_, i) => i === 0 ? "这个月的主题是什么？" : "这个月会带来什么？"),
+  horseshoe: ["这件事是从哪里开始的？", "现在走到哪一步了？", "有什么在暗中影响它？", "挡在前面的是什么？", "身边的人怎么影响这件事？", "我该怎么做？", "最后可能会怎样？"],
+  celtic: ["现在到底是什么情况？", "横在我面前的是什么？", "这件事的根源在哪里？", "刚刚过去的是什么？", "我真正想要的是什么？", "马上会发生什么？", "我自己处在什么位置？", "周围的人和环境，怎么影响我？", "我在期待什么，又在怕什么？", "最后会走向哪里？"]
+};
+const mkALL = () => {
+  const all = { ...mkSPREADS(), ...mkMORE() }, asks = mkASKS(), out = {};
+  Object.entries(SPREAD_META).forEach(([k, m]) => { const v = all[k]; out[k] = { leads: v.positions.map(x => x + (EN ? ": " : "：")), ...v, ...m, asks: asks[k], count: m.lay.length }; });
+  return out;
+};
+/* 牌阵小图：每张牌一个小方块，照着真实摆法画 */
+function spreadIcon(m) {
+  const W = 10, H = 16, GX = 14, GY = 20, xs = m.lay.map(a => a[0]), ys = m.lay.map(a => a[1]);
+  const w = Math.max(...xs) * GX + W, h = Math.max(...ys) * GY + H;
+  const r = m.lay.map(([x, y], i) => `<rect x="${x * GX}" y="${y * GY}" width="${W}" height="${H}" rx="1.6"${m.cross && i === 1 ? ` transform="rotate(90 ${x * GX + W / 2} ${y * GY + H / 2})"` : ""}/>`).join("");
+  return `<svg class="sp-ic" viewBox="-1 -1 ${w + 2} ${h + 2}" aria-hidden="true">${r}</svg>`;
+}
 
 /* 语言数据：切换语言时重新生成，不刷新页面 */
 function loadLang() {
   LOVEX = EN ? LOVE_EN : LOVE;
-  TOPICS = mkTOPICS(); FRAME = mkFRAME(); SPREADS = mkSPREADS(); T = mkT();
+  TOPICS = mkTOPICS(); FRAME = mkFRAME(); SPREADS = mkALL(); T = mkT();
   buildDeck();
 }
 
@@ -1214,10 +1422,9 @@ function setLang(l) {
   const swap = c => ({ ...DECK.find(d => d.id === c.id), rev: c.rev });
   pool = pool.map(swap); picked = picked.map(swap);
   applyStatic(); renderControls(); renderDaily();
-  document.getElementById("pickHint").textContent = T.pickHint(SPREADS[spreadKey].count);
-  updatePickCount();
+  paintAsk(); updatePickCount();
   document.querySelectorAll(".pstar").forEach(el => el.setAttribute("aria-label", T.starAria));
-  document.querySelectorAll(".pstar.lit").forEach(el => { const lb = el.querySelector(".lbl"); if (lb) lb.textContent = SPREADS[spreadKey].positions[+el.dataset.pos] || ""; });
+  document.querySelectorAll(".pstar.lit").forEach(el => { const lb = el.querySelector(".lbl"); if (lb) { lb.textContent = SPREADS[playKey].positions[+el.dataset.pos] || ""; fitLabel(el); } });
   if (lastReading && document.getElementById("stageReading").classList.contains("active")) {
     readingSeq++; chat = []; followCount = 0;
     paintReading(lastReading.q);
@@ -1230,7 +1437,7 @@ function setLang(l) {
 /* =========================================================
    3. 状态与工具
    ========================================================= */
-let topic = "auto", spreadKey = "three", picked = [], pool = [], lastReading = null;
+let topic = "auto", spreadKey = "three", playKey = "three", spreadCat = "base", picked = [], pool = [], lastReading = null;
 let serverOn = false, aiReady = false, chat = [], followCount = 0, readingSeq = 0, followChips = [], pendingEvents = [], dailyOpen = false;
 const FOLLOW_MAX = 3;
 
@@ -1241,7 +1448,9 @@ function toast(msg) { const t = document.getElementById("toast"); t.textContent 
 function show(id) { ["stageShuffle", "stagePick", "stageReading"].forEach(s => document.getElementById(s).classList.toggle("active", s === id)); document.getElementById(id).scrollIntoView({ behavior: "smooth" }); }
 
 function detectTopic(q) { for (const [k, re] of TOPIC_RULES) if (re.test(q)) return k; return "general"; }
-function currentTopic() { return topic === "auto" ? detectTopic(document.getElementById("question").value) : topic; }
+/* 没写问题、或看不出类型时，用牌阵自带的类型（比如「复合」就是感情） */
+function autoTopic(q, k) { const t = detectTopic(q); return t === "general" && SPREADS[k].tp || t; }
+function currentTopic() { return topic === "auto" ? autoTopic(document.getElementById("question").value, playKey) : topic; }
 
 /* =========================================================
    4. 首页控件
@@ -1249,18 +1458,22 @@ function currentTopic() { return topic === "auto" ? detectTopic(document.getElem
 function renderControls() {
   document.getElementById("topicChips").innerHTML = Object.entries(TOPICS).map(([k, v]) =>
     `<button class="chip ${k === topic ? "active" : ""}" onclick="setTopic('${k}')">${v.label}</button>`).join("");
-  document.getElementById("spreadOpts").innerHTML = Object.entries(SPREADS).map(([k, v]) =>
-    `<button class="spread-opt ${k === spreadKey ? "active" : ""}" onclick="setSpread('${k}')"><b>${v.name}</b><span>${v.desc}</span></button>`).join("");
-  document.getElementById("spreadDesc").textContent = SPREADS[spreadKey].desc;
+  document.getElementById("spreadCats").innerHTML = Object.entries(SPREAD_CATS).map(([k, v]) =>
+    `<button class="chip ${k === spreadCat ? "active" : ""}" type="button" aria-pressed="${k === spreadCat}" onclick="setCat('${k}')">${v[EN ? 1 : 0]}</button>`).join("");
+  document.getElementById("spreadOpts").innerHTML = Object.entries(SPREADS).filter(([, v]) => v.cat === spreadCat).map(([k, v]) =>
+    `<button class="spread-opt ${k === spreadKey ? "active" : ""}" type="button" aria-pressed="${k === spreadKey}" onclick="setSpread('${k}')">${spreadIcon(v)}<b>${v.name}</b></button>`).join("");
+  document.getElementById("spreadDesc").textContent = T.spreadDesc(SPREADS[spreadKey]);
   updateDetected();
 }
 function setTopic(k) { topic = k; renderControls(); }
 function setSpread(k) { spreadKey = k; renderControls(); }
+/* 换分类时顺手选中这一类的第一个，避免选中的牌阵藏在别的分类里 */
+function setCat(c) { if (c !== spreadCat) { spreadCat = c; spreadKey = Object.keys(SPREADS).find(k => SPREADS[k].cat === c); } renderControls(); }
 function updateDetected() {
   const q = document.getElementById("question").value.trim();
   const el = document.getElementById("detected");
   if (topic !== "auto" || !q) { el.textContent = ""; return; }
-  el.textContent = T.detected(TOPICS[detectTopic(q)].label, DECISION_RE.test(q));
+  el.textContent = T.detected(TOPICS[autoTopic(q, spreadKey)].label, DECISION_RE.test(q));
 }
 document.getElementById("question").addEventListener("input", updateDetected);
 
@@ -1269,6 +1482,7 @@ document.getElementById("question").addEventListener("input", updateDetected);
    ========================================================= */
 let readingTs = 0;   // 这次占卜的身份（画像去重用），在开始仪式时确定
 function startRitual() {
+  SPREADS = mkALL(); playKey = spreadKey;   // 之后再改选牌阵，不影响这一次
   picked = []; chat = []; followCount = 0; readingSeq++; readingTs = Date.now();
   track("start");
   pool = shuffle(DECK).map(c => ({ ...c, rev: rand() < 0.3 }));
@@ -1277,8 +1491,8 @@ function startRitual() {
 }
 
 function renderPick() {
-  const sp = SPREADS[spreadKey], need = sp.count;
-  document.getElementById("pickHint").textContent = T.pickHint(need);
+  const sp = SPREADS[playKey], need = sp.count;
+  paintAsk();
   const field = document.getElementById("deckGrid");
   field.querySelectorAll(".pstar").forEach(e => e.remove());
   document.getElementById("constellation").innerHTML = "";
@@ -1288,23 +1502,77 @@ function renderPick() {
     const x = 6 + rand() * 88, y = 8 + rand() * 82;
     if (pts.every(p => Math.hypot((p.x - x) * 1.4, p.y - y) > 11)) pts.push({ x, y });
   }
-  pts.forEach(p => {
-    const b = document.createElement("button");
+  pts.forEach(p => addStar(p.x, p.y));
+  updatePickCount();
+  show("stagePick");
+}
+/* 在星空里放一颗能抽牌的星，x / y 是相对星空框的百分比（可以超出 0–100，落在屏幕边上） */
+function addStar(x, y) {
+    const field = document.getElementById("deckGrid"), b = document.createElement("button");
     b.className = "pstar";
     b.setAttribute("aria-label", T.starAria);
-    b.style.left = p.x + "%"; b.style.top = p.y + "%";
+    b.style.left = x + "%"; b.style.top = y + "%";
     b.style.setProperty("--s", (3 + rand() * 4).toFixed(1) + "px");
     b.style.setProperty("--d", (2 + rand() * 3).toFixed(1) + "s");
     b.style.setProperty("--delay", (-rand() * 4).toFixed(1) + "s");
     b.onclick = () => pickCard(b);
     field.appendChild(b);
-  });
-  updatePickCount();
-  show("stagePick");
+    return b;
 }
+/* 牌位名不能被屏幕边切掉：靠左右边就往里挪，靠底边就放到星星上方 */
+function fitLabel(el) {
+  const lb = el.querySelector(".lbl"); if (!lb) return;
+  lb.classList.remove("up"); lb.style.marginLeft = "0px";
+  const vw = document.documentElement.clientWidth, a = lb.getBoundingClientRect();
+  lb.style.marginLeft = (a.left < 8 ? 8 - a.left : a.right > vw - 8 ? vw - 8 - a.right : 0) + "px";
+  lb.classList.toggle("up", a.bottom > innerHeight - 8);
+}
+/* 背景里的星和抽牌的星看起来一样，所以屏幕上每一颗都要能点亮：
+   按下时找离手指最近的星，抬手时（没有滑动）点亮它 */
+(function () {
+  const REACH = 40, SAME = 22;
+  let down = null;
+  function nearest(x, y) {
+    const mid = e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, el: e }; };
+    const all = [...document.querySelectorAll("#deckGrid .pstar")].map(mid), lit = all.filter(s => s.el.classList.contains("lit"));
+    const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), at = { x, y };
+    if (lit.some(s => far(s, at) < SAME)) return null;   // 已经点亮的那颗再点一下，不算新的一张
+    let best = null, bd = REACH;
+    for (const s of all.filter(s => !s.el.classList.contains("lit")).concat(skyStars())) {
+      const d = far(s, at);
+      if (d < bd && !lit.some(l => far(l, s) < SAME)) { bd = d; best = s; }
+    }
+    return best;
+  }
+  addEventListener("pointerdown", e => {
+    down = null;
+    const st = document.getElementById("stagePick");
+    if (!e.isPrimary || e.button || !st.classList.contains("active") || picked.length >= SPREADS[playKey].count) return;
+    if (st.getBoundingClientRect().top > innerHeight / 2) return;   // 往上翻回问题区时不抽牌
+    if (e.target.closest && e.target.closest("a, button, input, textarea, .modal, .question-box, .daily, .fan")) return;
+    const star = nearest(e.clientX, e.clientY);
+    if (star) down = { x: e.clientX, y: e.clientY, star };
+  });
+  addEventListener("pointercancel", () => { down = null; });
+  addEventListener("pointerup", e => {
+    const d = down; down = null;
+    if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) return;
+    let el = d.star.el;
+    if (!el) { const f = document.getElementById("deckGrid").getBoundingClientRect(); el = addStar((d.star.x - f.left) / f.width * 100, (d.star.y - f.top) / f.height * 100); }
+    if (!el.classList.contains("lit")) pickCard(el);
+  });
+})();
 
+/* 下一颗星要问什么：牌位名 + 问题 + 该点第几颗；点亮一颗就换下一个 */
+function paintAsk() {
+  const sp = SPREADS[playKey], i = picked.length, el = document.getElementById("pickAsk"), done = i >= sp.count;
+  el.children[0].textContent = done ? T.askDone[0] : sp.positions[i];
+  el.children[1].textContent = done ? T.askDone[1] : sp.asks[i];
+  el.children[2].textContent = done ? "" : T.askLead(i, sp.count);
+  el.classList.remove("in"); void el.offsetWidth; el.classList.add("in");
+}
 function pickCard(el) {
-  const sp = SPREADS[spreadKey], need = sp.count;
+  const sp = SPREADS[playKey], need = sp.count;
   if (picked.length >= need) return;
   const field = document.getElementById("deckGrid");
   const prev = field.querySelector(".pstar.lit.last");
@@ -1312,6 +1580,7 @@ function pickCard(el) {
   el.classList.add("lit", "last");
   el.dataset.pos = picked.length;
   el.innerHTML = `<span class="lbl">${sp.positions[picked.length]}</span>`;
+  fitLabel(el);
   for (let k = 0; k < 12; k++) {
     const d = document.createElement("span"), a = k / 12 * Math.PI * 2, r = 28 + rand() * 22;
     d.className = "burst"; d.style.setProperty("--bx", Math.cos(a) * r + "px"); d.style.setProperty("--by", Math.sin(a) * r + "px");
@@ -1321,18 +1590,18 @@ function pickCard(el) {
     const fr = field.getBoundingClientRect(), a = prev.getBoundingClientRect(), b = el.getBoundingClientRect();
     const svg = document.getElementById("constellation");
     svg.setAttribute("viewBox", `0 0 ${fr.width} ${fr.height}`);
-    svg.insertAdjacentHTML("beforeend", `<line x1="${a.left - fr.left + a.width / 2}" y1="${a.top - fr.top + a.height / 2}" x2="${b.left - fr.left + b.width / 2}" y2="${b.top - fr.top + b.height / 2}"/>`);
+    svg.insertAdjacentHTML("beforeend", `<line pathLength="600" x1="${a.left - fr.left + a.width / 2}" y1="${a.top - fr.top + a.height / 2}" x2="${b.left - fr.left + b.width / 2}" y2="${b.top - fr.top + b.height / 2}"/>`);
   }
   picked.push(pool[picked.length]);
   { const __im = new Image(); __im.src = picked[picked.length - 1].img; }  /* 选中就开始加载牌面，翻开时已就绪 */
-  updatePickCount();
+  updatePickCount(); paintAsk();
   if (picked.length === need) {
     field.querySelectorAll(".pstar:not(.lit)").forEach(e => e.classList.add("dim"));
     setTimeout(revealReading, 1400);
   }
 }
 function updatePickCount() {
-  document.getElementById("pickCount").textContent = T.pickCount(picked.length, SPREADS[spreadKey].count);
+  document.getElementById("pickCount").textContent = T.pickCount(picked.length, SPREADS[playKey].count);
 }
 
 /* =========================================================
@@ -1344,11 +1613,16 @@ function effTone(c) { if (!c.rev) return c.tone; if (c.id in REV_TONE) return RE
 function firstKw(c) { const k = kwList(c)[0]; return EN ? k.toLowerCase() : k; }
 
 function oneLineAnswer(cards, tp, isDecision) {
-  if (spreadKey === "choice") {
+  if (playKey === "choice") {
     const a = effTone(cards[0]), b = effTone(cards[1]), k = firstKw(cards[2]);
     return a > b ? T.choiceA(k) : b > a ? T.choiceB(k) : T.choiceEq(k);
   }
-  const score = spreadKey === "one" ? effTone(cards[0]) * 2 : effTone(cards[1]) + effTone(cards[2]) * 2;
+  const sp = SPREADS[playKey];
+  if (sp.ans || sp.pick || sp.tl) {
+    const t = cards.map(effTone), k = cards.map(firstKw);
+    return sp.pick ? sp.pick(t, k) : sp.tl ? timeline(t, cards, sp.positions, sp.tl, sp.tl) : sp.ans(k)[level(t, sp.w)];
+  }
+  const score = playKey === "one" ? effTone(cards[0]) * 2 : effTone(cards[1]) + effTone(cards[2]) * 2;
   const A = isDecision ? T.decide : (T.answers[tp] || T.answers.general);
   return score >= 2 ? A[0] : score <= -2 ? A[2] : A[1];
 }
@@ -1356,13 +1630,15 @@ function oneLineAnswer(cards, tp, isDecision) {
 function buildReading(q, cards) {
   const tp = currentTopic();
   const isDecision = DECISION_RE.test(q);
-  const sp = SPREADS[spreadKey];
+  const sp = SPREADS[playKey];
   const answer = oneLineAnswer(cards, tp, isDecision);
 
   let h = `<p class="q-line">${T.qLine(esc(q || T.qDefault), TOPICS[tp].label)}</p>`;
   h += `<div class="answer-box"><div class="lbl">${T.answerLbl}</div><div class="ans">${answer}</div></div>`;
   h += `<div class="ai-read" id="aiRead" hidden></div>`;
 
+  /* 六张以上的牌阵：建议收进展开区，先看清每张牌说了什么 */
+  const big = cards.length > 5, doIt = c => `<div class="layer do"><div class="lt">${T.lDo}</div><p>${c.rev ? c.rdo : c.do}</p></div>`;
   cards.forEach((c, i) => {
     const core = c.rev ? c.rv : c.up;
     const tl = tp === "love" && LOVEX[c.id] ? LOVEX[c.id][c.rev ? 1 : 0] : null;
@@ -1371,14 +1647,15 @@ function buildReading(q, cards) {
       <div class="head">
         <img class="thumb ${c.rev ? "rev" : ""}" src="${c.img}" alt="${c.name}" onerror="this.style.display='none'">
         <div>
-          <div class="sub">${sp.positions[i]}</div>
+          <div class="sub">${sp.table && !sp.dated ? (i + 1) + " · " : ""}${sp.positions[i]}</div>
           <h3>${nameOri(c)}</h3>
           <div class="kw">${kwList(c).map(k => `<span>${k}</span>`).join("")}</div>
         </div>
       </div>
       <div class="layer"><div class="lt">${tl ? T.lInLove : T.lOne}</div><p>${tl || core}</p></div>
-      <div class="layer do"><div class="lt">${T.lDo}</div><p>${c.rev ? c.rdo : c.do}</p></div>
+      ${big ? "" : doIt(c)}
       <details class="more"><summary>${T.more}</summary>
+        ${big ? doIt(c) : ""}
         <div class="layer"><div class="lt">${T.lPic}</div><p>${c.pic}${c.rev ? T.revNote : ""}</p></div>
         <div class="layer"><div class="lt">${T.lApply}</div><p>${T.apply(sp.leads[i], kwInline(c), tl ? core : "", frame)}</p></div>
       </details>
@@ -1421,25 +1698,34 @@ function synthesis(cards) {
   const suitCount = {};
   cards.filter(c => !c.major).forEach(c => suitCount[c.suit] = (suitCount[c.suit] || 0) + 1);
 
-  if (spreadKey === "three") out.push(T.sStory(firstKw(cards[0]), firstKw(cards[1]), firstKw(cards[2])));
-  if (spreadKey === "choice") out.push(T.sCompare(firstKw(cards[0]), firstKw(cards[1]), firstKw(cards[2])));
+  if (playKey === "three") out.push(T.sStory(firstKw(cards[0]), firstKw(cards[1]), firstKw(cards[2])));
+  if (playKey === "choice") out.push(T.sCompare(firstKw(cards[0]), firstKw(cards[1]), firstKw(cards[2])));
 
-  if (majors >= 2) out.push(T.sMajors(majors));
+  const sp = SPREADS[playKey], n = cards.length;
+  if (sp.story) out.push(sp.story(cards.map(firstKw)));
+
+  if (majors >= Math.max(2, Math.ceil(n * 0.4))) out.push(T.sMajors(majors));
   else if (majors === 0) out.push(T.sMinor);
 
   if (revs.length === 0) out.push(T.sRev0);
   else if (revs.length === 1) out.push(T.sRev1(revs[0].name));
+  else if (n > 5 && revs.length < n * 0.5) out.push(T.sRevAt(cards.map((c, i) => c.rev ? sp.positions[i] : "").filter(Boolean).join(EN ? ", " : "、")));
   else out.push(T.sRevN(revs.length));
 
-  Object.entries(suitCount).forEach(([s, n]) => { if (n >= 2) out.push(T.sSuit(n, suitName(s), suitFocus(s))); });
+  const min = Math.max(2, Math.ceil(n * 0.35));
+  Object.entries(suitCount).forEach(([s, m]) => { if (m >= min) out.push(T.sSuit(m, suitName(s), suitFocus(s))); });
   return out;
 }
 
 function paintReading(q) {
-  const sp = SPREADS[spreadKey];
+  const sp = SPREADS[playKey];
   const row = document.getElementById("cardsRow");
+  row.classList.toggle("table", !!sp.table); row.classList.toggle("crossed", !!sp.cross);
+  if (sp.table) { row.style.setProperty("--cols", Math.max(...sp.lay.map(a => a[0])) + 1); row.style.setProperty("--rows", Math.max(...sp.lay.map(a => a[1])) + 1); }
+  /* 牌阵里第二张横压在第一张上（凯尔特十字），它的名字写在第一张下面 */
+  const posName = i => !sp.table || sp.dated ? sp.positions[i] : sp.cross && i === 0 ? `1 ${sp.positions[0]} · 2 ${sp.positions[1]}` : `${i + 1} ${sp.positions[i]}`;
   row.innerHTML = picked.map((c, i) => `
-    <div class="card-wrap">
+    <div class="card-wrap${sp.cross && i === 1 ? " cross" : ""}"${sp.table ? ` style="--x:${sp.lay[i][0]};--y:${sp.lay[i][1]}"` : ""}>
       <div class="card-container"><div class="card" id="card${i}">
         <div class="card-face card-back"></div>
         <div class="card-face card-front">
@@ -1447,7 +1733,7 @@ function paintReading(q) {
           <div class="txt"><div class="nm">${c.name}</div></div>
         </div>
       </div></div>
-      <div class="card-meta" id="meta${i}"><div class="pos">${sp.positions[i]}</div><div class="nm">${c.name}</div><div class="ori">${ori(c)}</div></div>
+      <div class="card-meta" id="meta${i}"><div class="pos">${posName(i)}</div><div class="nm">${sp.cross && i === 0 ? c.name + " · " + picked[1].name : c.name}</div><div class="ori">${ori(c)}</div></div>
     </div>`).join("");
   const rd = document.getElementById("readingContent");
   rd.classList.remove("show");
@@ -1463,20 +1749,21 @@ function revealReading() {
   track("complete");
   requestAI();
   show("stageReading");
+  const step = Math.min(650, 3600 / picked.length);   // 牌多的时候翻快一点，不让人等
   picked.forEach((_, i) => setTimeout(() => {
     const cardEl = document.getElementById("card" + i);
     cardEl.classList.add("flipped");
     document.getElementById("meta" + i).classList.add("show");
     setTimeout(() => { const r = cardEl.getBoundingClientRect(); if (window.skyBurst) window.skyBurst(r.left + r.width / 2, r.top + r.height / 2, 46); }, 420);
-  }, 700 + i * 650));
-  setTimeout(() => rd.classList.add("show"), 900 + picked.length * 650);
+  }, 700 + i * step));
+  setTimeout(() => rd.classList.add("show"), 900 + picked.length * step);
 }
 
 /* =========================================================
    7. 复制 / 分享
    ========================================================= */
 function readingText() {
-  const r = lastReading, sp = SPREADS[spreadKey];
+  const r = lastReading, sp = SPREADS[playKey];
   return [T.textHead, T.textQ(r.q), ...r.cards.map((c, i) => T.textCard(sp.positions[i], c, c.rev ? c.rv : c.up)), T.textAns(r.answer)].join("\n");
 }
 function copyReading() {
@@ -1563,7 +1850,7 @@ function openDaily(silent) {
    ========================================================= */
 function para(t) { return esc(t).split(/\n+/).filter(x => x.trim()).map(p => `<p>${p}</p>`).join(""); }
 function readingPayload() {
-  const r = lastReading, sp = SPREADS[spreadKey];
+  const r = lastReading, sp = SPREADS[playKey];
   return { lang: LANG, q: r.q, topic: TOPICS[r.tp].label, spread: sp.name, answer: r.answer,
     cards: r.cards.map((c, i) => ({ pos: sp.positions[i], name: c.name, rev: !!c.rev, kw: c.rev ? c.rkw : c.kw, core: c.rev ? c.rv : c.up, act: c.rev ? c.rdo : c.do })) };
 }
@@ -1594,18 +1881,108 @@ function addBubble(role, html) {
   document.getElementById("chatLog").appendChild(d);
   return d;
 }
+/* ---------- 追问（没有联网 AI 时）----------
+   标准见 docs/tarot-followup-prompt.md：先正面回答问的那件事，用对方自己的词；
+   再用补抽的牌给依据，回看原牌阵里相关的那张，最后给一步能做的事。 */
+/* 每个牌阵里，哪张牌管哪类追问 */
+const ROLE = {
+  one: { now: 0 }, three: { past: 0, now: 1, out: 2 }, choice: { want: 2 },
+  us: { self: 0, them: 1, block: 3, out: 4 }, crush: { them: 0, blind: 1, act: 2, out: 3 },
+  again: { why: 0, self: 1, them: 2, out: 3, act: 4 }, stay: { now: 0, blind: 3, act: 4 },
+  chance: { self: 0, block: 1, out: 3 }, money: { now: 0, block: 1, out: 2, act: 3 }, unstick: { now: 0, block: 1, act: 2 },
+  body: { now: 1 }, week: { now: 0 }, half: { now: 0 },
+  horseshoe: { past: 0, now: 1, blind: 2, block: 3, them: 4, act: 5, out: 6 },
+  celtic: { now: 0, block: 1, why: 2, past: 3, want: 4, self: 6, them: 7, out: 9 }
+};
+const LOOK = { time: ["out", "now"], yes: ["out", "now"], them: ["them"], act: ["act", "block"], why: ["why", "block"], blind: ["blind", "block"], out: ["out"], open: ["now"] };
+const F_CRISIS = /不想活|想死|自杀|轻生|活不下去|结束生命|kill myself|suicid|end my life|want to die|don'?t want to live/i;
+const F_PRO = /怀孕|流产|生病|病情|癌|手术|吃药|用药|确诊|抑郁症|官司|起诉|坐牢|判刑|pregnan|cancer|surgery|diagnos|medication|lawsuit|sue\b|court case/i;
+const F_FACT = /出轨|劈腿|小三|外面有人|骗我|撒谎|说谎|cheat|affair|lying to me|lie to me|someone else/i;
+const F_INTENT = [
+  ["time", /什么时候|啥时候|何时|多久|多长时间|几时|几月|哪天|多快|\bwhen\b|how long|how soon|what time/i],
+  ["act", /怎么做|怎么办|咋办|该做|如何|怎样才|怎么才|怎么挽|怎么让|怎么能|下一步|该怎么|what (exactly )?should i|what (do|can) i do|how (do|can|should) i|next step/i],
+  ["why", /为什么|为啥|原因|卡点|卡在|问题出在|问题在|怎么会|\bwhy\b|what went wrong|reason|stuck|block/i],
+  ["blind", /忽略|没看到|没看清|盲点|注意什么|小心|提防|提醒|missing|overlook|blind spot|watch out|be careful|warning/i],
+  ["them", /(他|她|对方|ta|前任|那个人|老板|领导).{0,8}(怎么想|怎么看|想法|心意|态度|感觉|在乎|认真|真心|喜欢|爱|想我|想念|放下)|喜欢我|爱我|想我|在乎我|对我.{0,4}(感觉|意思)|\b(he|she|they)\b.{0,24}(think|feel|want|miss|love|like|serious)|(think|feel|feelings?) (of|about|for) me|miss me|love me|like me/i],
+  ["out", /结果|结局|最后|最终|以后|将来|未来|走向|会怎样|会怎么样|会如何|下场|outcome|end up|turn out|in the end|future/i],
+  ["yes", /会不会|能不能|是不是|有没有|要不要|该不该|可不可以|值不值|行不行|好不好|对不对|适不适合|还是|吗[？?。！!\s]*$|^(will|would|should|can|could|is|are|am|do|does|did|has|have)\b|\bor not\b/i]
+];
+function followIntent(t) {
+  if (F_CRISIS.test(t)) return "crisis";
+  for (const [k, re] of F_INTENT) if (re.test(t)) return k;
+  return "open";
+}
+/* 把对方问的那件事，用 TA 自己的词接住 */
+const F_SUBJ = /复合|和好|回头|回来找我|联系我|找我|回我消息|回复我|回消息|表白|告白|结婚|领证|求婚|离婚|分手|在一起|见面|约会|同居|异地|面试|offer|录取|上岸|辞职|离职|跳槽|换工作|转行|升职|加薪|考试|考研|考公|论文|毕业|留学|出国|回国|创业|开店|副业|搬家|换城市|买房|买车|投资|股票|基金|合作|签约|项目|还钱|借钱|工资|收入|get back together|come back|reach out|text(?: me)? back|texts? me|call me|contact me|propose|marr(?:y|iage)|divorce|break ?up|move in|long[- ]distance|interview|job offer|offer|promotion|raise|exam|thesis|graduat\w*|study abroad|start(?:ing)? a business|side business|move|new job|quit|resign|invest\w*|deal|contract|project|salary|income/i;
+const followSubject = t => { const m = t.match(F_SUBJ); return m ? m[0] : ""; };
+const mkF = () => EN ? {
+  subj: s => `About “${s}”: `,
+  yes: ["The card leans toward yes.", "The card says it isn't settled yet; it can still go either way.", "The card leans toward not for now."],
+  yesWhy: (kw, core) => `It speaks of “${kw}”. ${core}`,
+  time: { wands: "This moves fast: days to a few weeks, as long as you make the first move.", swords: "It won't drag on: expect news or a decision within weeks. One clear conversation is what sets it off.", cups: "It follows the pace of feelings: a few weeks to a few months. It can't be hurried.", pents: "This one is slow: think in months, built step by step.", major: kw => `This doesn't run on the calendar. It moves once one lesson is settled: “${kw}”.` },
+  timeRev: " The card is reversed, so there is a delay right now. Deal with what's stuck and the clock starts.",
+  timeNote: "The cards show a pace, not an exact date.",
+  them: l => `What this card says about them: ${l}`,
+  fact: "The cards can't see facts or prove what someone did. They show the energy between you. If you need to know, ask directly and look at what they do.",
+  act: a => `Start with this one thing: ${a}`,
+  why: (kw, frame) => `The root of it is “${kw}”. ${frame}`,
+  blind: (kw, core) => `What you may be missing is “${kw}”. ${core}`,
+  out: ["If things go on as they are, the outcome leans in your favour.", "If things go on as they are, the outcome is still open.", "If things go on as they are, it will be uphill."],
+  back: (pos, name, kw) => `Looking back at your spread: in “${pos}” you drew ${name}, which speaks of “${kw}”.`,
+  agree: " Both cards point the same way, so you can trust this.", differ: " The two cards pull in different directions, which means this is still moving. What you do next decides it.",
+  step: a => `One step you can take: ${a}`,
+  pro: "The cards can't answer medical or legal questions; please ask a doctor or a professional. What they can show is the state you're in while facing it:",
+  crisis: "I want to take what you just wrote seriously. The cards can't answer this, and you matter more than any reading. Please reach out now to someone you trust, or to a crisis line where you live. If you are in immediate danger, call your local emergency number."
+} : {
+  subj: s => `关于「${s}」：`,
+  yes: ["牌的倾向是：会。", "牌的意思是：还没定，两种可能都在。", "牌的倾向是：眼下不会。"],
+  yesWhy: (kw, core) => `它说的是「${kw}」。${core}`,
+  time: { wands: "来得快，以天到几周计。前提是你先动起来。", swords: "不会拖太久，几周之内会有消息或决定。关键是一次把话说清楚。", cups: "跟着感情的节奏走，大约几周到几个月，急不来。", pents: "偏慢，要按月算，一步一步积累。", major: kw => `这件事不按日历走。要等一个课题先过关：「${kw}」。` },
+  timeRev: "这张牌是逆位，说明眼下有延迟。先处理卡住的地方，时间才会开始走。",
+  timeNote: "牌给的是节奏，不是确切日期。",
+  them: l => `从这张牌看 TA：${l}`,
+  fact: "牌看不到事实，也不能证明谁做了什么，它照见的是你们之间的状态。想确认，最好直接问，再看 TA 怎么做。",
+  act: a => `先做这一件事：${a}`,
+  why: (kw, frame) => `根子在「${kw}」上。${frame}`,
+  blind: (kw, core) => `你可能没留意的是「${kw}」。${core}`,
+  out: ["照现在这样走下去，结果偏顺。", "照现在这样走下去，结果还在两可之间。", "照现在这样走下去，会比较吃力。"],
+  back: (pos, name, kw) => `回看你刚才的牌：「${pos}」这个位置是${name}，说的是「${kw}」。`,
+  agree: "两张牌说的是同一个方向，可以信。", differ: "两张牌的方向不一样，说明这件事还在变，关键看你接下来怎么做。",
+  step: a => `可以做的一步：${a}`,
+  pro: "医疗和法律上的事，牌回答不了，请找医生或专业人士。牌能照见的，是你面对这件事时的状态：",
+  crisis: "你写的这句话，我想认真接住。牌回答不了它，但你比任何一次占卜都重要。请现在就联系一个你信任的人，或者当地的心理援助热线；如果有立刻的危险，请拨打当地的急救电话。"
+};
 function ruleFollow(text) {
-  const c = pool[SPREADS[spreadKey].count + followCount - 1], tp = lastReading.tp;
+  const F = mkF(), intent = followIntent(text);
+  if (intent === "crisis") return `<p>${F.crisis}</p>`;   // 不抽牌、不解读、不存这句话
+  const sp = SPREADS[playKey], c = pool[sp.count + followCount - 1], cards = lastReading.cards;
+  const dt = detectTopic(text), tp = dt !== "general" ? dt : lastReading.tp;
   /* 画像：补牌也是一次抽牌；身份 = 这次占卜的开始时间 + 第几次追问（重渲染不变） */
   try { if (readingTs && window.Portrait) Portrait.record("tarot-reading", { ts: readingTs + followCount, q: text, tp: lastReading.tp, cards: [{ id: c.id, rev: !!c.rev }] }); } catch (e) {}
-  const core = c.rev ? c.rv : c.up, act = c.rev ? c.rdo : c.do, kw = kwInline(c);
-  let body;
-  if (/怎么做|怎么办|该做|行动|下一步|what (exactly )?should i|what do i do|how do i|next step/i.test(text)) body = T.fDo(core, act);
-  else if (/卡|阻|为什么|原因|问题在|stuck|why|block|reason|problem/i.test(text)) body = T.fBlock(kw, FRAME[tp][c.major ? "major" : c.suit]);
-  else if (/他|她|对方|怎么想|心意|\b(he|she|they|them|him|her)\b|thinking|feel/i.test(text) && LOVEX[c.id]) body = LOVEX[c.id][c.rev ? 1 : 0];
-  else if (/忽略|没看到|盲点|missing|overlook|blind spot/i.test(text)) body = T.fBlind(kw, core);
-  else body = T.fDefault(core, act);
-  return `<p><b>${T.extraCard(c)}</b></p><p>${body}</p>`;
+  const core = c.rev ? c.rv : c.up, act = c.rev ? c.rdo : c.do, kw = kwInline(c), tone = effTone(c), lv = tone > 0 ? 0 : tone < 0 ? 2 : 1;
+  const frame = FRAME[tp][c.major ? "major" : c.suit], love = LOVEX[c.id] && LOVEX[c.id][c.rev ? 1 : 0];
+  const pro = F_PRO.test(text), kind = pro ? "open" : intent, s = followSubject(text), lead = s ? F.subj(esc(s)) : "";
+  const out = [`<b>${T.extraCard(c)}</b>`];
+  let said = "";
+  if (pro) out.push(F.pro);
+  if (kind === "time") said = (c.major ? F.time.major(kw) : F.time[c.suit]) + (c.rev ? F.timeRev : "") + (EN ? " " : "") + F.timeNote;
+  else if (kind === "yes") said = F.yes[lv] + (EN ? " " : "") + F.yesWhy(kw, core);
+  else if (kind === "them") said = F.them(love || core);
+  else if (kind === "act") said = F.act(act) + (EN ? " " : "") + core;
+  else if (kind === "why") said = F.why(kw, tp === "love" && love ? love : core) + (EN ? " " : "") + frame;
+  else if (kind === "blind") said = F.blind(kw, core);
+  else if (kind === "out") said = F.out[lv] + (EN ? " " : "") + core;
+  else said = (tp === "love" && love ? love + (EN ? " " : "") : "") + core;
+  out.push(lead + said);
+  if (F_FACT.test(text)) out.push(F.fact);
+  /* 回看原牌阵里管这类问题的那张牌，和补牌对一对方向 */
+  const role = ROLE[playKey] || {}, key = (LOOK[kind] || []).find(k => k in role);
+  if (key !== undefined && cards.length > 1 && cards[role[key]]) {
+    const o = cards[role[key]], a = effTone(o);
+    out.push(F.back(sp.positions[role[key]], nameOri(o), kwInline(o)) + (kind === "time" || !a || !tone ? "" : (a > 0) === (tone > 0) ? F.agree : F.differ));
+  }
+  if (kind !== "act") out.push(F.step(act));
+  return out.map(x => `<p>${x}</p>`).join("");
 }
 async function sendFollow(preset) {
   const inp = document.getElementById("followText");
@@ -1616,9 +1993,10 @@ async function sendFollow(preset) {
   document.querySelectorAll("#followChips .chip").forEach(b => { if (b.textContent === text) b.remove(); });
   addBubble("me", esc(text));
   track("followup");
+  const crisis = followIntent(text) === "crisis";
   const wait = addBubble("ai", `<p class="ai-wait">${T.aiThinking}</p>`);
   let reply = null;
-  if (aiReady) {
+  if (aiReady && !crisis) {
     try {
       reply = await askAI({ ...readingPayload(), mode: "follow", follow: text, history: chat.slice(-6) });
       if (seq !== readingSeq) return;
@@ -1627,6 +2005,7 @@ async function sendFollow(preset) {
     } catch (e) { reply = null; }
   }
   if (reply === null && seq === readingSeq) wait.innerHTML = ruleFollow(text);
+  if (followIntent(text) === "crisis") followCount--;   // 这一句不算追问次数
   if (followCount >= FOLLOW_MAX) {
     document.getElementById("follow").classList.add("done");
     document.getElementById("followHint").textContent = T.hintDone;
@@ -1660,6 +2039,9 @@ function openGroup() {
   resize(); addEventListener("resize", resize);
   addEventListener("pointermove", e => { tx = (e.clientX / innerWidth - 0.5); ty = (e.clientY / innerHeight - 0.5); px = e.clientX * DPR; py = e.clientY * DPR; pLast = performance.now(); });
   document.addEventListener("pointerleave", () => { pLast = 0; });
+  /* 背景星此刻在屏幕上的位置（CSS 像素，含视差），抽牌时用来点亮它们 */
+  const starX = st => (st.x - mx * st.l * 14 * DPR + W) % W, starY = st => (st.y - my * st.l * 14 * DPR + H) % H;
+  window.skyStars = () => stars.map(st => ({ x: starX(st) / DPR, y: starY(st) / DPR }));
   window.skyBurst = (cx, cy, n) => { if (reduce) return; const x = cx * DPR, y = cy * DPR; for (let i = 0; i < (n || 30); i++) { const a = Math.random() * 6.28, v = (1.2 + Math.random() * 4.2) * DPR; sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1.25, s: 1.4 + Math.random() * 1.8, c: Math.random() < 0.65 ? "233,207,134" : "255,255,255" }); } };
   if (!reduce) setTimeout(() => meteors.push({ x: W * 0.92, y: H * 0.06, v: 13 * DPR, life: 1.25 }), 500);
   addEventListener("deviceorientation", e => { if (e.gamma != null) { tx = e.gamma / 90; ty = (e.beta - 45) / 90; } });

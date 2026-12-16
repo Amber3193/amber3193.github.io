@@ -50,6 +50,10 @@ with sync_playwright() as p:
         else:
             bx = g.locator(".pad").bounding_box(); g.mouse.move(bx["x"] + 40, bx["y"] + 60); g.mouse.down(); g.mouse.move(bx["x"] + 200, bx["y"] + 180, steps=8); g.mouse.up()
         g.wait_for_selector(".nm"); rs = [x for x in evs(g) if x[0] == "测试结果"]; ck(len(rs) == 1 and rs[0][1] == T["n"], f"{k} 结果：{rs}"); c.close()
+    # ---- 生命牌：只数做完，不数是哪张牌（从生日算出来的） ----
+    c, g, _ = ctx(); g.goto(B + "/play/birth/"); g.wait_for_selector(".bsel select")
+    for i, v in enumerate(("1995", "8", "17")): g.locator(".bsel select").nth(i).select_option(v)
+    g.locator(".bgo").click(); g.wait_for_selector(".nm"); e = evs(g); ck(["play", "birth_done"] in e and not any(x[0] == "测试结果" for x in e) and "1995" not in json.dumps(e), f"生命牌：{e}"); c.close()
     # ---- 朋友眼中的我：数到了，但词、名字、网址都没出去 ----
     c, g, hits = ctx(); g.goto(B + "/play/words/"); g.wait_for_selector(".chips"); g.wait_for_timeout(500)
     fr = next((f for f in g.frames if f.url.endswith("/play/words/stat.html")), None); ck(fr is not None and len(hits) == 1, "双人页装了隔离的统计")
@@ -66,9 +70,9 @@ with sync_playwright() as p:
     c, g, hits = ctx(); g.goto(B + "/play/words/?me=1"); g.wait_for_selector(".chips"); g.wait_for_timeout(300); ck(not hits and g.locator("iframe").count() == 0, "自己的设备不统计"); g.locator(".chips button").first.click(); c.close()
     # ---- 16 型人格 ----
     for lang in ("zh", "en"):
-        c, g, _ = ctx(lang); g.goto(B + "/mbti/"); g.evaluate("start()"); n = g.evaluate("order.length")
+        c, g, _ = ctx(lang); g.goto(B + "/mbti/"); g.evaluate("start()")
         g.evaluate("""async()=>{const z=t=>new Promise(r=>setTimeout(r,t));let back=false;
-          while(phase==='main'&&!document.getElementById('result').classList.contains('on')&&!document.getElementById('gen').classList.contains('on')){ if(document.getElementById('stage').classList.contains('on'))goOn(); if(idx===6&&!back){back=true;prev()} const d=document.querySelectorAll('.dot');pick(idx%3?2:-2,d[idx%3?5:1]);await z(250)} }"""); g.wait_for_timeout(300)
+          while(phase==='main'&&!document.getElementById('result').classList.contains('on')&&!document.getElementById('gen').classList.contains('on')){ if(document.getElementById('stage').classList.contains('on'))goOn(); if(idx===6&&!back){back=true;prev()} const d=document.querySelectorAll('.dot');pick(idx%3?2:-2,d[idx%3?5:1]);await z(250)} }"""); g.wait_for_timeout(300); n = g.evaluate("order.length")   # 还贴着中间的维度会补题，总数做完才知道
         e = evs(g); rs = [x for x in e if x[0] == "测试结果"]; st = [x[2] for x in e if x[0] == "做到第几题"]
         ck(len(rs) == 1 and rs[0][1] == "16型人格" and rs[0][2] == g.evaluate("lastCode"), f"16 型/{lang} 结果：{rs}"); ck(st == [f"第{i:02d}题" for i in range(1, n + 1) if i % 5 == 0 or i == n], f"16 型/{lang} 题数 {len(st)}")
         g.evaluate("I18N.set?I18N.set(I18N.lang==='en'?'zh':'en'):0"); g.evaluate("lastReport()"); g.wait_for_timeout(200); ck(len([x for x in evs(g) if x[0] == "测试结果"]) == 1, "再打开报告、换语言都不重复数")

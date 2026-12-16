@@ -58,7 +58,7 @@ I18N.add("en",{
 <link rel="image_src" href="https://amber319.com/share/home.jpg">
 
 <meta name="description" content="Amber（徐悦洪）的个人网站。主持人，5 年上千场商学院与品牌活动，也做 AI 小作品：免费测试、塔罗和音乐。Amber (Xu Yuehong)'s site: event host, free tests, tarot and music.">
-<meta name="theme-color" content="#0c0b0a">
+<meta name="theme-color" content="#f3efe8">
 <meta name="author" content="Amber · 徐悦洪">
 <link rel="canonical" href="https://amber319.com/">
 <link rel="author" href="https://amber319.com/about/">
@@ -67,10 +67,10 @@ I18N.add("en",{
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+SC:wght@300;500&family=DM+Mono&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{
-  /* 画廊图录：暖黑底、象牙白字、低饱和生成画；说明文字放在画下面 */
-  color-scheme:dark;
-  --bg:#0c0b0a;--tile:#141312;--paper:#ece6dc;--soft:rgba(236,230,220,.66);--dim:rgba(236,230,220,.42);--line:rgba(236,230,220,.14);
-  --amber:#c9a27a;
+  /* 画廊图录：暖白底（Amber 2026-12-17：整站列表页用暖白，看着舒服）、墨色字；五张生成画保持原来的深色画框，像挂在白墙上 */
+  color-scheme:light;
+  --bg:#f3efe8;--tile:#141312;--paper:#1a1816;--soft:rgba(26,24,22,.68);--dim:rgba(26,24,22,.5);--line:rgba(26,24,22,.14);
+  --amber:#8c6638;
   --disp:"Cormorant Garamond","Cormorant",Georgia,"Times New Roman",serif;
   --serif:"Noto Serif SC","Songti SC","STSong",serif;
   --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
@@ -78,7 +78,7 @@ I18N.add("en",{
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--paper);-webkit-font-smoothing:antialiased}
-body{font-family:var(--sans);background:radial-gradient(70% 50vh at 18% -8%,rgba(201,162,122,.10),transparent 70%),var(--bg);background-repeat:no-repeat}
+body{font-family:var(--sans);background:var(--bg)}
 a{color:inherit;text-decoration:none}
 a:focus-visible{outline:1px solid var(--amber);outline-offset:4px}
 .page{max-width:1040px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))}
@@ -291,7 +291,7 @@ html[lang="en"] #os h3 i{font-style:italic}
 #os .nums b{display:block;font-family:var(--disp);font-weight:300;font-size:clamp(34px,10vw,60px);line-height:1;color:rgba(201,162,122,1);font-variant-numeric:tabular-nums}
 #os .nums span{display:block;margin-top:8px;font-size:11px;line-height:1.5;color:var(--soft)}
 #os .cards{margin-top:30px;display:grid;grid-template-columns:1fr;gap:12px}
-#os .card{border:1px solid var(--line);border-radius:12px;padding:18px 18px 20px;background:rgba(236,230,220,.03)}
+#os .card{border:1px solid var(--line);border-radius:12px;padding:18px 18px 20px;background:rgba(26,24,22,.03)}
 #os .card .n{font-size:10px;color:rgba(201,162,122,1)}
 #os .card h4{margin-top:8px;font-family:var(--serif);font-weight:500;font-size:17px;letter-spacing:.04em}
 html[lang="en"] #os .card h4{font-family:var(--disp);font-size:21px;letter-spacing:0}

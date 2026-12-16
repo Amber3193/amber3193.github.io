@@ -363,6 +363,64 @@
     return { both: a.filter(function (i) { return b.indexOf(i) >= 0; }), friend: b.filter(function (i) { return a.indexOf(i) < 0; }), self: a.filter(function (i) { return b.indexOf(i) < 0; }) };
   }
 
+  /* 生命牌（Tarot birth cards）：按 Mary K. Greer 整理的通行算法，由生日算出。
+     日 + 月 + 年（四位），把得数的每一位相加；超过 22 就再加一次。这个数对应的大阿卡纳是「人格牌」（22 记作 0 号愚人）；
+     再把它的每一位相加，得到「灵魂牌」。人格牌本身是一位数时，两张是同一张；19 → 10 → 1 是唯一会有三张的。
+     每张牌只写这个体系里公认的主题，不写预测。生日只在页面里算一下，不保存。 */
+  var MAJ = [
+    ["愚人", "The Fool", "先出发，再说。", "Set off first. Work it out on the way.", "开始和信任：没看清全部，也敢迈出第一步。", "beginnings and trust: you take the first step before you can see the whole road."],
+    ["魔术师", "The Magician", "想到的，你就做得出来。", "What you can imagine, you can make.", "动手和专注：手边有什么，就用什么把事做成。", "skill and focus: you take whatever is at hand and make it work."],
+    ["女祭司", "The High Priestess", "不说话的时候，你知道得最多。", "You know the most when you say the least.", "直觉和安静：答案常常已经在你心里，比别人早一步知道。", "intuition and stillness: the answer is often already in you, a step before anyone else."],
+    ["皇后", "The Empress", "被你照顾过的东西，都会长大。", "Whatever you tend, grows.", "滋养和丰盛：你让人、让事、让日子慢慢长好。", "nurture and abundance: people, projects and ordinary days do well in your care."],
+    ["皇帝", "The Emperor", "有你在，事情就有了形状。", "With you around, things take shape.", "秩序和担当：定规矩，扛责任，把事情立住。", "structure and responsibility: you set the rules, carry the weight and make things stand."],
+    ["教皇", "The Hierophant", "你信的东西，你会传下去。", "What you believe in, you pass on.", "信念和传承：向人学，也教人，守住自己认定的道理。", "belief and tradition: you learn from others, teach others, and keep faith with what you hold true."],
+    ["恋人", "The Lovers", "每一次选择，都是在选你是谁。", "Every choice is a choice of who you are.", "关系和选择：在靠近别人的时候，看清自己要什么。", "relationship and choice: getting close to someone shows you what you really want."],
+    ["战车", "The Chariot", "方向定了，你就不回头。", "Once you pick a direction, you don't look back.", "意志和前进：把互相拉扯的力气收成一股，往前走。", "will and momentum: you gather forces that pull apart and drive them one way."],
+    ["力量", "Strength", "你的力气，是温柔的那一种。", "Your strength is the gentle kind.", "勇气和耐心：不靠硬来，用柔软稳住最难的部分。", "courage and patience: you don't force things; you steady the hardest part with a soft hand."],
+    ["隐士", "The Hermit", "一个人走一段，回来时带着灯。", "You walk alone for a while and come back with a lamp.", "独处和寻找：先自己想明白，再把光带给别人。", "solitude and searching: you work it out on your own first, then bring the light back."],
+    ["命运之轮", "Wheel of Fortune", "变化来的时候，你接得住。", "When things turn, you turn with them.", "变化和时机：起落都会过去，你学的是顺势而动。", "change and timing: ups and downs both pass, and you learn to move with them."],
+    ["正义", "Justice", "你心里有一杆秤。", "You carry a scale inside you.", "公平和诚实：看清前因后果，为自己的选择负责。", "fairness and honesty: you see cause and effect, and you own your choices."],
+    ["倒吊人", "The Hanged Man", "换个角度，路就出来了。", "Turn it upside down, and a way appears.", "停一停和换角度：不急着动，先看见别人没看见的那一面。", "pause and perspective: you wait, and you see the side no one else has looked at."],
+    ["死神", "Death", "你很会结束，所以很会开始。", "You know how to end things, so you know how to begin.", "结束和更新（说的不是字面上的死亡）：放下旧的，给新的腾出地方。", "endings and renewal (not literal death): you let the old go and make room for the new."],
+    ["节制", "Temperance", "不一样的东西，你能调成刚刚好。", "You blend unlike things until they are just right.", "平衡和调和：不走极端，慢慢找到合适的比例。", "balance and blending: you avoid extremes and patiently find the right mix."],
+    ["恶魔", "The Devil", "你认得欲望的样子，所以也知道怎么松手。", "You know what wanting looks like, so you know how to let go.", "欲望和松绑：看清是什么拴住了自己，再发现那根绳子其实很松。", "desire and release: you see what has a hold on you, and notice the rope was loose all along."],
+    ["高塔", "The Tower", "不结实的东西，在你这里留不住。", "Nothing flimsy lasts long around you.", "打破和重建：不结实的留不住，留下来的才是真的。", "breaking and rebuilding: what isn't solid can't stay, and what remains is real."],
+    ["星星", "The Star", "再黑的时候，你也指得出光在哪。", "Even in the dark, you can point to the light.", "希望和修复：安静、坦白，让人相信事情会好起来。", "hope and repair: calm and open, you help people believe things will get better."],
+    ["月亮", "The Moon", "看不清的地方，你靠感觉走。", "Where no one can see, you walk by feel.", "直觉和想象：敏感，梦多，察觉得到别人说不出口的东西。", "intuition and imagination: sensitive and full of dreams, you pick up what others can't put into words."],
+    ["太阳", "The Sun", "你一来，屋里就亮了。", "You walk in, and the room gets brighter.", "明朗和生命力：坦率、热情，把快乐带给身边的人。", "warmth and vitality: frank and glad, you bring joy to the people near you."],
+    ["审判", "Judgement", "你听得见那一声“该醒了”。", "You hear the call that says: wake up.", "醒来和重新开始：回头看清走过的路，再回应心里那个声音。", "awakening and starting over: you look back clearly, then answer the voice inside."],
+    ["世界", "The World", "你做事，喜欢做到圆满。", "You like to bring things full circle.", "完成和圆满：把一段路走到头，再开始更大的一圈。", "completion and wholeness: you see a journey through, then begin a wider circle."]
+  ];
+  function dsum(n) { var s = 0; String(n).split("").forEach(function (c) { s += +c; }); return s; }
+  /* 返回：n = 日 + 月 + 年；steps = 每一次「各位相加」[原数, 得数]；chain = [人格牌, (中间那张), 灵魂牌] 的号码（22 = 愚人） */
+  function birthCalc(y, m, d) {
+    var n = y + m + d, s = dsum(n), steps = [[n, s]], x, chain;
+    while (s > 22) { x = dsum(s); steps.push([s, x]); s = x; }
+    chain = [s]; x = s; while (x >= 10) { var z = dsum(x); steps.push([x, z]); x = z; chain.push(x); }
+    return { n: n, steps: steps, p: s, chain: chain };
+  }
+  function birthValid(y, m, d, now) {
+    if (![y, m, d].every(function (v) { return typeof v === "number" && v === Math.floor(v); }) || y < 1900) return false;
+    var t = new Date(y, m - 1, d); if (t.getFullYear() !== y || t.getMonth() !== m - 1 || t.getDate() !== d) return false;
+    return t.getTime() <= (now || new Date()).getTime();
+  }
+  var majOf = function (k) { return MAJ[k === 22 ? 0 : k]; };
+  T.birth = {
+    kind: "birth", style: "b", cover: "·", zh: ["你的生命牌是哪一张", "生命牌"], en: ["Which tarot card were you born under?", "Birth Card"],
+    note: { zh: "生命牌是塔罗里一种看自己的方式，按 Mary K. Greer 整理的算法由生日算出，不是预测，也不是诊断。1 个生日，约 10 秒。", en: "Birth cards are one of tarot's ways of looking at yourself, worked out from your birthday with the method set down by Mary K. Greer. Not a prediction, not a diagnosis. 1 birthday, about 10 seconds." },
+    r: {}
+  };
+  (function () {
+    for (var p = 1; p <= 22; p++) {
+      var c = [p], x = p; while (x >= 10) { x = dsum(x); c.push(x); }
+      var A = majOf(c[0]), B = majOf(c[c.length - 1]), M = c.length === 3 ? majOf(c[1]) : null, zh, en;
+      if (c.length === 1) { zh = "你的人格牌和灵魂牌是同一张。「" + A[0] + "」的主题是" + A[4]; en = "Your personality card and your soul card are the same one. " + A[1] + " is about " + A[5]; }
+      else { zh = "人格牌「" + A[0] + "」的主题是" + A[4] + (M ? "中间多出一张「" + M[0] + "」，主题是" + M[4] : "") + "灵魂牌「" + B[0] + "」的主题是" + B[4];
+        en = "Your personality card, " + A[1] + ", is about " + A[5] + (M ? " In between sits " + M[1] + ", about " + M[5] : "") + " Your soul card, " + B[1] + ", is about " + B[5]; }
+      T.birth.r["p" + p] = { nums: c, zh: [c.map(function (k) { return majOf(k)[0]; }).join(" · "), A[2], zh], en: [c.map(function (k) { return majOf(k)[1]; }).join(" · "), A[3], en] };
+    }
+  })();
+
   /* ---------- 2026-12-17 第二批：社交电量 / 吵架流派 / 大五人格 ---------- */
   T.battery = {
     kind: "pct", shape: "bat", zh: ["你的社交电量有多少", "社交电量"], en: ["How big is your social battery?", "Social Battery"],
@@ -477,7 +535,7 @@
   function traitTop(id, answers) { var best = null; traitScores(id, answers).forEach(function (x) { if (!best || Math.abs(x[1] - 50) > Math.abs(best[1] - 50)) best = x; }); return best[0] + (best[1] >= 50 ? "h" : "l"); }
   function traitBand(p) { return p >= 60 ? 1 : p < 40 ? 2 : 3; }   /* 对应 more 里的第 1（偏高）/ 2（偏低）/ 3（中间）句 */
 
-  var ORDER = ["battery", "argue", "big5", "tea", "crush", "words", "ennea", "chakra", "city", "love", "animal", "ten", "ancient", "talent", "dusk", "work", "stroke"];
+  var ORDER = ["battery", "argue", "big5", "tea", "crush", "words", "ennea", "chakra", "birth", "city", "love", "animal", "ten", "ancient", "talent", "dusk", "work", "stroke"];
 
   /* 计分：选中的选项给它的两个结果各加一分。越靠后的题权重略高一点点，只用来打破平局 */
   var W = [1, 1.01, 1.02, 1.04, 1.08, 1.16];
@@ -551,5 +609,6 @@
 
   var api = { T: T, ORDER: ORDER, rank: rank, score: score, why: why, tenType: tenType, duskType: duskType, duskAlt: duskAlt, strokeFacts: strokeFacts, strokeType: strokeType, strokeTraits: strokeTraits,
     pctOf: pctOf, pctBand: pctBand, pctWhy: pctWhy, duoName: duoName, duoPack: duoPack, duoRead: duoRead, duoCompare: duoCompare, traitScores: traitScores, traitTop: traitTop, traitBand: traitBand };
+  api.birthCalc = birthCalc; api.birthValid = birthValid; api.MAJ = MAJ;
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.PlayData = api;
 })(typeof window !== "undefined" ? window : globalThis);

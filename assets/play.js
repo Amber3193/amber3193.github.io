@@ -11,6 +11,8 @@
     dusk: "还是傍晚", night: "已经是夜", duskQ: "现在，天黑了吗？", duskU: "你说“天黑了”的时间", duskF: "你说“夜”的那一刻，太阳在地平线{d}。{s}", da: "上 {n}°", db: "下 {n}°", ds0: "天文上，这时还没日落。", ds1: "天文上这一段叫“民用昏影”，蓝调时刻就在这里。", ds2: "天文上这一段叫“航海昏影”，海上已经看不清地平线。", ds3: "天文上这一段叫“天文昏影”，过了它才算真正的黑夜。", dl0: "路灯一般在太阳落到地平线下 6° 前后亮起，你比路灯早。", dl1: "路灯一般在太阳落到地平线下 6° 前后亮起，你和路灯差不多同时。", dl2: "路灯一般在太阳落到地平线下 6° 前后亮起，你比路灯晚。", st: "别想，画一笔。", stS: "用手指在下面画，抬手就算画完", stF: "你画了 {s} 秒，{b}{r}。", sb0: "没有急弯", bn: "转了 {n} 个急弯", r0: "，收笔和起笔差不多高", r1: "，收笔比起笔高", r2: "，收笔比起笔低", tg: "这一笔：{a}、{b}、{c}。", p0: "慢", p1: "不快不慢", p2: "快", z0: "小", z1: "不大不小", z2: "大", e0: "圆", e1: "有弯有角", e2: "带角", mT: "这一笔量到的", mP: "速度", mZ: "大小", mE: "弯和角", vP: "每秒走过 {v} 个纸宽", vZ: "占了纸的 {v}%", vE0: "没有急弯", vE: "{n} 个急弯", nP0: "慢的线，看的人觉得安静。", nP1: "", nP2: "快的线，看的人觉得有劲。", nZ0: "小的线更收着。", nZ1: "", nZ2: "大的线更放得开。", nE0: "圆的线，看的人觉得温和。", nE1: "", nE2: "带角的线，看的人觉得干脆、有力。", mS: "这些说法来自线条给人什么感觉的实验研究，说的是线。",
     rpT: "九个类型，你各像几分", rpL: "七个脉轮，现在各有多亮", rpH: "点开每一项，看它的解释", f0: "核心渴望", f1: "核心害怕", f2: "状态好的时候", f3: "压力大的时候", f4: "成长的方向", cen: "所属中心", c0: "本能中心（8、9、1 号）：先用直觉和行动回应世界", c1: "情感中心（2、3、4 号）：先用感受和关系回应世界", c2: "思考中心（5、6、7 号）：先用分析和计划回应世界", wing: "你的侧翼更靠近「{n}」：相邻的两型里，你在这一型上分数更高，会带上一点它的味道。", b0: "明亮", b1: "平稳", b2: "想被照顾", mid: "这一处现在是平稳的，不用特别做什么。", try1: "可以试试：",
     sc0: "很像我", sc1: "有点像", sc2: "说不准", sc3: "不太像", sc4: "完全不像", near: "也很接近：{a}、{b}", low: "最想被照顾的是「{n}」：{t}",
+    bq: "你的生日是？", bY: "年", bM: "月", bD: "日", bGo: "看我的生命牌", bPriv: "生日只用来在你的设备上算这一次，不保存，也不上传。", bBad: "这一天好像不存在，再看一眼日期。", bPick: "先选好年、月、日。", bLate: "这一天还没到呢。", bOver: "超过 22，再加一次：", bWhy: "怎么算出来的",
+    bSum: "日 {d} + 月 {m} + 年 {y} = {n}", bNo: "第 {k} 号是「{n}」", bFool: "22 在塔罗里记作 0 号「{n}」", bP: "人格牌，你平时给人的样子", bS: "灵魂牌，你心里一直绕着的主题", bMid: "夹在中间的一张，只有 19 号的人有", bOne: "人格牌和灵魂牌是同一张",
     sh: "我测出来是「{n}」，你呢？", artErr: "图片没能生成，截个图也可以。",
     tT: "五个维度，你各在什么位置", tB1: "偏高", tB2: "偏低", tB3: "中间", tWhat: "这一项在看什么", tYou: "你的位置",
     tBase: "分数怎么来的：每个维度 {n} 句，一半正着问、一半反着问，反着问的倒过来计分，加起来换成 0–100%。这是你自己回答的位置，不是和别人比出来的排名。",
@@ -25,6 +27,8 @@
     dusk: "Still dusk", night: "It's night", duskQ: "Is it night yet?", duskU: "is when you called it night", duskF: "When you said “night”, the sun was {d} the horizon. {s}", da: "{n}° above", db: "{n}° below", ds0: "Astronomically, the sun had not set yet.", ds1: "Astronomers call this civil twilight. The blue hour happens here.", ds2: "Astronomers call this nautical twilight: at sea, the horizon is already hard to see.", ds3: "Astronomers call this astronomical twilight. True night begins only after it.", dl0: "Streetlights usually come on when the sun is about 6° below the horizon. You were ahead of them.", dl1: "Streetlights usually come on when the sun is about 6° below the horizon. You were right in step.", dl2: "Streetlights usually come on when the sun is about 6° below the horizon. You were later than them.", st: "Don't think. Draw one line.", stS: "Use your finger. Lifting it ends the line", stF: "It took you {s} s, with {b}{r}.", sb0: "no sharp turns", bn: function (v) { return v.n + (v.n === 1 ? " sharp turn" : " sharp turns"); }, r0: ", ending about level with the start", r1: ", ending higher than you began", r2: ", ending lower than you began", tg: "This line: {a}, {b}, {c}.", p0: "slow", p1: "unhurried", p2: "fast", z0: "small", z1: "medium", z2: "big", e0: "round", e1: "curves and corners", e2: "angular", mT: "What this line measured", mP: "Speed", mZ: "Size", mE: "Curves and corners", vP: "{v} page-widths a second", vZ: "{v}% of the page", vE0: "no sharp turns", vE: function (v) { return v.n + (v.n === 1 ? " sharp turn" : " sharp turns"); }, nP0: "Slow lines read as quiet.", nP1: "", nP2: "Fast lines read as energetic.", nZ0: "Small lines read as held in.", nZ1: "", nZ2: "Big lines read as open.", nE0: "Round lines read as gentle.", nE1: "", nE2: "Angular lines read as crisp and strong.", mS: "These come from experiments on how lines feel to people. They describe the line.",
     rpT: "How much of each type is in you", rpL: "How bright each chakra is right now", rpH: "Tap any row to read about it", f0: "Core desire", f1: "Core fear", f2: "At your best", f3: "Under stress", f4: "How you grow", cen: "Centre", c0: "Body centre (types 8, 9, 1): you meet the world through instinct and action first", c1: "Heart centre (types 2, 3, 4): you meet the world through feeling and relationship first", c2: "Head centre (types 5, 6, 7): you meet the world through analysis and planning first", wing: "Your wing leans toward {n}: of your two neighbouring types, you scored higher on this one, so you carry a little of its flavour.", b0: "Bright", b1: "Steady", b2: "Wants care", mid: "This one is steady right now. Nothing special to do.", try1: "You could try: ",
     sc0: "That's me", sc1: "Somewhat", sc2: "Not sure", sc3: "Not really", sc4: "Not me at all", near: "Also close: {a}, {b}", low: "The one asking for care is {n}: {t}",
+    bq: "When is your birthday?", bY: "Year", bM: "Month", bD: "Day", bGo: "Show my birth card", bPriv: "Your birthday is only used on your device for this one sum. It isn't saved or sent anywhere.", bBad: "That date doesn't seem to exist. Have another look.", bPick: "Pick the year, month and day first.", bLate: "That day hasn't come yet.", bOver: "over 22, so add again: ", bWhy: "How it was worked out",
+    bSum: "Day {d} + month {m} + year {y} = {n}", bNo: "No. {k} is {n}", bFool: "in tarot, 22 counts as No. 0, {n}", bP: "your personality card: how you come across day to day", bS: "your soul card: the theme you keep circling back to", bMid: "the card in between, which only 19s have", bOne: "your personality card and soul card are the same one",
     sh: "I got “{n}”. What are you?", artErr: "The image didn't render. A screenshot works too.",
     tT: "Where you sit on each of the five", tB1: "High", tB2: "Low", tB3: "Middle", tWhat: "What this measures", tYou: "Where you are",
     tBase: "How the scores work: {n} statements per dimension, half asked one way and half the other, with the reversed ones flipped before adding up to 0–100%. It shows where your own answers put you. It is not a ranking against other people.",
@@ -171,12 +175,34 @@
     b.appendChild(go); sync();
   }
 
-  function finish(r, art) { S.res = r; S.art = art; S.fresh = true; if (!S.duo) remember(id, r); ev(id, "done"); if (C) C.result(D.T[id].zh[0], D.T[id].r[r].zh[0]); render(); top(); }
+  /* 生命牌：只问一个生日。三个下拉框（手机上是系统自带的滚轮，不用打字）；生日只留在这一局的内存里，不写进本机存储 */
+  function birth(T) {
+    var b = head(T), h = el("h1", "qq", t("bq")), w = el("div", "bsel"), go = el("button", "btn pri bgo", t("bGo")), msg = el("p", "fn bmsg"), now = new Date(), cur = S.b || {}, sel = {};
+    b.appendChild(el("div", "tt", L(T)[0])); h.style.marginBottom = "18px"; b.appendChild(h);
+    function mk(key, from, to, step) { var s = el("select"), o = el("option", "", t("b" + key.toUpperCase())), v; o.value = ""; s.appendChild(o); s.setAttribute("aria-label", t("b" + key.toUpperCase()));
+      for (v = from; step > 0 ? v <= to : v >= to; v += step) { o = el("option", "", String(v)); o.value = v; s.appendChild(o); } if (cur[key]) s.value = cur[key];
+      s.onchange = function () { S.b = S.b || {}; S.b[key] = +s.value || 0; msg.textContent = ""; }; sel[key] = s; w.appendChild(s); }
+    mk("y", now.getFullYear(), 1900, -1); mk("m", 1, 12, 1); mk("d", 1, 31, 1); b.appendChild(w);
+    go.type = "button"; go.onclick = function () { var y = +sel.y.value, m = +sel.m.value, d = +sel.d.value; if (!y || !m || !d) { msg.textContent = t("bPick"); return; } if (!D.birthValid(y, m, d)) { msg.textContent = t(D.birthValid(y, m, d, new Date(9999, 0, 1)) ? "bLate" : "bBad"); return; }
+      S.b = { y: y, m: m, d: d }; ev(id, "start"); var c = D.birthCalc(y, m, d); finish("p" + c.p, { style: "b", e: "p" + c.p, nums: c.chain }); };
+    b.appendChild(go); msg.setAttribute("role", "alert"); b.appendChild(msg); b.appendChild(el("p", "fn", t("bPriv"))); b.appendChild(el("p", "fn", L(T.note)));
+  }
+  /* 生命牌的依据：把算式原样写出来，再说每个号码是哪张牌、算哪一种 */
+  /* full = 页面上给本人看的完整算式（带生日）；分享图上只写各位相加的那几步，不把生日印上去 */
+  function birthSum(full) { var c = D.birthCalc(S.b.y, S.b.m, S.b.d), st = c.steps.map(function (z, i) { return (full && i && z[0] > 22 ? t("bOver") : "") + String(z[0]).split("").join(" + ") + " = " + z[1]; });
+    return (full ? [t("bSum", { d: S.b.d, m: S.b.m, y: S.b.y, n: c.n })] : []).concat(st).join(en() ? "; " : "；") + (en() ? "." : "。"); }
+  function birthCards() { var c = D.birthCalc(S.b.y, S.b.m, S.b.d).chain, nm = function (k) { return D.MAJ[k === 22 ? 0 : k][en() ? 1 : 0]; };
+    return c.map(function (k, i) { var a = k === 22 ? t("bFool", { n: nm(k) }) : t("bNo", { k: k, n: nm(k) }), role = c.length === 1 ? t("bOne") : i === 0 ? t("bP") : i === c.length - 1 ? t("bS") : t("bMid");
+      a = a.charAt(0).toUpperCase() + a.slice(1); return a + (en() ? ", " : "，") + role + (en() ? "." : "。"); }); }
+
+  function finish(r, art) { S.res = r; S.art = art; S.fresh = true; if (!S.duo) remember(id, r); ev(id, "done"); if (C && D.T[id].kind !== "birth") C.result(D.T[id].zh[0], D.T[id].r[r].zh[0]);   /* 生命牌是从生日算出来的，不数是哪张 */
+    render(); top(); }
 
   function clock(x) { var m = Math.round(17 * 60 + 50 + x * 120);   /* 假设 18:20 日落；每 6° 约半小时 */ return Math.floor(m / 60) + ":" + ("0" + m % 60).slice(-2); }
   function facts() {   // 上手玩的三个：只说量到的；量表类：说排在后面的
     var T = D.T[id]; if (T.kind === "pct") return t("pF", { n: T.q.length, p: S.art.pct }); if (T.kind === "trait") return D.traitScores(id, S.ans).map(function (x) { return L(T.dims[x[0]])[1] + " " + x[1]; }).join(" · "); if (T.items) { var k = D.rank(id, S.ans), nm = function (x) { return L(T.r[x[0]])[0]; }, lo = T.r[k[k.length - 1][0]];
       return lo.tip ? t("low", { n: nm(k[k.length - 1]), t: L(lo.tip) }) : t("near", { a: nm(k[1]), b: nm(k[2]) }); }
+    if (S.art.style === "b") return birthSum();
     if (S.art.kind === "ten") return t("tenF", { h: (240 / S.sec).toFixed(1) });
     if (S.art.kind === "dusk") { var al = D.duskAlt(S.t); return t("duskF", { d: t(al >= 0 ? "da" : "db", { n: Math.abs(al).toFixed(1) }), s: t("ds" + (al >= 0 ? 0 : al > -6 ? 1 : al > -12 ? 2 : 3)) }) + (en() ? " " : "") + t("dl" + (al > -4 ? 0 : al >= -8 ? 1 : 2)); }
     if (S.art.kind === "stroke") { var f = S.f, n = f.bends, r = f.size < 0.07 || Math.abs(f.rise) < Math.max(0.05, f.size * 0.15) ? "r0" : f.rise > 0 ? "r1" : "r2"; var q = D.strokeTraits(f); return t("tg", { a: t("p" + q.pace), b: t("z" + q.span), c: t("e" + q.edge) }) + (en() ? " " : "") + t("stF", { s: Math.max(0.1, f.ms / 1000).toFixed(1), b: n ? t("bn", { n: n }) : t("sb0"), r: t(r) }); }
@@ -196,7 +222,7 @@
     function dr(now) { var k = go ? Math.min(1, (now - t0) / 1900) : 1, e = 1 - Math.pow(1 - k, 3); A.art(g, 900, 800, S.art, e, 0); if (k > 0.75) num(); if (k > 0.55) w.className = "ap on"; if (k < 1) raf = requestAnimationFrame(dr); } dr(t0);
     w.appendChild(el("div", "tt", L(T)[0] + (isDuo ? " · " + nm.a + " × " + nm.b : ""))); w.appendChild(el("h1", "nm", r[0])); w.appendChild(el("p", "ln", r[1])); w.appendChild(el("p", "de", r[2]));
     x = el("div", "wy"); if (isDuo) { x.className = "wy dg"; var cmp = D.duoCompare(S.duo.a.picks, S.duo.b.picks); [["dG0", cmp.both], ["dG1", cmp.friend], ["dG2", cmp.self]].forEach(function (z) { x.appendChild(el("span", "", td(z[0], nm))); x.appendChild(el("div", "", duoWords(T, z[1]))); }); }
-    else if (T.q) { x.appendChild(el("span", "", t("why"))); (T.kind === "pct" ? D.pctWhy(id, S.ans) : D.why(id, S.ans, S.res)).forEach(function (z) { var o = T.q[z.q].o[z.a]; x.appendChild(el("div", "", en() ? o[2] : o[1])); }); } else x.textContent = facts(); w.appendChild(x);
+    else if (T.q) { x.appendChild(el("span", "", t("why"))); (T.kind === "pct" ? D.pctWhy(id, S.ans) : D.why(id, S.ans, S.res)).forEach(function (z) { var o = T.q[z.q].o[z.a]; x.appendChild(el("div", "", en() ? o[2] : o[1])); }); } else if (T.kind === "birth") { x.appendChild(el("span", "", t("bWhy"))); x.appendChild(el("div", "", birthSum(true))); birthCards().forEach(function (z) { x.appendChild(el("div", "", z)); }); } else x.textContent = facts(); w.appendChild(x);
     if (S.art.kind === "stroke") measured(w);
     if (T.kind === "pct") w.appendChild(el("p", "fn lg", t("pBase", { n: T.q.length, m: T.q.length * 3, p: S.art.pct })));
     if (T.kind === "trait") reportTrait(T, w); else if (T.items) report(T, w);
@@ -226,7 +252,7 @@
     send(txt, url);
   }
 
-  function render() { var T = D.T[id]; if (!T) { list(); return; } clear(); if (S.res) result(T); else if (T.q) quiz(T); else if (T.items) scale(T); else ({ ten: ten, dusk: dusk, stroke: stroke, duo: duo })[T.kind](T); }
+  function render() { var T = D.T[id]; if (!T) { list(); return; } clear(); if (S.res) result(T); else if (T.q) quiz(T); else if (T.items) scale(T); else ({ ten: ten, dusk: dusk, stroke: stroke, duo: duo, birth: birth })[T.kind](T); }
   if (!ONE) window.addEventListener("hashchange", function () { if (D.T[id] && D.T[id].kind === "duo") { reset(); render(); top(); } });   // 同一个页面里又粘贴了一条新链接
   window.addEventListener("pageshow", function (e) { if (e.persisted && !id) list(); });   // 从测试退回列表时，刷新「你：……」
   if (ONE) window.addEventListener("hashchange", function () { id = location.hash.slice(1); if (!D.T[id]) id = ""; reset(); render(); top(); });

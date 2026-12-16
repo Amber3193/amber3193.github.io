@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amber 小游戏</title>
+<meta name="claude:search" content="A bilingual Chinese and English collection of mobile mini games that open and play straight away. Six are for one person: a stained glass block puzzle, a rhythm game that paints a picture, hook fishing for the moon, match three, snake and block stacking. Four are party drinking games: dice cup for liar's dice, Kings cards, minefield and number bomb. Warm paper background with illustrated covers.">
+<meta name="description" content="打开就玩的手机小游戏：花窗、踩点、捞月亮、消消乐、贪吃蛇、叠高，还有摇骰子、小姐牌、踩雷、数字炸弹。免费，不用注册。">
+<meta name="theme-color" content="#f3efe8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+SC:wght@300;500&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<div id="home">
+<header class="bar"><a href="https://amber319.com/" data-zh="← 首页" data-en="← Home">← 首页</a><button class="lang">English</button></header>
+<main>
+<h1 data-zh="小游戏" data-en="Mini games">小游戏</h1>
+<h2 data-zh="一个人玩" data-en="On your own">一个人玩</h2>
+<div class="grid" data-sec="solo"></div>
+<h2 data-zh="一桌人玩" data-en="Round the table">一桌人玩</h2>
+<div class="grid" data-sec="party"></div>
+<p class="note" data-zh="成年人的酒桌才用酒，换成水或饮料一样好玩。喝了酒，记得叫车回家。" data-en="Alcohol is for adults only, and water or juice works just as well. If you drink, get a ride home.">成年人的酒桌才用酒，换成水或饮料一样好玩。喝了酒，记得叫车回家。</p>
+</main>
+</div>
+<div id="game" hidden>
+<header class="bar"><button id="back" data-zh="← 全部游戏" data-en="← All games">← 全部游戏</button><span id="gt" class="serif"></span><button id="snd"></button></header>
+<div class="hud" id="hud"></div>
+<div id="stage"></div>
+</div>
+<script src="beat/charts.js"></script>
+<script src="core.js"></script>
+<script src="glass.js"></script>
+<script src="solo.js"></script>
+<script src="party.js"></script>
+<script>Game.boot()</script>
+</body>
+</html>

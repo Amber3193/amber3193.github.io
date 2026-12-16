@@ -101,9 +101,9 @@
   function traitArt(T, top) { var v = {}; D.traitScores(id, S.ans).forEach(function (x) { v[x[0]] = x[1]; }); return { e: top, style: T.style, v: v, lab: true }; }
   /* 大五人格的报告：五个维度各一条，点开是「这一项在看什么」和「你的位置」 */
   function reportTrait(T, w) {
-    var box = el("div", "rp"), top = S.res.charAt(0); box.appendChild(el("h2", "", t("tT"))); box.appendChild(el("p", "fn", t("rpH")));
+    var box = el("div", "rp"), mid = S.res === "mid", top = mid ? "" : S.res.charAt(0), first = true; box.appendChild(el("h2", "", t("tT"))); box.appendChild(el("p", "fn", t("rpH")));
     D.traitScores(id, S.ans).forEach(function (x) { var dm = T.dims[x[0]], m = L(dm.more), band = D.traitBand(x[1]), d = el("details", x[0] === top ? "on" : ""), sm = el("summary"), bar = el("span", "bar"), fill = el("i"), body = el("div", "bd");
-      if (x[0] === top) d.open = true; fill.style.width = Math.max(2, x[1]) + "%"; bar.appendChild(fill); sm.appendChild(el("b", "", L(dm)[0])); sm.appendChild(bar); sm.appendChild(el("u", band === 3 ? "" : "b0", t("tB" + band))); sm.appendChild(el("em", "", x[1] + "%")); d.appendChild(sm);
+      if (x[0] === top || (mid && first)) d.open = true; first = false; fill.style.width = Math.max(2, x[1]) + "%"; bar.appendChild(fill); sm.appendChild(el("b", "", L(dm)[0])); sm.appendChild(bar); sm.appendChild(el("u", band === 3 ? "" : "b0", t("tB" + band))); sm.appendChild(el("em", "", x[1] + "%")); d.appendChild(sm);
       [["tWhat", m[0]], ["tYou", m[band]]].forEach(function (z) { var r = el("p"); r.appendChild(el("span", "", t(z[0]))); r.appendChild(document.createTextNode(z[1])); body.appendChild(r); }); d.appendChild(body); box.appendChild(d); });
     w.appendChild(box);
   }

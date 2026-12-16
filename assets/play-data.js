@@ -483,7 +483,8 @@
       Sh: { zh: ["沉稳", "外面再乱，你这里是静的。", "五项里，你最鲜明的是情绪稳定性偏高。坏情绪在你这里待不久，别人会因为你而安心。"], en: ["Steady", "However loud it gets outside, it's quiet where you are.", "Of the five, your clearest trait is high emotional stability. Bad moods don't stay long with you, and people feel calmer for having you near."] },
       Sl: { zh: ["敏锐", "别人还没察觉，你已经感觉到了。", "五项里，你最鲜明的是情绪稳定性偏低，也就是感受更强烈。你细腻、有同理心，很早就能察觉变化。"], en: ["Sensitive", "You feel it before anyone else notices.", "Of the five, your clearest trait is lower emotional stability, which means stronger feelings. You're perceptive and empathetic, and you pick up on change early."] },
       Oh: { zh: ["好奇", "没见过的，你都想看看。", "五项里，你最鲜明的是开放性偏高。新想法、新地方、新问题，都让你来劲。"], en: ["Curious", "If you haven't seen it, you want to.", "Of the five, your clearest trait is high openness. New ideas, new places and new questions all wake you up."] },
-      Ol: { zh: ["务实", "管用的，才是好的。", "五项里，你最鲜明的是开放性偏低。你脚踏实地，相信试过的办法，不为新而新。"], en: ["Practical", "If it works, it's good.", "Of the five, your clearest trait is low openness. You're grounded, trust what's been tested, and don't chase novelty for its own sake."] }
+      Ol: { zh: ["务实", "管用的，才是好的。", "五项里，你最鲜明的是开放性偏低。你脚踏实地，相信试过的办法，不为新而新。"], en: ["Practical", "If it works, it's good.", "Of the five, your clearest trait is low openness. You're grounded, trust what's been tested, and don't chase novelty for its own sake."] },
+      mid: { zh: ["居中", "哪一面都有一点，看场合。", "五项里，你没有哪一项特别偏，五个维度都在中间一带。能热闹也能安静，能计划也能随性，你会跟着场合和对面的人调整。"], en: ["Balanced", "A little of every side, depending on the day.", "None of the five leans far either way: all your dimensions sit around the middle. Lively or quiet, planned or spontaneous, you adjust to the occasion and the company."] }
     },
     items: [
       ["E", "聚会上，我常常是先开口的那个。", "At a gathering, I'm often the first to speak.", 1],
@@ -524,8 +525,9 @@
     t.items.forEach(function (it, i) { var v = answers[i] == null ? 2 : answers[i]; s[it[0]] += it[3] < 0 ? 4 - v : v; n[it[0]]++; });
     return Object.keys(t.dims).map(function (k) { return [k, Math.round(s[k] / (n[k] * 4) * 100)]; });
   }
-  /* 最鲜明的一面：离 50% 最远的那个维度（一样远取靠前的），高于等于 50 是 h，低于是 l */
-  function traitTop(id, answers) { var best = null; traitScores(id, answers).forEach(function (x) { if (!best || Math.abs(x[1] - 50) > Math.abs(best[1] - 50)) best = x; }); return best[0] + (best[1] >= 50 ? "h" : "l"); }
+  /* 最鲜明的一面：离 50% 最远的那个维度（一样远取靠前的），高于等于 50 是 h，低于是 l；
+     最远的那个也还在「中间」那一档，就是 mid：报告里写的是「中间」，标题不能说它偏高偏低 */
+  function traitTop(id, answers) { var best = null; traitScores(id, answers).forEach(function (x) { if (!best || Math.abs(x[1] - 50) > Math.abs(best[1] - 50)) best = x; }); return traitBand(best[1]) === 3 ? "mid" : best[0] + (best[1] >= 50 ? "h" : "l"); }
   function traitBand(p) { return p >= 60 ? 1 : p < 40 ? 2 : 3; }   /* 对应 more 里的第 1（偏高）/ 2（偏低）/ 3（中间）句 */
 
   var ORDER = ["battery", "argue", "big5", "tea", "crush", "words", "ennea", "chakra", "birth", "city", "love", "animal", "ten", "ancient", "talent", "dusk", "work", "stroke"];

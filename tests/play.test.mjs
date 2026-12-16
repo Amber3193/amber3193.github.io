@@ -87,8 +87,16 @@ test("大五人格：五个维度各 6 句、正反各 3 句；全选中间 = �
   const t = P.T.big5, K = Object.keys(t.dims); assert.deepEqual(K, ["E", "A", "C", "S", "O"]); assert.equal(t.items.length, 30); assert.ok(pcts.includes("battery"));
   for (const k of K) { const it = t.items.filter(i => i[0] === k); assert.equal(it.length, 6); assert.equal(it.filter(i => i[3] === 1).length, 3); assert.equal(it.filter(i => i[3] === -1).length, 3);
     const m = t.dims[k].more; assert.equal(m.zh.length, 4); assert.equal(m.en.length, 4); assert.ok(m.zh.every(Boolean) && m.en.every(Boolean) && !zhRe.test(m.en.join("") + t.dims[k].en.join(""))); assert.ok(t.r[k + "h"] && t.r[k + "l"]); }
-  assert.equal(Object.keys(t.r).length, 10); for (const it of t.items) assert.ok(it[1] && it[2] && !zhRe.test(it[2]) && (it[3] === 1 || it[3] === -1));
-  assert.deepEqual(P.traitScores("big5", t.items.map(() => 2)), K.map(k => [k, 50])); assert.deepEqual(P.traitScores("big5", []), K.map(k => [k, 50])); assert.equal(P.traitTop("big5", t.items.map(() => 2)), "Eh");
+  assert.equal(Object.keys(t.r).length, 11);   // 十个偏向 + 一个「居中」
+   for (const it of t.items) assert.ok(it[1] && it[2] && !zhRe.test(it[2]) && (it[3] === 1 || it[3] === -1));
+  assert.deepEqual(P.traitScores("big5", t.items.map(() => 2)), K.map(k => [k, 50])); assert.deepEqual(P.traitScores("big5", []), K.map(k => [k, 50])); assert.equal(P.traitTop("big5", t.items.map(() => 2)), "mid", "五项都在中间：不能硬说哪一项偏高");
+  { /* 最远的一项也还在「中间」那一档（40–59）：结果是「居中」，不说它偏高偏低；一出这一档就点名 */
+    const one = (k, d) => t.items.map(it => it[0] === k && it[3] > 0 ? 2 + d : 2), sc = a => Object.fromEntries(P.traitScores("big5", a));
+    const near = t.items.map(() => 2); near[t.items.findIndex(it => it[0] === "O" && it[3] > 0)] = 4;   // 开放性 58%
+    assert.equal(sc(near).O, 58); assert.equal(P.traitBand(58), 3); assert.equal(P.traitTop("big5", near), "mid");
+    const far = one("O", 1); assert.ok(sc(far).O >= 60); assert.equal(P.traitTop("big5", far), "Oh");
+    const low = one("C", -1); assert.ok(sc(low).C < 40); assert.equal(P.traitTop("big5", low), "Cl");
+    for (const l of ["zh", "en"]) { assert.equal(t.r.mid[l].length, 3); assert.ok(!/偏高|偏低|\bhigh\b|\blow\b/.test(t.r.mid[l].join(""))); } }
   assert.deepEqual(P.traitScores("big5", t.items.map(() => 4)), K.map(k => [k, 50]), "全选「很像我」：正反相抵，还是 50%");
   for (const k of K) { const hi = t.items.map(i => i[0] === k ? (i[3] > 0 ? 4 : 0) : 2), lo = t.items.map(i => i[0] === k ? (i[3] > 0 ? 0 : 4) : 2);
     assert.equal(P.traitTop("big5", hi), k + "h"); assert.equal(P.traitTop("big5", lo), k + "l"); assert.equal(Object.fromEntries(P.traitScores("big5", hi))[k], 100); assert.equal(Object.fromEntries(P.traitScores("big5", lo))[k], 0); }

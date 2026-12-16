@@ -216,6 +216,7 @@ I18N.add("zh",{"r.artist":"不按剧本听歌台","r.t.copied":"链接已复制�
 </script>
 <!-- 百度统计（和其他页面同一个站点 ID）；打开过 ?me=1 的设备不统计 -->
 <script>var _hmt=_hmt||[];(function(){try{var q=location.search;if(/[?&]me=1(&|$)/.test(q))localStorage.setItem("amber_me","1");if(/[?&]me=0(&|$)/.test(q))localStorage.removeItem("amber_me");if(localStorage.getItem("amber_me")==="1")return}catch(e){}var hm=document.createElement("script");hm.src="https://hm.baidu.com/hm.js?9387b5eb6ae265e030af4c2337022430";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(hm,s)})();</script>
+<script src="/assets/count.js?v=4dfdc3e9"></script>
 </head>
 <body>
 <img id="shImg" src="https://amber319.com/share/radio.jpg" alt="" aria-hidden="true" width="300" height="300" style="position:absolute;left:-9999px;top:0;width:300px;height:300px">
@@ -588,7 +589,7 @@ function shareOpen(){ const x=TRACKS[cur], url="https://amber319.com/"+I18N.pick
   const all="https://amber319.com/"+I18N.pick({zh:"",en:"en/"})+"radio/";
   const go=u=>()=>{window.open(u,"_blank","noopener")};
   /* 两个链接，各写清楚发出去的是什么：这首歌 / 整个听歌台。右上角「···」的提示只在微信 / QQ 里出现，不说它发的是哪个（微信有时发打开时的地址） */
-  const items=[[zh?"复制这首歌的链接":"Copy link to this track",copyOf(url)],[zh?"复制整个听歌台的链接":"Copy link to the whole radio",copyOf(all)]];
+  const items=[[zh?"复制这首歌的链接":"Copy link to this track",()=>{cnt("分享",x.t);copyOf(url)()}],[zh?"复制整个听歌台的链接":"Copy link to the whole radio",()=>{cnt("分享","整个听歌台");copyOf(all)()}]];
   const G=$("shG"); G.innerHTML=""; items.forEach(([t,f])=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.addEventListener("click",f);G.appendChild(b)});
   $("shT").textContent=title; $("shU").hidden=true; $("shW").hidden=!/MicroMessenger|QQ\//i.test(ua); $("shs").hidden=false; }
 $("share").addEventListener("click",shareOpen);
@@ -600,6 +601,13 @@ const shareTitle=x=>tt_(x)+" · "+_("r.artist");
 function shareSync(){ if(!shareOn)return; const x=TRACKS[cur];
   document.title=shareTitle(x); $("shImg").src="https://amber319.com/share/radio-"+x.f+".jpg";
   try{const u=new URL(location.href);u.searchParams.set("t",x.f);history.replaceState(history.state,"",u)}catch(e){} }
+/* 数歌：真正听满 10 秒算一次播放；听到结尾并且听过八成以上算一次听完。拖进度条跳过的不算。只数歌名和次数 */
+let cnF="",cnT=0,cnL=0,cnP=false,cnE=false;
+const cnt=(a,n)=>{window.Count&&Count.ev("听歌台",a,n)};
+au.addEventListener("timeupdate",()=>{ const x=TRACKS[cur],t=au.currentTime; if(cnF!==x.f||(cnE&&t<cnL-5)){cnF=x.f;cnT=0;cnP=cnE=false;cnL=t;return}
+  const dt=t-cnL; cnL=t; if(au.paused||seeking)return; if(dt>0&&dt<1.5*Math.max(1,au.playbackRate))cnT+=dt;
+  if(!cnP&&cnT>=10){cnP=true;cnt("播放",x.t)}
+  const end=soundEnd(x.f)||(isFinite(au.duration)?au.duration:x.d); if(!cnE&&t>=end-3&&cnT>=end*.8){cnE=true;cnt("听完",x.t)} });
 function setSeek(p){const s=$("seek");s.value=p*1000;s.style.setProperty("--p",(p*100)+"%")}
 function play(){au.play().catch(()=>{_lastErr="r.err.play";$("err").textContent=_("r.err.play");$("err").hidden=false})}
 function toggle(){au.paused?play():au.pause()}

@@ -67,6 +67,23 @@
       dot(g, 50 * u, 50 * u, 30 * u, "#6f8f6a", 0.10);
       K.forEach(function (c, i) { var y = (86 - i * 12) * u; L(g, u, 0.35, c, 0.55); g.beginPath(); g.arc(50 * u, y, 7 * u, 0, 7); g.stroke(); dot(g, 50 * u, y, 4.7 * u, c); }); } },
 
+    birth: { bg: "#7a6d86", what: "一张立着的塔罗牌：奶白色的牌面上开着一扇拱形的窗，窗里一颗金色的星和一弯月亮，牌脚下一支点着的生日蜡烛", draw: function (g, u) {
+      var D = "#5b4f68";
+      g.fillStyle = "rgba(40,32,48,.2)"; g.beginPath(); g.ellipse(50 * u, 84.5 * u, 24 * u, 2.2 * u, 0, 0, 7); g.fill();
+      /* 牌 */
+      g.fillStyle = CREAM; g.beginPath(); g.moveTo(35 * u, 16 * u); g.arcTo(69 * u, 16 * u, 69 * u, 84 * u, 3 * u); g.arcTo(69 * u, 84 * u, 31 * u, 84 * u, 3 * u); g.arcTo(31 * u, 84 * u, 31 * u, 16 * u, 3 * u); g.arcTo(31 * u, 16 * u, 69 * u, 16 * u, 3 * u); g.closePath(); g.fill();
+      /* 拱窗 */
+      g.fillStyle = D; g.beginPath(); g.moveTo(37 * u, 66 * u); g.lineTo(37 * u, 37 * u); g.arc(50 * u, 37 * u, 13 * u, Math.PI, 0); g.lineTo(63 * u, 66 * u); g.closePath(); g.fill();
+      /* 月亮 */
+      g.save(); g.beginPath(); g.arc(56 * u, 56 * u, 5 * u, 0, 7); g.fillStyle = CREAM; g.fill(); g.beginPath(); g.arc(58.2 * u, 54.6 * u, 4.4 * u, 0, 7); g.fillStyle = D; g.fill(); g.restore();
+      /* 星 */
+      g.fillStyle = GOLD; g.beginPath(); for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4 - Math.PI / 2, r = (i % 2 ? 2 : 7.5) * u, x = 47 * u + Math.cos(a) * r, y = 39 * u + Math.sin(a) * r; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); g.fill();
+      dot(g, 57 * u, 34 * u, 0.7 * u, CREAM, 0.8); dot(g, 42 * u, 52 * u, 0.6 * u, CREAM, 0.7);
+      /* 牌面下方的两道细线，像牌名的位置 */
+      L(g, u, 0.5, D, 0.7); g.beginPath(); g.moveTo(42 * u, 73 * u); g.lineTo(58 * u, 73 * u); g.moveTo(45.5 * u, 77 * u); g.lineTo(54.5 * u, 77 * u); g.stroke(); g.globalAlpha = 1;
+      /* 生日蜡烛 */
+      g.fillStyle = CREAM; g.fillRect(77 * u, 66 * u, 3 * u, 18 * u); g.fillStyle = GOLD; g.beginPath(); g.moveTo(78.5 * u, 57 * u); g.bezierCurveTo(82 * u, 61 * u, 80.5 * u, 65 * u, 78.5 * u, 65 * u); g.bezierCurveTo(76.5 * u, 65 * u, 75 * u, 61 * u, 78.5 * u, 57 * u); g.fill(); dot(g, 78.5 * u, 61.5 * u, 6 * u, GOLD, 0.14); } },
+
     city: { bg: "#bf7a5c", what: "夕阳下一排小房子，有一扇窗亮着灯", draw: function (g, u) {
       var D = "#7d4331", B = [[14, 12, 16], [26, 9, 24], [35, 13, 14], [48, 10, 30], [58, 14, 18], [72, 8, 22], [80, 9, 12]];
       dot(g, 64 * u, 38 * u, 21 * u, CREAM, 0.14); dot(g, 64 * u, 38 * u, 13 * u, CREAM);

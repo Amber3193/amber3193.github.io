@@ -1,0 +1,125 @@
+/*! 小测试 · 页面逻辑（答题 / 十秒 / 天黑 / 一笔，共用一个结果页）
+ * 本机只记「每个测试最近一次的结果」，用来在列表里显示「你是……」；存不了就不显示，不影响玩。
+ * 统计只发「开始 / 完成 / 保存 / 分享」这几个动作名，不发选了什么、测出什么。 */
+(function () {
+  "use strict";
+  var D = window.PlayData, A = window.PlayArt, I = window.I18N, app = document.getElementById("app"), KEY = "amber_play_v1";
+  var ONE = !!window.PLAY_ONEPAGE;   // 预览用的单文件版：用 #city 代替 /play/city/
+  var RM = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  I.add("zh", { title: "小测试", home: "小测试", pick: "随便点一个", you: "你：", back: "上一题", why: "因为你选了", good: "最合拍", bad: "容易互相气死", save: "保存图片", share: "发给朋友", again: "再来一次", all: "全部小测试", next: "下一个",
+    fun: "仅供娱乐", hold: "长按图片，保存到相册", dl: "下载", close: "关闭", copied: "已复制，去粘贴给朋友吧", copyfail: "没能自动复制，网址是：", press: "开始", running: "……", tenA: "不看钟，不数数。\n觉得到十秒了，再按一下。", tenB: "觉得到十秒了，按一下", sec: "秒 · 你的十秒", tenF: "按你的感觉，一天有 {h} 小时。",
+    dusk: "还是傍晚", night: "已经是夜", duskQ: "现在，天黑了吗？", duskU: "你说“天黑了”的时间", duskF: "把日落到全黑排成一条线，你在 {p}% 的地方说了“夜”。", st: "别想，画一笔。", stS: "用手指在下面画，抬手就算画完", stF: "你画了 {s} 秒，{b}{r}。", b0: "没有急弯", bn: "转了 {n} 个急弯", r0: "，收笔和起笔差不多高", r1: "，收笔比起笔高", r2: "，收笔比起笔低",
+    sh: "我测出来是「{n}」，你呢？", artErr: "图片没能生成，截个图也可以。" });
+  I.add("en", { title: "Little Tests", home: "Little Tests", pick: "Pick any one", you: "You: ", back: "Back", why: "Because you chose", good: "Best match", bad: "Will drive you mad", save: "Save image", share: "Send to a friend", again: "Play again", all: "All little tests", next: "Next",
+    fun: "Just for fun", hold: "Press and hold the image to save it", dl: "Download", close: "Close", copied: "Copied. Paste it to a friend", copyfail: "Couldn't copy. The link is: ", press: "Start", running: "…", tenA: "No clock. No counting.\nWhen it feels like ten seconds, tap again.", tenB: "Tap when it feels like ten", sec: "seconds · your ten", tenF: "At your pace, a day has {h} hours.",
+    dusk: "Still dusk", night: "It's night", duskQ: "Is it night yet?", duskU: "is when you called it night", duskF: "From sunset to full dark, you said “night” {p}% of the way through.", st: "Don't think. Draw one line.", stS: "Use your finger. Lifting it ends the line", stF: "It took you {s} s, with {b}{r}.", b0: "no sharp turns", bn: function (v) { return v.n + (v.n === 1 ? " sharp turn" : " sharp turns"); }, r0: ", ending about level with the start", r1: ", ending higher than you began", r2: ", ending lower than you began",
+    sh: "I got “{n}”. What are you?", artErr: "The image didn't render. A screenshot works too." });
+  var t = I.t, en = function () { return I.lang === "en"; }, L = function (o) { return en() ? o.en : o.zh; };
+
+  function load() { try { var v = JSON.parse(localStorage.getItem(KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
+  function remember(id, r) { try { var v = load(); v[id] = r; localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
+  function ev(id, a) { try { (window._hmt = window._hmt || []).push(["_trackEvent", "play", id + "_" + a]); } catch (e) {} }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function href(id) { return ONE ? (id ? "#" + id : "#") : "/play/" + (id ? id + "/" : ""); }
+  function toast(s) { var o = document.querySelector(".toast"); if (o) o.remove(); var e = el("div", "toast", s); e.setAttribute("role", "status"); document.body.appendChild(e); setTimeout(function () { e.remove(); }, 2600); }
+
+  var id = ONE ? (location.hash || "").slice(1) : (window.PLAY_ID || ""); if (!D.T[id]) id = "";
+  var S = null, raf = 0;                       // S：这一局的状态；语言切换时原样重画
+  function reset() { S = { ans: [], res: null, art: null, fresh: false, step: 0, lo: 0.06, hi: 0.96, running: 0 }; }
+  function stop() { cancelAnimationFrame(raf); raf = 0; }
+  function clear() { stop(); app.textContent = ""; }
+  function top() { window.scrollTo(0, 0); }
+
+  function list() {
+    document.title = t("title") + " · Amber"; clear(); var box = el("div", "pl"), g = el("div", "tiles"), mem = load(); box.appendChild(el("h1", "", t("title"))); box.appendChild(g);
+    D.ORDER.forEach(function (k) { var T = D.T[k], a = el("a"), f = el("div", "f"), im = el("img"); a.href = href(k); im.alt = ""; im.loading = "lazy"; im.width = 480; im.height = 480; im.src = (window.PLAY_COVERS && window.PLAY_COVERS[k]) || "/assets/play/" + k + ".webp"; f.appendChild(im); a.appendChild(f); a.appendChild(el("b", "", L(T)[0]));
+      if (mem[k] && T.r[mem[k]]) a.appendChild(el("i", "", t("you") + L(T.r[mem[k]])[0])); g.appendChild(a); });
+    app.appendChild(box);
+  }
+  function head(T) { document.title = L(T)[0] + " · Amber"; var b = el("div", "pl"); app.appendChild(b); return b; }
+
+  function quiz(T) {
+    var i = S.ans.length, q = T.q[i], b = head(T), tt = el("div", "tt", L(T)[0]), bars = el("div", "bars"), o = el("div", "oo"), n;
+    b.appendChild(tt); bars.setAttribute("aria-hidden", "true"); T.q.forEach(function (_, j) { bars.appendChild(el("i", j <= i ? "on" : "")); }); b.appendChild(bars);
+    var w = el("div", "fade"), h = el("h1", "qq", L(q)); h.tabIndex = -1; w.appendChild(h); w.appendChild(o); b.appendChild(w);
+    var busy = false;
+    q.o.forEach(function (x, j) { var k = el("button", "", en() ? x[2] : x[1]); k.type = "button"; k.onclick = function () { if (busy) return; busy = true; k.className = "on"; if (!i) ev(id, "start");
+      setTimeout(function () { S.ans.push(j); if (S.ans.length === T.q.length) { var r = D.score(id, S.ans); finish(r, { e: T.r[r].e, style: T.style }); } else { render(); top(); } }, RM ? 0 : 220); }; o.appendChild(k); });
+    if (i) { n = el("button", "bk", t("back")); n.type = "button"; n.onclick = function () { S.ans.pop(); render(); }; b.appendChild(n); }
+    if (i) h.focus({ preventScroll: true });
+  }
+
+  function ten(T) {
+    var b = head(T), h = el("button", "hold" + (S.running ? " run" : "")), orb = el("span", "orb", S.running ? t("running") : t("press")), p = el("p"); b.appendChild(el("div", "tt", L(T)[0])); h.type = "button";
+    (S.running ? t("tenB") : t("tenA")).split("\n").forEach(function (x, i) { if (i) p.appendChild(el("br")); p.appendChild(document.createTextNode(x)); }); h.appendChild(orb); h.appendChild(p); b.appendChild(h);
+    /* 用按下的那一刻计时，不用抬起；键盘用 click 兜底 */
+    var last = 0; function press(e) { var now = performance.now(); if (e.type === "click" && now - last < 700) return; last = now;
+      if (!S.running) { S.running = now; ev(id, "start"); h.className = "hold run"; orb.textContent = t("running"); p.textContent = t("tenB"); }
+      else if (now - S.running > 600) { var sec = (now - S.running) / 1000; S.running = 0; S.sec = sec; finish(D.tenType(sec), { kind: "ten", sec: Math.min(sec, 60) }); } }
+    h.addEventListener("pointerdown", press); h.addEventListener("click", press);
+  }
+
+  function dusk(T) {
+    var b = head(T), w = el("div", "stage duskw"), c = A.mk(900, 1080), o = el("div", "oo"), x = el("div", "bars"), h = el("h1", "qq", t("duskQ")), mid = (S.lo + S.hi) / 2, i; h.style.marginBottom = "16px"; x.style.marginBottom = "18px";
+    b.appendChild(el("div", "tt", L(T)[0])); for (i = 0; i < 7; i++) x.appendChild(el("i", i <= S.step ? "on" : "")); b.appendChild(x); b.appendChild(h); w.appendChild(c); w.appendChild(o); b.appendChild(w); c.setAttribute("role", "img"); c.setAttribute("aria-label", t("duskQ"));
+    var g = c.getContext("2d"), from = S.prev == null ? mid : S.prev, t0 = performance.now(), busy = false; function dr(now) { var k = RM ? 1 : Math.min(1, (now - t0) / 500); A.sky(g, 900, 1080, from + (mid - from) * k); if (k < 1) raf = requestAnimationFrame(dr); } dr(t0); if (!RM) raf = requestAnimationFrame(dr);
+    [["dusk", 0], ["night", 1]].forEach(function (z) { var k = el("button", "", t(z[0])); k.type = "button"; k.onclick = function () { if (busy) return; busy = true; if (!S.step) ev(id, "start"); S.prev = mid; if (z[1]) S.hi = mid; else S.lo = mid; S.step++;
+      if (S.step >= 7) { S.t = (S.lo + S.hi) / 2; finish(D.duskType(S.t), { kind: "dusk", t: S.t }); } else render(); }; o.appendChild(k); });
+  }
+
+  function stroke(T) {
+    var b = head(T), h = el("h1", "qq", t("st")), s = el("p", "tt", t("stS")), c = el("canvas", "pad"); h.style.marginBottom = "8px"; s.style.marginBottom = "18px"; b.appendChild(h); b.appendChild(s); b.appendChild(c); c.setAttribute("aria-label", t("stS"));
+    var P = [], W, g, on = null; function size() { W = c.clientWidth || 340; var d = Math.min(2, window.devicePixelRatio || 1); c.width = W * d; c.height = W * 1.08 * d; g = c.getContext("2d"); g.scale(d, d); g.lineCap = g.lineJoin = "round"; } size();
+    function pos(e) { var r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.width, performance.now()]; }
+    function seg(a, z) { g.strokeStyle = "rgba(255,232,204,.95)"; g.shadowColor = "rgba(214,172,126,.9)"; g.shadowBlur = 14; g.lineWidth = 2.4; g.beginPath(); g.moveTo(a[0] * W, a[1] * W); g.lineTo(z[0] * W, z[1] * W); g.stroke(); }
+    c.addEventListener("pointerdown", function (e) { if (on !== null) return; e.preventDefault(); on = e.pointerId; try { c.setPointerCapture(on); } catch (x) {} P = [pos(e)]; seg(P[0], [P[0][0] + 0.0001, P[0][1]]); ev(id, "start"); });
+    c.addEventListener("pointermove", function (e) { if (e.pointerId !== on) return; e.preventDefault(); (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]).forEach(function (z) { var p = pos(z); if (P.length < 4000) { seg(P[P.length - 1], p); P.push(p); } }); });
+    c.addEventListener("pointerup", function (e) { if (e.pointerId !== on) return; on = -1; P.push(pos(e)); S.f = D.strokeFacts(P); var pts = P; setTimeout(function () { finish(D.strokeType(S.f), { kind: "stroke", pts: pts }); }, RM ? 0 : 350); });
+    c.addEventListener("pointercancel", function (e) { if (e.pointerId === on) { on = null; P = []; g.clearRect(0, 0, W, W * 1.1); } });
+  }
+
+  function finish(r, art) { S.res = r; S.art = art; S.fresh = true; remember(id, r); ev(id, "done"); render(); top(); }
+
+  function clock(x) { var m = Math.round(18 * 60 + 10 + x * 130); return Math.floor(m / 60) + ":" + ("0" + m % 60).slice(-2); }
+  function facts() {   // 上手玩的三个：只说量到的
+    if (S.art.kind === "ten") return t("tenF", { h: (240 / S.sec).toFixed(1) });
+    if (S.art.kind === "dusk") return t("duskF", { p: Math.round(S.t * 100) });
+    if (S.art.kind === "stroke") { var f = S.f, n = f.bends, r = f.size < 0.07 || Math.abs(f.rise) < Math.max(0.05, f.size * 0.15) ? "r0" : f.rise > 0 ? "r1" : "r2"; return t("stF", { s: Math.max(0.1, f.ms / 1000).toFixed(1), b: n ? t("bn", { n: n }) : t("b0"), r: t(r) }); }
+    return "";
+  }
+  function result(T) {
+    var R = T.r[S.res], r = L(R), b = head(T), st = el("div", "stage"), c = A.mk(900, 800), g = c.getContext("2d"), w = el("div", "ap"), x; st.appendChild(c); b.appendChild(st); b.appendChild(w); c.setAttribute("role", "img"); c.setAttribute("aria-label", r[0]);
+    function num() { if (!S.art.kind || S.art.kind === "stroke") return; var d = S.art.kind === "dusk", y = d ? 290 : 400; g.textAlign = "center"; g.fillStyle = "rgba(236,230,220,1)"; g.font = '300 140px "Cormorant Garamond",Georgia,serif'; g.fillText(d ? clock(S.t) : S.sec.toFixed(2), 450, y + 38); g.font = '300 ' + (en() ? 32 : 27) + 'px ' + (en() ? '"Cormorant Garamond",Georgia,serif' : '"Noto Serif SC","Songti SC",serif'); g.fillStyle = "rgba(236,230,220,.72)"; g.fillText(d ? t("duskU") : t("sec"), 450, y + 92); }
+    var t0 = performance.now(), go = S.fresh && !RM; S.fresh = false;
+    function dr(now) { var k = go ? Math.min(1, (now - t0) / 1900) : 1, e = 1 - Math.pow(1 - k, 3); A.art(g, 900, 800, S.art, e, 0); if (k > 0.75) num(); if (k > 0.55) w.className = "ap on"; if (k < 1) raf = requestAnimationFrame(dr); } dr(t0);
+    w.appendChild(el("div", "tt", L(T)[0])); w.appendChild(el("h1", "nm", r[0])); w.appendChild(el("p", "ln", r[1])); w.appendChild(el("p", "de", r[2]));
+    x = el("div", "wy"); if (T.q) { x.appendChild(el("span", "", t("why"))); D.why(id, S.ans, S.res).forEach(function (z) { var o = T.q[z.q].o[z.a]; x.appendChild(el("div", "", en() ? o[2] : o[1])); }); } else x.textContent = facts(); w.appendChild(x);
+    if (R.good) { x = el("div", "pr"); [["good", R.good], ["bad", R.bad]].forEach(function (z) { var d = el("div"); d.appendChild(el("span", "", t(z[0]))); d.appendChild(el("b", "", L(T.r[z[1]])[0])); x.appendChild(d); }); w.appendChild(x); }
+    x = el("div", "ac"); var sv = el("button", "btn pri", t("save")), sh = el("button", "btn", t("share")); sv.type = sh.type = "button"; sv.onclick = function () { save(T, R); }; sh.onclick = function () { share(T, r); }; x.appendChild(sv); x.appendChild(sh); w.appendChild(x);
+    var mem = load(), i = D.ORDER.indexOf(id), nx = null; for (var j = 1; j < D.ORDER.length; j++) { var k = D.ORDER[(i + j) % D.ORDER.length]; if (!mem[k]) { nx = k; break; } } if (!nx) nx = D.ORDER[(i + 1) % D.ORDER.length];
+    x = el("a", "nx"); x.href = href(nx); x.appendChild(el("span", "", L(D.T[nx])[0])); x.appendChild(el("i", "", "→")); w.appendChild(x);
+    x = el("div", "two"); var ag = el("button", "fn", t("again")), al = el("a", "fn", t("all")); ag.type = "button"; ag.onclick = function () { reset(); render(); top(); }; al.href = href(""); x.appendChild(ag); x.appendChild(al); w.appendChild(x);
+    w.appendChild(el("p", "fn", t("fun")));
+  }
+
+  function save(T, R) {
+    ev(id, "save"); var r = L(R), o = { en: en(), title: L(T)[0], name: r[0], line: r[1], art: S.art, sub: R.good ? t("good") + (en() ? ": " : "：") + L(T.r[R.good])[0] + (en() ? "   ·   " : "　") + t("bad") + (en() ? ": " : "：") + L(T.r[R.bad])[0] : facts() };
+    if (S.art.kind === "ten") { o.num = S.sec.toFixed(2); o.unit = t("sec"); } if (S.art.kind === "dusk") { o.num = clock(S.t); o.unit = t("duskU"); }
+    var url; try { url = A.card(o).toDataURL("image/jpeg", 0.93); } catch (e) { toast(t("artErr")); return; }
+    var v = el("div", "ov"), im = el("img"), p = el("p", "", t("hold")), w = el("div", "row2"), d = el("a", "btn pri", t("dl")), x = el("button", "btn", t("close")), was = document.activeElement; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-label", t("save"));
+    im.src = url; im.alt = r[0] + " — " + r[1]; d.href = url; d.download = "amber-" + id + ".jpg"; x.type = "button"; function close() { v.remove(); document.removeEventListener("keydown", esc); if (was && was.focus) was.focus(); } function esc(e) { if (e.key === "Escape") close(); } x.onclick = close; v.onclick = function (e) { if (e.target === v) close(); }; document.addEventListener("keydown", esc);
+    v.appendChild(im); v.appendChild(p); if (!/MicroMessenger/i.test(navigator.userAgent)) w.appendChild(d); w.appendChild(x); v.appendChild(w); document.body.appendChild(v); x.focus();
+  }
+  function share(T, r) {
+    ev(id, "share"); var url = "https://amber319.com/play/" + id + "/" + (en() ? "?lang=en" : ""), txt = L(T)[0] + (en() ? " " : "？").replace("？", /[？?]$/.test(L(T)[0]) ? "" : "？") + t("sh", { n: r[0] });
+    function copy() { var s = txt + " " + url; function old() { var a = el("textarea"); a.value = s; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove(); toast(ok ? t("copied") : t("copyfail") + url); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(function () { toast(t("copied")); }, old); else old(); }
+    if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) navigator.share({ text: txt, url: url }).catch(function (e) { if (!e || e.name !== "AbortError") copy(); }); else copy();
+  }
+
+  function render() { var T = D.T[id]; if (!T) { list(); return; } clear(); if (S.res) result(T); else if (T.q) quiz(T); else ({ ten: ten, dusk: dusk, stroke: stroke })[T.kind](T); }
+  window.addEventListener("pageshow", function (e) { if (e.persisted && !id) list(); });   // 从测试退回列表时，刷新「你：……」
+  if (ONE) window.addEventListener("hashchange", function () { id = location.hash.slice(1); if (!D.T[id]) id = ""; reset(); render(); top(); });
+  document.addEventListener("langchange", function (e) { if (!(e.detail && e.detail.initial)) render(); });
+  reset(); render();
+})();

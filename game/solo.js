@@ -6,46 +6,53 @@ const svg=(bg,x)=>`<svg viewBox="0 0 160 200" aria-hidden="true"><rect width="16
 
 /* ───── 踩点：一首歌画一幅画 ───── */
 {
-const COL=['#c9a05a','#7f86a8','#ece4d4'];let ch=null,i0=0,hits,state,off,ox,src=null,clk=0,pt=0,live,flash,combo,maxc,loading=false,done=false,seed=0,trail;
+let sc=SCENES['08'],parts=[],P=[];let ch=null,i0=0,hits,state,off,ox,src=null,clk=0,pt=0,live,flash,combo,maxc,loading=false,done=false,seed=0,trail;
 const pos=t=>{const a=t*.42+seed,w=G.W,h=G.H,m=.40;return[w/2+w*m*Math.sin(a*1.31+.6)*(.82+.18*Math.sin(a*.37)),h*.48+h*.37*Math.sin(a*.97+seed*2)*(.85+.15*Math.cos(a*.53))]};
 /* 歌用普通播放器放（和听歌台一样），手机静音时也能响。播放器报的时间一格一格跳，用自己的钟接上、慢慢对齐 */
 const el=new Audio();el.preload='auto';el.setAttribute('playsinline','');
 const now=()=>{if(!src)return -2;const p=performance.now()/1000,c=el.currentTime;if(el.paused||el.readyState<3){pt=p;return clk=c}clk+=p-pt;pt=p;const d=c-clk;clk+=Math.abs(d)>.25?d:d*.06;return clk};
 const halt=()=>{src=null;el.onended=null;try{el.pause()}catch(e){}};
-function stroke(t,q,v){const[x,y]=pos(t),[x2,y2]=pos(t+.06),an=Math.atan2(y2-y,x2-x)+(R()-.5)*1.1,L=Math.min(G.W,G.H)*(.16+.34*v)*(q?1:.6),c=COL[Math.floor(R()*2.4)%3],n=q?44:22,bend=(R()-.5)*1.5,th=[];
- for(let k=0;k<n;k++){const s=(k/n-.5)*L*.2+(R()-.5)*4,l=L*(.65+R()*.5),a=an+(R()-.5)*.1,nx=-Math.sin(an),ny=Math.cos(an);th.push({x:x+nx*s-Math.cos(a)*l*.35,y:y+ny*s-Math.sin(a)*l*.35,a,l,b:bend+(R()-.5)*.25,al:.16+R()*.42,w:.5+R()*.9})}
- live.push({th,c,p:0})}
-function grow(s,dt){const a=s.p,b=s.p=Math.min(1,s.p+dt*2.6);ox.strokeStyle=s.c;ox.lineCap='butt';for(const h of s.th){ox.globalAlpha=h.al;ox.lineWidth=h.w;ox.beginPath();for(let k=0;k<=3;k++){const u=a+(b-a)*k/3,an=h.a+h.b*u*.6,X=h.x+Math.cos(an)*h.l*u,Y=h.y+Math.sin(an)*h.l*u;k?ox.lineTo(X,Y):ox.moveTo(X,Y)}ox.stroke()}ox.globalAlpha=1}
-function layer(){off=document.createElement('canvas');const d=2;off.width=G.W*d;off.height=G.H*d;ox=off.getContext('2d');ox.scale(d,d)}
-function finish(){if(done)return;done=true;halt();const n=ch.n.length,ok=hits.filter(x=>x>0).length,s=Math.round(ok/n*100),pic=art(s);
- G.over(s,{key:ch.id,unit:'%',wait:900,title:s>=90?T('每一拍都在画里','Every beat made it in'):s>=60?T('这幅画是你的','This one is yours'):T('留白也好看','Empty space is lovely too'),text:T(`点中 ${ok} / ${n}，最长连中 ${maxc}`,`${ok} of ${n} hit, longest run ${maxc}`),
+const picKey=id=>'amber_game_pic_'+id,pic=id=>{try{return localStorage.getItem(picKey(id))||''}catch(e){return''}},hitsOf=c=>{const q=pic(c.id);return c.n.map((_,i)=>+q[i]||0)},full=c=>{const h=hitsOf(c);return Math.round(h.filter(x=>x>0).length/h.length*100)};
+const theme=k=>{sc=k;const e=document.querySelector('#game');e.style.setProperty('--g',k.bg);e.style.setProperty('--gi',k.ink);document.querySelector('meta[name=theme-color]').content=k.bg};
+/* 画一笔：q 2 正好 / 1 点中 / -1 没点中（也画，暗一些） */
+function stroke(i,q){if(parts[i]&&!parts[i].on){parts[i].on=1;live.push({o:parts[i],q,p:0})}}
+const grow=dt=>{live=live.filter(s=>{s.p=Math.min(1,s.p+dt*(s.q>0?1.9:1.1));if(s.p<1)return true;s.o.draw(ox,1,s.q);return false});P=P.filter(k=>(k.a-=dt*k.s)>0);for(const k of P){if(k.o){const u=1-k.a;k.x+=(k.o.x-k.x)*Math.min(1,dt*(2+u*9));k.y+=(k.o.y-k.y)*Math.min(1,dt*(2+u*9))}k.x+=k.vx*dt;k.y+=k.vy*dt;k.vx*=.97;k.vy=k.vy*.97+k.g*dt;k.r+=k.w*dt}};
+/* 每首歌点中时飞出来的东西不一样：火星、纸屑、花瓣、墨点、线头 */
+function burst(x,y,o,big,m){const f=sc.fx;for(let i=0;i<m;i++){const a=R()*TAU,v=(big?150:90)*(.35+R());P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,a:1,s:f==='paper'||f==='petal'?.95:1.5,g:f==='petal'?90:f==='paper'?50:f==='glow'?-70:f==='ink'?0:40,r:R()*6,w:(R()-.5)*9,z:(big?1.25:1)*(.7+R()*.7),c:sc.cols[i%sc.cols.length],o:i<m*.4?o:null})}}
+function dust(c,k){c.globalAlpha=Math.min(1,k.a*1.5);c.fillStyle=c.strokeStyle=k.c;const f=sc.fx,z=k.z;c.save();c.translate(k.x,k.y);if(f==='spark'||f==='thread'){c.rotate(Math.atan2(k.vy,k.vx));c.lineWidth=f==='spark'?2:1.2;c.beginPath();c.moveTo(0,0);c.lineTo(-(f==='spark'?9:20)*z,f==='spark'?0:4);c.stroke()}else if(f==='petal'){c.rotate(k.r);c.beginPath();c.ellipse(0,0,7*z,4.4*z,0,0,TAU);c.fill()}else if(f==='paper'){c.rotate(k.r);c.beginPath();c.moveTo(-6*z,4*z);c.lineTo(6*z,2*z);c.lineTo(-1*z,-6*z);c.fill()}else if(f==='ink'){c.beginPath();c.arc(0,0,(1.4+k.a*4)*z,0,TAU);c.fill()}else{c.globalAlpha*=.35;c.beginPath();c.arc(0,0,8*z,0,TAU);c.fill();c.globalAlpha*=2.8;c.beginPath();c.arc(0,0,2.8*z,0,TAU);c.fill()}c.restore();c.globalAlpha=1}
+function layer(){off=document.createElement('canvas');const d=2;off.width=G.W*d;off.height=G.H*d;ox=off.getContext('2d');ox.scale(d,d);const c=G.state==='play'&&ch?ch:demo;theme(SCENES[c.id]);sc.base(ox,G.W,G.H);parts=sc.parts(c.n.length,G.W,G.H,c.v)}
+const demo=CHARTS.find(c=>c.id==='08');let di=0,dt0=0;
+function finish(){if(done)return;done=true;halt();const n=ch.n.length,ok=hits.filter(x=>x>0).length,s=Math.round(ok/n*100),img=art(s),had=full(ch);if(s>=had)try{localStorage.setItem(picKey(ch.id),hits.map(x=>x>0?x:0).join(''))}catch(e){}
+ G.over(s,{key:ch.id,unit:'%',wait:900,title:s>=90?T('每一拍都在画里','Every beat made it in'):s>=60?T('这幅画是你的','This one is yours'):T('留白也好看','Empty space is lovely too'),text:ok===n?T('整幅画都亮了','The whole picture is lit'):T(`还有 ${n-ok} 笔是暗的，最长连中 ${maxc}`,`${n-ok} strokes still dark, longest run ${maxc}`),
  extra:`<button class="btn" id="pic">${T('看我的画','See my painting')}</button>`,more:`<div class="row"><a class="btn" href="https://amber319.com/radio/" target="_blank" rel="noopener">${T('去听整首歌','Hear the full song')}</a></div>`,
- bind:s=>s.querySelector('#pic').onclick=()=>G.show(pic,T('长按图片可以保存','Press and hold to save'))})}
-function art(s){const c=document.createElement('canvas'),w=900,h=1200;c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#f3efe8';x.fillRect(0,0,w,h);x.fillStyle='#181512';x.fillRect(60,60,780,920);const k=Math.max(780/G.W,920/G.H);x.save();x.beginPath();x.rect(60,60,780,920);x.clip();x.drawImage(off,60+(780-G.W*k)/2,60+(920-G.H*k)/2,G.W*k,G.H*k);x.restore();
+ bind:s=>s.querySelector('#pic').onclick=()=>G.show(img,T('长按图片可以保存','Press and hold to save'))})}
+function art(s){const c=document.createElement('canvas'),w=900,h=1200;c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#f6f2eb';x.fillRect(0,0,w,h);x.save();x.translate(60,60);x.scale(2,2);paintScene(x,ch.id,390,460,hits,ch.v);x.restore();
  x.fillStyle='#1f1c19';x.font='300 44px "Noto Serif SC","Noto Serif CJK SC",serif';x.fillText(T(ch.zh,ch.en),60,1064);x.font='24px sans-serif';x.fillStyle='rgba(31,28,25,.72)';x.fillText(T(`我用这首歌画的 · 点中 ${s}%`,`Painted to this song · ${s}% on the beat`),60,1112);x.textAlign='right';x.fillText('amber319.com',840,1112);return c.toDataURL('image/jpeg',.92)}
 /* 播放必须在点下去的那一刻发起，手机才允许出声 */
 function load(c){el.src='beat/'+c.id+'.mp3';el.volume=1;el.muted=!G.snd;return new Promise((y,n)=>{const t=setTimeout(()=>n(0),20000),ok=()=>{clearTimeout(t);el.onplaying=el.onerror=null;y()};el.onplaying=ok;el.onerror=()=>{clearTimeout(t);n(0)};el.play().catch(e=>{clearTimeout(t);n(e)})})}
 G.add({id:'beat',sec:'solo',u:['%','%'],bg:'#181512',ink:'#ece4d4',name:['踩点','On the beat'],line:['用一首歌，画一幅画','Paint a picture with a song'],
- how:['光走到圆点上，圆圈刚好合拢时，点一下屏幕。点中就长出一笔。','When the light reaches a dot and the ring closes, tap anywhere. Each hit grows a brushstroke.'],
+ how:['圆圈刚好合拢时，点一下屏幕。每首歌一幅画，点中的那一笔会亮。','When the ring closes, tap anywhere. Every song is its own picture, and each hit lights a stroke.'],
  cover:svg('#181512',[['#7f86a8',26,36,104,120,1.5],['#c9a05a',118,26,-96,84,-1.2],['#ece4d4',20,150,120,-40,.9],['#c9a05a',70,178,70,-70,1.4]].map(([q,x,y,dx,dy,b],j)=>Array.from({length:26},(_,i)=>{const o=(i-13)*(1.1+j*.15),n=b*38;return`<path d="M${x+o*.5} ${y+o}q${dx*.35+n} ${dy*.2-n+o*.6} ${dx-o*.4} ${dy+o*.9}" fill="none" stroke="${q}" stroke-width=".7" opacity="${.3+(i%5)*.13}"/>`}).join('')).join('')+'<circle cx="86" cy="98" r="5.5" fill="#fffaf0"/><circle cx="86" cy="98" r="17" fill="none" stroke="#fffaf0" stroke-width="1.4"/>'),
- pick(){return`<div class="songs">${CHARTS.map((c,i)=>`<button data-s="${i}"><b class="serif">${T(c.zh,c.en)}</b><span>${T({'05':'慢','12':'慢','14':'中','11':'中'}[c.id]||'快',{'05':'Slow','12':'Slow','14':'Medium','11':'Medium'}[c.id]||'Fast')}</span></button>`).join('')}</div>`},
- picked(s){s.querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{if(loading)return;loading=true;const c=CHARTS[+b.dataset.s];b.querySelector('span').textContent=T('正在打开…','Loading…');G.audio();try{await load(c);ch=c;if(G.cur&&G.cur.id==='beat')G.start();else el.pause()}catch(e){b.querySelector('span').textContent=T('没打开，再点一次','Could not load, tap again')}loading=false})},
- init(){if(G.state!=='play')halt();layer();live=[];flash=null;trail=[];combo=maxc=0;i0=0;done=false;seed=R()*6;hits=ch?ch.n.map(()=>0):[];if(G.state==='ready'&&G.W)for(let i=0;i<22;i++)stroke(i*.7,1,.3+R()*.5);
+ pick(){const k=CHARTS.filter(c=>full(c)===100).length;return`<p style="margin-top:8px">${k?T(`已经点亮 ${k} 幅，一共 7 幅`,`${k} of 7 fully lit`):T('一共 7 幅','Seven to light')}</p><div class="songs art">${CHARTS.map((c,i)=>{const f=full(c);return`<button data-s="${i}"><canvas width="216" height="270" data-c="${i}"></canvas><b class="serif">${T(c.zh,c.en)}</b><span>${f?f+'%':T({'05':'慢','12':'慢','14':'中','11':'中'}[c.id]||'快',{'05':'Slow','12':'Slow','14':'Medium','11':'Medium'}[c.id]||'Fast')}</span></button>`}).join('')}</div>`},
+ picked(s){s.querySelectorAll('canvas').forEach(q=>{const c=CHARTS[+q.dataset.c],x=q.getContext('2d'),h=hitsOf(c);x.scale(.6,.6);paintScene(x,c.id,360,450,h,c.v)});s.querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{if(loading)return;loading=true;const c=CHARTS[+b.dataset.s];b.querySelector('span').textContent=T('正在打开…','Loading…');G.audio();try{await load(c);ch=c;if(G.cur&&G.cur.id==='beat')G.start();else el.pause()}catch(e){b.querySelector('span').textContent=T('没打开，再点一次','Could not load, tap again')}loading=false})},
+ init(){if(G.state!=='play')halt();live=[];P=[];di=0;if(G.W)layer();flash=null;trail=[];combo=maxc=0;i0=0;done=false;seed=R()*6;hits=ch?ch.n.map(()=>0):[];
   if(G.state==='play'&&ch){src=1;clk=el.currentTime;pt=performance.now()/1000;el.onended=finish;G.hud('<b>0</b>')}},
  mute(m){el.muted=m},stop(){halt()},hide(){if(src)el.pause()},
- resize(){if(G.state!=='play')layer()},
+ resize(){const old=parts.map(p=>p.on),h=hits;layer();if(G.state==='play')parts.forEach((p,i)=>{if(old[i]){p.on=1;p.draw(ox,1,h[i]>0?h[i]:-1)}});else di=0;live=[]},
  down(){if(!src)return;if(el.paused){el.play().catch(()=>{});return}const t=now();let b=-1,bd=.17;for(let i=i0;i<ch.n.length&&ch.n[i]<t+.2;i++){const d=Math.abs(ch.n[i]-t);if(!hits[i]&&d<bd){bd=d;b=i}}
-  const[x,y]=pos(t);if(b>=0){hits[b]=bd<.07?2:1;combo++;maxc=Math.max(maxc,combo);stroke(ch.n[b],bd<.07,ch.v[b]);flash={x,y,a:1,big:bd<.07}}else{combo=0;flash={x,y,a:.35,big:false}}
+  const[x,y]=pos(t);if(b>=0){hits[b]=bd<.07?2:1;combo++;maxc=Math.max(maxc,combo);stroke(b,hits[b]);const ten=combo%10===0;burst(x,y,parts[b],bd<.07||ten,ten?34:bd<.07?16:9);flash={x,y,a:1,big:bd<.07,ten:ten?combo:0}}else{combo=0;flash={x,y,a:.35,big:false}}
   G.hud(`<span><b>${combo}</b><small>${T('连中','in a row')}</small></span>`)},
- update(dt){const t=now();while(i0<ch.n.length&&ch.n[i0]<t-.18){if(!hits[i0]){hits[i0]=-1;if(combo){combo=0;G.hud(`<span><b>0</b><small>${T('连中','in a row')}</small></span>`)}}i0++}
-  live=live.filter(s=>{grow(s,dt);return s.p<1});if(flash&&(flash.a-=dt*2.4)<=0)flash=null;if(t>ch.n[ch.n.length-1]+1.6)finish()},
- idle(dt){live=live.filter(s=>{grow(s,dt);return s.p<1})},
- draw(c,W,H){c.fillStyle='#181512';c.fillRect(0,0,W,H);c.drawImage(off,0,0,W,H);const p=G.state==='play'&&src;if(!p)return;const t=now();if(el.paused&&!done){c.fillStyle='#ece4d4';c.textAlign='center';c.font='300 24px "Noto Serif SC","Songti SC",serif';c.fillText(T('点一下，接着来','Tap to carry on'),W/2,H*.48)}
-  c.lineWidth=1;for(let k=0;k<34;k++){const u=t+k*.07,[x,y]=pos(u),[x2,y2]=pos(u+.07);c.strokeStyle=`rgba(236,228,212,${.5*(1-k/34)})`;c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke()}
-  for(let k=1;k<14;k++){const[x,y]=pos(t-k*.03);c.fillStyle=`rgba(246,239,226,${.3*(1-k/14)})`;c.beginPath();c.arc(x,y,6-k*.35,0,TAU);c.fill()}
-  for(let i=ch.n.length-1;i>=i0;i--){const d=ch.n[i]-t;if(d>2.2||hits[i]>0)continue;const[x,y]=pos(ch.n[i]),a=cl(1-d/2.2,0,1);c.globalAlpha=a;c.fillStyle='#c9a05a';c.beginPath();c.arc(x,y,7,0,TAU);c.fill();if(d<1.1&&d>-.1){c.strokeStyle='#f6efe2';c.lineWidth=2;c.beginPath();c.arc(x,y,11+Math.max(0,d)*44,0,TAU);c.stroke()}c.globalAlpha=1}
-  const[x,y]=pos(t);c.fillStyle='#fffaf0';c.beginPath();c.arc(x,y,7,0,TAU);c.fill();
-  if(flash){c.globalAlpha=Math.max(0,flash.a);c.strokeStyle=flash.big?'#f0d9a6':'#ece4d4';c.lineWidth=2;c.beginPath();c.arc(flash.x,flash.y,14+(1-flash.a)*(flash.big?60:26),0,TAU);c.stroke();c.globalAlpha=1}},
+ update(dt){const t=now();while(i0<ch.n.length&&ch.n[i0]<t-.18){if(!hits[i0]){hits[i0]=-1;stroke(i0,-1);if(combo){combo=0;G.hud(`<span><b>0</b><small>${T('连中','in a row')}</small></span>`)}}i0++}
+  grow(dt);if(flash&&(flash.a-=dt*2.4)<=0)flash=null;if(t>ch.n[ch.n.length-1]+1.6)finish()},
+ idle(dt){if(G.state==='ready'){dt0+=dt;if(dt0>.09&&di<parts.length){dt0=0;stroke(di++,2)}}grow(dt)},
+ draw(c,W,H){c.fillStyle=sc.bg;c.fillRect(0,0,W,H);if(!off)return;c.drawImage(off,0,0,W,H);for(const s of live)s.o.draw(c,s.p,s.q);const p=G.state==='play'&&src;if(p){const t=now();
+  c.lineWidth=1.2;c.strokeStyle=sc.ring;for(let k=0;k<34;k++){const u=t+k*.07,[x,y]=pos(u),[x2,y2]=pos(u+.07);c.globalAlpha=.6*(1-k/34);c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke()}
+  for(let i=ch.n.length-1;i>=i0;i--){const d=ch.n[i]-t;if(d>2.2||hits[i]>0)continue;const[x,y]=pos(ch.n[i]),a=cl(1-d/2.2,0,1);c.globalAlpha=a*.6;c.fillStyle=sc.bg;c.beginPath();c.arc(x,y,14,0,TAU);c.fill();c.globalAlpha=a;c.fillStyle=sc.dot;c.beginPath();c.arc(x,y,7.5,0,TAU);c.fill();if(d<1.1&&d>-.1){for(const[k,w]of[[sc.bg,5],[sc.ring,2.2]]){c.globalAlpha=a*(w>3?.5:1);c.strokeStyle=k;c.lineWidth=w;c.beginPath();c.arc(x,y,11+Math.max(0,d)*44,0,TAU);c.stroke()}}}
+  for(let k=1;k<14;k++){const[x,y]=pos(t-k*.03);c.globalAlpha=.34*(1-k/14);c.fillStyle=sc.ring;c.beginPath();c.arc(x,y,6-k*.35,0,TAU);c.fill()}
+  const[x,y]=pos(t);c.globalAlpha=1;c.fillStyle=sc.ring;c.beginPath();c.arc(x,y,7,0,TAU);c.fill();c.strokeStyle=sc.bg;c.lineWidth=1.5;c.stroke();
+  if(flash){c.globalAlpha=Math.max(0,flash.a);c.strokeStyle=flash.big?sc.dot:sc.ring;c.lineWidth=flash.ten?4:2;c.beginPath();c.arc(flash.x,flash.y,14+(1-flash.a)*(flash.ten?150:flash.big?60:26),0,TAU);c.stroke();if(flash.ten){c.textAlign='center';c.font='300 44px "Cormorant Garamond","Noto Serif SC",serif';c.fillStyle=sc.ink;c.fillText('×'+flash.ten,flash.x<60?60:flash.x>W-60?W-60:flash.x,flash.y-26-(1-flash.a)*30)}}}
+  P.forEach(k=>dust(c,k));c.globalAlpha=1;
+  if(p&&el.paused&&!done){c.fillStyle=sc.bg;c.globalAlpha=.7;c.fillRect(0,H*.48-46,W,70);c.globalAlpha=1;c.fillStyle=sc.ink;c.textAlign='center';c.font='300 24px "Noto Serif SC","Songti SC",serif';c.fillText(T('点一下，接着来','Tap to carry on'),W/2,H*.48)}},
  test:{now:()=>now(),real:()=>el.currentTime,playing:()=>!el.paused&&!el.muted}
 });
 }

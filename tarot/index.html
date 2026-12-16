@@ -185,6 +185,9 @@ textarea:focus { border-color: var(--gold); }
 .pstar.dim::before { opacity: 0.25; animation: none; }
 .pstar .lbl { position: absolute; top: 30px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 0.78rem; color: var(--gold); letter-spacing: 0.1em; opacity: 0; transition: opacity 0.6s; }
 .pstar.lit .lbl { opacity: 1; }
+.pstar .lbl.up { top: auto; bottom: 30px; }
+body:has(#stagePick.active) { cursor: pointer; }
+#stagePick.active { min-height: 100vh; min-height: 100lvh; max-width: none; }  /* 占满一屏，底部的站内链接不会和边上的星抢点击 */
 .burst { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; border-radius: 50%; background: var(--gold); pointer-events: none; animation: burst 0.9s ease-out forwards; }
 @keyframes burst { to { transform: translate(var(--bx), var(--by)) scale(0.2); opacity: 0; } }
 @keyframes twinkle { 50% { opacity: 0.35; transform: translate(-50%, -50%) scale(0.7); } }
@@ -1217,7 +1220,7 @@ function setLang(l) {
   document.getElementById("pickHint").textContent = T.pickHint(SPREADS[spreadKey].count);
   updatePickCount();
   document.querySelectorAll(".pstar").forEach(el => el.setAttribute("aria-label", T.starAria));
-  document.querySelectorAll(".pstar.lit").forEach(el => { const lb = el.querySelector(".lbl"); if (lb) lb.textContent = SPREADS[spreadKey].positions[+el.dataset.pos] || ""; });
+  document.querySelectorAll(".pstar.lit").forEach(el => { const lb = el.querySelector(".lbl"); if (lb) { lb.textContent = SPREADS[spreadKey].positions[+el.dataset.pos] || ""; fitLabel(el); } });
   if (lastReading && document.getElementById("stageReading").classList.contains("active")) {
     readingSeq++; chat = []; followCount = 0;
     paintReading(lastReading.q);
@@ -1288,20 +1291,66 @@ function renderPick() {
     const x = 6 + rand() * 88, y = 8 + rand() * 82;
     if (pts.every(p => Math.hypot((p.x - x) * 1.4, p.y - y) > 11)) pts.push({ x, y });
   }
-  pts.forEach(p => {
-    const b = document.createElement("button");
+  pts.forEach(p => addStar(p.x, p.y));
+  updatePickCount();
+  show("stagePick");
+}
+/* 在星空里放一颗能抽牌的星，x / y 是相对星空框的百分比（可以超出 0–100，落在屏幕边上） */
+function addStar(x, y) {
+    const field = document.getElementById("deckGrid"), b = document.createElement("button");
     b.className = "pstar";
     b.setAttribute("aria-label", T.starAria);
-    b.style.left = p.x + "%"; b.style.top = p.y + "%";
+    b.style.left = x + "%"; b.style.top = y + "%";
     b.style.setProperty("--s", (3 + rand() * 4).toFixed(1) + "px");
     b.style.setProperty("--d", (2 + rand() * 3).toFixed(1) + "s");
     b.style.setProperty("--delay", (-rand() * 4).toFixed(1) + "s");
     b.onclick = () => pickCard(b);
     field.appendChild(b);
-  });
-  updatePickCount();
-  show("stagePick");
+    return b;
 }
+/* 牌位名不能被屏幕边切掉：靠左右边就往里挪，靠底边就放到星星上方 */
+function fitLabel(el) {
+  const lb = el.querySelector(".lbl"); if (!lb) return;
+  lb.classList.remove("up"); lb.style.marginLeft = "0px";
+  const vw = document.documentElement.clientWidth, a = lb.getBoundingClientRect();
+  lb.style.marginLeft = (a.left < 8 ? 8 - a.left : a.right > vw - 8 ? vw - 8 - a.right : 0) + "px";
+  lb.classList.toggle("up", a.bottom > innerHeight - 8);
+}
+/* 背景里的星和抽牌的星看起来一样，所以屏幕上每一颗都要能点亮：
+   按下时找离手指最近的星，抬手时（没有滑动）点亮它 */
+(function () {
+  const REACH = 40, SAME = 22;
+  let down = null;
+  function nearest(x, y) {
+    const mid = e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, el: e }; };
+    const all = [...document.querySelectorAll("#deckGrid .pstar")].map(mid), lit = all.filter(s => s.el.classList.contains("lit"));
+    const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), at = { x, y };
+    if (lit.some(s => far(s, at) < SAME)) return null;   // 已经点亮的那颗再点一下，不算新的一张
+    let best = null, bd = REACH;
+    for (const s of all.filter(s => !s.el.classList.contains("lit")).concat(skyStars())) {
+      const d = far(s, at);
+      if (d < bd && !lit.some(l => far(l, s) < SAME)) { bd = d; best = s; }
+    }
+    return best;
+  }
+  addEventListener("pointerdown", e => {
+    down = null;
+    const st = document.getElementById("stagePick");
+    if (!e.isPrimary || e.button || !st.classList.contains("active") || picked.length >= SPREADS[spreadKey].count) return;
+    if (st.getBoundingClientRect().top > innerHeight / 2) return;   // 往上翻回问题区时不抽牌
+    if (e.target.closest && e.target.closest("a, button, input, textarea, .modal, .question-box, .daily, .fan")) return;
+    const star = nearest(e.clientX, e.clientY);
+    if (star) down = { x: e.clientX, y: e.clientY, star };
+  });
+  addEventListener("pointercancel", () => { down = null; });
+  addEventListener("pointerup", e => {
+    const d = down; down = null;
+    if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) return;
+    let el = d.star.el;
+    if (!el) { const f = document.getElementById("deckGrid").getBoundingClientRect(); el = addStar((d.star.x - f.left) / f.width * 100, (d.star.y - f.top) / f.height * 100); }
+    if (!el.classList.contains("lit")) pickCard(el);
+  });
+})();
 
 function pickCard(el) {
   const sp = SPREADS[spreadKey], need = sp.count;
@@ -1312,6 +1361,7 @@ function pickCard(el) {
   el.classList.add("lit", "last");
   el.dataset.pos = picked.length;
   el.innerHTML = `<span class="lbl">${sp.positions[picked.length]}</span>`;
+  fitLabel(el);
   for (let k = 0; k < 12; k++) {
     const d = document.createElement("span"), a = k / 12 * Math.PI * 2, r = 28 + rand() * 22;
     d.className = "burst"; d.style.setProperty("--bx", Math.cos(a) * r + "px"); d.style.setProperty("--by", Math.sin(a) * r + "px");
@@ -1321,7 +1371,7 @@ function pickCard(el) {
     const fr = field.getBoundingClientRect(), a = prev.getBoundingClientRect(), b = el.getBoundingClientRect();
     const svg = document.getElementById("constellation");
     svg.setAttribute("viewBox", `0 0 ${fr.width} ${fr.height}`);
-    svg.insertAdjacentHTML("beforeend", `<line x1="${a.left - fr.left + a.width / 2}" y1="${a.top - fr.top + a.height / 2}" x2="${b.left - fr.left + b.width / 2}" y2="${b.top - fr.top + b.height / 2}"/>`);
+    svg.insertAdjacentHTML("beforeend", `<line pathLength="600" x1="${a.left - fr.left + a.width / 2}" y1="${a.top - fr.top + a.height / 2}" x2="${b.left - fr.left + b.width / 2}" y2="${b.top - fr.top + b.height / 2}"/>`);
   }
   picked.push(pool[picked.length]);
   { const __im = new Image(); __im.src = picked[picked.length - 1].img; }  /* 选中就开始加载牌面，翻开时已就绪 */
@@ -1660,6 +1710,9 @@ function openGroup() {
   resize(); addEventListener("resize", resize);
   addEventListener("pointermove", e => { tx = (e.clientX / innerWidth - 0.5); ty = (e.clientY / innerHeight - 0.5); px = e.clientX * DPR; py = e.clientY * DPR; pLast = performance.now(); });
   document.addEventListener("pointerleave", () => { pLast = 0; });
+  /* 背景星此刻在屏幕上的位置（CSS 像素，含视差），抽牌时用来点亮它们 */
+  const starX = st => (st.x - mx * st.l * 14 * DPR + W) % W, starY = st => (st.y - my * st.l * 14 * DPR + H) % H;
+  window.skyStars = () => stars.map(st => ({ x: starX(st) / DPR, y: starY(st) / DPR }));
   window.skyBurst = (cx, cy, n) => { if (reduce) return; const x = cx * DPR, y = cy * DPR; for (let i = 0; i < (n || 30); i++) { const a = Math.random() * 6.28, v = (1.2 + Math.random() * 4.2) * DPR; sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1.25, s: 1.4 + Math.random() * 1.8, c: Math.random() < 0.65 ? "233,207,134" : "255,255,255" }); } };
   if (!reduce) setTimeout(() => meteors.push({ x: W * 0.92, y: H * 0.06, v: 13 * DPR, life: 1.25 }), 500);
   addEventListener("deviceorientation", e => { if (e.gamma != null) { tx = e.gamma / 90; ty = (e.beta - 45) / 90; } });

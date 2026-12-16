@@ -10,10 +10,10 @@
   ".amber-browse-entry button:focus-visible,.amber-mini button:focus-visible{outline:2px solid #c9a27a;outline-offset:-3px}"+
   ".amber-mini[hidden],.amber-site-frame[hidden]{display:none!important}"+
   "html.amber-browse-root,body.amber-browsing{overflow:hidden!important;overscroll-behavior:none}"+
-  "html.amber-browse-root{--amber-bar-height:84px}html.amber-browse-root.amber-bar-collapsed{--amber-bar-height:48px}"+
+  "html.amber-browse-root{--amber-bar-height:96px}html.amber-browse-root.amber-bar-collapsed{--amber-bar-height:48px}"+
   "body.amber-browsing #app,body.amber-browsing #toast{display:none!important}"+
-  ".amber-site-frame{position:fixed;z-index:9000;inset:0 0 auto 0;width:100%;height:calc(100% - var(--amber-bar-height,84px) - env(safe-area-inset-bottom));border:0;background:#0c0b0a;display:block}"+
-  ".amber-mini{position:fixed;z-index:9001;bottom:0;left:0;right:0;height:calc(var(--amber-bar-height,84px) + env(safe-area-inset-bottom));padding:36px max(6px,env(safe-area-inset-right)) calc(3px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));box-sizing:border-box;background:#11100f;color:#ece6dc;border-top:1px solid #40372f;display:flex;align-items:center;gap:2px;font:12px/1.25 -apple-system,BlinkMacSystemFont,sans-serif}"+
+  ".amber-site-frame{position:fixed;z-index:9000;inset:0 0 auto 0;width:100%;height:calc(100% - var(--amber-bar-height,96px) - env(safe-area-inset-bottom));border:0;background:#0c0b0a;display:block}"+
+  ".amber-mini{position:fixed;z-index:9001;bottom:0;left:0;right:0;height:calc(var(--amber-bar-height,96px) + env(safe-area-inset-bottom));padding:44px max(6px,env(safe-area-inset-right)) calc(3px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));box-sizing:border-box;background:#11100f;color:#ece6dc;border-top:1px solid #40372f;display:flex;align-items:center;gap:2px;font:12px/1.25 -apple-system,BlinkMacSystemFont,sans-serif}"+
   ".amber-mini button{flex:0 0 44px;width:44px;height:44px;padding:0;display:grid;place-items:center;background:transparent;border-color:transparent}"+
   ".amber-mini button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}"+
   ".amber-mini .amber-mini-toggle{border:1px solid #80664f;border-radius:50%;background:#211b16}"+
@@ -24,20 +24,20 @@
   ".amber-mini .amber-mini-radio{cursor:default;pointer-events:none}"+
   ".amber-mini-menu[hidden]{display:none!important}.amber-mini-menu{position:absolute;right:8px;bottom:calc(100% + 6px);min-width:190px;max-width:calc(100vw - 16px);padding:5px;border:1px solid #655849;border-radius:8px;background:#1c1915;box-shadow:0 6px 24px #0006;z-index:1}"+
   ".amber-mini .amber-mini-menu button{display:block;width:100%;height:auto;min-height:44px;text-align:left;padding:8px 12px;border:0;color:#ece6dc}.amber-mini .amber-mini-menu button+button{border-top:1px solid #40372f}"+
-  ".amber-mini .amber-mini-progress{position:absolute;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:0;height:36px;display:flex;align-items:center;gap:9px;color:#bcb4a8;font:11px/1.2 ui-monospace,monospace;font-variant-numeric:tabular-nums}"+
+  ".amber-mini .amber-mini-progress{position:absolute;left:max(12px,env(safe-area-inset-left));right:calc(94px + env(safe-area-inset-right));top:0;height:44px;display:flex;align-items:center;gap:9px;color:#bcb4a8;font:11px/1.2 ui-monospace,monospace;font-variant-numeric:tabular-nums}"+
   ".amber-mini-progress span{flex:0 0 34px;text-align:center}"+
   ".amber-mini-progress input[type=range]{flex:1 1 0;min-width:0;height:36px;margin:0;padding:0;touch-action:pan-y;cursor:pointer;accent-color:#c9a27a}"+
   ".amber-mini-progress input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,#c9a27a var(--p),#40372f var(--p))}"+
   ".amber-mini-progress input[type=range]::-webkit-slider-thumb{width:16px;height:16px;margin-top:-6.5px;background:#ece6dc}"+
   ".amber-mini-progress input[type=range]::-moz-range-thumb{width:16px;height:16px;background:#ece6dc}"+
   ".amber-mini-progress input:focus-visible{outline:2px solid #c9a27a;outline-offset:-3px}"+
-  ".amber-mini .amber-mini-fold{color:#c9a27a}"+
-  ".amber-bar-collapsed .amber-mini{padding-top:1px;padding-bottom:calc(2px + env(safe-area-inset-bottom))}"+
+  ".amber-mini .amber-mini-fold{color:#c9a27a}.amber-mini .amber-mini-fold,.amber-mini .amber-mini-close{position:absolute;top:0;right:calc(max(6px,env(safe-area-inset-right)) + 44px)}.amber-mini .amber-mini-close{right:max(6px,env(safe-area-inset-right));color:#ece6dc}.amber-mini-radio span{font-size:14.5px}"+
+  ".amber-bar-collapsed .amber-mini{padding-top:1px;padding-bottom:calc(2px + env(safe-area-inset-bottom))}.amber-bar-collapsed .amber-mini-fold,.amber-bar-collapsed .amber-mini-close{position:static}"+
   ".amber-bar-collapsed .amber-mini-progress,.amber-bar-collapsed .amber-mini-prev,.amber-bar-collapsed .amber-mini-next,.amber-bar-collapsed .amber-mini-home{display:none!important}"+
   ".amber-bar-collapsed .amber-mini-radio{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px}"+
   ".amber-bar-collapsed .amber-mini-radio span{flex:0 1 auto}.amber-bar-collapsed .amber-mini-radio small{flex:1 1 0;min-width:0}"+
-  "@media(max-width:350px){.amber-mini{gap:0}.amber-mini .amber-mini-radio{padding:0 2px}.amber-mini-radio span{font-size:11px}.amber-mini-radio small{font-size:10px}}"+
-  "@media(min-width:760px){.amber-mini{padding-left:calc(max(12px,(100% - 740px)/2));padding-right:calc(max(12px,(100% - 740px)/2))}.amber-mini .amber-mini-progress{left:calc(max(12px,(100% - 740px)/2));right:calc(max(12px,(100% - 740px)/2))}}";
+  "@media(max-width:350px){.amber-mini{gap:0}.amber-mini .amber-mini-radio{padding:0 2px}.amber-mini-radio span{font-size:13px}.amber-mini-radio small{font-size:10px}}"+
+  "@media(min-width:760px){.amber-mini{padding-left:calc(max(12px,(100% - 740px)/2));padding-right:calc(max(12px,(100% - 740px)/2))}.amber-mini .amber-mini-progress{left:calc(max(12px,(100% - 740px)/2));right:calc(max(12px,(100% - 740px)/2) + 94px)}.amber-mini .amber-mini-fold{right:calc(max(12px,(100% - 740px)/2) + 44px)}.amber-mini .amber-mini-close{right:calc(max(12px,(100% - 740px)/2))}}";
   doc.head.appendChild(style);
   var row=doc.createElement("div");row.className="amber-browse-entry";
   var hint=doc.createElement("span"), entry=doc.createElement("button");entry.type="button";row.append(hint,entry);
@@ -78,6 +78,17 @@
     frame.src=homeURL();
   });
   var fold=iconButton("amber-mini-fold",'<path d="m6 9 6 6 6-6"/>',function(){setCollapsed(!collapsed);fold.focus({preventScroll:true})});
+  var close=iconButton("amber-mini-close",'<path d="M6 6l12 12M18 6 6 18"/>',shutPlayer);
+  /* 关掉：音乐停，播放条收走，人留在正在看的那一页；下一次点链接就回到普通页面 */
+  var gone=false;
+  function childURL(){try{var l=frame.contentWindow.location;return l.pathname+l.search+l.hash}catch(e){return "/"}}
+  function shutPlayer(){
+    if(dragging)commitSeek();setMenu(false);au.pause();remember();gone=true;
+    doc.documentElement.style.setProperty("--amber-bar-height","0px");mini.hidden=true;
+    frame.style.height="100%";
+    try{history.replaceState(null,"",childURL());if(childDoc&&childDoc.title)doc.title=childDoc.title}catch(e){}
+    try{frame.focus({preventScroll:true})}catch(e){}
+  }
   prog.id="amber-mini-seek-row";fold.setAttribute("aria-controls",prog.id);
   function setCollapsed(value){
     if(dragging)commitSeek();
@@ -93,8 +104,8 @@
     var en=english(), x=TRACKS[cur]; if(!x)return;
     entry.textContent=visited?(en?"Return to browsing":"返回探索"):(en?"Browse & listen →":"边听边逛 →");
     hint.textContent=en?"Keep the music on while you explore.":"音乐不停，边听边探索。";
-    title.textContent=(!collapsed&&window.innerWidth<=350?"♪ ":"Radio · ")+String(cur+1).padStart(2,"0");
-    var status=error?(en?"Playback failed · retry":"播放失败 · 重试"):(au.paused?(en?"Paused":"已暂停"):(en?"Playing":"正在播放"));
+    var name=en?(x.en||x.t):x.t;if(title.textContent!==name)title.textContent=name;
+    var status=String(cur+1).padStart(2,"0")+" / "+String(TRACKS.length).padStart(2,"0")+" · ";status+=error?(en?"Playback failed · retry":"播放失败 · 重试"):(au.paused?(en?"Paused":"已暂停"):(en?"Playing":"正在播放"));
     if(detail.textContent!==status)detail.textContent=status;
     var d=validDuration()?au.duration:x.d;
     duration.textContent=fmt(d);slider.disabled=!validDuration();
@@ -102,7 +113,7 @@
     if(!dragging){slider.value=validDuration()?String(Math.round(Math.max(0,Math.min(1,au.currentTime/d))*1000)):"0";elapsed.textContent=fmt(au.currentTime);slider.style.setProperty("--p",(Number(slider.value)/10)+"%");slider.setAttribute("aria-valuetext",elapsed.textContent+" / "+duration.textContent)}
     var shape=au.paused?'<path d="M8 5v14l11-7z"/>':'<path d="M8 5v14M16 5v14" stroke-width="3"/>';
     if(toggle.querySelector("svg").innerHTML!==shape)toggle.querySelector("svg").innerHTML=shape;
-    label(toggle,au.paused?"播放":"暂停",au.paused?"Play":"Pause");label(prev,"上一首","Previous track");label(next,"下一首","Next track");label(home,"打开导航菜单","Open navigation menu");full.textContent=en?"Open full radio":"打开完整音乐台";goHome.textContent=en?"Return to site home":"返回网站首页";cancel.textContent=en?"Cancel":"取消";label(fold,collapsed?"展开播放器":"收起播放器",collapsed?"Expand player":"Collapse player");
+    label(toggle,au.paused?"播放":"暂停",au.paused?"Play":"Pause");label(prev,"上一首","Previous track");label(next,"下一首","Next track");label(home,"打开导航菜单","Open navigation menu");label(close,"关掉音乐","Stop and close");full.textContent=en?"Open full radio":"打开完整音乐台";goHome.textContent=en?"Return to site home":"返回网站首页";cancel.textContent=en?"Cancel":"取消";label(fold,collapsed?"展开播放器":"收起播放器",collapsed?"Expand player":"Collapse player");
     mini.setAttribute("aria-label",en?"Music controls":"音乐控制");
     if(frame)frame.title=en?"Amber website":"Amber 网站内容";
   }
@@ -125,6 +136,10 @@
         if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
         var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;
         var u=new URL(a.href,location.origin);
+        if(gone&&u.origin===location.origin&&!a.target&&!a.hasAttribute("download")){
+          var l=frame.contentWindow.location;if(u.pathname===l.pathname&&u.search===l.search)return;
+          e.preventDefault();location.href=u.href;return;
+        }
         if(u.origin===location.origin&&/^\/(?:en\/)?radio(?:\/(?:index\.html)?)?$/.test(u.pathname)){
           e.preventDefault();showRadio();
         }

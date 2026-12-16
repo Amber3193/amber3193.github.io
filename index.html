@@ -340,7 +340,7 @@ nav .menu i{width:20px;height:7px;border-top:1px solid;border-bottom:1px solid}
 .cat span{display:block;margin-top:10px;font-family:var(--serif);font-weight:300;font-size:17px;letter-spacing:.12em;line-height:1.4}
 html[lang="en"] .cat span{font-family:var(--disp);font-size:22px;letter-spacing:.01em}
 .cat i{display:block;font-style:normal;font-size:12px;color:var(--soft);margin-top:2px;letter-spacing:.02em}
-.cat .w{grid-column:1/-1}.cat .w img{aspect-ratio:16/9;object-position:50% 46%}
+.cat .w{grid-column:1/-1}.cat .w img{aspect-ratio:16/9}
 #md{border:0;margin:0;width:min(80vw,360px);height:100%;max-height:none;max-width:none;background:var(--bg);color:var(--paper);padding:calc(14px + env(safe-area-inset-top)) 24px calc(30px + env(safe-area-inset-bottom));overflow-y:auto}
 #md[open]{animation:mi .3s cubic-bezier(.2,.7,.2,1)}@keyframes mi{from{transform:translateX(-30px);opacity:0}}
 #md::backdrop{background:rgba(26,24,22,.42)}
@@ -351,7 +351,7 @@ html[lang="en"] .ml .t{font-family:var(--disp);font-size:29px;letter-spacing:.01
 .ml .t i{position:relative;width:15px;height:15px}.ml .t i:before,.ml .t i:after{content:"";position:absolute;left:0;right:0;top:7px;height:1px;background:currentColor;transition:transform .25s}.ml .t i:after{transform:rotate(90deg)}.ml details[open] .t i:after{transform:none}
 .ml div{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;padding:0 0 14px}.ml div a{font-size:15px;line-height:1.35;color:var(--soft);min-height:42px;display:flex;align-items:center}
 .ml .sm{display:flex;gap:22px;margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
-@media (min-width:760px){.cat{grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 24px;padding-top:34px}.cat span{font-size:19px}.cat .w img{aspect-ratio:21/9}}
+@media (min-width:760px){.cat{grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 24px;padding-top:34px}.cat span{font-size:19px}.cat .w img{aspect-ratio:16/9}}
 @media (prefers-reduced-motion:reduce){#md[open]{animation:none}.cat img{transition:none}}
 </style>
 <script>
@@ -377,11 +377,11 @@ var _hmt = _hmt || [];
   </header>
 
   <div class="cat">
-    <a href="quiz/"><img src="/assets/covers/mbti.webp?v=3" width="480" height="540" alt="" decoding="async"><span data-i18n="c.0">测试</span><i data-i18n="c.0.m">塔罗 · 性格 · 感情 · 双人</i></a>
-    <a href="game/"><img src="/assets/covers/g-beat.webp?v=3" width="480" height="540" alt="" decoding="async"><span data-i18n="c.1">游戏</span><i data-i18n="c.1.m">打开就玩</i></a>
-    <a href="radio/"><img src="/assets/covers/radio.webp?v=3" width="480" height="540" alt="" decoding="async"><span data-i18n="c.2">音乐</span><i data-i18n="c.2.m">7 首 · MV</i></a>
-    <a href="tools/"><img src="/assets/covers/kit.webp?v=3" width="480" height="540" alt="" decoding="async"><span data-i18n="c.3">工具</span><i data-i18n="c.3.m">上台 · 说话 · AI</i></a>
-    <a class="w" href="amber-os/"><img src="/assets/covers/os.webp" width="480" height="540" alt="" loading="lazy" decoding="async"><span data-i18n="c.os">AI 总控台</span><i data-i18n="c.os.m">总控台 · 6 个工作台</i></a>
+    <a href="quiz/"><img src="/assets/covers/mbti.webp?v=4" width="480" height="540" alt="" decoding="async"><span data-i18n="c.0">测试</span><i data-i18n="c.0.m">塔罗 · 性格 · 感情 · 双人</i></a>
+    <a href="game/"><img src="/assets/covers/g-all.webp?v=4" width="480" height="540" alt="" decoding="async"><span data-i18n="c.1">游戏</span><i data-i18n="c.1.m">打开就玩</i></a>
+    <a href="radio/"><img src="/assets/covers/radio.webp?v=4" width="480" height="540" alt="" decoding="async"><span data-i18n="c.2">音乐</span><i data-i18n="c.2.m">7 首 · MV</i></a>
+    <a href="tools/"><img src="/assets/covers/kit.webp?v=4" width="480" height="540" alt="" decoding="async"><span data-i18n="c.3">工具</span><i data-i18n="c.3.m">上台 · 说话 · AI</i></a>
+    <a class="w" href="amber-os/"><img src="/assets/covers/os-w.webp?v=4" width="960" height="540" alt="" loading="lazy" decoding="async"><span data-i18n="c.os">AI 总控台</span><i data-i18n="c.os.m">总控台 · 6 个工作台</i></a>
   </div>
 
   <footer><span>© 2026 Amber</span><span data-i18n="foot.share">欢迎分享；商用或改编请先取得书面授权</span></footer>

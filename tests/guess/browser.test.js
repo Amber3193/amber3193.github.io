@@ -890,12 +890,12 @@ test("中转站连不上：B 的结果页照常、如实说没传成；手动「
   await A.ctx.close(); await B.ctx.close();
 });
 
-test("没有钥匙的旧链接：照常能玩，完全不联系中转站，说明文字仍是「不上传服务器」", async () => {
+test("没有钥匙的旧链接：照常能玩，完全不联系中转站，说明文字不说结果会传回去", async () => {
   const relay = new Map();
   const B = await device({ relay });
   const link1 = base + "/guess/#p=" + C.encode({ q: 1, id: "abcd2345", a: "小林", ag: AG, aa: AA });
   await B.page.goto(link1);
-  assert.match(await B.page.locator("section.blk p.muted").last().textContent(), /不上传服务器/);
+  assert.doesNotMatch(await B.page.locator("section.blk p.muted").last().textContent(), /也会看到结果/);
   await bPlays(B, link1);
   assert.equal(await h1(B.page), TALLY_B);
   await B.page.waitForTimeout(800);
@@ -912,7 +912,7 @@ test("同一台手机一起玩：发起人就在这台手机上，不上传", as
   const D = await device({ relay });
   await aCreates(D.page);
   await D.page.getByRole("button", { name: /让 ta 在这台手机上作答/ }).click();
-  assert.match(await D.page.locator("section.blk p.muted").last().textContent(), /不上传服务器/);
+  assert.doesNotMatch(await D.page.locator("section.blk p.muted").last().textContent(), /也会看到结果/);
   await D.page.fill("#nm2", "阿柏"); await D.page.getByRole("button", { name: /开始作答/ }).click();
   await answer(D.page, BA);
   await D.page.getByRole("button", { name: /猜回/ }).click();

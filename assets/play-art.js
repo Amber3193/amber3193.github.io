@@ -14,8 +14,28 @@
 
   /* 答题类的画面：一条极细的墨线加一点金，像展厅白墙上的一件小作品。不画具体形象。
      六类各用一种线：h 地平线  v 立线  s 螺旋  d 斜线  c 圆  x 波纹。k：0 → 1 线慢慢画出来 */
-  function emblem(g, w, h, e, style, k) {
+  function emblem(g, w, h, e, style, k, o) {
     var S = Math.min(w, h), x = w / 2, y = h / 2, R = S * 0.27, n = 160, P = [], i, q;
+    k = Math.max(0, Math.min(1, k)); g.save(); g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = Math.max(1, S * 0.0042); g.strokeStyle = INK;
+    if (style === "e") {   /* 九型图：圆上九个点，3-6-9 三角形，1-4-2-8-5-7 六边线；你的那一型是金色 */
+      var pt = function (n) { var a = n * 40 * Math.PI / 180 - Math.PI / 2; return [x + Math.cos(a) * R, y + Math.sin(a) * R]; }, me = +String(e || "").replace(/\D/g, "") || 0;
+      g.beginPath(); g.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + 6.2832 * k); g.stroke(); g.globalAlpha = 0.55 * k; g.lineWidth = Math.max(1, S * 0.0026);
+      [[9, 3, 6, 9], [1, 4, 2, 8, 5, 7, 1]].forEach(function (L) { g.beginPath(); L.forEach(function (n, i) { var q = pt(n); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.stroke(); });
+      g.globalAlpha = k; for (i = 1; i <= 9; i++) { q = pt(i); g.fillStyle = i === me ? GOLD : INK; g.beginPath(); g.arc(q[0], q[1], S * (i === me ? 0.024 : 0.007), 0, 7); g.fill(); }
+      if (me) { q = pt(me); var a2 = me * 40 * Math.PI / 180 - Math.PI / 2; g.fillStyle = INK; g.font = "300 " + Math.round(S * 0.07) + "px " + F.disp; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(me), q[0] + Math.cos(a2) * S * 0.075, q[1] + Math.sin(a2) * S * 0.075); }
+      g.restore(); return; }
+    if (style === "k") {   /* 脉轮：一条中线上七个圆，从下到上是海底轮到顶轮；越亮的越大，最亮的是金色 */
+      var KS = ["root", "sacral", "solar", "heart", "throat", "eye", "crown"], v = (o && o.v) || {}, hi = e || "heart", H2 = R * 1.25;
+      g.globalAlpha = 0.5; g.lineWidth = Math.max(1, S * 0.0026); g.beginPath(); g.moveTo(x, y + H2); g.lineTo(x, y + H2 - 2 * H2 * k); g.stroke(); g.globalAlpha = 1;
+      KS.forEach(function (key, i) { var cy = y + H2 - i / 6 * 2 * H2, pc = v[key] == null ? 55 : v[key], r = S * (0.012 + 0.026 * pc / 100) * Math.min(1, k * 7 - i * 0.6 > 0 ? k * 7 - i * 0.6 : 0); if (r <= 0) return;
+        g.beginPath(); g.arc(x, cy, r, 0, 7); g.fillStyle = key === hi ? GOLD : BG; g.fill(); if (key !== hi) { g.lineWidth = Math.max(1, S * 0.0036); g.stroke(); } });
+      g.restore(); return; }
+    if (style === "u") {   /* 天黑的封面：半个太阳沉在一条线上，下面三道水纹 */
+      g.beginPath(); g.moveTo(x - R * 1.15, y + R * 0.1); g.lineTo(x + R * 1.15, y + R * 0.1); g.stroke();
+      g.save(); g.beginPath(); g.rect(0, 0, w, y + R * 0.1 - S * 0.004); g.clip(); g.fillStyle = GOLD; g.beginPath(); g.arc(x, y + R * 0.1 + R * 0.16, R * 0.42, 0, 7); g.fill(); g.restore();
+      g.globalAlpha = 0.45; g.lineWidth = Math.max(1, S * 0.0026); for (i = 1; i <= 3; i++) { var ww = R * (0.42 - i * 0.09); g.beginPath(); g.moveTo(x - ww, y + R * 0.1 + i * S * 0.034); g.lineTo(x + ww, y + R * 0.1 + i * S * 0.034); g.stroke(); }
+      g.restore(); return; }
+    g.restore();
     for (i = 0; i <= n; i++) { q = i / n;
       if (style === "v") P.push([x, y + R - 2 * R * q]);
       else if (style === "d") P.push([x - R * 0.8 + 1.6 * R * q, y + R * 0.8 - 1.6 * R * q]);
@@ -72,7 +92,7 @@
 
   function art(g, w, h, o, k, t) {
     g.fillStyle = BG; g.fillRect(0, 0, w, h);
-    if (o.kind === "ten") ring(g, w, h, o.sec, k); else if (o.kind === "dusk") sky(g, w, h, k < 1 ? o.t * k : o.t, true); else if (o.kind === "stroke") strokeArt(g, w, h, o.pts, k); else emblem(g, w, h, o.e, o.style, k, t, o.gap);
+    if (o.kind === "ten") ring(g, w, h, o.sec, k); else if (o.kind === "dusk") sky(g, w, h, k < 1 ? o.t * k : o.t, true); else if (o.kind === "stroke") strokeArt(g, w, h, o.pts, k); else emblem(g, w, h, o.e, o.style, k, o);
   }
 
   /* 结果卡 1080×1440：上面是画，下面像展签一样写字 */

@@ -1916,7 +1916,7 @@ const F_CRISIS = /不想活|想死|自杀|轻生|活不下去|结束生命|kill 
 const F_PRO = /怀孕|流产|生病|病情|癌|手术|吃药|用药|确诊|抑郁症|官司|起诉|坐牢|判刑|pregnan|cancer|surgery|diagnos|medication|lawsuit|sue\b|court case/i;
 const F_FACT = /出轨|劈腿|小三|外面有人|骗我|撒谎|说谎|cheat|affair|lying to me|lie to me|someone else/i;
 /* 问的是「这次占卜本身」：准不准、什么意思。这两类不补牌，直接回答 */
-const F_META = /准吗|准不准|准确|可信|能信|靠谱|灵吗|灵不灵|是真的吗|真的假的|真的吗|科学吗|有用吗|accurate|can i (trust|believe)|should i (trust|believe)|is (this|it|that) (real|true|right)|reliable|legit|does (this|it|tarot) work/i;
+const F_META = /准吗|准不准|准确|可信|能信|靠谱|灵吗|灵不灵|是真的吗|真的假的|真的吗|科学吗|有用吗|accurate|can i (trust|believe)|should i (trust|believe)|is (this|it|that) (real|true|right)\b|reliable|legit|does (this|it|tarot) work/i;
 const F_EXPLAIN = /什么意思|啥意思|看不懂|没看懂|没懂|不明白|不理解|听不懂|解释|说人话|简单(点|说)|具体点|详细|展开|再说说|多说|然后呢|还有呢|所以呢|总结|what does (this|that|it) mean|don'?t (get|understand)|confus|explain|in plain|simpler|tell me more|go on|so what|summar/i;
 const F_INTENT = [
   ["time", /什么时候|啥时候|何时|多久|多长时间|几时|几月|哪天|多快|\bwhen\b|how long|how soon|what time/i],

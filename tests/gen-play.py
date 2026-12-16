@@ -63,7 +63,7 @@ if "--covers" in sys.argv:
     from playwright.sync_api import sync_playwright
     (R / "assets/play").mkdir(exist_ok=True)
     JS = """([o,sz,ty])=>{const c=PlayArt.mk(sz,sz);PlayArt.art(c.getContext('2d'),sz,sz,o,1,0);return c.toDataURL(ty,.86).split(',')[1]}"""
-    ART = {"ten": {"kind": "ten", "sec": 8.6}, "dusk": {"kind": "dusk", "t": .5}, "stroke": {"kind": "stroke", "pts": None}}
+    ART = {"ten": {"kind": "ten", "sec": 8.6}, "dusk": {"e": "", "style": "u"}, "stroke": {"kind": "stroke", "pts": None}}
     with sync_playwright() as p:
         b = p.chromium.launch(channel="chrome", args=["--no-sandbox"]); pg = b.new_page(); pg.set_content("<canvas></canvas>"); pg.add_script_tag(path=str(R / "assets/play-art.js")); pg.wait_for_timeout(300)
         import math

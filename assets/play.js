@@ -9,11 +9,13 @@
   I.add("zh", { title: "小测试", home: "小测试", pick: "随便点一个", you: "你：", back: "上一题", why: "因为你选了", good: "最合拍", bad: "容易互相气死", save: "保存图片", share: "发给朋友", again: "再来一次", all: "全部小测试", next: "下一个",
     fun: "仅供娱乐", hold: "长按图片，保存到相册", dl: "下载", close: "关闭", copied: "已复制，去粘贴给朋友吧", copyfail: "没能自动复制，网址是：", press: "开始", running: "……", tenA: "不看钟，不数数。\n觉得到十秒了，再按一下。", tenB: "觉得到十秒了，按一下", sec: "秒 · 你的十秒", tenF: "按你的感觉，一天有 {h} 小时。",
     dusk: "还是傍晚", night: "已经是夜", duskQ: "现在，天黑了吗？", duskU: "你说“天黑了”的时间", duskF: "你说“夜”的那一刻，太阳在地平线{d}。{s}", da: "上 {n}°", db: "下 {n}°", ds0: "天文上，这时还没日落。", ds1: "天文上这一段叫“民用昏影”，蓝调时刻就在这里。", ds2: "天文上这一段叫“航海昏影”，海上已经看不清地平线。", ds3: "天文上这一段叫“天文昏影”，过了它才算真正的黑夜。", st: "别想，画一笔。", stS: "用手指在下面画，抬手就算画完", stF: "你画了 {s} 秒，{b}{r}。", b0: "没有急弯", bn: "转了 {n} 个急弯", r0: "，收笔和起笔差不多高", r1: "，收笔比起笔高", r2: "，收笔比起笔低",
+    rpT: "九个类型，你各像几分", rpL: "七个脉轮，现在各有多亮", rpH: "点开每一项，看它的解释", f0: "核心渴望", f1: "核心害怕", f2: "状态好的时候", f3: "压力大的时候", f4: "成长的方向", cen: "所属中心", c0: "本能中心（8、9、1 号）：先用直觉和行动回应世界", c1: "情感中心（2、3、4 号）：先用感受和关系回应世界", c2: "思考中心（5、6、7 号）：先用分析和计划回应世界", wing: "你的侧翼更靠近「{n}」：相邻的两型里，你在这一型上分数更高，会带上一点它的味道。", b0: "明亮", b1: "平稳", b2: "想被照顾", mid: "这一处现在是平稳的，不用特别做什么。", try1: "可以试试：", base: "分数是你自己的回答加出来的：每一类 {n} 句，全选“很像我”是 100%。",
     sc0: "很像我", sc1: "有点像", sc2: "说不准", sc3: "不太像", sc4: "完全不像", near: "也很接近：{a}、{b}", low: "最想被照顾的是「{n}」：{t}",
     sh: "我测出来是「{n}」，你呢？", artErr: "图片没能生成，截个图也可以。" });
   I.add("en", { title: "Little Tests", home: "Little Tests", pick: "Pick any one", you: "You: ", back: "Back", why: "Because you chose", good: "Best match", bad: "Will drive you mad", save: "Save image", share: "Send to a friend", again: "Play again", all: "All little tests", next: "Next",
     fun: "Just for fun", hold: "Press and hold the image to save it", dl: "Download", close: "Close", copied: "Copied. Paste it to a friend", copyfail: "Couldn't copy. The link is: ", press: "Start", running: "…", tenA: "No clock. No counting.\nWhen it feels like ten seconds, tap again.", tenB: "Tap when it feels like ten", sec: "seconds · your ten", tenF: "At your pace, a day has {h} hours.",
     dusk: "Still dusk", night: "It's night", duskQ: "Is it night yet?", duskU: "is when you called it night", duskF: "When you said “night”, the sun was {d} the horizon. {s}", da: "{n}° above", db: "{n}° below", ds0: "Astronomically, the sun had not set yet.", ds1: "Astronomers call this civil twilight. The blue hour happens here.", ds2: "Astronomers call this nautical twilight: at sea, the horizon is already hard to see.", ds3: "Astronomers call this astronomical twilight. True night begins only after it.", st: "Don't think. Draw one line.", stS: "Use your finger. Lifting it ends the line", stF: "It took you {s} s, with {b}{r}.", b0: "no sharp turns", bn: function (v) { return v.n + (v.n === 1 ? " sharp turn" : " sharp turns"); }, r0: ", ending about level with the start", r1: ", ending higher than you began", r2: ", ending lower than you began",
+    rpT: "How much of each type is in you", rpL: "How bright each chakra is right now", rpH: "Tap any row to read about it", f0: "Core desire", f1: "Core fear", f2: "At your best", f3: "Under stress", f4: "How you grow", cen: "Centre", c0: "Body centre (types 8, 9, 1): you meet the world through instinct and action first", c1: "Heart centre (types 2, 3, 4): you meet the world through feeling and relationship first", c2: "Head centre (types 5, 6, 7): you meet the world through analysis and planning first", wing: "Your wing leans toward {n}: of your two neighbouring types, you scored higher on this one, so you carry a little of its flavour.", b0: "Bright", b1: "Steady", b2: "Wants care", mid: "This one is steady right now. Nothing special to do.", try1: "You could try: ", base: "The scores are simply your own answers added up: {n} statements per row, and “That's me” on all of them is 100%.",
     sc0: "That's me", sc1: "Somewhat", sc2: "Not sure", sc3: "Not really", sc4: "Not me at all", near: "Also close: {a}, {b}", low: "The one asking for care is {n}: {t}",
     sh: "I got “{n}”. What are you?", artErr: "The image didn't render. A screenshot works too." });
   var t = I.t, en = function () { return I.lang === "en"; }, L = function (o) { return en() ? o.en : o.zh; };
@@ -51,13 +53,29 @@
     if (i) h.focus({ preventScroll: true });
   }
 
+  function scaleArt(T) { var k = D.rank(id, S.ans), v = {}; k.forEach(function (x) { v[x[0]] = x[2]; }); return { e: k[0][0], style: T.style, v: v }; }
+  /* 量表类的报告：每一项的比例画成条，点开是这一项的解释 */
+  function report(T, w) {
+    var rk = D.rank(id, S.ans), pc = {}, keys = Object.keys(T.r), type = T.report === "type", box = el("div", "rp"); rk.forEach(function (x) { pc[x[0]] = x[2]; });
+    box.appendChild(el("h2", "", t(type ? "rpT" : "rpL"))); box.appendChild(el("p", "fn", t("rpH")));
+    (type ? keys : keys.slice().reverse()).forEach(function (k) {
+      var R = T.r[k], m = L(R.more), d = el("details", k === S.res ? "on" : ""), sm = el("summary"), bar = el("span", "bar"), fill = el("i"), body = el("div", "bd"), p = pc[k];
+      if (k === S.res) d.open = true; fill.style.width = Math.max(2, p) + "%"; bar.appendChild(fill);
+      sm.appendChild(el("b", "", L(R)[0])); sm.appendChild(bar); sm.appendChild(el("em", "", p + "%")); d.appendChild(sm);
+      function row(a, b) { var r = el("p"); r.appendChild(el("span", "", a)); r.appendChild(document.createTextNode(b)); body.appendChild(r); }
+      if (type) { [0, 1, 2, 3, 4].forEach(function (i) { row(t("f" + i), m[i]); }); var n = +k.slice(1); row(t("cen"), t("c" + (n === 8 || n === 9 || n === 1 ? 0 : n <= 4 ? 1 : 2))); }
+      else { var band = p >= 70 ? 0 : p >= 40 ? 1 : 2; sm.insertBefore(el("u", "b" + band, t("b" + band)), sm.lastChild); body.appendChild(el("p", "", m[0])); body.appendChild(el("p", "", band === 0 ? m[1] : band === 2 ? m[2] : t("mid"))); if (band === 2) body.appendChild(el("p", "", t("try1") + L(R.tip))); }
+      d.appendChild(body); box.appendChild(d); });
+    if (type) { var n = +S.res.slice(1), a = "t" + (n === 1 ? 9 : n - 1), b = "t" + (n === 9 ? 1 : n + 1); box.appendChild(el("p", "wg", t("wing", { n: L(T.r[pc[a] >= pc[b] ? a : b])[0] }))); }
+    box.appendChild(el("p", "fn", t("base", { n: T.items.length / keys.length }))); w.appendChild(box);
+  }
   /* 量表类：一句话，五个回答；先显示一句说明（不是诊断） */
   function scale(T) {
     var i = S.ans.length, it = T.items[i], b = head(T), bars = el("div", "bars fine"), o = el("div", "oo five"), n, busy = false;
     b.appendChild(el("div", "tt", L(T)[0])); bars.setAttribute("aria-hidden", "true"); T.items.forEach(function (_, j) { bars.appendChild(el("i", j <= i ? "on" : "")); }); b.appendChild(bars);
     var w = el("div", "fade"), h = el("h1", "qq", en() ? it[2] : it[1]); h.tabIndex = -1; w.appendChild(h); w.appendChild(o); b.appendChild(w);
     [4, 3, 2, 1, 0].forEach(function (v, j) { var k = el("button", "", t("sc" + j)); k.type = "button"; k.onclick = function () { if (busy) return; busy = true; k.className = "on"; if (!i) ev(id, "start");
-      setTimeout(function () { S.ans.push(v); if (S.ans.length === T.items.length) finish(D.rank(id, S.ans)[0][0], { e: "", style: T.style }); else { render(); top(); } }, RM ? 0 : 180); }; o.appendChild(k); });
+      setTimeout(function () { S.ans.push(v); if (S.ans.length === T.items.length) finish(D.rank(id, S.ans)[0][0], scaleArt(T)); else { render(); top(); } }, RM ? 0 : 180); }; o.appendChild(k); });
     if (i) { n = el("button", "bk", t("back")); n.type = "button"; n.onclick = function () { S.ans.pop(); render(); }; b.appendChild(n); h.focus({ preventScroll: true }); }
     else b.appendChild(el("p", "fn", L(T.note)));
   }
@@ -109,6 +127,7 @@
     function dr(now) { var k = go ? Math.min(1, (now - t0) / 1900) : 1, e = 1 - Math.pow(1 - k, 3); A.art(g, 900, 800, S.art, e, 0); if (k > 0.75) num(); if (k > 0.55) w.className = "ap on"; if (k < 1) raf = requestAnimationFrame(dr); } dr(t0);
     w.appendChild(el("div", "tt", L(T)[0])); w.appendChild(el("h1", "nm", r[0])); w.appendChild(el("p", "ln", r[1])); w.appendChild(el("p", "de", r[2]));
     x = el("div", "wy"); if (T.q) { x.appendChild(el("span", "", t("why"))); D.why(id, S.ans, S.res).forEach(function (z) { var o = T.q[z.q].o[z.a]; x.appendChild(el("div", "", en() ? o[2] : o[1])); }); } else x.textContent = facts(); w.appendChild(x);
+    if (T.items) report(T, w);
     if (R.good) { x = el("div", "pr"); [["good", R.good], ["bad", R.bad]].forEach(function (z) { var d = el("div"); d.appendChild(el("span", "", t(z[0]))); d.appendChild(el("b", "", L(T.r[z[1]])[0])); x.appendChild(d); }); w.appendChild(x); }
     x = el("div", "ac"); var sv = el("button", "btn pri", t("save")), sh = el("button", "btn", t("share")); sv.type = sh.type = "button"; sv.onclick = function () { save(T, R); }; sh.onclick = function () { share(T, r); }; x.appendChild(sv); x.appendChild(sh); w.appendChild(x);
     var mem = load(), i = D.ORDER.indexOf(id), nx = null; for (var j = 1; j < D.ORDER.length; j++) { var k = D.ORDER[(i + j) % D.ORDER.length]; if (!mem[k]) { nx = k; break; } } if (!nx) nx = D.ORDER[(i + 1) % D.ORDER.length];

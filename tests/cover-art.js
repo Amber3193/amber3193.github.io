@@ -16,6 +16,27 @@
     var v = g.createRadialGradient(S / 2, S / 2, S * 0.35, S / 2, S / 2, S * 0.78); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.10)"); g.fillStyle = v; g.fillRect(0, 0, S, S); }
 
   var C = {
+    tea: { bg: "#8f9c84", what: "一杯珍珠奶茶：奶白色的杯子，杯底几颗珍珠，一根金色的吸管", draw: function (g, u) {
+      g.fillStyle = "rgba(40,50,36,.16)"; g.beginPath(); g.ellipse(50 * u, 81.5 * u, 17 * u, 2.2 * u, 0, 0, 7); g.fill();
+      g.fillStyle = CREAM; poly(g, u, [[33, 30], [67, 30], [62, 80], [38, 80]], true); g.fill();
+      g.fillStyle = "#b98d66"; poly(g, u, [[35.6, 41], [64.4, 41], [60.9, 77.4], [39.1, 77.4]], true); g.fill();
+      g.fillStyle = CREAM; g.fillRect(30 * u, 26.6 * u, 40 * u, 3.6 * u);
+      L(g, u, 2.2, GOLD); g.beginPath(); g.moveTo(58.5 * u, 10 * u); g.lineTo(52 * u, 60 * u); g.stroke();
+      [[43.5, 72.5], [49.5, 74], [55.5, 72.5], [46.5, 67.3], [52.6, 68], [58, 67.4]].forEach(function (p) { dot(g, p[0] * u, p[1] * u, 2.3 * u, "#2a211c"); }); } },
+
+    crush: { bg: "#6f4c58", what: "一颗奶白色的心，玫瑰红从下往上涨到七成，旁边一个金色的刻度点", draw: function (g, u) {
+      function heart() { g.beginPath(); g.moveTo(50 * u, 78 * u); g.bezierCurveTo(14 * u, 56 * u, 22 * u, 22 * u, 50 * u, 38 * u); g.bezierCurveTo(78 * u, 22 * u, 86 * u, 56 * u, 50 * u, 78 * u); g.closePath(); }
+      dot(g, 50 * u, 52 * u, 34 * u, CREAM, 0.06); heart(); g.fillStyle = CREAM; g.fill();
+      g.save(); heart(); g.clip(); g.fillStyle = "#b25a66"; g.beginPath(); g.moveTo(0, 46 * u); g.bezierCurveTo(30 * u, 42.5 * u, 40 * u, 49.5 * u, 50 * u, 46 * u); g.bezierCurveTo(62 * u, 42.5 * u, 74 * u, 49.5 * u, 100 * u, 46 * u); g.lineTo(100 * u, 100 * u); g.lineTo(0, 100 * u); g.closePath(); g.fill(); g.restore();
+      L(g, u, 0.4, CREAM, 0.55); g.beginPath(); g.moveTo(76 * u, 46 * u); g.lineTo(84 * u, 46 * u); g.stroke(); g.globalAlpha = 1; dot(g, 86.5 * u, 46 * u, 1.5 * u, GOLD); } },
+
+    words: { bg: "#5f7f86", what: "两个交叠的对话气泡，各装着几个点，重合处的那个点是金色", draw: function (g, u) {
+      g.fillStyle = CREAM; g.beginPath(); g.arc(40 * u, 44 * u, 20 * u, 0, 7); g.fill(); poly(g, u, [[25, 56], [20, 68], [34, 62]], true); g.fill();
+      g.fillStyle = "rgba(241,235,221,.2)"; g.beginPath(); g.arc(61 * u, 56 * u, 20 * u, 0, 7); g.fill();
+      L(g, u, 0.6); g.beginPath(); g.arc(61 * u, 56 * u, 20 * u, 0, 7); g.stroke(); poly(g, u, [[75.5, 69.5], [81, 80], [67, 75]]); g.stroke();
+      dot(g, 29 * u, 42 * u, 2 * u, "#2f4a50"); dot(g, 38 * u, 36 * u, 2 * u, "#2f4a50"); dot(g, 64 * u, 66 * u, 2 * u, CREAM); dot(g, 73 * u, 58 * u, 2 * u, CREAM);
+      dot(g, 50.5 * u, 50 * u, 5.4 * u, GOLD, 0.25); dot(g, 50.5 * u, 50 * u, 2.8 * u, GOLD); } },
+
     ennea: { bg: "#1f2735", what: "九个点连成的九型图，其中一个点是金色", draw: function (g, u) {
       var R = 30, pt = function (n) { var a = n * 40 * Math.PI / 180 - Math.PI / 2; return [50 + Math.cos(a) * R, 50 + Math.sin(a) * R]; }, i, q;
       L(g, u, 0.3, CREAM, 0.22); g.beginPath(); g.arc(50 * u, 50 * u, 37 * u, 0, 7); g.stroke();

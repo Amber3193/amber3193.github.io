@@ -72,8 +72,8 @@ html[lang="en"] .hold .orb{font-family:var(--disp);font-size:27px;letter-spacing
 .ov .row2{display:flex;gap:12px;align-items:center}
 .ov p{color:var(--soft);font-size:14px}
 .toast{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:#1f1c19;color:#f3efe8;padding:11px 18px;font-size:13.5px;border-radius:2px;max-width:88vw;text-align:center}
-/* 手机两列放 9 个：「天黑」那格横过来占一整行，不留落单的空格 */
-@media (max-width:599px){.tiles a:nth-child(7){grid-column:1/-1}.tiles a:nth-child(7) .f{aspect-ratio:2/1}}
+/* 手机两列：总数是单数时，「天黑」那格横过来占一整行，不留落单的空格（play.js 加 .wide） */
+@media (max-width:599px){.tiles a.wide{grid-column:1/-1}.tiles a.wide .f{aspect-ratio:2/1}}
 
 /* 量表类：五个回答更紧凑；进度条更细密 */
 .oo.five{gap:8px}.oo.five button{min-height:52px;padding:11px 18px;text-align:center}
@@ -99,3 +99,17 @@ html[lang="en"] .rp h2{font-family:var(--disp);font-size:26px;letter-spacing:0}
 .rp .bd p span{display:block;font-size:11.5px;letter-spacing:.08em;color:var(--dim, var(--soft));opacity:.75;margin-top:8px}
 .rp .wg{margin:16px 0 4px;font-size:14px;line-height:1.75}
 @media (max-width:420px){.rp summary{grid-template-columns:minmax(5.2em,auto) 1fr auto auto;gap:8px;font-size:13.5px}}
+
+/* 双人 · 朋友眼中的我：24 个词，一行三个；选中的是墨色 */
+.dp{color:var(--soft);font-size:14.5px;line-height:1.7;margin-bottom:8px}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 16px}
+.chips button{min-height:46px;padding:8px 4px;border:1px solid var(--line);background:var(--tile);font-size:15px;line-height:1.3;text-align:center;transition:border-color .2s,background .2s,color .2s}
+html[lang="en"] .chips button{font-size:13.5px}
+.chips button.on{border-color:var(--ink);background:var(--ink);color:#f3efe8}
+@media (hover:hover){.chips button:hover{border-color:var(--ink)}}
+.nmi{display:block;width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--line);font:inherit;font-size:16px;margin-bottom:12px}
+.btn.go{display:block;width:100%;min-height:54px}
+.btn.go:disabled{background:transparent;color:var(--dim);border-color:var(--line)}
+.lk{margin:22px 0 4px;padding:16px 14px;border:1px solid var(--line);background:var(--tile);font-family:var(--mono);font-size:13px;line-height:1.6;word-break:break-all;user-select:all;-webkit-user-select:all}
+.wy.dg div{font-size:15.5px;color:var(--paper);margin-bottom:10px}
+p.fn.lg{display:block;min-height:0;line-height:1.7;margin-top:10px}

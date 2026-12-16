@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""小测试 · 真实浏览器回归：9 个测试 × 中英文，从打开玩到结果、存图、换语言、断存储。  python3 tests/play_e2e.py [截图目录]"""
+"""小测试 · 真实浏览器回归：每个测试 × 中英文，从打开玩到结果、存图、换语言、断存储。  python3 tests/play_e2e.py [截图目录]"""
 import sys, re, math, threading, http.server, functools, pathlib
 from playwright.sync_api import sync_playwright
 R = pathlib.Path(__file__).resolve().parent.parent; OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
@@ -29,14 +29,23 @@ with sync_playwright() as p:
                 ck(pg.locator(".oo button").count() == 5, f"{i} 第 {k} 句选项数"); nofit(pg, f"{i} 第 {k} 句")
                 if OUT and k == 0: pg.screenshot(path=OUT / f"start-{i}-{pg.evaluate('I18N.lang')}.png")
                 pg.locator(".oo button").nth((k * 3 + len(i)) % 5).click(); pg.wait_for_timeout(260)
+        elif pg.evaluate("i => PlayData.T[i].kind === 'duo'", i):   # 双人：自己选三个 → 拿到链接 → 朋友从链接进来选三个
+            pg.wait_for_selector(".chips"); ck(pg.locator(".chips button").count() == 24, "24 个词"); nofit(pg, f"{i} 选词"); ck(pg.locator(".go").is_disabled(), "没选满就能生成链接")
+            for k in (0, 4, 13, 7): pg.locator(".chips button").nth(k).click()
+            ck(pg.locator(".chips button.on").count() == 3, "最多选三个"); pg.locator(".nmi").fill("A<b>-m&ber"); pg.locator(".go").click(); pg.wait_for_selector(".lk"); nofit(pg, f"{i} 链接页")
+            link = pg.locator(".lk").inner_text(); ck(re.fullmatch(r"amber319\.com/play/words/(\?lang=en)?#a=Abmber-khg", link) is not None, f"链接要短、看得懂：{link}")
+            if OUT: pg.screenshot(path=OUT / f"link-{pg.evaluate('I18N.lang')}.png")
+            pg.goto(B + "/play/"); pg.goto(B + "/play/words/" + link.split("/play/words/")[1]); pg.wait_for_selector(".chips"); ck("Abmber" in pg.locator(".qq").inner_text(), "朋友那一页要写出对方的名字"); ck(pg.locator(".chips button.on").count() == 0, "朋友不能看到对方选了什么")
+            for k in (0, 13, 20): pg.locator(".chips button").nth(k).click()
+            pg.locator(".go").click()
         else:
-            for n in range(6):
+            for n in range(pg.evaluate("i => PlayData.T[i].q.length", i)):
                 ck(pg.locator(".oo button").count() == 4, f"{i} Q{n} 选项数"); nofit(pg, f"{i} Q{n}")
                 if OUT and n == 1 and i == "city": pg.screenshot(path=OUT / f"q-{pg.evaluate('I18N.lang')}.png")
                 pg.locator(".oo button").nth((n * 7 + len(i)) % 4).click(); pg.wait_for_timeout(330)
         pg.wait_for_selector(".ap.on", timeout=6000); pg.wait_for_timeout(1400)
     for lang in ("zh", "en"):
-        c, pg = ctx(lang); pg.goto(B + "/play/"); ck(pg.locator(".tiles a").count() == 11, "列表 11 个"); nofit(pg, "列表")
+        c, pg = ctx(lang); pg.goto(B + "/play/"); N = pg.evaluate("PlayData.ORDER.length"); DUO = pg.evaluate("PlayData.ORDER.filter(k=>PlayData.T[k].kind==='duo').length"); ck(N >= 14 and pg.locator(".tiles a").count() == N, "列表要列出全部测试"); ck((N + pg.locator(".tiles a.wide").count()) % 2 == 0, "手机两列不能留落单的空格"); nofit(pg, "列表")
         ids = pg.evaluate("PlayData.ORDER")
         for i in ids:
             pg.goto(B + f"/play/{i}/"); pg.wait_for_selector(".pl")
@@ -51,11 +60,26 @@ with sync_playwright() as p:
             pg.keyboard.press("Escape"); ck(pg.locator(".ov").count() == 0, "Esc 关不掉")
             if i == "love":   # 结果页换语言：结果不变、不重新开始
                 n0 = pg.locator(".nm").inner_text(); pg.locator("[data-i18n-switch]").click(); pg.wait_for_timeout(200); n1 = pg.locator(".nm").inner_text(); ck(n0 != n1, "换语言没生效"); pg.locator("[data-i18n-switch]").click(); ck(pg.locator(".nm").inner_text() == n0, "换回来结果变了")
-        pg.goto(B + "/play/"); ck(pg.locator(".tiles i").count() == 11, "列表没记住结果")
+        pg.goto(B + "/play/"); ck(pg.locator(".tiles i").count() == N - DUO, "列表没记住结果")
         if OUT: pg.wait_for_timeout(300); pg.screenshot(path=OUT / f"list-{lang}.png", full_page=True)
-        evs = pg.evaluate("JSON.stringify(window._hmt||[])"); pg.goto(B + "/"); pg.wait_for_timeout(700); ck(pg.locator("#works a.more").count() == 1 and pg.locator("section .work.wide").count() == 5, "首页每区一个 + 更多测试"); pg.goto(B + "/quiz/"); pg.wait_for_timeout(400); ck(pg.locator(".pg a").count() == 12 and pg.locator("a.row").count() == 3, "全部测试页 3 + 3 + 9"); pg.goto(B + "/"); pg.wait_for_timeout(500); nofit(pg, "首页")
+        evs = pg.evaluate("JSON.stringify(window._hmt||[])"); pg.goto(B + "/"); pg.wait_for_timeout(700); ck(pg.locator("#works a.more").count() == 1 and pg.locator("section .work.wide").count() == 5, "首页每区一个 + 更多测试"); pg.goto(B + "/quiz/"); pg.wait_for_timeout(400); ck(pg.locator(".pg a").count() == N - DUO + 1 and pg.locator("a.row").count() == 5, "全部测试页：每个小测试都在，外加塔罗；慢慢测 3 个 + 两个人玩 2 个"); ck(all(pg.locator(f'a[href="/play/{k}/"]').count() == 1 for k in ids), "全部测试页漏了测试"); nofit(pg, "全部测试页"); pg.goto(B + "/"); pg.wait_for_timeout(500); nofit(pg, "首页")
         if OUT: pg.screenshot(path=OUT / f"homefull-{lang}.png", full_page=True)
         c.close()
+    # 恋爱脑指数：全选最高分 = 100%，全选最低分 = 0%；结果页写出算法
+    for v, want in ((3, "100%"), (0, "0%")):
+        c, pg = ctx("zh"); pg.goto(B + "/play/crush/"); pg.wait_for_selector(".oo button")
+        for n in range(8): pg.locator(".oo button").nth(pg.evaluate("([n,v]) => PlayData.T.crush.q[n].o.findIndex(o => o[0] === v)", [n, v])).click(); pg.wait_for_timeout(330)
+        pg.wait_for_selector(".ap.on"); tx = pg.locator(".ap").inner_text(); ck(("÷ 24 = " + want) in tx, f"恋爱脑 {want} 没写出算法: {tx[-120:]}"); ck(pg.locator(".nm").inner_text() == pg.evaluate("v => PlayData.T.crush.r[v ? 'b4' : 'b0'].zh[0]", v), f"恋爱脑 {want} 档位不对"); c.close()
+    # 朋友眼中的我：结果链接谁打开都是同一个结果；换语言不变；坏链接不报错；页面不放统计，事件里也没有词和名字
+    c, pg = ctx("zh"); pg.goto(B + "/play/words/#a=%E5%B0%8F%E5%AE%89-khg&b=Bo-kgl"); pg.wait_for_selector(".nm"); tx = pg.locator(".pl").inner_text()
+    ck(pg.locator(".nm").inner_text() == "重合 2 个" and "温柔、敢说" in tx and "爱热闹" in tx and "嘴硬心软" in tx and "小安 × Bo" in tx, "结果链接读得不对: " + tx[:200]); ck("{a}" not in tx and "{b}" not in tx, "名字没填进去"); nofit(pg, "words 结果链接")
+    pg.locator("[data-i18n-switch]").click(); pg.wait_for_timeout(200); ck(pg.locator(".nm").inner_text() == "2 in common" and "Gentle, Outspoken" in pg.locator(".pl").inner_text(), "换语言后结果变了"); pg.locator("[data-i18n-switch]").click(); pg.wait_for_timeout(200)
+    ck(pg.evaluate("!document.querySelector('script[src*=\"hm.baidu\"]') && !/hm\\.baidu/.test(document.documentElement.innerHTML)"), "双人页不能放统计")
+    for bl in ("#a=xx", "#a=Amber-kkk&b=Bo-kgl", "#b=Bo-kgl"):
+        pg.goto(B + "/play/"); pg.goto(B + "/play/words/" + bl); pg.wait_for_selector(".chips"); ck(pg.locator(".chips button").count() == 24, "坏链接要能重新开始 " + bl)
+    pg.goto(B + "/play/"); pg.goto(B + "/play/words/"); play(pg, "words"); e = pg.evaluate("JSON.stringify(window._hmt||[])"); ck(not re.search(r"khg|kgl|Abmber|温柔", e), "统计里出现了答案: " + e); ck(pg.url.endswith("#a=Abmber-khg&b=-kgl"), "朋友选完，网址要带上两个人的结果: " + pg.url)
+    ck("TA" not in pg.locator(".tt").first.inner_text() and "Abmber × 朋友" in pg.locator(".pl").inner_text(), "没填名字的一方显示成「朋友」: " + pg.locator(".pl").inner_text()[:80])
+    pg.locator(".two button").click(); pg.wait_for_selector(".chips"); ck("#" not in pg.url and pg.locator(".chips button.on").count() == 0, "「我也来选三个词」要从头开始"); c.close()
     # 返回上一题
     c, pg = ctx("zh"); pg.goto(B + "/play/city/"); q1 = pg.locator(".qq").inner_text(); pg.locator(".oo button").first.click(); pg.wait_for_timeout(400); pg.locator(".bk").click(); ck(pg.locator(".qq").inner_text() == q1, "返回上一题")
     # 连点同一题两个选项只算一次

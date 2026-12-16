@@ -1,7 +1,7 @@
 // 小测试：内容完整性 + 计分公平性 + 三个上手玩的判定。零依赖：node --test tests/play.test.mjs
 import test from "node:test"; import assert from "node:assert/strict"; import { createRequire } from "node:module";
 const P = createRequire(import.meta.url)("../assets/play-data.js");
-const quizzes = P.ORDER.filter(id => P.T[id].q), zhRe = /[㐀-鿿]/;
+const quizzes = P.ORDER.filter(id => P.T[id].q && !P.T[id].kind), zhRe = /[㐀-鿿]/;
 test("中英文都齐、英文里没有中文", () => {
   for (const id of P.ORDER) { const t = P.T[id]; assert.equal(t.zh.length, 2); assert.equal(t.en.length, 2); assert.ok(!zhRe.test(t.en.join("")), id);
     for (const [k, r] of Object.entries(t.r)) { assert.equal(r.zh.length, 3, id + k); assert.equal(r.en.length, 3, id + k); assert.ok(!zhRe.test(r.en.join("")), id + k); }
@@ -35,5 +35,27 @@ test("封面不能重复：每个测试一张不一样的图", () => { const dir
   for (const f of readdirSync(dir).filter(f => f.endsWith(".webp"))) { const h = createHash("md5").update(readFileSync(new URL(f, dir))).digest("hex"); assert.ok(!seen.has(h), `${f} 和 ${seen.get(h)} 是同一张图`); seen.set(h, f); }
   for (const id of P.ORDER) assert.ok([...seen.values()].includes(id + ".webp"), id + " 没有封面"); });
 
+const WORDS_V1 = "83c022b5ad75";   // 「朋友眼中的我」第一版词表的指纹
+const pcts = P.ORDER.filter(id => P.T[id].kind === "pct");
+test("指数类（恋爱脑）：每题四个选项正好是 0/1/2/3 分；全选最低 = 0%，全选最高 = 100%；0–100 每个数都落在一档里，五档都拿得到；依据是分数最高的两个选择", () => {
+  assert.ok(pcts.includes("crush"));
+  for (const id of pcts) { const t = P.T[id], n = t.q.length; assert.ok(n >= 6);
+    for (const q of t.q) { assert.deepEqual(q.o.map(o => o[0]).sort(), [0, 1, 2, 3], q.zh); assert.ok(q.o.every(o => o[1] && o[2])); }
+    const pick = v => t.q.map(q => q.o.findIndex(o => o[0] === v));
+    assert.equal(P.pctOf(id, pick(0)), 0); assert.equal(P.pctOf(id, pick(3)), 100); assert.equal(P.pctOf(id, pick(1)), 33); assert.equal(P.pctOf(id, pick(2)), 67);
+    const seen = new Set(); for (let p = 0; p <= 100; p++) { const b = P.pctBand(p); assert.ok(t.r[b], "p=" + p); seen.add(b); } assert.equal(seen.size, Object.keys(t.r).length);
+    assert.equal(P.pctBand(0), "b0"); assert.equal(P.pctBand(50), "b2"); assert.equal(P.pctBand(100), "b4");
+    for (let k = 0; k < 500; k++) { const a = t.q.map((_, i) => (k * 7 + i * 13 + (k >> i)) % 4), w = P.pctWhy(id, a), sc = a.map((x, i) => t.q[i].o[x][0]).sort((x, y) => y - x);
+      assert.equal(w.length, 2); assert.deepEqual(w.map(z => z.s).sort((x, y) => y - x), sc.slice(0, 2)); assert.ok(w.every(z => a[z.q] === z.a)); assert.deepEqual(P.pctWhy(id, a), w);
+      const p = P.pctOf(id, a); assert.ok(Number.isInteger(p) && p >= 0 && p <= 100); } } });
+test("朋友眼中的我：24 个词中英文齐且不重复；词表指纹不变（旧链接靠它读）；所有选法打包再读回来一样；坏链接读不出来；重合算得对", () => {
+  const t = P.T.words, zh = t.w.map(w => w[0]), en = t.w.map(w => w[1]); assert.equal(t.w.length, 24); assert.equal(new Set(zh).size, 24); assert.equal(new Set(en).size, 24); assert.ok(en.every(w => w && !zhRe.test(w)));
+  assert.equal(createHash("sha1").update(zh.join("|")).digest("hex").slice(0, 12), WORDS_V1, "词表改了：旧链接会读错。要换词，另开版本");
+  let n = 0; for (let a = 0; a < 24; a++) for (let b = a + 1; b < 24; b++) for (let c = b + 1; c < 24; c++) { const s = P.duoPack("小安", [c, a, b]), r = P.duoRead(s); assert.deepEqual(r, { name: "小安", picks: [a, b, c] }, s); n++; } assert.equal(n, 2024);
+  assert.equal(P.duoPack("Amber", [0, 4, 13]), "Amber-khg"); assert.deepEqual(P.duoRead("-khg"), { name: "", picks: [0, 4, 13] });
+  for (const bad of [null, "", "Amber", "Amber-kh", "Amber-khgg", "Amber-kkh", "Amber-kh1", "Amber-KHG", "Amber-kio", "a-b-khg", "x".repeat(13) + "-khg"]) assert.equal(P.duoRead(bad), null, String(bad));
+  assert.equal(P.duoName("  A-m&b=e#r?<script>  "), "Amberscript"); assert.equal(P.duoName("一二三四五六七八九十一二三四"), "一二三四五六七八九十一二"); assert.equal(P.duoRead(P.duoPack("a-b c", [1, 2, 3])).name, "abc");
+  assert.deepEqual(P.duoCompare([0, 4, 13], [0, 13, 20]), { both: [0, 13], friend: [20], self: [4] }); assert.deepEqual(P.duoCompare([1, 2, 3], [4, 5, 6]).both, []); assert.equal(P.duoCompare([1, 2, 3], [3, 2, 1]).both.length, 3);
+  for (const k of ["n0", "n1", "n2", "n3"]) assert.ok(t.r[k]); });
 test("每个测试都有自己设计的封面（tests/cover-art.js），并写清楚画的是什么", async () => { const { createRequire } = await import("node:module"); const C = createRequire(import.meta.url)("./cover-art.js").C;
   for (const id of P.ORDER) { assert.ok(C[id], id + " 没有设计封面"); assert.ok((C[id].what || "").length >= 6, id + " 没写封面画的是什么"); assert.ok(C[id].bg, id + " 没有底色"); } });

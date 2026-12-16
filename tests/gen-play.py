@@ -5,12 +5,12 @@
 """
 import json, subprocess, sys, pathlib, html, hashlib
 R = pathlib.Path(__file__).resolve().parent.parent
-D = json.loads(subprocess.check_output(["node", "-e", "const P=require('./assets/play-data.js');console.log(JSON.stringify({o:P.ORDER,t:Object.fromEntries(P.ORDER.map(k=>[k,{zh:P.T[k].zh,en:P.T[k].en,e:P.T[k].cover,s:P.T[k].style,k:P.T[k].kind}]))}))"], cwd=R))
+D = json.loads(subprocess.check_output(["node", "-e", "const P=require('./assets/play-data.js');console.log(JSON.stringify({o:P.ORDER,t:Object.fromEntries(P.ORDER.map(k=>[k,{zh:P.T[k].zh,en:P.T[k].en,e:P.T[k].cover,s:P.T[k].style,k:P.T[k].kind,d:P.T[k].desc&&P.T[k].desc.zh}]))}))"], cwd=R))
 V = hashlib.sha1(b"".join((R / "assets" / f).read_bytes() for f in ("play.js", "play-data.js", "play-art.js", "play.css"))).hexdigest()[:8]
 DOM = '<script>(function(){var a=["YW1iZXIzMTkuY29t","dXpxaTNsLmtpY3AuZnVu"],h=location.hostname.replace(/^www\\./,"");if(!h||h=="localhost"||h=="127.0.0.1")return;for(var i=0;i<a.length;i++)if(atob(a[i])==h)return;location.replace("https://"+atob(a[0])+location.pathname)})();</script>'
 HMT = [l for l in (R / "today/index.html").read_text("utf8").splitlines() if "hm.baidu.com" in l][0]
 DESC = {"": "几十秒一个的小测试：城市、恋爱、动物、天赋、打工人……免费，不用注册，仅供娱乐。"}
-def page(i, title, desc):
+def page(i, title, desc, hmt=HMT):   # 双人测试的页面不放统计：两个人选的词在网址里，一个字都不发出去
     u = "https://amber319.com/play/" + (i + "/" if i else ""); e = html.escape
     img = f"https://amber319.com/share/play-{i or 'all'}.jpg"
     return f"""<!DOCTYPE html>
@@ -38,7 +38,7 @@ def page(i, title, desc):
 <link rel="stylesheet" href="/assets/daily.css">
 <link rel="stylesheet" href="/assets/paper.css">
 <link rel="stylesheet" href="/assets/play.css?v={V}">
-{HMT}
+{hmt}
 </head>
 <body>
 <img src="{img}" alt="" aria-hidden="true" width="300" height="300" style="position:absolute;left:-9999px;top:0;width:300px;height:300px">
@@ -56,7 +56,8 @@ def page(i, title, desc):
 """
 for i in [""] + D["o"]:
     p = R / "play" / i / "index.html"; p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(page(i, D["t"][i]["zh"][0] if i else "小测试", DESC[""] if not i else ("两分钟测完，免费，不用注册。仅供娱乐，不是诊断。" if D["t"][i].get("k") == "scale" else "几十秒就能测完，免费，不用注册。测完发给朋友，看看 ta 是什么。")), "utf8")
+    k = D["t"][i].get("k") if i else None
+    p.write_text(page(i, D["t"][i]["zh"][0] if i else "小测试", DESC[""] if not i else D["t"][i].get("d") or ("两分钟测完，免费，不用注册。仅供娱乐，不是诊断。" if k == "scale" else "几十秒就能测完，免费，不用注册。测完发给朋友，看看 ta 是什么。"), "" if k == "duo" else HMT), "utf8")
 print("pages", len(D["o"]) + 1, V)
 if "--covers" in sys.argv:
     import base64

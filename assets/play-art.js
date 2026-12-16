@@ -35,6 +35,12 @@
       g.save(); g.beginPath(); g.rect(0, 0, w, y + R * 0.1 - S * 0.004); g.clip(); g.fillStyle = GOLD; g.beginPath(); g.arc(x, y + R * 0.1 + R * 0.16, R * 0.42, 0, 7); g.fill(); g.restore();
       g.globalAlpha = 0.45; g.lineWidth = Math.max(1, S * 0.0026); for (i = 1; i <= 3; i++) { var ww = R * (0.42 - i * 0.09); g.beginPath(); g.moveTo(x - ww, y + R * 0.1 + i * S * 0.034); g.lineTo(x + ww, y + R * 0.1 + i * S * 0.034); g.stroke(); }
       g.restore(); return; }
+    if (style === "p") {   /* 恋爱脑指数：一个圆，从下往上淡淡地铺到你的百分比；金点停在那条线上。带数字时数字写在圆下面 */
+      var pc = Math.max(0, Math.min(100, o && o.pct != null ? o.pct : 62)), fr = pc * k / 100, cy = o && o.num ? y - S * 0.075 : y, Rp = S * 0.25, lv = cy + Rp - 2 * Rp * fr, dx = Math.sqrt(Math.max(0, Rp * Rp - (lv - cy) * (lv - cy)));
+      g.save(); g.beginPath(); g.arc(x, cy, Rp, 0, 7); g.clip(); g.fillStyle = rgba(IV, 0.09); g.fillRect(x - Rp, lv, 2 * Rp, cy + Rp - lv); g.globalAlpha = 0.6; g.lineWidth = Math.max(1, S * 0.0026); g.beginPath(); g.moveTo(x - Rp, lv); g.lineTo(x + Rp, lv); g.stroke(); g.restore();
+      g.beginPath(); g.arc(x, cy, Rp, 0, 7); g.stroke(); g.fillStyle = GOLD; g.beginPath(); g.arc(x + dx, lv, S * 0.017, 0, 7); g.fill();
+      if (o && o.num) { g.fillStyle = INK; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.font = "300 " + Math.round(S * 0.135) + "px " + F.disp; g.fillText(Math.round(pc * k) + "%", x, cy + Rp + S * 0.165); }
+      g.restore(); return; }
     g.restore();
     for (i = 0; i <= n; i++) { q = i / n;
       if (style === "v") P.push([x, y + R - 2 * R * q]);
@@ -42,12 +48,17 @@
       else if (style === "c") P.push([x + Math.cos(q * 6.2832 - 1.5708) * R, y + Math.sin(q * 6.2832 - 1.5708) * R]);
       else if (style === "s") { var a = q * 15.2, r = R * (0.06 + 0.94 * q); P.push([x + Math.cos(a) * r, y + Math.sin(a) * r]); }
       else if (style === "x") P.push([x - R * 1.15 + 2.3 * R * q, y + Math.sin(q * 9.42) * R * 0.2]);
+      else if (style === "b") { var ca = R * 0.62, cb = R * 0.46, ch = R * 0.82, a3 = Math.PI * (1 - (q - 0.36) / 0.28);   /* 奶茶：一笔画出杯子，上面开口 */
+        if (q < 0.36) P.push([x - ca + (ca - cb) * q / 0.36, y - ch + (2 * ch - cb) * q / 0.36]); else if (q <= 0.64) P.push([x + Math.cos(a3) * cb, y + ch - cb + Math.sin(a3) * cb]); else P.push([x + cb + (ca - cb) * (q - 0.64) / 0.36, y + ch - cb - (2 * ch - cb) * (q - 0.64) / 0.36]); }
       else P.push([x - R * 1.15 + 2.3 * R * q, y + R * 0.1]); }
     var m = Math.max(1, Math.round(n * Math.max(0, Math.min(1, k))));
     g.save(); g.strokeStyle = INK; g.lineWidth = Math.max(1, S * 0.0042); g.lineCap = "round"; g.lineJoin = "round"; g.beginPath();
     for (i = 0; i <= m; i++) i ? g.lineTo(P[i][0], P[i][1]) : g.moveTo(P[i][0], P[i][1]); g.stroke();
-    var d = style === "h" ? [x + R * 0.42, y - R * 0.42] : style === "x" ? [x, y - R * 0.5] : P[m];
-    g.globalAlpha = style === "h" || style === "x" ? Math.max(0, Math.min(1, k * 2 - 1)) : 1; g.fillStyle = GOLD; g.beginPath(); g.arc(d[0], d[1], S * (style === "h" ? 0.03 : 0.016), 0, 7); g.fill(); g.restore();
+    if (style === "b") { var ka = Math.max(0, Math.min(1, k * 2 - 1));   /* 一根吸管，杯底三颗珍珠，其中一颗是金的 */
+      g.globalAlpha = 0.55 * ka; g.lineWidth = Math.max(1, S * 0.0026); g.beginPath(); g.moveTo(x + R * 0.36, y - R * 1.3); g.lineTo(x - R * 0.02, y + R * 0.2); g.stroke(); g.globalAlpha = ka; g.fillStyle = INK;
+      [[-0.2, 0.52], [0.2, 0.44]].forEach(function (z) { g.beginPath(); g.arc(x + R * z[0], y + R * z[1], S * 0.011, 0, 7); g.fill(); }); }
+    var d = style === "h" ? [x + R * 0.42, y - R * 0.42] : style === "x" ? [x, y - R * 0.5] : style === "b" ? [x + R * 0.02, y + R * 0.62] : P[m];
+    g.globalAlpha = style === "h" || style === "x" || style === "b" ? Math.max(0, Math.min(1, k * 2 - 1)) : 1; g.fillStyle = GOLD; g.beginPath(); g.arc(d[0], d[1], S * (style === "h" ? 0.03 : 0.016), 0, 7); g.fill(); g.restore();
   }
 
   /* 十秒：一圈 100 根线 = 十秒。你等到哪里，黑就铺到哪里；超过十秒的部分反过来吃掉黑 */
@@ -90,9 +101,19 @@
     g.fillStyle = GOLD; g.beginPath(); g.arc(P[L][0], P[L][1], S * 0.011, 0, 7); g.fill();
   }
 
+  /* 朋友眼中的我：两个圆，左边是自己选的三个词，右边是朋友选的三个词；重合的词是金点，落在两个圆交叠的地方 */
+  function venn(g, w, h, n, k) {
+    var S = Math.min(w, h), x = w / 2, y = h / 2, R = S * 0.2, off = R * (1.25 - 0.63 * k), i, m = 3 - n; g.save(); g.strokeStyle = INK; g.lineWidth = Math.max(1, S * 0.0042);
+    [-1, 1].forEach(function (s) { g.beginPath(); g.arc(x + s * off, y, R, 0, 7); g.stroke(); });
+    g.globalAlpha = Math.max(0, Math.min(1, k * 2 - 1));
+    for (i = 0; i < n; i++) { g.fillStyle = GOLD; g.beginPath(); g.arc(x, y + (i - (n - 1) / 2) * S * 0.058, S * 0.017, 0, 7); g.fill(); }
+    [-1, 1].forEach(function (s) { for (i = 0; i < m; i++) { g.fillStyle = INK; g.beginPath(); g.arc(x + s * (off + R * 0.42), y + (i - (m - 1) / 2) * S * 0.058, S * 0.009, 0, 7); g.fill(); } });
+    g.restore();
+  }
+
   function art(g, w, h, o, k, t) {
     g.fillStyle = BG; g.fillRect(0, 0, w, h);
-    if (o.kind === "ten") ring(g, w, h, o.sec, k); else if (o.kind === "dusk") sky(g, w, h, k < 1 ? o.t * k : o.t, true); else if (o.kind === "stroke") strokeArt(g, w, h, o.pts, k); else emblem(g, w, h, o.e, o.style, k, o);
+    if (o.kind === "ten") ring(g, w, h, o.sec, k); else if (o.kind === "dusk") sky(g, w, h, k < 1 ? o.t * k : o.t, true); else if (o.kind === "stroke") strokeArt(g, w, h, o.pts, k); else if (o.kind === "venn") venn(g, w, h, o.n, k); else emblem(g, w, h, o.e, o.style, k, o);
   }
 
   /* 结果卡 1080×1440：上面是画，下面像展签一样写字 */

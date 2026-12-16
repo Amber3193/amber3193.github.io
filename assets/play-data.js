@@ -275,7 +275,92 @@
     }
   };
 
-  var ORDER = ["ennea", "chakra", "city", "love", "animal", "ten", "ancient", "talent", "dusk", "work", "stroke"];
+  /* ---------- 2026-12-17 新增：奶茶 / 恋爱脑指数 / 朋友眼中的我 ---------- */
+  T.tea = {
+    style: "b", cover: "🧋",
+    zh: ["你是哪种奶茶", "奶茶"], en: ["Which bubble tea are you?", "Bubble Tea"],
+    r: {
+      pearl: { e: "🧋", good: "herb", bad: "season", zh: ["珍珠奶茶", "菜单翻到最后，还是点了你。", "你不抢风头，但每次靠得住的都是你。新品一茬一茬地出，朋友试完一圈，回来找的还是你。经典不是不会变，是没必要变。"], en: ["Classic Pearl Milk Tea", "They read the whole menu, then ordered you.", "You don't chase attention, yet you're the one who always delivers. New things come and go. Friends try them all and come back to you. A classic could change. It just doesn't need to."] },
+      lemon: { e: "🍋", good: "mango", bad: "cheese", zh: ["手打柠檬茶", "酸是真的酸，爽也是真的爽。", "你说话不绕弯，第一口有点冲，但没人怀疑你的真心。有你在的群聊从不冷场，也从不憋着事。被你怼过的人，后来都成了朋友。"], en: ["Hand-Smashed Lemon Tea", "Properly sour. Properly refreshing.", "You say it straight. The first sip stings a little, but nobody doubts you mean well. No chat goes quiet with you in it, and nothing gets bottled up. People you've roasted tend to end up your friends."] },
+      mango: { e: "🥭", good: "season", bad: "oolong", zh: ["杨枝甘露", "小孩子才做选择，我全都要。", "芒果、西柚、西米、椰奶，你一样都不想放下。你的日程很满，相册也很满。别人说你贪心，其实你只是觉得这个世界太好吃了。"], en: ["Mango Pomelo Sago", "Why choose? I'll have all of it.", "Mango, pomelo, sago, coconut milk: you won't give up a single one. Your calendar is full and so is your camera roll. People call it greedy. You just think the world tastes too good."] },
+      oolong: { e: "🍃", good: "cheese", bad: "mango", zh: ["无糖乌龙", "不加糖，不解释。", "你知道自己要什么，也知道自己不要什么。别人还在排队加料，你已经拿着杯子走了。看起来很淡，回甘很长。"], en: ["Oolong, No Sugar", "No sugar. No explanation.", "You know what you want and what you don't. While others queue for toppings, you've already left with your cup. Light at first. The aftertaste lasts."] },
+      cheese: { e: "🧀", good: "oolong", bad: "season", zh: ["芝士奶盖", "最上面那层咸，是我的保护色。", "第一口不太好懂，有人就停在了那一层。愿意往下喝的人才知道，底下是清清爽爽的茶。你不是高冷，是开场白比较长。"], en: ["Cheese Foam Tea", "That salty top layer? Camouflage.", "The first sip is hard to read, and some people stop there. Those who keep going find clean, bright tea underneath. You aren't cold. Your intro just runs long."] },
+      taro: { e: "🍠", good: "cheese", bad: "lemon", zh: ["芋泥啵啵", "软是软了点，但很顶饱。", "你说话慢慢的，从不让人下不来台。朋友心情不好，第一个想到的是你。你不给建议，你给的是“在你旁边就好多了”的感觉。"], en: ["Taro Boba", "Soft, yes. Also very filling.", "You speak gently and never leave anyone embarrassed. When friends feel low, you're the first they think of. You don't hand out advice. You hand out the feeling that things are better next to you."] },
+      herb: { e: "🫘", good: "taro", bad: "oolong", zh: ["烧仙草", "半杯都是料，像我对人。", "你对人好是不计成本的：红豆、芋圆、花生，能加的都给加上。出门你带伞、带纸巾、带充电宝，而且带的是三个人的份。"], en: ["Grass Jelly Tea", "Half the cup is toppings. That's how I love.", "You're generous without counting: red beans, taro balls, peanuts, everything goes in. You leave home with an umbrella, tissues and a power bank, enough for three people."] },
+      season: { e: "🍓", good: "lemon", bad: "pearl", zh: ["季节限定", "只在这一季，错过不候。", "你对新东西的热情来得很快：上周学陶艺，这周学滑板。别人说你三分钟热度，可你那三分钟比谁都认真，而且总有下一季。"], en: ["Seasonal Special", "This season only. No rain checks.", "You fall for new things fast: pottery last week, skateboarding this week. They say your passions are short. Maybe, but nobody commits harder for those three minutes, and there's always next season."] }
+    },
+    q: [
+      { zh: "店员问：“甜度？”", en: "The barista asks: “How sweet?”", o: [["oolong cheese", "不另外加糖", "No added sugar"], ["pearl taro", "正常就好", "Regular is fine"], ["mango herb", "正常，然后加料、加料、加料", "Regular. Then toppings, toppings, toppings"], ["lemon season", "看心情，每次都不一样", "Depends on my mood. Never the same twice"]] },
+      { zh: "店门口排了很长的队。", en: "There's a long queue outside the shop.", o: [["mango season", "排！顺便拍给所有人看", "Queue! And post it for everyone"], ["lemon oolong", "不排了，换一家", "Not queuing. Next shop"], ["cheese taro", "默默点外卖，回家喝", "Quietly order delivery and drink it at home"], ["pearl herb", "排，顺便帮朋友带两杯", "Queue, and pick up two more for friends"]] },
+      { zh: "朋友发来一条很长的语音。", en: "A friend sends a very long voice message.", o: [["lemon pearl", "直接打过去：“怎么了？”", "Just call: “What happened?”"], ["taro herb", "从头听完，再回一条更长的", "Listen to all of it, then send a longer one back"], ["oolong season", "转成文字，扫一眼", "Turn it into text and skim"], ["mango cheese", "先回个表情包，晚点认真听", "Sticker now. Proper listen later"]] },
+      { zh: "周末空出了一整天。", en: "A whole free day this weekend.", o: [["cheese herb", "在家给重要的人做顿饭", "Cook at home for someone who matters"], ["taro season", "跟着感觉走，走到哪算哪", "Follow my nose and see where I end up"], ["pearl oolong", "和平时一样过，就很好", "Same as any other day. That's the good part"], ["lemon mango", "叫上一群人，越热闹越好", "Round up a crowd. The louder the better"]] },
+      { zh: "朋友说：“我分手了。”", en: "A friend texts: “We broke up.”", o: [["oolong taro", "不多问，安静地陪着", "Ask nothing. Just sit with them"], ["pearl mango", "“在哪？我带吃的过去。”", "“Where are you? I'm bringing food.”"], ["herb season", "“走，带你去个新地方。”", "“Come on. I know a new place.”"], ["lemon cheese", "“早该分了。”（然后陪到半夜）", "“About time.” (Then stays till midnight)"]] },
+      { zh: "给你的杯套选一句话。", en: "Pick the line printed on your cup sleeve.", o: [["mango season", "“来都来了。”", "“Well, we're here now.”"], ["oolong herb", "“少说，多做。”", "“Less talk. More doing.”"], ["pearl cheese", "“日久见人心。”", "“Give it time.”"], ["lemon taro", "“有话直说，说完抱抱。”", "“Say it straight. Then hug it out.”"]] }
+    ]
+  };
+
+  /* 恋爱脑指数：8 题，每个选项 0–3 分，加起来除以 24 就是百分比。
+     选项写法：[分数, 中文, 英文]；每题四个选项的分数各不相同，顺序是打乱后固定下来的。 */
+  T.crush = {
+    kind: "pct", zh: ["你的恋爱脑指数是多少", "恋爱脑指数"], en: ["How hard do you fall?", "Crush Meter"],
+    r: {
+      b0: { zh: ["清醒本醒", "心动可以，先让我把这局打完。", "你喜欢一个人，生活照旧：饭照吃，觉照睡，消息想起来再回。不是不上心，是你的世界本来就挺满的。偶尔主动说一句“想你了”，对方能开心一整天。"], en: ["Clear-Headed", "Butterflies are fine. Let me finish this game first.", "You like someone and life goes on as usual: meals, sleep, replies when you remember. It isn't that you don't care. Your world was simply full already. Say “I miss you” first now and then, and you'll make their whole day."] },
+      b1: { zh: ["七分清醒", "喜欢你，和我十一点要睡觉，不冲突。", "你会心动，也会算一算：时间、精力、明天还要早起。你谈恋爱像认真经营一件喜欢的事，不亏待对方，也不亏待自己。"], en: ["Mostly Sensible", "I like you. I also go to bed at eleven. Both are true.", "You do fall, and you also do the maths: time, energy, an early start tomorrow. You treat love like something you enjoy looking after, fair to them and fair to yourself."] },
+      b2: { zh: ["半糖恋爱脑", "嘴上说“随缘”，手上把聊天记录又翻了一遍。", "你一半清醒，一半上头，两边轮流值班。白天劝朋友别恋爱脑，晚上自己对着“对方正在输入”发呆。这个比例挺好：会心动，也还记得自己是谁。"], en: ["Half-Sweet", "Says “whatever happens, happens.” Rereads the chat again.", "Half of you is sensible, half is smitten, and they take turns. By day you tell friends not to lose their heads. By night you stare at “typing…”. It's a good ratio: you can fall and still remember who you are."] },
+      b3: { zh: ["上头选手", "TA 回了个“嗯”，我读出了三层意思。", "你喜欢一个人的时候，全世界都知道，只有你以为没人看出来。对方一句话能让你开心一天，也能让你研究一晚。你的喜欢很真，记得给自己也留一份。"], en: ["Head Over Heels", "They replied “ok.” I found three layers of meaning.", "When you like someone, everybody knows, and you alone think it doesn't show. One line from them can make your day or keep you analysing all night. Your affection is real. Save a share of it for yourself."] },
+      b4: { zh: ["恋爱脑本脑", "我脑子里住了个人，而且 TA 不交房租。", "你的喜欢是满格的：行程可以改，口味可以换，凌晨的电话秒接。被你这样喜欢的人很幸运。一个小提醒：你的朋友、爱好和睡眠，也在等你回消息。"], en: ["Completely Gone", "Someone lives in my head. They don't pay rent.", "Your affection runs at full signal: plans can move, tastes can change, a 3 a.m. call gets answered at once. Whoever you like this much is lucky. A small reminder: your friends, hobbies and sleep are waiting for a reply too."] }
+    },
+    q: [
+      { zh: "TA 两个小时没回消息。", en: "They haven't replied in two hours.", o: [[1, "在忙吧，晚点再说", "Probably busy. Later is fine"], [3, "已经在脑子里演完了一整场分手", "Already acted out a whole breakup in my head"], [0, "两个小时了吗？没注意", "Has it been two hours? Didn't notice"], [2, "把自己上一条消息又读了一遍", "Reread my last message, just in case"]] },
+      { zh: "TA 随口说了句“这个看起来不错”。", en: "They say in passing: “That looks nice.”", o: [[2, "悄悄加进购物车", "Quietly add it to my cart"], [0, "“嗯，是不错。”", "“Yeah, it does.”"], [3, "已经下单，明天到", "Ordered. Arrives tomorrow"], [1, "记下了，等 TA 生日再说", "Noted. Maybe for their birthday"]] },
+      { zh: "朋友约你周六出去，TA 刚好也有空。", en: "A friend invites you out on Saturday. They happen to be free too.", o: [[0, "谁先约的就跟谁", "Whoever asked first"], [2, "问朋友：“能多带一个人吗？”", "Ask my friend: “Can I bring someone?”"], [1, "跟朋友去，晚上再找 TA", "Go with my friend, see them in the evening"], [3, "“周六啊……我突然有点事。”", "“Saturday… something just came up.”"]] },
+      { zh: "TA 的朋友圈，你会？", en: "Their social feed. You…", o: [[3, "三年前的那条也看过了", "Have also read the post from three years ago"], [1, "看到了会点个赞", "Like it when I see it"], [2, "点开头像，看看有没有更新", "Open their profile to check for updates"], [0, "刷到了才看", "See it if it shows up"]] },
+      { zh: "吵架了，谁先开口？", en: "After a fight, who speaks first?", o: [[2, "我，撑不过三个小时", "Me. I last about three hours"], [0, "谁错谁开口", "Whoever was wrong"], [3, "还没吵完，我已经在道歉了", "I'm apologising before the fight is over"], [1, "各自冷静一晚上再聊", "We both sleep on it, then talk"]] },
+      { zh: "TA 爱吃辣，你不太能吃。", en: "They love spicy food. You can't really handle it.", o: [[1, "点个鸳鸯锅", "Get the half-and-half pot"], [3, "“其实我一直都挺爱吃辣的。”", "“Actually, I've always loved spicy.”"], [0, "各点各的", "We each order our own"], [2, "陪着吃，边吃边猛喝水", "Eat it anyway, with a lot of water"]] },
+      { zh: "耳机里放到一首情歌。", en: "A love song comes on.", o: [[0, "好听，加进歌单", "Nice. Add it to the playlist"], [2, "想到 TA，转发过去", "Think of them. Send it over"], [3, "这写的就是我们", "This song is literally about us"], [1, "想起一些以前的事", "It reminds me of a few things"]] },
+      { zh: "你们是哪天认识的？", en: "What day did you two meet?", o: [[3, "日期、天气、TA 穿了什么，都记得", "Date, weather, what they wore. All of it"], [0, "大概是……春天？", "Roughly… spring?"], [2, "记得日期", "I know the date"], [1, "记得是哪个月", "I know the month"]] }
+    ]
+  };
+  /* 指数 → 档位；每档的边界写在这里，测试会把 0–100 全部走一遍 */
+  function pctOf(id, answers) { var t = T[id], s = 0; t.q.forEach(function (q, i) { s += q.o[answers[i]][0]; }); return Math.round(s / (t.q.length * 3) * 100); }
+  function pctBand(p) { return p <= 20 ? "b0" : p <= 40 ? "b1" : p <= 59 ? "b2" : p <= 79 ? "b3" : "b4"; }
+  /* 结果页列出的依据：分数最高的两个选择（同分取靠前的题） */
+  function pctWhy(id, answers) {
+    return T[id].q.map(function (q, i) { return { q: i, a: answers[i], s: q.o[answers[i]][0] }; }).sort(function (a, b) { return b.s - a.s || a.q - b.q; }).slice(0, 2).sort(function (a, b) { return a.q - b.q; });
+  }
+
+  /* 朋友眼中的我：自己选三个词，朋友再选三个，看重合几个。分法来自「乔哈里窗」（Luft & Ingham，1955）：
+     两个人都看见的 / 只有朋友看见的 / 只有自己选了的。全是好词，没有负面标签。
+     规则：已经发出去的词表永远不能改顺序、不能删词——旧链接里只存了三个字母。要换词表，另开一个版本号。
+     链接：/play/words/?a=名字-三个字母（朋友选完以后再加 &b=名字-三个字母）。字母是代号，不是加密。 */
+  T.words = {
+    kind: "duo", zh: ["朋友眼中的我", "朋友眼中的我"], en: ["How do friends see me?", "As Friends See Me"],
+    desc: { zh: "选三个最像你的词，发给朋友也选三个，看看重合几个。不用注册，答案只在链接里。", en: "Pick three words for yourself, send the link, and see how many your friend picks too." },
+    w: [["温柔", "Gentle"], ["靠谱", "Reliable"], ["好笑", "Funny"], ["聪明", "Sharp"], ["嘴硬心软", "Soft underneath"], ["细心", "Attentive"], ["大方", "Generous"], ["有主见", "Decisive"],
+      ["慢热", "Slow to warm"], ["好奇", "Curious"], ["佛系", "Easygoing"], ["认真", "Earnest"], ["浪漫", "Romantic"], ["敢说", "Outspoken"], ["能扛事", "Unshakable"], ["脑洞大", "Imaginative"],
+      ["真诚", "Sincere"], ["独立", "Independent"], ["有耐心", "Patient"], ["乐观", "Optimistic"], ["爱热闹", "Sociable"], ["安静", "Quiet"], ["倔", "Stubborn"], ["讲义气", "Loyal"]],
+    r: {
+      n0: { zh: ["重合 0 个", "{b} 眼里的 {a}，是另一个版本。", "一个都没对上，不代表不熟。{b} 选的三个词，是 {a} 自己没说出口的那一面，值得问一句：“为什么是这个？”"], en: ["0 in common", "{b} knows a different version of {a}.", "None matched, and that doesn't mean you two aren't close. The three words {b} chose are a side {a} didn't name. Worth asking: “Why that one?”"] },
+      n1: { zh: ["重合 1 个", "对上了一个，剩下的够聊一晚上。", "有一个词，{a} 和 {b} 想到一块去了。其他几个各说各的，正好是这个游戏最有意思的部分。"], en: ["1 in common", "One match. The rest is a whole evening of conversation.", "On one word, {a} and {b} thought the same. The others went their separate ways, which is the most interesting part of this game."] },
+      n2: { zh: ["重合 2 个", "只差一个词，就全中了。", "三个里对上两个，{b} 看 {a} 看得很准。没对上的那一个，可能是 {a} 藏得好，也可能是自己还没发现。"], en: ["2 in common", "One word short of a perfect match.", "Two out of three: {b} reads {a} well. The one that didn't match may be something {a} hides well, or hasn't noticed yet."] },
+      n3: { zh: ["重合 3 个", "三个全中。这位朋友，请收好。", "{a} 怎么看自己，{b} 就怎么看 {a}，一个词都不差。在 {b} 面前，{a} 就是自己。"], en: ["3 in common", "Three out of three. Keep this friend.", "{b} sees {a} exactly the way {a} does, word for word. Around {b}, {a} is simply {a}."] }
+    }
+  };
+  /* 链接里的代号：第 i 个词 ↔ 一个小写字母（打乱过，免得一眼看出是第几个）。名字最多 12 个字，去掉分隔符。 */
+  var DUO_ABC = "kqcwhzmxetayfgnbsvjdlrpu";
+  function duoName(s) { return String(s == null ? "" : s).replace(/[\s\-&=?#%+\/\\<>"'`]/g, "").slice(0, 12); }
+  function duoPack(name, picks) { return duoName(name) + "-" + picks.slice().sort(function (a, b) { return a - b; }).map(function (i) { return DUO_ABC.charAt(i); }).join(""); }
+  function duoRead(s) {
+    var m = /^([^\-]{0,12})-([a-z]{3})$/.exec(String(s == null ? "" : s)); if (!m) return null;
+    var p = m[2].split("").map(function (c) { return DUO_ABC.indexOf(c); }).sort(function (a, b) { return a - b; });
+    if (p[0] < 0 || p[0] === p[1] || p[1] === p[2]) return null;
+    return { name: duoName(m[1]), picks: p };
+  }
+  function duoCompare(a, b) {
+    return { both: a.filter(function (i) { return b.indexOf(i) >= 0; }), friend: b.filter(function (i) { return a.indexOf(i) < 0; }), self: a.filter(function (i) { return b.indexOf(i) < 0; }) };
+  }
+
+  var ORDER = ["tea", "crush", "words", "ennea", "chakra", "city", "love", "animal", "ten", "ancient", "talent", "dusk", "work", "stroke"];
 
   /* 计分：选中的选项给它的两个结果各加一分。越靠后的题权重略高一点点，只用来打破平局 */
   var W = [1, 1.01, 1.02, 1.04, 1.08, 1.16];
@@ -337,6 +422,7 @@
     return "wave";
   }
 
-  var api = { T: T, ORDER: ORDER, rank: rank, score: score, why: why, tenType: tenType, duskType: duskType, duskAlt: duskAlt, strokeFacts: strokeFacts, strokeType: strokeType };
+  var api = { T: T, ORDER: ORDER, rank: rank, score: score, why: why, tenType: tenType, duskType: duskType, duskAlt: duskAlt, strokeFacts: strokeFacts, strokeType: strokeType,
+    pctOf: pctOf, pctBand: pctBand, pctWhy: pctWhy, duoName: duoName, duoPack: duoPack, duoRead: duoRead, duoCompare: duoCompare };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.PlayData = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -6,7 +6,7 @@
 import json, subprocess, sys, pathlib, html, hashlib
 R = pathlib.Path(__file__).resolve().parent.parent
 D = json.loads(subprocess.check_output(["node", "-e", "const P=require('./assets/play-data.js');console.log(JSON.stringify({o:P.ORDER,t:Object.fromEntries(P.ORDER.map(k=>[k,{zh:P.T[k].zh,en:P.T[k].en,e:P.T[k].cover,s:P.T[k].style,k:P.T[k].kind,d:P.T[k].desc&&P.T[k].desc.zh}]))}))"], cwd=R))
-V = hashlib.sha1(b"".join((R / "assets" / f).read_bytes() for f in ("play.js", "play-data.js", "play-art.js", "play.css"))).hexdigest()[:8]
+V = hashlib.sha1(b"".join((R / "assets" / f).read_bytes() for f in ("play.js", "play-data.js", "play-art.js", "play.css", "talent.js"))).hexdigest()[:8]
 DOM = '<script>(function(){var a=["YW1iZXIzMTkuY29t","dXpxaTNsLmtpY3AuZnVu"],h=location.hostname.replace(/^www\\./,"");if(!h||h=="localhost"||h=="127.0.0.1")return;for(var i=0;i<a.length;i++)if(atob(a[i])==h)return;location.replace("https://"+atob(a[0])+location.pathname)})();</script>'
 HMT = [l for l in (R / "today/index.html").read_text("utf8").splitlines() if "hm.baidu.com" in l][0]
 DESC = {"": "几十秒一个的小测试：城市、恋爱、动物、天赋、打工人……免费，不用注册，仅供娱乐。"}
@@ -15,6 +15,7 @@ def page(i, title, desc, hmt=HMT):   # 双人测试的页面自己不装百度�
     u = "https://amber319.com/play/" + (i + "/" if i else ""); e = html.escape
     box = "" if hmt else f'\n<script>Count.box("/play/{i}/stat.html")</script>'
     img = f"https://amber319.com/share/play-{i or 'all'}.jpg"
+    EX = f'<script src="/assets/talent.js?v={V}"></script>\n' if i == "talent" else ""
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -52,7 +53,7 @@ def page(i, title, desc, hmt=HMT):   # 双人测试的页面自己不装百度�
 <script>window.PLAY_ID="{i}";</script>
 <script src="/assets/count.js?v={CV}"></script>{box}
 <script src="/assets/play-data.js?v={V}"></script>
-<script src="/assets/play-art.js?v={V}"></script>
+{EX}<script src="/assets/play-art.js?v={V}"></script>
 <script src="/assets/play.js?v={V}"></script>
 </body>
 </html>
@@ -76,7 +77,7 @@ def page(i, title, desc, hmt=HMT):   # 双人测试的页面自己不装百度�
 for i in D["o"]:
     p = R / "play" / i / "index.html"; p.parent.mkdir(parents=True, exist_ok=True)
     k = D["t"][i].get("k") if i else None
-    p.write_text(page(i, D["t"][i]["zh"][0] if i else "小测试", DESC[""] if not i else D["t"][i].get("d") or ("两分钟测完，免费，不用注册。仅供娱乐，不是诊断。" if k in ("scale", "trait") else "几十秒就能测完，免费，不用注册。测完发给朋友，看看 ta 是什么。"), "" if k == "duo" else HMT), "utf8")
+    p.write_text(page(i, D["t"][i]["zh"][0] if i else "小测试", DESC[""] if not i else ("跟着五条线索，找出你的隐藏天赋，最后给你一份天赋说明书。大约两分钟，免费，不用注册。" if i == "talent" else None) or D["t"][i].get("d") or ("两分钟测完，免费，不用注册。仅供娱乐，不是诊断。" if k in ("scale", "trait") else "几十秒就能测完，免费，不用注册。测完发给朋友，看看 ta 是什么。"), "" if k == "duo" else HMT), "utf8")
 print("pages", len(D["o"]), V)
 if "--covers" in sys.argv:
     import base64

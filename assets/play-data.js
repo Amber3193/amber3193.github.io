@@ -80,6 +80,7 @@
   };
 
   T.talent = {
+    kind: "dig", note: { zh: "这是一种看自己的方式，不是诊断", en: "One way of looking at yourself, not a diagnosis" },
     style: "d", cover: "💎",
     zh: ["你的隐藏天赋是什么", "隐藏天赋"], en: ["What's your hidden talent?", "Hidden Talent"],
     r: {
@@ -91,15 +92,7 @@
       taste: { e: "💎", good: "dig", bad: "start", zh: ["一眼看出好不好", "说不上哪里怪，但就是不对。", "你的眼睛比你的语言快。你挑剔不是为了为难谁，是你真的看得见别人看不见的那一点点。"], en: ["An Eye for It", "Can't say why. It's just off.", "Your eyes are faster than your words. You're not picky to be difficult. You really do see the small thing others miss."] },
       link: { e: "🧲", good: "calm", bad: "dig", zh: ["把对的人凑到一起", "“等等，你俩应该认识一下。”", "你脑子里有一张人的地图。你随手介绍的两个人，后来成了朋友、搭档，甚至一家人，而你自己早忘了。"], en: ["Connecting People", "“Wait, you two should meet.”", "There's a map of people in your head. Two you casually introduced became friends, partners, even family. You've long forgotten."] },
       dig: { e: "🔭", good: "taste", bad: "link", zh: ["一直问到底", "别人看完就走，你留下来翻背面。", "一个问题能让你睡不着。你看起来慢，其实是别人停在第二层，你已经挖到第五层，还嫌不够。"], en: ["Digging Deeper", "Others move on. You check the back.", "One question can keep you up all night. You look slow only because others stopped at level two, and you're at five, still not satisfied."] }
-    },
-    q: [
-      { zh: "一群人，还没有方案。", en: "A group of people, no plan yet.", o: [["start story", "我先抛个想法，大家来骂", "Throw out an idea, let them roast it"], ["read link", "问那个一直没说话的人", "Ask the one who hasn't spoken"], ["dig taste", "先看看别人怎么做的", "Look at how others did it"], ["calm finish", "定好分工和时间", "Set roles and a deadline"]] },
-      { zh: "朋友最常来找你做什么？", en: "What do friends come to you for?", o: [["taste finish", "“帮我看看这个行不行”", "“Does this look right?”"], ["read calm", "“我是不是想多了”", "“Am I overthinking?”"], ["link start", "“你有没有认识的人”", "“Do you know anyone who…”"], ["dig story", "“你给我讲讲怎么回事”", "“Explain this to me”"]] },
-      { zh: "突然出状况了。", en: "Something suddenly goes wrong.", o: [["calm dig", "越乱，我越安静", "The messier it gets, the quieter I am"], ["read story", "先让大家别慌", "Settle everyone first"], ["start link", "马上换条路走", "Switch to another route"], ["finish taste", "把漏的一个个补上", "Patch the gaps one by one"]] },
-      { zh: "做什么会让你忘记时间？", en: "What makes you lose track of time?", o: [["taste story", "改一句话，调一个颜色", "Fixing one line, one colour"], ["dig finish", "查资料，查到凌晨", "Looking things up until 3 a.m."], ["link read", "跟有意思的人聊天", "Talking to someone interesting"], ["start calm", "做一件没人做过的事", "Doing something nobody has done"]] },
-      { zh: "哪句夸奖最让你开心？", en: "Which compliment lands best?", o: [["calm link", "“还好有你在”", "“Thank goodness you're here”"], ["read dig", "“这你都能发现？”", "“How did you even notice that?”"], ["story start", "“听你说完我就想去做了”", "“Now I want to go and do it”"], ["taste finish", "“这个细节太好了”", "“That detail is perfect”"]] },
-      { zh: "给你一天超能力。", en: "One day of superpowers.", o: [["read story", "听见别人心里的话", "Hear what people are thinking"], ["calm finish", "让时间停住", "Stop time"], ["start link", "想去哪就到哪", "Be anywhere instantly"], ["dig taste", "看见每样东西的过去", "See the past of any object"]] }
-    ]
+    }
   };
 
   T.animal = {

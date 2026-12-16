@@ -40,6 +40,13 @@ with sync_playwright() as p:
                 ck(pg.locator(".oo button").count() == 5, f"{i} 第 {k} 句选项数"); nofit(pg, f"{i} 第 {k} 句")
                 if OUT and k == 0: pg.screenshot(path=OUT / f"start-{i}-{pg.evaluate('I18N.lang')}.png")
                 pg.locator(".oo button").nth((k * 3 + len(i)) % 5).click(); pg.wait_for_timeout(260)
+        elif i == "talent":   # 隐藏天赋：三屏多选 + 八张「做完以后」+ 羡慕谁 + 两次追问
+            for n in range(14):
+                nofit(pg, f"{i} 第 {n} 屏")
+                if pg.locator(".oo.mult").count():
+                    for k in (n % 8, (n + 3) % 8): pg.locator(".oo button").nth(k).click()
+                    pg.locator(".go").click()
+                else: pg.locator(".oo button").nth(n % pg.locator(".oo button").count()).click(); pg.wait_for_timeout(300)
         elif pg.evaluate("i => PlayData.T[i].kind === 'duo'", i):   # 双人：自己选三个 → 拿到链接 → 朋友从链接进来选三个
             pg.wait_for_selector(".chips"); ck(pg.locator(".chips button").count() == 24, "24 个词"); nofit(pg, f"{i} 选词"); ck(pg.locator(".go").is_disabled(), "没选满就能生成链接")
             for k in (0, 4, 13, 7): pg.locator(".chips button").nth(k).click()

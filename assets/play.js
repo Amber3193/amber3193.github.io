@@ -21,7 +21,11 @@
     dA: "TA", dB: "朋友", dQA: "选三个最像你的词。", dPA: "选完会生成一条链接。朋友也选三个，看看你们重合几个。", dQB: "你觉得最像 {a} 的三个词是？", dPB: "{a} 已经给自己选了三个。你选完，马上看重合几个。",
     dName: "你的名字（可不填）", dGo: "生成链接", dGoB: "看结果", dMore: "再选 {n} 个", dMax: "最多三个。想换的话，先点掉一个。", dSendH: "发给朋友。", dSendP: "朋友打开就能选。选完 TA 会看到结果，也可以把结果发回给你。", dCopy: "复制，发给朋友", dRedo: "重选",
     dMsgA: "我选了三个最像自己的词。你觉得我是哪三个？", dMsgR: "「朋友眼中的我」：{a} 和 {b} 重合 {n} 个。", dBack: "把结果发给 {a}", dMine: "我也来选三个词", dG0: "两个人都选了", dG1: "{b} 看见、{a} 没选的", dG2: "{a} 选了、{b} 没选的",
-    dBad: "这条链接不完整。可以从这里重新开始。" });
+    dBad: "这条链接不完整。可以从这里重新开始。",
+    gMax: "最多选 {n} 个，选最像的", gFull: "最多 {n} 个。想换的话，先点掉一个。", gNext: "下一题", gNone: "都不像，跳过", gFree: "大约两分钟。这是一种看自己的方式，不是诊断。", gDuel: "哪一句更像你？",
+    gWhy: "因为你说过", gThin: "你选得不多，这是目前最像的一个。", gPair: "你的组合", gMap: "你的天赋地图", gZ0: "正在发光", gY0: "做得好，做完还想再来。多用。", gZ1: "还藏着", gY1: "做完很有劲，但你平时没怎么提起它。值得给它一点时间。", gZ2: "会做，但会累", gY2: "别人会夸你，你自己做完只想休息。有需要再用。", gZ3: "可以交给别人", gY3: "不擅长也不喜欢，很正常。找个喜欢做的人搭把手。",
+    gBook: "你的天赋说明书", gM0: "这是什么能力", gM1: "那个“毛病”的另一面", gM2: "用过头的时候", gM3: "放在哪里会发光", gM4: "这周可以试一件小事", gMore: "想再挖深一点", gMoreP: "把你刚才的答案带走，发给你常用的 AI，让它接着问你。", gCopy: "复制这段话",
+    gAI: "请帮我继续挖掘我的天赋。我刚做完一个小测试，选了这些：\n{l}\n测出来最像的是：{r}。\n\n请这样陪我聊：\n1. 一次只问我一个问题，等我答完再问下一个，最多问 8 个。\n2. 多问具体的事：当时在哪里、做了什么、做完是什么感觉。别急着下结论。\n3. 我说想不起来，就换一个问法。\n4. 每次下判断，都告诉我是根据我讲过的哪件事。\n5. 聊完以后，写一份我的天赋说明书：我最底层的两三个能力、它们从小怎么出现的、什么时候会用过头、适合放在什么工作和生活里、接下来一个月可以试的三件小事。" });
   I.add("en", { title: "Little Tests", home: "← All tests", pick: "Pick any one", you: "You: ", back: "Back", why: "Because you chose", good: "Best match", bad: "Will drive you mad", save: "Save image", share: "Send to a friend", again: "Play again", all: "All tests", next: "Next",
     fun: "Just for fun", hold: "Press and hold the image to save it", dl: "Download", close: "Close", copied: "Copied. Paste it to a friend", copyfail: "Couldn't copy. The link is: ", press: "Start", running: "…", tenA: "No clock. No counting.\nWhen it feels like ten seconds, tap again.", tenB: "Tap when it feels like ten", sec: "seconds · your ten", tenF: "At your pace, a day has {h} hours.",
     dusk: "Still dusk", night: "It's night", duskQ: "Is it night yet?", duskU: "is when you called it night", duskF: "When you said “night”, the sun was {d} the horizon. {s}", da: "{n}° above", db: "{n}° below", ds0: "Astronomically, the sun had not set yet.", ds1: "Astronomers call this civil twilight. The blue hour happens here.", ds2: "Astronomers call this nautical twilight: at sea, the horizon is already hard to see.", ds3: "Astronomers call this astronomical twilight. True night begins only after it.", dl0: "Streetlights usually come on when the sun is about 6° below the horizon. You were ahead of them.", dl1: "Streetlights usually come on when the sun is about 6° below the horizon. You were right in step.", dl2: "Streetlights usually come on when the sun is about 6° below the horizon. You were later than them.", st: "Don't think. Draw one line.", stS: "Use your finger. Lifting it ends the line", stF: "It took you {s} s, with {b}{r}.", sb0: "no sharp turns", bn: function (v) { return v.n + (v.n === 1 ? " sharp turn" : " sharp turns"); }, r0: ", ending about level with the start", r1: ", ending higher than you began", r2: ", ending lower than you began", tg: "This line: {a}, {b}, {c}.", p0: "slow", p1: "unhurried", p2: "fast", z0: "small", z1: "medium", z2: "big", e0: "round", e1: "curves and corners", e2: "angular", mT: "What this line measured", mP: "Speed", mZ: "Size", mE: "Curves and corners", vP: "{v} page-widths a second", vZ: "{v}% of the page", vE0: "no sharp turns", vE: function (v) { return v.n + (v.n === 1 ? " sharp turn" : " sharp turns"); }, nP0: "Slow lines read as quiet.", nP1: "", nP2: "Fast lines read as energetic.", nZ0: "Small lines read as held in.", nZ1: "", nZ2: "Big lines read as open.", nE0: "Round lines read as gentle.", nE1: "", nE2: "Angular lines read as crisp and strong.", mS: "These come from experiments on how lines feel to people. They describe the line.",
@@ -37,7 +41,11 @@
     dA: "Player 1", dB: "Player 2", dQA: "Pick the three words most like you.", dPA: "You'll get a link. Your friend picks three as well, and you see how many match.", dQB: "Which three words are most like {a}?", dPB: "{a} has already picked three. Choose yours and see how many match.",
     dName: "Your name (optional)", dGo: "Make the link", dGoB: "See the result", dMore: "Pick {n} more", dMax: "Three at most. Tap one off to swap.", dSendH: "Send it to a friend.", dSendP: "They open it and pick. They'll see the result and can send it back to you.", dCopy: "Copy & send", dRedo: "Pick again",
     dMsgA: "I picked the three words most like me. Which three would you pick for me?", dMsgR: "As Friends See Me: {a} and {b} have {n} in common.", dBack: "Send the result to {a}", dMine: "Pick my own three", dG0: "Both picked", dG1: "{b} sees it, {a} didn't pick it", dG2: "{a} picked it, {b} didn't",
-    dBad: "This link is incomplete. You can start fresh here." });
+    dBad: "This link is incomplete. You can start fresh here.",
+    gMax: "Pick up to {n}, the ones most like you", gFull: "{n} at most. Tap one off to swap.", gNext: "Next", gNone: "None of these", gFree: "About two minutes. One way of looking at yourself, not a diagnosis.", gDuel: "Which one sounds more like you?",
+    gWhy: "Because you said", gThin: "You picked only a few, so this is the closest match for now.", gPair: "Your combination", gMap: "Your talent map", gZ0: "Already shining", gY0: "You do it well and want to do it again. Use it more.", gZ1: "Still hidden", gY1: "It leaves you energised, yet you hardly mentioned it. Worth giving it some time.", gZ2: "Can do, but it drains you", gY2: "People praise you for it, and afterwards you just want to rest. Save it for when it's needed.", gZ3: "Fine to hand over", gY3: "Not your thing, and that's normal. Find someone who loves it.",
+    gBook: "Your talent handbook", gM0: "What this ability is", gM1: "The other side of that “flaw”", gM2: "When it goes too far", gM3: "Where it shines", gM4: "One small thing to try this week", gMore: "Want to go deeper?", gMoreP: "Take your answers with you, paste them into the AI you use, and let it keep asking.", gCopy: "Copy this",
+    gAI: "Please help me keep digging into my talents. I just took a short test and picked these:\n{l}\nThe closest matches were: {r}.\n\nPlease talk it through with me like this:\n1. Ask one question at a time, wait for my answer, and stop after 8 at most.\n2. Ask about real moments: where I was, what I did, how I felt afterwards. Don't rush to conclusions.\n3. If I can't remember, ask it another way.\n4. Whenever you make a judgement, tell me which of my stories it comes from.\n5. At the end, write my talent handbook: my two or three deepest abilities, how they showed up when I was young, when I overdo them, where they fit in work and life, and three small things to try in the next month." });
   var t = I.t, en = function () { return I.lang === "en"; }, L = function (o) { return en() ? o.en : o.zh; };
 
   function load() { try { var v = JSON.parse(localStorage.getItem(KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
@@ -51,7 +59,7 @@
   var id = ONE ? (location.hash || "").slice(1) : (window.PLAY_ID || ""); if (!D.T[id]) id = "";
   var C = window.Count; function step(T) { if (C) C.step(T.zh[0], S.ans.length, (T.q || T.items).length, S); }
   var S = null, raf = 0;                       // S：这一局的状态；语言切换时原样重画
-  function reset() { S = { ans: [], res: null, art: null, fresh: false, step: 0, lo: 0.06, hi: 0.96, running: 0, duo: null };
+  function reset() { S = { ans: [], res: null, art: null, fresh: false, dig: null, step: 0, lo: 0.06, hi: 0.96, running: 0, duo: null };
     if (D.T[id] && D.T[id].kind === "duo") duoInit(); }
   /* 双人：两个人选的词都在网址 # 后面（名字-三个字母）。有 a 没 b = 朋友来选；a、b 都有 = 直接看结果 */
   function duoInit() { var q = null, raw = ONE ? "" : (location.hash || "").slice(1); try { q = new URLSearchParams(raw); } catch (e) {} var a = q && D.duoRead(q.get("a")), b = a && D.duoRead(q.get("b"));
@@ -124,6 +132,37 @@
       setTimeout(function () { S.ans.push(v); step(T); if (S.ans.length === T.items.length) { if (T.kind === "trait") { var tp = D.traitTop(id, S.ans); finish(tp, traitArt(T, tp)); } else finish(D.rank(id, S.ans)[0][0], scaleArt(T)); } else { render(); top(); } }, RM ? 0 : 180); }; o.appendChild(k); });
     if (i) { n = el("button", "bk", t("back")); n.type = "button"; n.onclick = function () { S.ans.pop(); render(); }; b.appendChild(n); h.focus({ preventScroll: true }); }
     else b.appendChild(el("p", "fn", L(T.note)));
+  }
+
+  /* 隐藏天赋：内容和算法在 assets/talent.js。一屏只问一件事；问完五条线索，再对最像的几个追问两次 */
+  function digN() { var G = window.PlayDig; return 3 + G.K.length + 1 + 2; }
+  function dig(T) {
+    var G = window.PlayDig, A0 = S.dig || (S.dig = { i: 0, a: { gain: {}, duel: [] } }), a = A0.a, i = A0.i, n = G.K.length, N = digN(), b = head(T), bars = el("div", "bars fine"), w = el("div", "fade"), o = el("div", "oo"), busy = false, x;
+    b.appendChild(el("div", "tt", L(T)[0])); bars.setAttribute("aria-hidden", "true"); for (x = 0; x < N; x++) bars.appendChild(el("i", x <= i ? "on" : "")); b.appendChild(bars); b.appendChild(w);
+    function next() { if (!i) ev(id, "start"); A0.i++; if (C) C.step(T.zh[0], A0.i, N, S); if (A0.i === N) { var tp = G.top(a); finish(tp[0], { e: T.r[tp[0]].e, style: T.style }); } else { render(); top(); } }
+    function ask(h, sub) { var q = el("h1", "qq", h); q.tabIndex = -1; if (sub) q.style.marginBottom = "8px"; w.appendChild(q); if (sub) w.appendChild(el("p", "dp", sub)); if (i) q.focus({ preventScroll: true }); }
+    function one(list, cb) { o.className = "oo"; list.forEach(function (s, j) { var k = el("button", "", s); k.type = "button"; k.onclick = function () { if (busy) return; busy = true; k.className = "on"; setTimeout(function () { cb(j); next(); }, RM ? 0 : 240); }; o.appendChild(k); }); w.appendChild(o); }
+    if (i < 3 || i === 3 + n) { var st = G.STEPS[i < 3 ? i : 4], pk = a[st.id] || (a[st.id] = []), go = el("button", "btn pri go"), bs = {}; ask(L(st), t("gMax", { n: st.max })); o.className = "oo mult";
+      var sync = function () { G.K.forEach(function (k) { var on = pk.indexOf(k) >= 0; bs[k].className = on ? "on" : ""; bs[k].setAttribute("aria-pressed", on ? "true" : "false"); }); go.textContent = t(pk.length ? "gNext" : "gNone"); };
+      G.K.map(function (_, j) { return G.K[(j * 3 + i * 2) % n]; }).forEach(function (k) { var d = bs[k] = el("button", "", L(st.o[k])); d.type = "button"; d.onclick = function () { var at = pk.indexOf(k); if (at >= 0) pk.splice(at, 1); else if (pk.length >= st.max) { toast(t("gFull", { n: st.max })); return; } else pk.push(k); sync(); }; o.appendChild(d); });
+      w.appendChild(o); go.type = "button"; go.style.marginTop = "16px"; go.onclick = next; w.appendChild(go); sync(); }
+    else if (i < 3 + n) { var g = G.STEPS[3], k = G.K[((i - 3) * 5 + 2) % n]; w.appendChild(el("div", "tt", L(g))); ask(L(g.o[k])); one(g.a.map(function (z) { return z[en() ? 1 : 0]; }), function (j) { a.gain[k] = 1 - j; }); }
+    else { var m = i - 4 - n; a.duel.length = m; var d2 = G.duels(a)[m]; if (m && i % 2) d2 = d2.slice().reverse(); ask(t("gDuel")); one(d2.map(function (z) { return L(G.MORE[z])[0]; }), function (j) { a.duel.push(d2[j]); }); }
+    if (i) { x = el("button", "bk", t("back")); x.type = "button"; x.onclick = function () { A0.i--; render(); }; b.appendChild(x); } else b.appendChild(el("p", "fn", t("gFree")));
+  }
+  /* 天赋说明书：先给证据（你自己选过的），再给组合、地图、八个天赋各自的说明，最后一段可以带走继续聊的话 */
+  function digWhy(k) { var G = window.PlayDig, a = S.dig.a, r = []; G.STEPS.forEach(function (st) { if (st.a) { var g = a.gain[k]; if (g > 0) r.push([st.lab, L(st.o[k]) + (en() ? " → " : "，") + st.a[0][en() ? 1 : 0]]); } else if ((a[st.id] || []).indexOf(k) >= 0) r.push([st.lab, L(st.o[k])]); }); return r; }
+  function digReport(T, w) {
+    var G = window.PlayDig, a = S.dig.a, tp = G.top(a), rk = G.rank(a), box, nm = function (k) { return L(T.r[k])[0]; }, sep = en() ? ": " : "：";
+    box = el("div", "gp"); box.appendChild(el("span", "", t("gPair"))); box.appendChild(el("b", "", nm(tp[0]) + " × " + nm(tp[1]))); box.appendChild(el("p", "", G.pair(tp[0], tp[1])[en() ? 1 : 0])); w.appendChild(box);
+    box = el("div", "gm"); box.appendChild(el("h2", "", t("gMap"))); [0, 1, 2, 3].forEach(function (z) { var ks = G.K.filter(function (k) { return G.zone(a, k) === z; }); if (!ks.length) return; var d = el("div"); d.appendChild(el("b", "", t("gZ" + z))); d.appendChild(el("p", "", ks.map(nm).join(en() ? " · " : "、"))); d.appendChild(el("i", "", t("gY" + z))); box.appendChild(d); }); w.appendChild(box);
+    box = el("div", "rp"); box.appendChild(el("h2", "", t("gBook"))); box.appendChild(el("p", "fn", t("rpH")));
+    rk.slice().sort(function (p, q) { return (q[0] === tp[0]) - (p[0] === tp[0]) || (q[0] === tp[1]) - (p[0] === tp[1]) || q[1] - p[1]; }).forEach(function (x) { var k = x[0], d = el("details", k === tp[0] ? "on" : ""), sm = el("summary"), bar = el("span", "bar"), f = el("i"), bd = el("div", "bd"), m = L(G.MORE[k]);
+      if (k === tp[0]) d.open = true; f.style.width = x[2] + "%"; bar.appendChild(f); sm.appendChild(el("b", "", nm(k))); sm.appendChild(bar); var zn = G.zone(a, k); if (zn === 0 || zn === 1 || zn === 2) sm.appendChild(el("u", zn < 2 ? "b0" : "", t("gZ" + zn))); d.appendChild(sm);
+      m.forEach(function (s, j) { var p = el("p"); p.appendChild(el("span", "", t("gM" + j))); p.appendChild(document.createTextNode(s)); bd.appendChild(p); }); d.appendChild(bd); box.appendChild(d); }); w.appendChild(box);
+    box = el("div", "gp"); box.appendChild(el("span", "", t("gMore"))); box.appendChild(el("p", "", t("gMoreP"))); var c = el("button", "btn", t("gCopy")); c.type = "button"; c.onclick = function () { ev(id, "deep");
+      var all = G.STEPS.map(function (st) { var v = st.a ? G.K.filter(function (k) { return a.gain[k] > 0; }) : a[st.id] || []; return v.length ? "- " + (st.a ? st.a[0][en() ? 1 : 0] : L(st)) + sep + v.map(function (k) { return L(st.o[k]); }).join(en() ? "; " : "；") : ""; }).filter(Boolean).join("\n");
+      copy(t("gAI", { l: all, r: nm(tp[0]) + (en() ? " and " : "、") + nm(tp[1]) }), ""); }; box.appendChild(c); w.appendChild(box);
   }
 
   function ten(T) {
@@ -223,7 +262,8 @@
     function dr(now) { var k = go ? Math.min(1, (now - t0) / 1900) : 1, e = 1 - Math.pow(1 - k, 3); A.art(g, 900, 800, S.art, e, 0); if (k > 0.75) num(); if (k > 0.55) w.className = "ap on"; if (k < 1) raf = requestAnimationFrame(dr); } dr(t0);
     w.appendChild(el("div", "tt", L(T)[0] + (isDuo ? " · " + nm.a + " × " + nm.b : ""))); w.appendChild(el("h1", "nm", r[0])); w.appendChild(el("p", "ln", r[1])); w.appendChild(el("p", "de", r[2]));
     x = el("div", "wy"); if (isDuo) { x.className = "wy dg"; var cmp = D.duoCompare(S.duo.a.picks, S.duo.b.picks); [["dG0", cmp.both], ["dG1", cmp.friend], ["dG2", cmp.self]].forEach(function (z) { x.appendChild(el("span", "", td(z[0], nm))); x.appendChild(el("div", "", duoWords(T, z[1]))); }); }
-    else if (T.q) { x.appendChild(el("span", "", t("why"))); (T.kind === "pct" ? D.pctWhy(id, S.ans) : D.why(id, S.ans, S.res)).forEach(function (z) { var o = T.q[z.q].o[z.a]; x.appendChild(el("div", "", en() ? o[2] : o[1])); }); } else if (T.kind === "birth") { x.appendChild(el("span", "", t("bWhy"))); x.appendChild(el("div", "", birthSum(true))); birthCards().forEach(function (z) { x.appendChild(el("div", "", z)); }); } else x.textContent = facts(); w.appendChild(x);
+    else if (T.q) { x.appendChild(el("span", "", t("why"))); (T.kind === "pct" ? D.pctWhy(id, S.ans) : D.why(id, S.ans, S.res)).forEach(function (z) { var o = T.q[z.q].o[z.a]; x.appendChild(el("div", "", en() ? o[2] : o[1])); }); } else if (T.kind === "birth") { x.appendChild(el("span", "", t("bWhy"))); x.appendChild(el("div", "", birthSum(true))); birthCards().forEach(function (z) { x.appendChild(el("div", "", z)); }); } else if (T.kind === "dig") { x.className = "wy gw"; x.appendChild(el("span", "", t("gWhy"))); digWhy(S.res).forEach(function (z) { var d = el("div"); d.appendChild(el("i", "", z[0][en() ? 1 : 0])); d.appendChild(document.createTextNode(z[1])); x.appendChild(d); }); if (x.childNodes.length < 2) x.textContent = t("gThin"); } else x.textContent = facts(); w.appendChild(x);
+    if (T.kind === "dig") digReport(T, w);
     if (S.art.kind === "stroke") measured(w);
     if (T.kind === "trait") reportTrait(T, w); else if (T.items) report(T, w);
     if (R.good) { x = el("div", "pr"); [["good", R.good], ["bad", R.bad]].forEach(function (z) { var d = el("div"); d.appendChild(el("span", "", t(z[0]))); d.appendChild(el("b", "", L(T.r[z[1]])[0])); x.appendChild(d); }); w.appendChild(x); }
@@ -232,7 +272,7 @@
     x = el("a", "nx"); x.href = href(nx); x.appendChild(el("span", "", L(D.T[nx])[0])); x.appendChild(el("i", "", "→")); w.appendChild(x);
     x = el("div", "two"); var ag = el("button", "fn", t("again")), al = el("a", "fn", t("all")); ag.type = "button"; if (isDuo) ag.textContent = t("dMine"); ag.onclick = function () { if (isDuo) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} } reset(); render(); top(); }; al.href = href(""); x.appendChild(ag); x.appendChild(al); w.appendChild(x); if (C && (!isDuo || S.duo.mine)) C.who(x, T.zh[0]);
     if (T.note) w.appendChild(el("p", "fn", L(T.note).split(/[。.] ?\d/)[0] + (en() ? "." : "。")));
-    if (T.kind !== "trait") w.appendChild(el("p", "fn", t("fun")));   // 大五人格有依据，上面已经写了「不是诊断」
+    if (T.kind !== "trait" && T.kind !== "dig") w.appendChild(el("p", "fn", t("fun")));   // 大五人格有依据，上面已经写了「不是诊断」
   }
   function duoWords(T, a) { return a.length ? a.map(function (i) { return T.w[i][en() ? 1 : 0]; }).join(en() ? ", " : "、") : "—"; }
 
@@ -251,7 +291,7 @@
     send(txt, url);
   }
 
-  function render() { var T = D.T[id]; if (!T) { list(); return; } clear(); if (S.res) result(T); else if (T.q) quiz(T); else if (T.items) scale(T); else ({ ten: ten, dusk: dusk, stroke: stroke, duo: duo, birth: birth })[T.kind](T); }
+  function render() { var T = D.T[id]; if (!T) { list(); return; } clear(); if (S.res) result(T); else if (T.q) quiz(T); else if (T.items) scale(T); else ({ ten: ten, dusk: dusk, stroke: stroke, duo: duo, birth: birth, dig: dig })[T.kind](T); }
   if (!ONE) window.addEventListener("hashchange", function () { if (D.T[id] && D.T[id].kind === "duo") { reset(); render(); top(); } });   // 同一个页面里又粘贴了一条新链接
   window.addEventListener("pageshow", function (e) { if (e.persisted && !id) list(); });   // 从测试退回列表时，刷新「你：……」
   if (ONE) window.addEventListener("hashchange", function () { id = location.hash.slice(1); if (!D.T[id]) id = ""; reset(); render(); top(); });

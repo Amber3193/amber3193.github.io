@@ -12,6 +12,9 @@
     rpT: "九个类型，你各像几分", rpL: "七个脉轮，现在各有多亮", rpH: "点开每一项，看它的解释", f0: "核心渴望", f1: "核心害怕", f2: "状态好的时候", f3: "压力大的时候", f4: "成长的方向", cen: "所属中心", c0: "本能中心（8、9、1 号）：先用直觉和行动回应世界", c1: "情感中心（2、3、4 号）：先用感受和关系回应世界", c2: "思考中心（5、6、7 号）：先用分析和计划回应世界", wing: "你的侧翼更靠近「{n}」：相邻的两型里，你在这一型上分数更高，会带上一点它的味道。", b0: "明亮", b1: "平稳", b2: "想被照顾", mid: "这一处现在是平稳的，不用特别做什么。", try1: "可以试试：", base: "分数是你自己的回答加出来的：每一类 {n} 句，全选“很像我”是 100%。",
     sc0: "很像我", sc1: "有点像", sc2: "说不准", sc3: "不太像", sc4: "完全不像", near: "也很接近：{a}、{b}", low: "最想被照顾的是「{n}」：{t}",
     sh: "我测出来是「{n}」，你呢？", artErr: "图片没能生成，截个图也可以。",
+    tT: "五个维度，你各在什么位置", tB1: "偏高", tB2: "偏低", tB3: "中间", tWhat: "这一项在看什么", tYou: "你的位置",
+    tBase: "分数怎么来的：每个维度 {n} 句，一半正着问、一半反着问，反着问的倒过来计分，加起来换成 0–100%。这是你自己回答的位置，不是和别人比出来的排名。",
+    tSrc: "五个维度来自心理学的五因素模型；句子参考公共领域的 IPIP 题库的写法（Goldberg，1992），全部是自己写的简版。",
     pBase: "{n} 道题，每个选项 0–3 分；你的总分 ÷ {m} = {p}%。", pF: "{n} 道题加起来，你的指数是 {p}%。", shP: "我是 {p}%（{n}），你呢？",
     dA: "TA", dB: "朋友", dQA: "选三个最像你的词。", dPA: "选完会生成一条链接。朋友也选三个，看看你们重合几个。", dQB: "你觉得最像 {a} 的三个词是？", dPB: "{a} 已经给自己选了三个。你选完，马上看重合几个。",
     dName: "你的名字（可不填）", dGo: "生成链接", dGoB: "看结果", dMore: "再选 {n} 个", dMax: "最多三个。想换的话，先点掉一个。", dSendH: "发给朋友。", dSendP: "朋友打开就能选。选完 TA 会看到结果，也可以把结果发回给你。", dCopy: "复制链接", dRedo: "重选",
@@ -23,6 +26,9 @@
     rpT: "How much of each type is in you", rpL: "How bright each chakra is right now", rpH: "Tap any row to read about it", f0: "Core desire", f1: "Core fear", f2: "At your best", f3: "Under stress", f4: "How you grow", cen: "Centre", c0: "Body centre (types 8, 9, 1): you meet the world through instinct and action first", c1: "Heart centre (types 2, 3, 4): you meet the world through feeling and relationship first", c2: "Head centre (types 5, 6, 7): you meet the world through analysis and planning first", wing: "Your wing leans toward {n}: of your two neighbouring types, you scored higher on this one, so you carry a little of its flavour.", b0: "Bright", b1: "Steady", b2: "Wants care", mid: "This one is steady right now. Nothing special to do.", try1: "You could try: ", base: "The scores are simply your own answers added up: {n} statements per row, and “That's me” on all of them is 100%.",
     sc0: "That's me", sc1: "Somewhat", sc2: "Not sure", sc3: "Not really", sc4: "Not me at all", near: "Also close: {a}, {b}", low: "The one asking for care is {n}: {t}",
     sh: "I got “{n}”. What are you?", artErr: "The image didn't render. A screenshot works too.",
+    tT: "Where you sit on each of the five", tB1: "High", tB2: "Low", tB3: "Middle", tWhat: "What this measures", tYou: "Where you are",
+    tBase: "How the scores work: {n} statements per dimension, half asked one way and half the other, with the reversed ones flipped before adding up to 0–100%. It shows where your own answers put you. It is not a ranking against other people.",
+    tSrc: "The five dimensions come from the five-factor model in psychology. The statements follow the style of the public-domain IPIP item pool (Goldberg, 1992) and are our own short form.",
     pBase: "{n} questions, 0–3 points per answer. Your total ÷ {m} = {p}%.", pF: "Across {n} questions, your score is {p}%.", shP: "I got {p}% ({n}). You?",
     dA: "Player 1", dB: "Player 2", dQA: "Pick the three words most like you.", dPA: "You'll get a link. Your friend picks three as well, and you see how many match.", dQB: "Which three words are most like {a}?", dPB: "{a} has already picked three. Choose yours and see how many match.",
     dName: "Your name (optional)", dGo: "Make the link", dGoB: "See the result", dMore: "Pick {n} more", dMax: "Three at most. Tap one off to swap.", dSendH: "Send it to a friend.", dSendP: "They open it and pick. They'll see the result and can send it back to you.", dCopy: "Copy link", dRedo: "Pick again",
@@ -71,11 +77,20 @@
     var w = el("div", "fade"), h = el("h1", "qq", L(q)); h.tabIndex = -1; w.appendChild(h); w.appendChild(o); b.appendChild(w);
     var busy = false;
     q.o.forEach(function (x, j) { var k = el("button", "", en() ? x[2] : x[1]); k.type = "button"; k.onclick = function () { if (busy) return; busy = true; k.className = "on"; if (!i) ev(id, "start");
-      setTimeout(function () { S.ans.push(j); if (S.ans.length === T.q.length) { if (T.kind === "pct") { var p = D.pctOf(id, S.ans); finish(D.pctBand(p), { style: "p", pct: p, num: true }); return; } var r = D.score(id, S.ans); finish(r, { e: T.r[r].e, style: T.style }); } else { render(); top(); } }, RM ? 0 : 220); }; o.appendChild(k); });
+      setTimeout(function () { S.ans.push(j); if (S.ans.length === T.q.length) { if (T.kind === "pct") { var p = D.pctOf(id, S.ans); finish(D.pctBand(p), { style: "p", pct: p, num: true, shape: T.shape }); return; } var r = D.score(id, S.ans); finish(r, { e: T.r[r].e, style: T.style }); } else { render(); top(); } }, RM ? 0 : 220); }; o.appendChild(k); });
     if (i) { n = el("button", "bk", t("back")); n.type = "button"; n.onclick = function () { S.ans.pop(); render(); }; b.appendChild(n); }
     if (i) h.focus({ preventScroll: true });
   }
 
+  function traitArt(T, top) { var v = {}; D.traitScores(id, S.ans).forEach(function (x) { v[x[0]] = x[1]; }); return { e: top, style: T.style, v: v, lab: true }; }
+  /* 大五人格的报告：五个维度各一条，点开是「这一项在看什么」和「你的位置」 */
+  function reportTrait(T, w) {
+    var box = el("div", "rp"), top = S.res.charAt(0); box.appendChild(el("h2", "", t("tT"))); box.appendChild(el("p", "fn", t("rpH")));
+    D.traitScores(id, S.ans).forEach(function (x) { var dm = T.dims[x[0]], m = L(dm.more), band = D.traitBand(x[1]), d = el("details", x[0] === top ? "on" : ""), sm = el("summary"), bar = el("span", "bar"), fill = el("i"), body = el("div", "bd");
+      if (x[0] === top) d.open = true; fill.style.width = Math.max(2, x[1]) + "%"; bar.appendChild(fill); sm.appendChild(el("b", "", L(dm)[0])); sm.appendChild(bar); sm.appendChild(el("u", band === 3 ? "" : "b0", t("tB" + band))); sm.appendChild(el("em", "", x[1] + "%")); d.appendChild(sm);
+      [["tWhat", m[0]], ["tYou", m[band]]].forEach(function (z) { var r = el("p"); r.appendChild(el("span", "", t(z[0]))); r.appendChild(document.createTextNode(z[1])); body.appendChild(r); }); d.appendChild(body); box.appendChild(d); });
+    box.appendChild(el("p", "fn lg", t("tBase", { n: T.items.length / Object.keys(T.dims).length }))); box.appendChild(el("p", "fn lg", t("tSrc"))); w.appendChild(box);
+  }
   function scaleArt(T) { var k = D.rank(id, S.ans), v = {}; k.forEach(function (x) { v[x[0]] = x[2]; }); return { e: k[0][0], style: T.style, v: v }; }
   /* 量表类的报告：每一项的比例画成条，点开是这一项的解释 */
   function report(T, w) {
@@ -98,7 +113,7 @@
     b.appendChild(el("div", "tt", L(T)[0])); bars.setAttribute("aria-hidden", "true"); T.items.forEach(function (_, j) { bars.appendChild(el("i", j <= i ? "on" : "")); }); b.appendChild(bars);
     var w = el("div", "fade"), h = el("h1", "qq", en() ? it[2] : it[1]); h.tabIndex = -1; w.appendChild(h); w.appendChild(o); b.appendChild(w);
     [4, 3, 2, 1, 0].forEach(function (v, j) { var k = el("button", "", t("sc" + j)); k.type = "button"; k.onclick = function () { if (busy) return; busy = true; k.className = "on"; if (!i) ev(id, "start");
-      setTimeout(function () { S.ans.push(v); if (S.ans.length === T.items.length) finish(D.rank(id, S.ans)[0][0], scaleArt(T)); else { render(); top(); } }, RM ? 0 : 180); }; o.appendChild(k); });
+      setTimeout(function () { S.ans.push(v); if (S.ans.length === T.items.length) { if (T.kind === "trait") { var tp = D.traitTop(id, S.ans); finish(tp, traitArt(T, tp)); } else finish(D.rank(id, S.ans)[0][0], scaleArt(T)); } else { render(); top(); } }, RM ? 0 : 180); }; o.appendChild(k); });
     if (i) { n = el("button", "bk", t("back")); n.type = "button"; n.onclick = function () { S.ans.pop(); render(); }; b.appendChild(n); h.focus({ preventScroll: true }); }
     else b.appendChild(el("p", "fn", L(T.note)));
   }
@@ -157,7 +172,7 @@
 
   function clock(x) { var m = Math.round(17 * 60 + 50 + x * 120);   /* 假设 18:20 日落；每 6° 约半小时 */ return Math.floor(m / 60) + ":" + ("0" + m % 60).slice(-2); }
   function facts() {   // 上手玩的三个：只说量到的；量表类：说排在后面的
-    var T = D.T[id]; if (T.kind === "pct") return t("pF", { n: T.q.length, p: S.art.pct }); if (T.items) { var k = D.rank(id, S.ans), nm = function (x) { return L(T.r[x[0]])[0]; }, lo = T.r[k[k.length - 1][0]];
+    var T = D.T[id]; if (T.kind === "pct") return t("pF", { n: T.q.length, p: S.art.pct }); if (T.kind === "trait") return D.traitScores(id, S.ans).map(function (x) { return L(T.dims[x[0]])[1] + " " + x[1]; }).join(" · "); if (T.items) { var k = D.rank(id, S.ans), nm = function (x) { return L(T.r[x[0]])[0]; }, lo = T.r[k[k.length - 1][0]];
       return lo.tip ? t("low", { n: nm(k[k.length - 1]), t: L(lo.tip) }) : t("near", { a: nm(k[1]), b: nm(k[2]) }); }
     if (S.art.kind === "ten") return t("tenF", { h: (240 / S.sec).toFixed(1) });
     if (S.art.kind === "dusk") { var al = D.duskAlt(S.t); return t("duskF", { d: t(al >= 0 ? "da" : "db", { n: Math.abs(al).toFixed(1) }), s: t("ds" + "abcd".indexOf(D.duskType(S.t))) }); }
@@ -173,7 +188,7 @@
     x = el("div", "wy"); if (isDuo) { x.className = "wy dg"; var cmp = D.duoCompare(S.duo.a.picks, S.duo.b.picks); [["dG0", cmp.both], ["dG1", cmp.friend], ["dG2", cmp.self]].forEach(function (z) { x.appendChild(el("span", "", td(z[0], nm))); x.appendChild(el("div", "", duoWords(T, z[1]))); }); }
     else if (T.q) { x.appendChild(el("span", "", t("why"))); (T.kind === "pct" ? D.pctWhy(id, S.ans) : D.why(id, S.ans, S.res)).forEach(function (z) { var o = T.q[z.q].o[z.a]; x.appendChild(el("div", "", en() ? o[2] : o[1])); }); } else x.textContent = facts(); w.appendChild(x);
     if (T.kind === "pct") w.appendChild(el("p", "fn lg", t("pBase", { n: T.q.length, m: T.q.length * 3, p: S.art.pct })));
-    if (T.items) report(T, w);
+    if (T.kind === "trait") reportTrait(T, w); else if (T.items) report(T, w);
     if (R.good) { x = el("div", "pr"); [["good", R.good], ["bad", R.bad]].forEach(function (z) { var d = el("div"); d.appendChild(el("span", "", t(z[0]))); d.appendChild(el("b", "", L(T.r[z[1]])[0])); x.appendChild(d); }); w.appendChild(x); }
     x = el("div", "ac"); var sv = el("button", "btn pri", t("save")), sh = el("button", "btn", isDuo && S.duo.mine ? td("dBack", nm) : t("share")); sv.type = sh.type = "button"; sv.onclick = function () { save(T, r); }; sh.onclick = function () { share(T, r); }; x.appendChild(sv); x.appendChild(sh); w.appendChild(x);
     var mem = load(), i = D.ORDER.indexOf(id), nx = null; for (var j = 1; j < D.ORDER.length; j++) { var k = D.ORDER[(i + j) % D.ORDER.length]; if (!mem[k]) { nx = k; break; } } if (!nx) nx = D.ORDER[(i + 1) % D.ORDER.length];
@@ -181,7 +196,7 @@
     x = el("div", "two"); var ag = el("button", "fn", t("again")), al = el("a", "fn", t("all")); ag.type = "button"; if (isDuo) ag.textContent = t("dMine"); ag.onclick = function () { if (isDuo) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} } reset(); render(); top(); }; al.href = href(""); x.appendChild(ag); x.appendChild(al); w.appendChild(x);
     if (T.note) w.appendChild(el("p", "fn", L(T.note).split(/[。.] ?\d/)[0] + (en() ? "." : "。")));
     if (isDuo) w.appendChild(el("p", "fn lg", t("dBase")));
-    w.appendChild(el("p", "fn", t("fun")));
+    if (T.kind !== "trait") w.appendChild(el("p", "fn", t("fun")));   // 大五人格有依据，上面已经写了「不是诊断」
   }
   function duoWords(T, a) { return a.length ? a.map(function (i) { return T.w[i][en() ? 1 : 0]; }).join(en() ? ", " : "、") : "—"; }
 

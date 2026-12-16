@@ -16,6 +16,23 @@
     var v = g.createRadialGradient(S / 2, S / 2, S * 0.35, S / 2, S / 2, S * 0.78); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.10)"); g.fillStyle = v; g.fillRect(0, 0, S, S); }
 
   var C = {
+    battery: { bg: "#8c839a", what: "一节电池，四格电亮了三格，上面一点金色的电光", draw: function (g, u) {
+      L(g, u, 1.5); g.strokeRect(22 * u, 36 * u, 52 * u, 28 * u); g.fillStyle = CREAM; g.fillRect(75.6 * u, 44.5 * u, 3.6 * u, 11 * u);
+      [0, 1, 2].forEach(function (i) { g.fillRect((26.4 + i * 11.1) * u, 40.4 * u, 8.6 * u, 19.2 * u); }); g.globalAlpha = 0.25; g.fillRect((26.4 + 3 * 11.1) * u, 40.4 * u, 8.6 * u, 19.2 * u); g.globalAlpha = 1;
+      g.fillStyle = GOLD; poly(g, u, [[52, 14], [44.5, 25], [49.5, 25], [47, 32], [55.5, 21.5], [50.5, 21.5]], true); g.fill();
+      L(g, u, 0.4, CREAM, 0.6); g.beginPath(); g.moveTo(16 * u, 80 * u); g.lineTo(84 * u, 80 * u); g.stroke(); g.globalAlpha = 1; } },
+
+    argue: { bg: "#8a4a44", what: "一个奶白色的喇叭，前面三道声波，最外面一道是金色", draw: function (g, u) {
+      g.fillStyle = CREAM; poly(g, u, [[26, 43], [36, 43], [56, 30], [56, 70], [36, 57], [26, 57]], true); g.fill(); g.fillRect(29 * u, 57 * u, 5 * u, 13 * u);
+      g.beginPath(); g.ellipse(56 * u, 50 * u, 2.6 * u, 20 * u, 0, 0, 7); g.fill();
+      [[8, 0.9, CREAM], [15, 0.9, CREAM], [22, 1.1, GOLD]].forEach(function (a) { L(g, u, a[1], a[2], a[2] === GOLD ? 1 : 0.85); g.beginPath(); g.arc(58 * u, 50 * u, a[0] * u, -0.72, 0.72); g.stroke(); }); g.globalAlpha = 1; } },
+
+    big5: { bg: "#6b6f4e", what: "一个五边形雷达图：五条轴上各一个点连成一圈，其中一个顶点是金色", draw: function (g, u) {
+      var V = [0.82, 0.58, 0.7, 0.46, 0.92], pt = function (i, r) { var a = i * 72 * Math.PI / 180 - Math.PI / 2; return [50 + Math.cos(a) * r, 52 + Math.sin(a) * r]; }, ring = function (r) { return [0, 1, 2, 3, 4].map(function (i) { return pt(i, r); }); };
+      L(g, u, 0.3, CREAM, 0.4); poly(g, u, ring(34), true); g.stroke(); poly(g, u, ring(17), true); g.stroke(); [0, 1, 2, 3, 4].forEach(function (i) { poly(g, u, [[50, 52], pt(i, 34)]); g.stroke(); }); g.globalAlpha = 1;
+      var P5 = V.map(function (v, i) { return pt(i, 34 * v); }); poly(g, u, P5, true); g.fillStyle = "rgba(241,235,221,.2)"; g.fill(); L(g, u, 0.7); poly(g, u, P5, true); g.stroke();
+      P5.forEach(function (p, i) { if (i === 4) { dot(g, p[0] * u, p[1] * u, 5.4 * u, GOLD, 0.25); dot(g, p[0] * u, p[1] * u, 2.6 * u, GOLD); } else dot(g, p[0] * u, p[1] * u, 1.5 * u, CREAM); }); } },
+
     tea: { bg: "#8f9c84", what: "一杯珍珠奶茶：奶白色的杯子，杯底几颗珍珠，一根金色的吸管", draw: function (g, u) {
       g.fillStyle = "rgba(40,50,36,.16)"; g.beginPath(); g.ellipse(50 * u, 81.5 * u, 17 * u, 2.2 * u, 0, 0, 7); g.fill();
       g.fillStyle = CREAM; poly(g, u, [[33, 30], [67, 30], [62, 80], [38, 80]], true); g.fill();

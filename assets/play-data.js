@@ -360,7 +360,121 @@
     return { both: a.filter(function (i) { return b.indexOf(i) >= 0; }), friend: b.filter(function (i) { return a.indexOf(i) < 0; }), self: a.filter(function (i) { return b.indexOf(i) < 0; }) };
   }
 
-  var ORDER = ["tea", "crush", "words", "ennea", "chakra", "city", "love", "animal", "ten", "ancient", "talent", "dusk", "work", "stroke"];
+  /* ---------- 2026-12-17 第二批：社交电量 / 吵架流派 / 大五人格 ---------- */
+  T.battery = {
+    kind: "pct", shape: "bat", zh: ["你的社交电量有多少", "社交电量"], en: ["How big is your social battery?", "Social Battery"],
+    r: {
+      b0: { zh: ["省电模式", "不是不合群，是电池比较小，要省着用。", "你的社交电量很珍贵，只留给少数几个人。一个人待着不是在躲，是在充电。真正被你约出来的人，可以确定自己很重要。"], en: ["Power Saver", "Not antisocial. Small battery, carefully spent.", "Your social energy is precious and goes to very few people. Being alone isn't hiding. It's charging. Anyone you actually invite out can be sure they matter."] },
+      b1: { zh: ["慢充型", "能社交，只是回家要充很久。", "你可以聊、可以笑、可以撑完全场，只是回家以后要安静很久。你更喜欢两三个人的局，话不用多，舒服就行。"], en: ["Slow Charger", "I can do people. Then I charge for a long time.", "You can chat, laugh and last the whole evening. You just need a long quiet stretch afterwards. You prefer a table of two or three, where little needs saying and everyone is at ease."] },
+      b2: { zh: ["双卡双待", "看人、看场合、看今天的天气。", "你一半时间想出门，一半时间想取消。和对的人在一起能聊到半夜，换个场合十分钟就想走。你不是善变，是两种电池都有。"], en: ["Dual Mode", "Depends on the people, the place, and today's weather.", "Half the time you want to go out. The other half you want to cancel. With the right people you'll talk past midnight. In the wrong room you want to leave in ten minutes. You aren't fickle. You run on both kinds of battery."] },
+      b3: { zh: ["快充型", "跟人待着，就是在充电。", "热闹对你来说是补给。几天没见人，你会明显蔫下去；一顿饭、一通电话，又满格了。朋友们的局，多半是你攒起来的。"], en: ["Fast Charger", "Being around people is how I charge.", "Company is fuel for you. A few days without people and you visibly wilt. One dinner or one phone call and you're back to full. Most of your friends' plans exist because you made them."] },
+      b4: { zh: ["永动机", "别人是来社交的，我是来发电的。", "你走到哪，哪就热闹起来。陌生人、电梯、排队，都是你的聊天场合。给别人充电是你天生的本事。一个小提醒：偶尔安静一晚，电也不会跑掉。"], en: ["Perpetual Motion", "Others come to socialise. I come to generate power.", "Wherever you go, things liven up. Strangers, lifts and queues are all conversations to you. Charging other people up comes naturally. A small reminder: one quiet night now and then won't drain you."] }
+    },
+    q: [
+      { zh: "周五晚上，临时有人喊你出去。", en: "Friday night. A last-minute invite.", o: [[1, "“下次一定。”", "“Next time for sure.”"], [3, "在哪？马上到", "Where? On my way"], [0, "已经换好睡衣了", "Already in pyjamas"], [2, "先问问都有谁", "Depends who's going"]] },
+      { zh: "聚会进行到第三个小时。", en: "Hour three of the party.", o: [[2, "还行，再待一会儿", "Fine. I'll stay a bit"], [0, "在洗手间里多待了五分钟", "Spent five extra minutes in the bathroom"], [3, "才刚开始热身", "Just warming up"], [1, "开始看时间", "Starting to check the time"]] },
+      { zh: "电梯里遇到半熟不熟的同事。", en: "A colleague you sort of know gets into the lift.", o: [[0, "等下一趟", "Wait for the next lift"], [2, "打个招呼，聊两句天气", "Say hi, mention the weather"], [1, "点点头，然后看手机", "Nod, then look at my phone"], [3, "一路聊到出电梯", "Chat until the doors open"]] },
+      { zh: "电话响了，是认识的人。", en: "The phone rings. It's someone you know.", o: [[3, "秒接：“喂！”", "Pick up at once: “Hey!”"], [1, "等它响完，发消息：“怎么了？”", "Let it ring out, then text: “What's up?”"], [2, "接，但先深吸一口气", "Answer, after one deep breath"], [0, "手机常年静音", "My phone lives on silent"]] },
+      { zh: "一个人在家待了一整个周末。", en: "A whole weekend at home alone.", o: [[1, "很舒服，电充满了", "Lovely. Fully recharged"], [3, "周六中午就开始约人了", "Was making plans by Saturday noon"], [0, "太好了，再来一个", "Wonderful. One more, please"], [2, "还行，周日晚上有点闷", "Fine, a bit restless by Sunday night"]] },
+      { zh: "要认识一屋子新的人。", en: "A room full of new people.", o: [[2, "先找一个人聊起来", "Find one person and start there"], [0, "在角落里跟猫玩", "In the corner with the cat"], [1, "跟着认识的人走", "Stick with whoever I know"], [3, "太好了，都是新朋友", "Great. New friends"]] },
+      { zh: "社交结束，回到家。", en: "Home after socialising.", o: [[0, "躺平，谁也别找我", "Flat on the bed. Nobody contact me"], [3, "还没聊够，打开群接着说", "Not done yet. Carry on in the group chat"], [1, "需要安静一个小时", "Need a quiet hour"], [2, "心情不错，刷会儿手机", "In a good mood. Scroll for a while"]] },
+      { zh: "理想的生日。", en: "Your ideal birthday.", o: [[3, "人越多越好", "The more people the better"], [1, "两三个最亲的人", "Two or three closest people"], [2, "七八个朋友吃顿饭", "Dinner with seven or eight friends"], [0, "别提醒大家，谢谢", "Please don't remind anyone"]] }
+    ]
+  };
+
+  T.argue = {
+    style: "z", cover: "📣",
+    zh: ["吵架时，你是哪一派", "吵架流派"], en: ["What's your arguing style?", "Arguing Style"],
+    r: {
+      law: { e: "📋", good: "peace", bad: "cold", zh: ["讲理派", "你先别急，我们一条一条来。", "别人吵架靠嗓门，你靠目录。第一点、第二点、综上所述，说到最后对方都忘了自己在气什么。你不是冷血，是真的相信话能说清楚。"], en: ["The Lawyer", "Hold on. Let's take this one point at a time.", "Others argue with volume. You argue with a table of contents. First, second, in conclusion: by the end they've forgotten why they were angry. You aren't cold. You truly believe things can be talked through."] },
+      fire: { e: "📣", good: "joke", bad: "cold", zh: ["当场开麦派", "有话现在说，过期不候。", "你吵架不过夜，情绪不打包带走。声音是大了点，但从不翻旧账。跟你吵过的人都知道：吵完那一刻，你是真的没事了。"], en: ["Says It Now", "Say it now. This offer expires.", "No fight of yours lasts overnight, and you never take feelings home in a bag. Loud, yes, but you don't bring up old scores. Everyone who's argued with you knows: when it's over, you really are fine."] },
+      joke: { e: "🎈", good: "fire", bad: "law", zh: ["打岔派", "吵到一半，我讲了个笑话。", "气氛一紧，你就想松一松。对方正要发火，被你一句话逗得破了功。有人说你不严肃，可好多架就是这样没吵起来的。"], en: ["The Tension Breaker", "Halfway through the fight, I told a joke.", "When the air gets tight, you loosen it. They're about to explode and one line from you ruins their straight face. Some say you don't take things seriously. A lot of fights never happened because of that."] },
+      cold: { e: "🧊", good: "note", bad: "fire", zh: ["冷处理派", "不回，就是我的回答。", "你一生气就安静，越气越礼貌。你不是不在乎，是怕开口说出收不回的话。等你想清楚再回来，往往一句就够了。"], en: ["Goes Quiet", "No reply is my reply.", "When you're angry you go quiet, and the angrier, the more polite. It isn't that you don't care. You're afraid of saying what can't be unsaid. When you come back with it thought through, one sentence usually does it."] },
+      after: { e: "🚿", good: "cry", bad: "fire", zh: ["事后诸葛派", "这句话，我三个小时后才想到。", "吵的时候脑子空白，洗澡的时候金句频出。你在心里已经赢过无数次，每一次都逻辑严密、气势如虹，可惜对方不在场。"], en: ["Shower Champion", "I thought of the perfect line three hours later.", "Blank in the moment, brilliant in the shower. You've won this argument many times in your head, flawlessly and with flair. Shame they weren't there."] },
+      cry: { e: "💧", good: "peace", bad: "law", zh: ["泪先到派", "道理我都有，只是眼泪先到了。", "你一着急，眼眶比嘴快。明明占着理，一开口声音先抖了。这不是输，是你太当真。等平静下来再说一遍，没人说得过你。"], en: ["Tears Arrive First", "I had all the arguments. The tears just got there first.", "When you're upset, your eyes are quicker than your mouth. You're in the right, and your voice shakes anyway. That isn't losing. You simply mean it. Say it again once you're calm, and nobody can out-argue you."] },
+      peace: { e: "🕊️", good: "law", bad: "cold", zh: ["先道歉派", "对不起，虽然我还不知道错哪了。", "你受不了僵着，宁可自己先低头。你道歉不是因为理亏，是觉得这个人比输赢重要。一个小提醒：你的委屈，也可以说出来。"], en: ["Sorry First", "I'm sorry. I'm not sure what for yet.", "You can't stand a standoff and would rather bow first. You don't apologise because you're wrong. You apologise because the person matters more than winning. A small reminder: your side deserves saying too."] },
+      note: { e: "📝", good: "cold", bad: "joke", zh: ["小作文派", "当面说不清，我发你一篇。", "你当面说不出口，回家打字八百字，分段清楚，标点讲究，结尾还有一句“以上”。你写的不是作文，是来不及说的真心话。"], en: ["Essay Writer", "I couldn't say it out loud, so here's an essay.", "Face to face, the words won't come. At home, you type eight hundred of them, neatly paragraphed and carefully punctuated. It isn't an essay. It's everything you didn't get to say."] }
+    },
+    q: [
+      { zh: "对方说：“你什么意思？”", en: "They say: “What's that supposed to mean?”", o: [["cold after", "……（脑子一片空白）", "… (mind goes blank)"], ["law cry", "认真解释，越解释越激动", "Explain properly, getting more worked up as I go"], ["joke peace", "“没什么意思。你吃了吗？”", "“Nothing at all. Have you eaten?”"], ["fire note", "“我说得很清楚，可以再说一遍。”", "“I was clear. I can say it again.”"]] },
+      { zh: "吵到一半，对方不说话了。", en: "Mid-argument, they go silent.", o: [["joke note", "发个表情包试探一下", "Send a sticker to test the water"], ["fire cold", "行，那就都别说", "Fine. Nobody talks, then"], ["after cry", "开始想自己是不是说重了", "Start wondering if I went too far"], ["law peace", "“我们好好说，行吗？”", "“Can we just talk this through?”"]] },
+      { zh: "你吵架时最常说的一句是？", en: "Your most-used line in an argument?", o: [["fire law", "“你听我说完。”", "“Let me finish.”"], ["cry peace", "“我不是那个意思……”", "“That's not what I meant…”"], ["cold note", "“算了。”", "“Never mind.”"], ["joke after", "“等等，我们在吵什么来着？”", "“Wait, what are we fighting about again?”"]] },
+      { zh: "吵完以后的那个晚上。", en: "The night after the fight.", o: [["after peace", "翻来覆去，想去道个歉", "Tossing and turning, wanting to apologise"], ["cry note", "把想说的话全写下来", "Write down everything I wanted to say"], ["law cold", "我没错，睡了", "I wasn't wrong. Goodnight"], ["fire joke", "吵完就翻篇：“吃夜宵吗？”", "It's over. “Late-night snack?”"]] },
+      { zh: "群里有人阴阳怪气你。", en: "Someone takes a sly dig at you in the group chat.", o: [["cold cry", "不回，但截图发给了朋友", "No reply. The screenshot goes to a friend"], ["law joke", "回一句玩笑，把话顶回去", "Bat it back with a joke that makes the point"], ["peace note", "私聊：“是不是有什么误会？”", "Message them privately: “Did I miss something?”"], ["fire after", "当场回了，回完又想到更好的", "Reply at once, then think of a better line"]] },
+      { zh: "给你的吵架风格配一个道具。", en: "Pick a prop for your arguing style.", o: [["joke note", "手机：表情包和小作文都在里面", "A phone: the stickers and the essays are both in there"], ["cold peace", "一杯温水", "A glass of warm water"], ["law after", "一块白板，用来复盘", "A whiteboard, for the replay"], ["fire cry", "一个喇叭，和一包纸巾", "A megaphone and a pack of tissues"]] }
+    ]
+  };
+
+  /* 大五人格：五个维度各 6 句（3 句正向、3 句反向，反向的倒过来计分），共 30 句。
+     五个维度来自心理学的五因素模型；句子参考公共领域 IPIP 题库的写法（Goldberg, 1992），全部自己写。
+     句子写法：[维度, 中文, 英文, 1 或 -1]。结果不分「型」，只说五个维度各在什么位置，再点出最鲜明的那一面。 */
+  T.big5 = {
+    style: "5", cover: "·", kind: "trait",
+    zh: ["大五人格：五个维度看自己", "大五人格"], en: ["The Big Five: you in five dimensions", "Big Five"],
+    note: { zh: "大五人格是心理学里研究得最多的人格模型；这里是自己写的简版，不是诊断。30 题，约 3 分钟。", en: "The Big Five is the most researched personality model in psychology. This is our own short form, not a diagnosis. 30 statements, about 3 minutes." },
+    dims: {
+      E: { zh: ["外向性", "外向"], en: ["Extraversion", "E"], more: { zh: ["你的能量更多来自外面的人和事，还是来自自己的内心。", "你这一项偏高：和人在一起让你有劲，想到就说，气氛常常是你带起来的。", "你这一项偏低：你更安静，喜欢深一点的交流和自己的时间。这不是害羞，是你充电的方式不一样。", "你在中间：能热闹也能独处，看场合，也看对面是谁。"], en: ["Whether your energy comes more from the people and activity around you, or from your own inner world.", "You score high here: being with people energises you, you speak as you think, and you often set the mood.", "You score low here: you're quieter and prefer deeper talks and time alone. It isn't shyness. You simply recharge differently.", "You're in the middle: lively or solitary, as the occasion and the company call for."] } },
+      A: { zh: ["宜人性", "宜人"], en: ["Agreeableness", "A"], more: { zh: ["和人相处时，你更看重和气与体谅，还是更看重直接与立场。", "你这一项偏高：你体贴、好商量，容易站在别人的角度想。别人在你身边觉得安全。", "你这一项偏低：你直接、有立场，不轻易被说服。需要有人说真话的时候，大家会想到你。", "你在中间：该让的时候让，该坚持的时候坚持。"], en: ["Whether, with others, you lean toward warmth and consideration, or toward directness and holding your ground.", "You score high here: considerate, easy to work things out with, and quick to see the other side. People feel safe around you.", "You score low here: direct, firm in your position and not easily talked round. When someone needs to hear the truth, people think of you.", "You're in the middle: you give way when it makes sense and hold firm when it matters."] } },
+      C: { zh: ["尽责性", "尽责"], en: ["Conscientiousness", "C"], more: { zh: ["你做事更靠计划和自律，还是更靠灵活和当下的感觉。", "你这一项偏高：你有条理、靠得住，说到做到。事情交给你，别人就不用再想了。", "你这一项偏低：你随性、灵活，不喜欢被计划框住。临时有变化，你反而是最从容的那个。", "你在中间：重要的事你会认真安排，其他的顺其自然。"], en: ["Whether you get things done by planning and self-discipline, or by flexibility and the feel of the moment.", "You score high here: organised, dependable, true to your word. Once something is in your hands, others stop worrying about it.", "You score low here: spontaneous and flexible, not fond of being boxed in by plans. When things change at the last minute, you're the calmest one there.", "You're in the middle: you plan carefully for what matters and let the rest unfold."] } },
+      S: { zh: ["情绪稳定性", "稳定"], en: ["Emotional Stability", "S"], more: { zh: ["遇到压力和坏消息时，你的情绪比较平稳，还是感受得比较强烈。", "你这一项偏高：你稳得住，坏情绪来得慢、走得快。乱的时候，别人看着你就安心。", "你这一项偏低：你感受得深，也更早察觉到不对劲。这份敏感让你细腻、有同理心；累的时候，可以多给自己一点缓冲。", "你在中间：大多数时候平稳，遇到在意的事也会起波澜。"], en: ["Whether, under pressure or bad news, your feelings stay fairly even or run strong.", "You score high here: you stay steady. Bad moods arrive slowly and leave fast. In a mess, people look at you and relax.", "You score low here: you feel things deeply and sense trouble early. That sensitivity makes you perceptive and empathetic. When you're tired, you could give yourself a little more room.", "You're in the middle: steady most of the time, stirred when something matters to you."] } },
+      O: { zh: ["开放性", "开放"], en: ["Openness", "O"], more: { zh: ["你对新的想法、新的体验有多大的胃口。", "你这一项偏高：你好奇、爱想象，喜欢没见过的东西和没想过的问题。", "你这一项偏低：你务实、脚踏实地，更相信试过的、管用的办法。", "你在中间：对新东西有兴趣，但也要看它实不实用。"], en: ["How big your appetite is for new ideas and new experiences.", "You score high here: curious and imaginative, drawn to things you haven't seen and questions you haven't asked.", "You score low here: practical and grounded, with more trust in what's been tried and works.", "You're in the middle: interested in the new, as long as it's also useful."] } }
+    },
+    r: {
+      Eh: { zh: ["外向", "人越多，你越亮。", "五项里，你最鲜明的是外向性偏高。和人在一起让你有劲，很多事是你一句“走啊”才发生的。"], en: ["Outgoing", "The more people, the brighter you get.", "Of the five, your clearest trait is high extraversion. People energise you, and many things only happen because you said “let's go.”"] },
+      El: { zh: ["内敛", "话不多，但每一句都算数。", "五项里，你最鲜明的是外向性偏低。你把能量留给少数的人和重要的事，安静是你的主场。"], en: ["Reserved", "Few words, and each one counts.", "Of the five, your clearest trait is low extraversion. You save your energy for a few people and the things that matter. Quiet is your home ground."] },
+      Ah: { zh: ["体贴", "你先想到的，常常是别人。", "五项里，你最鲜明的是宜人性偏高。你容易体谅人，身边的人因为你而松一口气。"], en: ["Considerate", "Your first thought is often for someone else.", "Of the five, your clearest trait is high agreeableness. You understand people easily, and those around you breathe easier for it."] },
+      Al: { zh: ["直率", "真话，从你这里听得到。", "五项里，你最鲜明的是宜人性偏低。你有立场、不绕弯，重要的时刻敢说别人不敢说的。"], en: ["Straightforward", "The truth can be heard from you.", "Of the five, your clearest trait is low agreeableness. You hold your ground, skip the detours, and say what others won't when it matters."] },
+      Ch: { zh: ["自律", "说到，就做到。", "五项里，你最鲜明的是尽责性偏高。你有计划、靠得住，事情到你手里就有了着落。"], en: ["Disciplined", "Said is done.", "Of the five, your clearest trait is high conscientiousness. You plan, you deliver, and things land safely once they reach you."] },
+      Cl: { zh: ["随性", "计划赶不上变化，你刚好不怕变化。", "五项里，你最鲜明的是尽责性偏低。你灵活、不较劲，临场反应常常比计划更好用。"], en: ["Spontaneous", "Plans change. You don't mind.", "Of the five, your clearest trait is low conscientiousness. You're flexible and unfussy, and your improvising often works better than a plan."] },
+      Sh: { zh: ["沉稳", "外面再乱，你这里是静的。", "五项里，你最鲜明的是情绪稳定性偏高。坏情绪在你这里待不久，别人会因为你而安心。"], en: ["Steady", "However loud it gets outside, it's quiet where you are.", "Of the five, your clearest trait is high emotional stability. Bad moods don't stay long with you, and people feel calmer for having you near."] },
+      Sl: { zh: ["敏锐", "别人还没察觉，你已经感觉到了。", "五项里，你最鲜明的是情绪稳定性偏低，也就是感受更强烈。你细腻、有同理心，很早就能察觉变化。"], en: ["Sensitive", "You feel it before anyone else notices.", "Of the five, your clearest trait is lower emotional stability, which means stronger feelings. You're perceptive and empathetic, and you pick up on change early."] },
+      Oh: { zh: ["好奇", "没见过的，你都想看看。", "五项里，你最鲜明的是开放性偏高。新想法、新地方、新问题，都让你来劲。"], en: ["Curious", "If you haven't seen it, you want to.", "Of the five, your clearest trait is high openness. New ideas, new places and new questions all wake you up."] },
+      Ol: { zh: ["务实", "管用的，才是好的。", "五项里，你最鲜明的是开放性偏低。你脚踏实地，相信试过的办法，不为新而新。"], en: ["Practical", "If it works, it's good.", "Of the five, your clearest trait is low openness. You're grounded, trust what's been tested, and don't chase novelty for its own sake."] }
+    },
+    items: [
+      ["E", "聚会上，我常常是先开口的那个。", "At a gathering, I'm often the first to speak.", 1],
+      ["A", "别人的麻烦，我不太想管。", "Other people's problems don't interest me much.", -1],
+      ["C", "答应的事，我会按时做完。", "I finish what I promised, on time.", 1],
+      ["S", "一点小事就能让我烦半天。", "Small things can bother me for hours.", -1],
+      ["O", "我喜欢琢磨抽象的问题。", "I enjoy thinking about abstract questions.", 1],
+      ["E", "我更喜欢待在不显眼的位置。", "I'd rather stay out of the spotlight.", -1],
+      ["A", "别人难过的时候，我很容易感觉到。", "I notice quickly when someone is upset.", 1],
+      ["C", "我的东西经常找不到。", "I often can't find my things.", -1],
+      ["S", "遇到突发状况，我能保持冷静。", "I stay calm when something unexpected happens.", 1],
+      ["O", "我更喜欢熟悉的做法，不太想换。", "I prefer the familiar way and rarely want to change.", -1],
+      ["E", "认识新的人让我兴奋。", "Meeting new people excites me.", 1],
+      ["A", "争起来的时候，我很难让步。", "In a disagreement, I find it hard to give way.", -1],
+      ["C", "做事之前，我喜欢先列个计划。", "I like to make a plan before I start.", 1],
+      ["S", "我经常担心还没发生的事。", "I often worry about things that haven't happened.", -1],
+      ["O", "没试过的东西，我总想试试。", "If I haven't tried it, I want to.", 1],
+      ["E", "和不熟的人聊天，我很快就没话说了。", "With people I don't know well, I soon run out of things to say.", -1],
+      ["A", "我愿意花时间帮别人的忙。", "I'm happy to spend time helping others.", 1],
+      ["C", "事情我常常拖到最后一刻。", "I often leave things to the last minute.", -1],
+      ["S", "坏心情在我这里过得很快。", "Bad moods pass quickly for me.", 1],
+      ["O", "艺术展、诗歌这类东西，我提不起兴趣。", "Art shows and poetry don't do much for me.", -1],
+      ["E", "人多的时候，我的话会变多。", "I talk more when there are more people.", 1],
+      ["A", "我说话比较直，不太顾及对方的感受。", "I speak bluntly, without much thought for feelings.", -1],
+      ["C", "细节我会检查两遍。", "I check the details twice.", 1],
+      ["S", "我的情绪起伏比较大。", "My moods go up and down a lot.", -1],
+      ["O", "我的脑子里经常冒出奇怪的点子。", "Odd ideas pop into my head all the time.", 1],
+      ["E", "热闹过后，我需要一个人待很久。", "After a lively event, I need a long time alone.", -1],
+      ["A", "我倾向于先相信别人是善意的。", "I tend to assume people mean well.", 1],
+      ["C", "开了头的事，我常常没做完。", "I often don't finish what I start.", -1],
+      ["S", "大多数时候，我心里是踏实的。", "Most of the time, I feel settled.", 1],
+      ["O", "太理论的讨论，我听着就走神。", "Very theoretical talk makes my mind wander.", -1]
+    ]
+  };
+  /* 每个维度的百分比：正向句子按回答计分（0–4），反向句子倒过来（4 − 回答）；没答的按中间算 */
+  function traitScores(id, answers) {
+    var t = T[id], s = {}, n = {}; Object.keys(t.dims).forEach(function (k) { s[k] = 0; n[k] = 0; });
+    t.items.forEach(function (it, i) { var v = answers[i] == null ? 2 : answers[i]; s[it[0]] += it[3] < 0 ? 4 - v : v; n[it[0]]++; });
+    return Object.keys(t.dims).map(function (k) { return [k, Math.round(s[k] / (n[k] * 4) * 100)]; });
+  }
+  /* 最鲜明的一面：离 50% 最远的那个维度（一样远取靠前的），高于等于 50 是 h，低于是 l */
+  function traitTop(id, answers) { var best = null; traitScores(id, answers).forEach(function (x) { if (!best || Math.abs(x[1] - 50) > Math.abs(best[1] - 50)) best = x; }); return best[0] + (best[1] >= 50 ? "h" : "l"); }
+  function traitBand(p) { return p >= 60 ? 1 : p < 40 ? 2 : 3; }   /* 对应 more 里的第 1（偏高）/ 2（偏低）/ 3（中间）句 */
+
+  var ORDER = ["battery", "argue", "big5", "tea", "crush", "words", "ennea", "chakra", "city", "love", "animal", "ten", "ancient", "talent", "dusk", "work", "stroke"];
 
   /* 计分：选中的选项给它的两个结果各加一分。越靠后的题权重略高一点点，只用来打破平局 */
   var W = [1, 1.01, 1.02, 1.04, 1.08, 1.16];
@@ -423,6 +537,6 @@
   }
 
   var api = { T: T, ORDER: ORDER, rank: rank, score: score, why: why, tenType: tenType, duskType: duskType, duskAlt: duskAlt, strokeFacts: strokeFacts, strokeType: strokeType,
-    pctOf: pctOf, pctBand: pctBand, pctWhy: pctWhy, duoName: duoName, duoPack: duoPack, duoRead: duoRead, duoCompare: duoCompare };
+    pctOf: pctOf, pctBand: pctBand, pctWhy: pctWhy, duoName: duoName, duoPack: duoPack, duoRead: duoRead, duoCompare: duoCompare, traitScores: traitScores, traitTop: traitTop, traitBand: traitBand };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.PlayData = api;
 })(typeof window !== "undefined" ? window : globalThis);

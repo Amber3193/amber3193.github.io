@@ -35,6 +35,20 @@
       g.save(); g.beginPath(); g.rect(0, 0, w, y + R * 0.1 - S * 0.004); g.clip(); g.fillStyle = GOLD; g.beginPath(); g.arc(x, y + R * 0.1 + R * 0.16, R * 0.42, 0, 7); g.fill(); g.restore();
       g.globalAlpha = 0.45; g.lineWidth = Math.max(1, S * 0.0026); for (i = 1; i <= 3; i++) { var ww = R * (0.42 - i * 0.09); g.beginPath(); g.moveTo(x - ww, y + R * 0.1 + i * S * 0.034); g.lineTo(x + ww, y + R * 0.1 + i * S * 0.034); g.stroke(); }
       g.restore(); return; }
+    if (style === "p" && o && o.shape === "bat") {   /* 社交电量：一节横放的电池，电从左往右铺到你的百分比；金点停在电量的边上 */
+      var bp = Math.max(0, Math.min(100, o.pct != null ? o.pct : 68)), bw = S * 0.5, bh = S * 0.23, by = (o.num ? y - S * 0.075 : y) - bh / 2, bx = x - bw / 2 - S * 0.012, pad = S * 0.022, fw = (bw - 2 * pad) * bp * k / 100;
+      g.strokeRect(bx, by, bw, bh); g.fillStyle = INK; g.fillRect(bx + bw + S * 0.008, by + bh * 0.32, S * 0.022, bh * 0.36);
+      g.fillStyle = rgba(IV, 0.82); g.fillRect(bx + pad, by + pad, fw, bh - 2 * pad); g.fillStyle = GOLD; g.beginPath(); g.arc(bx + pad + fw, by - S * 0.034, S * 0.015, 0, 7); g.fill();
+      if (o.num) { g.fillStyle = INK; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.font = "300 " + Math.round(S * 0.135) + "px " + F.disp; g.fillText(Math.round(bp * k) + "%", x, by + bh + S * 0.19); }
+      g.restore(); return; }
+    if (style === "5") {   /* 大五人格：五条轴的雷达图，每个顶点离中心多远 = 这个维度的百分比；最鲜明的那个顶点是金色 */
+      var DK = ["E", "A", "C", "S", "O"], vv = (o && o.v) || { E: 72, A: 56, C: 64, S: 44, O: 82 }, top5 = String(e || "").charAt(0), R5 = S * 0.28, yc = y + S * 0.015,
+        p5 = function (i, r) { var a = i * 72 * Math.PI / 180 - Math.PI / 2; return [x + Math.cos(a) * r, yc + Math.sin(a) * r]; }, ring = function (f) { g.beginPath(); DK.forEach(function (_, i) { var q = p5(i, R5 * f); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); };
+      g.globalAlpha = 0.3; g.lineWidth = Math.max(1, S * 0.002); ring(1); g.stroke(); ring(0.5); g.stroke(); DK.forEach(function (_, i) { var q = p5(i, R5); g.beginPath(); g.moveTo(x, yc); g.lineTo(q[0], q[1]); g.stroke(); });
+      g.globalAlpha = 1; g.lineWidth = Math.max(1, S * 0.0042); g.beginPath(); DK.forEach(function (d, i) { var q = p5(i, R5 * (0.1 + 0.9 * (vv[d] == null ? 50 : vv[d]) / 100) * k); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); g.fillStyle = rgba(IV, 0.07); g.fill(); g.stroke();
+      DK.forEach(function (d, i) { var q = p5(i, R5 * (0.1 + 0.9 * (vv[d] == null ? 50 : vv[d]) / 100) * k); g.fillStyle = d === top5 ? GOLD : INK; g.beginPath(); g.arc(q[0], q[1], S * (d === top5 ? 0.02 : 0.008), 0, 7); g.fill();
+        if (o && o.lab) { q = p5(i, R5 + S * 0.055); g.fillStyle = rgba(IV, 0.6); g.font = "300 " + Math.round(S * 0.042) + "px " + F.disp; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(d, q[0], q[1]); } });
+      g.restore(); return; }
     if (style === "p") {   /* 恋爱脑指数：一个圆，从下往上淡淡地铺到你的百分比；金点停在那条线上。带数字时数字写在圆下面 */
       var pc = Math.max(0, Math.min(100, o && o.pct != null ? o.pct : 62)), fr = pc * k / 100, cy = o && o.num ? y - S * 0.075 : y, Rp = S * 0.25, lv = cy + Rp - 2 * Rp * fr, dx = Math.sqrt(Math.max(0, Rp * Rp - (lv - cy) * (lv - cy)));
       g.save(); g.beginPath(); g.arc(x, cy, Rp, 0, 7); g.clip(); g.fillStyle = rgba(IV, 0.09); g.fillRect(x - Rp, lv, 2 * Rp, cy + Rp - lv); g.globalAlpha = 0.6; g.lineWidth = Math.max(1, S * 0.0026); g.beginPath(); g.moveTo(x - Rp, lv); g.lineTo(x + Rp, lv); g.stroke(); g.restore();
@@ -48,6 +62,7 @@
       else if (style === "c") P.push([x + Math.cos(q * 6.2832 - 1.5708) * R, y + Math.sin(q * 6.2832 - 1.5708) * R]);
       else if (style === "s") { var a = q * 15.2, r = R * (0.06 + 0.94 * q); P.push([x + Math.cos(a) * r, y + Math.sin(a) * r]); }
       else if (style === "x") P.push([x - R * 1.15 + 2.3 * R * q, y + Math.sin(q * 9.42) * R * 0.2]);
+      else if (style === "z") { var zz = q * 5, zi = Math.floor(Math.min(zz, 4.999)), zf = zz - zi; P.push([x - R * 1.1 + 2.2 * R * q, y + (zi % 2 ? 1 - 2 * zf : -1 + 2 * zf) * R * 0.34]); }   /* 吵架：一道来回的折线 */
       else if (style === "b") { var ca = R * 0.62, cb = R * 0.46, ch = R * 0.82, a3 = Math.PI * (1 - (q - 0.36) / 0.28);   /* 奶茶：一笔画出杯子，上面开口 */
         if (q < 0.36) P.push([x - ca + (ca - cb) * q / 0.36, y - ch + (2 * ch - cb) * q / 0.36]); else if (q <= 0.64) P.push([x + Math.cos(a3) * cb, y + ch - cb + Math.sin(a3) * cb]); else P.push([x + cb + (ca - cb) * (q - 0.64) / 0.36, y + ch - cb - (2 * ch - cb) * (q - 0.64) / 0.36]); }
       else P.push([x - R * 1.15 + 2.3 * R * q, y + R * 0.1]); }

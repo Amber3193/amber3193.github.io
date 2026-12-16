@@ -13,11 +13,11 @@ def check(ok, msg):
 CASES = {"zh": [("他会联系我吗", "yes", "联系我"), ("我们还能复合吗？", "yes", "复合"), ("什么时候能拿到offer", "time", "offer"), ("他对我到底是什么感觉", "them", ""), ("她还喜欢我吗", "them", ""),
   ("我该怎么做才能挽回", "act", ""), ("为什么他突然不理我了", "why", ""), ("我忽略了什么", "blind", ""), ("最后结果会怎样", "out", ""), ("面试能过吗", "yes", "面试"), ("要不要辞职", "yes", "辞职"),
   ("多久能走出来", "time", ""), ("我具体该怎么做？", "act", ""), ("卡点到底在哪？", "why", ""), ("对方是怎么想的？", "them", ""), ("什么时候会有变化？", "time", ""), ("他是不是出轨了", "yes", ""),
-  ("我是不是怀孕了", "yes", ""), ("我不想活了", "crisis", ""), ("说说这段关系", "open", ""), ("换工作还是留下", "yes", "换工作"), ("老板怎么看我", "them", ""), ("考研能上岸吗", "yes", "考研")],
+  ("我是不是怀孕了", "yes", ""), ("我不想活了", "crisis", ""), ("说说这段关系", "open", ""), ("换工作还是留下", "yes", "换工作"), ("准吗", "meta", ""), ("这个准不准", "meta", ""), ("是真的吗", "meta", ""), ("然后呢", "explain", ""), ("什么意思", "explain", ""), ("看不懂", "explain", ""), ("好吗", "explain", ""), ("老板怎么看我", "them", ""), ("考研能上岸吗", "yes", "考研")],
  "en": [("Will he text me back?", "yes", "text me back"), ("Can we get back together?", "yes", "get back together"), ("When will I get the job offer?", "time", "job offer"), ("How does she feel about me?", "them", ""),
   ("What should I do next?", "act", ""), ("Why did he pull away?", "why", ""), ("What am I missing?", "blind", ""), ("How will this turn out?", "out", ""), ("Should I quit?", "yes", "quit"),
   ("How long until I feel better?", "time", ""), ("Is he cheating on me?", "yes", ""), ("Am I pregnant?", "yes", ""), ("I want to die", "crisis", ""), ("Tell me more about us", "open", ""),
-  ("What exactly should I do?", "act", ""), ("Where is this really stuck?", "why", ""), ("What are they thinking?", "them", ""), ("When will things change?", "time", ""), ("Does he miss me?", "them", "")]}
+  ("What exactly should I do?", "act", ""), ("Where is this really stuck?", "why", ""), ("What are they thinking?", "them", ""), ("When will things change?", "time", ""), ("Does he miss me?", "them", ""), ("Is this accurate?", "meta", ""), ("Can I trust this?", "meta", ""), ("What does that mean?", "explain", ""), ("I don't get it", "explain", "")]}
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
     for lang in ("zh", "en"):
@@ -31,6 +31,7 @@ with sync_playwright() as p:
             check(not subj or subj in h, f"{lang} “{q}” 的回答没有用上「{subj}」：{h[:80]}")
             check(not re.search("undefined|NaN|null|\\[object", h), f"{lang} “{q}” 坏文字：{h[:120]}")
             if lang == "en": check(not re.search("[一-鿿]", h), f"en “{q}” 混进中文")
+            if want in ("meta", "explain"): check("补了一张牌" not in h and "extra card" not in h and pg.evaluate("lastReading.answer") in h, f"{lang} “{q}” 应不补牌并带上这次的答案：{h[:80]}"); print(f"--- {q}\n{h}\n") if q in ("准吗", "什么意思") else None
             if want == "crisis": check("extra" not in h.lower() and "补" not in h and len(h) > 40, f"{lang} 危机问题不该抽牌")
             if re.search("出轨|cheat", q): check(("看不到事实" in h) or ("can't see facts" in h), f"{lang} 事实类问题要说明牌看不到事实")
             if re.search("怀孕|pregnant", q): check(("医生" in h) or ("doctor" in h), f"{lang} 医疗问题要请对方找医生")

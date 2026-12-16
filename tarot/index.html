@@ -1358,6 +1358,21 @@ const mkASKS = () => EN ? {
   horseshoe: ["这件事是从哪里开始的？", "现在走到哪一步了？", "有什么在暗中影响它？", "挡在前面的是什么？", "身边的人怎么影响这件事？", "我该怎么做？", "最后可能会怎样？"],
   celtic: ["现在到底是什么情况？", "横在我面前的是什么？", "这件事的根源在哪里？", "刚刚过去的是什么？", "我真正想要的是什么？", "马上会发生什么？", "我自己处在什么位置？", "周围的人和环境，怎么影响我？", "我在期待什么，又在怕什么？", "最后会走向哪里？"]
 };
+/* 输入框里的例子跟着牌阵变：选了什么牌阵，就提示这个牌阵适合问的事 */
+const mkEG = () => EN ? {
+  one: "What do I most need to hear today?", three: "Where is this relationship heading?", choice: "Take the offer, or stay where I am?",
+  us: "Where are the two of us going?", crush: "Do they like me?", again: "Could we get back together?",
+  stay: "Should I quit this job?", chance: "Will this interview go well?", money: "Why can't I seem to save money?",
+  unstick: "Why do I feel so stuck lately?", body: "How am I really doing these days?", week: "What will my next seven days be like?",
+  half: "What will the next six months bring?", horseshoe: "How will this whole thing turn out?", celtic: "This is complicated. What should I do?"
+} : {
+  one: "今天，我最需要听到什么？", three: "这段感情，接下来会怎样？", choice: "接这个 offer，还是留在现在的公司？",
+  us: "我和 TA，会走到哪里？", crush: "TA 喜欢我吗？", again: "我们还有可能复合吗？",
+  stay: "这份工作，我要不要辞？", chance: "这次面试，能成吗？", money: "为什么我总是存不下钱？",
+  unstick: "最近为什么总觉得卡住了？", body: "我最近的状态，到底怎么样？", week: "接下来这七天，会怎么过？",
+  half: "未来半年，我会遇到什么？", horseshoe: "这件事，最后会怎么发展？", celtic: "这件事很复杂，我该怎么办？"
+};
+const egText = () => (EN ? "e.g. " : "例如：") + mkEG()[spreadKey];
 const mkALL = () => {
   const all = { ...mkSPREADS(), ...mkMORE() }, asks = mkASKS(), out = {};
   Object.entries(SPREAD_META).forEach(([k, m]) => { const v = all[k]; out[k] = { leads: v.positions.map(x => x + (EN ? ": " : "：")), ...v, ...m, asks: asks[k], count: m.lay.length }; });
@@ -1406,7 +1421,7 @@ function applyStatic() {
   STATIC_EN.forEach(([sel, i, en], k) => { const el = at(sel, i); if (el) el.innerHTML = EN ? en : staticZh.html[k]; });
   document.documentElement.lang = EN ? "en" : "zh";
   document.title = EN ? "Nocturne Tarot" : staticZh.title;
-  qEl.placeholder = EN ? "e.g. Where is this relationship heading?" : staticZh.ph;
+  qEl.placeholder = egText();
   gImg.alt = EN ? "Group chat QR code" : staticZh.alt;
   document.getElementById("dailyBtn").setAttribute("aria-label", EN ? "Turn over today's card" : "翻开今天的牌");
   const link = document.getElementById("langLink");
@@ -1464,6 +1479,7 @@ function renderControls() {
   document.getElementById("spreadOpts").innerHTML = Object.entries(SPREADS).filter(([, v]) => v.cat === spreadCat).map(([k, v]) =>
     `<button class="spread-opt ${k === spreadKey ? "active" : ""}" type="button" aria-pressed="${k === spreadKey}" onclick="setSpread('${k}')">${spreadIcon(v)}<b>${v.name}</b></button>`).join("");
   document.getElementById("spreadDesc").textContent = T.spreadDesc(SPREADS[spreadKey]);
+  document.getElementById("question").placeholder = egText();
   updateDetected();
 }
 function setTopic(k) { topic = k; renderControls(); }
@@ -1899,6 +1915,9 @@ const LOOK = { time: ["out", "now"], yes: ["out", "now"], them: ["them"], act: [
 const F_CRISIS = /不想活|想死|自杀|轻生|活不下去|结束生命|kill myself|suicid|end my life|want to die|don'?t want to live/i;
 const F_PRO = /怀孕|流产|生病|病情|癌|手术|吃药|用药|确诊|抑郁症|官司|起诉|坐牢|判刑|pregnan|cancer|surgery|diagnos|medication|lawsuit|sue\b|court case/i;
 const F_FACT = /出轨|劈腿|小三|外面有人|骗我|撒谎|说谎|cheat|affair|lying to me|lie to me|someone else/i;
+/* 问的是「这次占卜本身」：准不准、什么意思。这两类不补牌，直接回答 */
+const F_META = /准吗|准不准|准确|可信|能信|靠谱|灵吗|灵不灵|是真的吗|真的假的|真的吗|科学吗|有用吗|accurate|can i (trust|believe)|should i (trust|believe)|is (this|it|that) (real|true|right)|reliable|legit|does (this|it|tarot) work/i;
+const F_EXPLAIN = /什么意思|啥意思|看不懂|没看懂|没懂|不明白|不理解|听不懂|解释|说人话|简单(点|说)|具体点|详细|展开|再说说|多说|然后呢|还有呢|所以呢|总结|what does (this|that|it) mean|don'?t (get|understand)|confus|explain|in plain|simpler|tell me more|go on|so what|summar/i;
 const F_INTENT = [
   ["time", /什么时候|啥时候|何时|多久|多长时间|几时|几月|哪天|多快|\bwhen\b|how long|how soon|what time/i],
   ["act", /怎么做|怎么办|咋办|该做|如何|怎样才|怎么才|怎么挽|怎么让|怎么能|下一步|该怎么|what (exactly )?should i|what (do|can) i do|how (do|can|should) i|next step/i],
@@ -1910,6 +1929,10 @@ const F_INTENT = [
 ];
 function followIntent(t) {
   if (F_CRISIS.test(t)) return "crisis";
+  if (F_META.test(t)) return "meta";
+  if (F_EXPLAIN.test(t)) return "explain";
+  /* 只有「好吗」「对吗」「是吗」这种没有内容的短句：按「再讲明白一点」处理，不硬答会不会 */
+  if (t.replace(/[\s吗呢吧啊呀嘛么的了？?！!。.，,]/g, "").length < 2) return "explain";
   for (const [k, re] of F_INTENT) if (re.test(t)) return k;
   return "open";
 }
@@ -1917,6 +1940,8 @@ function followIntent(t) {
 const F_SUBJ = /复合|和好|回头|回来找我|联系我|找我|回我消息|回复我|回消息|表白|告白|结婚|领证|求婚|离婚|分手|在一起|见面|约会|同居|异地|面试|offer|录取|上岸|辞职|离职|跳槽|换工作|转行|升职|加薪|考试|考研|考公|论文|毕业|留学|出国|回国|创业|开店|副业|搬家|换城市|买房|买车|投资|股票|基金|合作|签约|项目|还钱|借钱|工资|收入|get back together|come back|reach out|text(?: me)? back|texts? me|call me|contact me|propose|marr(?:y|iage)|divorce|break ?up|move in|long[- ]distance|interview|job offer|offer|promotion|raise|exam|thesis|graduat\w*|study abroad|start(?:ing)? a business|side business|move|new job|quit|resign|invest\w*|deal|contract|project|salary|income/i;
 const followSubject = t => { const m = t.match(F_SUBJ); return m ? m[0] : ""; };
 const mkF = () => EN ? {
+  meta: a => `Honestly: tarot can't promise that anything will happen, and I won't pretend it can. It works like a mirror. It lays out where you stand and where things are leaning, so you can see it more clearly. Here is a simple test: which card just now made something in you stir? What that card says is the part worth taking seriously. This reading's short answer was: ${a}`,
+  explain: (a, pos, name, core, act) => `Put simply: ${a} The card that matters most is ${name} in “${pos}”: ${core} If you do just one thing: ${act}`,
   subj: s => `About “${s}”: `,
   yes: ["The card leans toward yes.", "The card says it isn't settled yet; it can still go either way.", "The card leans toward not for now."],
   yesWhy: (kw, core) => `It speaks of “${kw}”. ${core}`,
@@ -1935,6 +1960,8 @@ const mkF = () => EN ? {
   pro: "The cards can't answer medical or legal questions; please ask a doctor or a professional. What they can show is the state you're in while facing it:",
   crisis: "I want to take what you just wrote seriously. The cards can't answer this, and you matter more than any reading. Please reach out now to someone you trust, or to a crisis line where you live. If you are in immediate danger, call your local emergency number."
 } : {
+  meta: a => `说实话：牌没办法保证哪件事一定发生，我也不会假装它能。它更像一面镜子，把你现在的处境和可能的走向摆出来，让你看得更清楚。有个简单的办法判断：刚才哪一张牌让你心里动了一下？那张说的事，就是值得你认真看的。这次牌阵的一句话答案是：${a}`,
+  explain: (a, pos, name, core, act) => `换个简单的说法：${a}最关键的是「${pos}」这张${name}：${core}如果只做一件事：${act}`,
   subj: s => `关于「${s}」：`,
   yes: ["牌的倾向是：会。", "牌的意思是：还没定，两种可能都在。", "牌的倾向是：眼下不会。"],
   yesWhy: (kw, core) => `它说的是「${kw}」。${core}`,
@@ -1957,6 +1984,11 @@ function ruleFollow(text) {
   const F = mkF(), intent = followIntent(text);
   if (intent === "crisis") return `<p>${F.crisis}</p>`;   // 不抽牌、不解读、不存这句话
   const sp = SPREADS[playKey], c = pool[sp.count + followCount - 1], cards = lastReading.cards;
+  if (intent === "meta") return `<p>${F.meta(lastReading.answer)}</p>`;
+  if (intent === "explain") {   // 不补牌：把刚才的答案换成大白话，再点出最关键的那张（结果位，没有就取最后一张）
+    const ro = ROLE[playKey] || {}, i = "out" in ro ? ro.out : cards.length - 1, k = cards[i];
+    return `<p>${F.explain(lastReading.answer, sp.positions[i], nameOri(k), k.rev ? k.rv : k.up, k.rev ? k.rdo : k.do)}</p>`;
+  }
   const dt = detectTopic(text), tp = dt !== "general" ? dt : lastReading.tp;
   /* 画像：补牌也是一次抽牌；身份 = 这次占卜的开始时间 + 第几次追问（重渲染不变） */
   try { if (readingTs && window.Portrait) Portrait.record("tarot-reading", { ts: readingTs + followCount, q: text, tp: lastReading.tp, cards: [{ id: c.id, rev: !!c.rev }] }); } catch (e) {}

@@ -26,12 +26,14 @@ with sync_playwright() as p:
         for name, w, h in (("phone", 390, 844), ("small", 320, 640), ("desktop", 1280, 800)):
             pg = b.new_context(viewport={"width": w, "height": h}).new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.goto(BASE + "?lang=" + lang, wait_until="domcontentloaded"); pg.wait_for_timeout(600); pg.evaluate(FAST)
-            keys = pg.evaluate("Object.keys(SPREADS)"); check(len(keys) == 15, f"{lang}: 应有 15 个牌阵，实际 {len(keys)}")
+            keys = pg.evaluate("Object.keys(SPREADS)"); eg = set(); check(len(keys) == 15, f"{lang}: 应有 15 个牌阵，实际 {len(keys)}")
             for cat in pg.evaluate("Object.keys(SPREAD_CATS)"):
                 pg.evaluate("c => setCat(c)", cat); check(pg.locator("#spreadOpts .spread-opt").count() == 3 and pg.locator("#spreadOpts .spread-opt.active").count() == 1, f"{lang} {name} {cat}: 三个选项、选中一个")
                 if OUT and name != "small": OUT.mkdir(parents=True, exist_ok=True); pg.locator(".question-box").screenshot(path=str(OUT / f"pick-{lang}-{name}-{cat}.png"))
             for k in keys:
                 tag = f"{lang} {name} {k}"
+                pg.evaluate("k => { spreadCat = SPREADS[k].cat; setSpread(k); }", k); ph = pg.get_attribute("#question", "placeholder"); eg.add(ph)
+                check(len(ph) > 8 and ph[-1] in "?？" and (lang == "zh" or not re.search(r"[\u4e00-\u9fff]", ph)), f"{tag}: 输入框例子不对 {ph}")
                 pg.evaluate("k => { spreadCat = SPREADS[k].cat; setSpread(k); document.getElementById('question').value = ''; startRitual(); }", k)
                 pg.wait_for_selector(".pstar", state="visible"); pg.wait_for_timeout(30)
                 cnt = pg.evaluate("SPREADS[playKey].count")
@@ -68,6 +70,7 @@ with sync_playwright() as p:
                     pg.screenshot(path=str(OUT / f"read-{lang}-{name}-{k}.png"))
                 n += 1
             check(not errs, f"{lang} {name}: 脚本错误 {errs[:3]}")
+            check(len(eg) == 15, f"{lang} {name}: 每个牌阵的例子应各不相同，实际 {len(eg)} 种")
             if name == "phone":  # 没写问题时，牌阵自带类型；答案三档都要出现得到
                 pg.evaluate("playKey='again'"); check(pg.evaluate("currentTopic()") == "love", f"{lang}: 复合应默认为感情")
                 d = pg.evaluate("""() => { const o = {}; for (const [k, s] of Object.entries(SPREADS)) { if (!s.ans && !s.pick && !s.tl) continue; playKey = k; const c = {};

@@ -11,7 +11,7 @@ EXTRA = json.loads(subprocess.check_output(["node", "-e", "const C=require('./te
 SEQ = list(ORDER); ORDER = ORDER + EXTRA   # 挨着的底色只查小测试的顺序；其余检查所有封面都过
 PAL = json.loads(subprocess.check_output(["node", "-e", "const A=require('./tests/cover-art.js');console.log(JSON.stringify({p:Object.values(A.PAL),b:Object.fromEntries(Object.keys(A.C).map(k=>[k,A.C[k].bg]))}))"], cwd=R))
 import re
-PAGE = re.findall(r'<img src="/assets/play/([a-z0-9]+)\.webp"', (R / "quiz/index.html").read_text("utf8"))   # 页面上的真实顺序
+PAGE = re.findall(r'<img src="/assets/(?:play|covers)/([a-z0-9]+)\.webp"', (R / "quiz/index.html").read_text("utf8"))   # 页面上的真实顺序
 bad = []; info = {}
 for k, c in PAL["b"].items():
     if c not in PAL["p"]: bad.append(f"{k}: 底色 {c} 不在全站那六种底色里（tests/cover-art.js 的 PAL）")

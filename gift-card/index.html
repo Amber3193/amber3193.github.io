@@ -56,15 +56,17 @@ details p{margin:0 0 16px}
 nav.flow{display:flex;margin:24px 0 0;border:1px solid var(--line);background:rgba(255,255,255,.45)}
 nav.flow a{flex:1;justify-content:center;min-height:44px;padding:0 2px;font:13px/1.2 inherit;font-family:inherit;font-size:13px;letter-spacing:0;white-space:nowrap;color:var(--paper);border-left:1px solid var(--line);transition:background .3s,color .3s}
 nav.flow a:first-child{border-left:0}
-nav.flow a.on+a.on{border-left-color:rgba(243,239,232,.35)}
-nav.flow a.on{background:var(--paper);color:var(--bg)}
+nav.flow a.cur{background:var(--paper);color:var(--bg)}
 html[lang="en"] nav.flow a{font-size:11.5px}
-nav.flow{counter-reset:f}
+nav.flow{counter-reset:f;position:sticky;top:0;z-index:5;background:#f7f4ef}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 nav.flow a{flex-direction:column;gap:6px;min-height:58px;counter-increment:f}
 nav.flow a::before{content:counter(f);font:10px/1 var(--mono);color:var(--amber)}
-nav.flow a.on::before{content:"✓";font-size:12px;color:#d1ab7c}
+nav.flow a.on::before{content:"✓";font-size:13px;font-weight:700}
+nav.flow a.cur::before{color:#d1ab7c}
 .flowtip{margin-top:8px;font-size:12px;color:var(--dim)}
-h2{scroll-margin-top:8px}
+h2{scroll-margin-top:76px}
 .ok p::before{content:"完成标准";display:block;margin-bottom:5px;font:10px/1.4 var(--mono);letter-spacing:.2em;color:var(--amber)}
 html[lang="en"] .ok p::before{content:"DONE WHEN"}
 h2.x{color:var(--dim)}
@@ -117,7 +119,7 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
   <p class="meta"><span>填写约 <b>10 分钟</b></span><span>等卡通常 <b>1 小时内</b></span><span>共 <b>5 步</b></span></p>
 
   <nav class="flow" aria-label="五步流程"><a href="#zh1" data-s="1">准备</a><a href="#zh2" data-s="2">对一致</a><a href="#zh3" data-s="3">买卡</a><a href="#zh4" data-s="4">充值</a><a href="#zh5" data-s="5">订阅</a></nav>
-  <p class="flowtip">点一格跳到那一步；做完一步点「标记完成」，这里会打勾。</p>
+  <p class="flowtip">点哪格，就跳到哪一步。黑色是你现在的位置，做完的会打勾。</p>
 
   <h2 id="zh1">01　要先有什么</h2>
   <ol>
@@ -222,7 +224,7 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
   <p class="meta"><span>About <b>10 min</b> of forms</span><span>Card usually within <b>1 hour</b></span><span><b>5</b> steps</span></p>
 
   <nav class="flow" aria-label="Five steps"><a href="#en1" data-s="1">Prepare</a><a href="#en2" data-s="2">Match</a><a href="#en3" data-s="3">Buy</a><a href="#en4" data-s="4">Redeem</a><a href="#en5" data-s="5">Subscribe</a></nav>
-  <p class="flowtip">Tap a step to jump to it. Mark a step done and it gets a tick here.</p>
+  <p class="flowtip">Tap a step to jump there. Black shows where you are; finished steps get a tick.</p>
 
   <h2 id="en1">01 What you need</h2>
   <ol>
@@ -324,7 +326,14 @@ if(Date.now()>=Date.parse("2026-12-23T00:00:00+08:00"))document.getElementById("
     q(".pane").forEach(function(p){p.hidden=p.dataset.p!==st.t})}
   q(".ok button").forEach(function(b){b.onclick=function(){var n=+b.parentNode.dataset.s,i=st.d.indexOf(n);i>-1?st.d.splice(i,1):st.d.push(n);save();paint()}});
   q(".tabs button").forEach(function(b){b.onclick=function(){st.t=b.dataset.t;save();paint()}});
-  paint();
+  /* 黑色 = 现在看到哪一步：点了会跟着跳，滚动也会跟着变 */
+  var tick=0;
+  function spy(){tick=0;var hs=q("section h2").filter(function(h){return h.offsetParent}),c=0,i;
+    for(i=0;i<hs.length;i++){if(hs[i].getBoundingClientRect().top<=120)c=/\d$/.test(hs[i].id)?+hs[i].id.slice(-1):0}
+    q(".flow a").forEach(function(a){var on=+a.dataset.s===c;a.classList.toggle("cur",on);on?a.setAttribute("aria-current","step"):a.removeAttribute("aria-current")})}
+  function ask(){if(!tick)tick=requestAnimationFrame(spy)}
+  addEventListener("scroll",ask,{passive:true});addEventListener("resize",ask);document.addEventListener("langchange",ask);
+  paint();spy();
 })();
 </script>
 <script>

@@ -12,30 +12,35 @@
 <meta property="og:description" content="到处缺货，就去官网买。卡怎么选、每一格怎么填、失败先查什么。">
 <meta property="og:image" content="https://amber319.com/share/home.jpg">
 <meta property="og:url" content="https://amber319.com/gift-card/">
-<meta name="theme-color" content="#0c0b0a">
+<meta name="theme-color" content="#f3efe8">
 <link rel="icon" href="/favicon.ico">
 <script src="/assets/i18n.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#0c0b0a;--paper:#ece6dc;--soft:rgba(236,230,220,.72);--dim:rgba(236,230,220,.52);--line:rgba(236,230,220,.14);--amber:#c9a27a;--serif:"Noto Serif SC","Songti SC",Georgia,serif;--disp:"Cormorant Garamond",Georgia,serif;--mono:"DM Mono",ui-monospace,Menlo,monospace}
+/* 暖白纸，和最早三个测试内页同一套（assets/gallery-light.js）：纸 #f3efe8、墨 #1f1c19、一种金色、直角细线、标题后一幅细线画 */
+:root{color-scheme:light;--bg:#f3efe8;--paper:#1f1c19;--soft:#57514a;--dim:#6d665d;--line:rgba(31,28,25,.14);--amber:#85612f;--serif:"Noto Serif SC","Songti SC","STSong",Georgia,serif;--disp:"Cormorant Garamond",Georgia,serif;--mono:"DM Mono",ui-monospace,Menlo,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--paper);-webkit-font-smoothing:antialiased;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif}
-body{background:radial-gradient(70% 50vh at 18% -8%,rgba(201,162,122,.10),transparent 70%),var(--bg);background-repeat:no-repeat}
+body{position:relative}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .15 0 0 0 0 .1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#art{position:absolute;left:0;top:0;width:100%;height:540px;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 60%,transparent);mask-image:linear-gradient(180deg,#000 60%,transparent)}
+main{position:relative}
 main{max-width:640px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 24px calc(64px + env(safe-area-inset-bottom))}
 nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:34px}
 nav a,nav button{min-height:44px;display:inline-flex;align-items:center;font:11px/1 var(--mono);letter-spacing:.2em;color:var(--soft);background:none;border:0;text-decoration:none;cursor:pointer}
-nav button{border:1px solid var(--line);border-radius:999px;padding:0 14px;min-height:36px;letter-spacing:.1em}
+nav button{border:1px solid var(--line);border-radius:2px;padding:0 14px;min-height:36px;letter-spacing:.1em}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:1px solid var(--amber);outline-offset:4px}
-h1{font-family:var(--serif);font-weight:300;font-size:clamp(30px,8.4vw,46px);line-height:1.3;letter-spacing:.03em;text-wrap:balance}
+h1 i{font-style:normal;color:#9a7444}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(30px,8.4vw,46px);line-height:1.3;letter-spacing:.06em;text-wrap:balance}
 .lead{margin-top:16px;font-size:16px;line-height:1.8;color:var(--soft)}
 h2{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font:400 12px/1.4 var(--mono);letter-spacing:.24em;color:var(--amber)}
 ol{list-style:none;counter-reset:s}
 ol>li{counter-increment:s;position:relative;padding:22px 0 0 46px}
 ol>li::before{content:counter(s);position:absolute;left:0;top:14px;font-family:var(--disp);font-weight:300;font-size:34px;line-height:1.2;color:var(--amber)}
-h3{font-weight:500;font-size:17px;line-height:1.5}
+h3{font-family:var(--serif);font-weight:600;font-size:18px;line-height:1.5}
 p{margin-top:6px;font-size:15px;line-height:1.8;color:var(--soft)}
 p b,td b{font-weight:500;color:var(--paper)}
-a.t{color:var(--paper);text-decoration:none;border-bottom:1px solid rgba(201,162,122,.6)}
-.go{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding:15px 18px;border:1px solid rgba(201,162,122,.55);border-radius:12px;color:var(--paper);text-decoration:none;font-size:15px;background:rgba(201,162,122,.08)}
+a.t{color:var(--paper);text-decoration:none;border-bottom:1px solid rgba(133,97,47,.6)}
+.go{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding:17px 18px;border:1px solid var(--paper);border-radius:2px;color:var(--bg);text-decoration:none;font-size:15px;letter-spacing:.12em;background:var(--paper)}
 table{width:100%;margin-top:12px;border-collapse:collapse;font-size:14px;line-height:1.6}
 td{padding:10px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--soft)}
 td:first-child{width:44%;padding-right:14px;color:var(--paper)}
@@ -54,11 +59,12 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
 </style>
 </head>
 <body>
+<canvas id="art" aria-hidden="true"></canvas>
 <main>
 <nav><a href="/">← AMBER</a><button data-i18n-switch>English</button></nav>
 
 <section lang="zh-CN">
-  <h1>到处缺货，<br>就去苹果官网买。</h1>
+  <h1>到处缺货，<br>就去<i>苹果官网</i>买。</h1>
   <p class="lead">买苹果礼品卡，充进苹果账号，再用余额订阅 ChatGPT 等 App。不用找代充。</p>
 
   <h2>先对上这三样</h2>
@@ -112,7 +118,7 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
 </section>
 
 <section lang="en">
-  <h1>Sold out everywhere? Buy it from Apple.</h1>
+  <h1>Sold out everywhere? Buy it <i>from Apple</i>.</h1>
   <p class="lead">Buy an Apple Gift Card, add it to your Apple Account, then use the balance to subscribe to apps like ChatGPT. No middleman.</p>
 
   <h2>Match these three first</h2>
@@ -155,6 +161,27 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
   <div class="src">Tested 16 December 2026: an order on Apple's US store went through with a Mastercard debit card issued in China. Other cards may behave differently.<br>Sources: <a href="https://www.apple.com/shop/help/payments" target="_blank" rel="noopener">Apple payment methods</a> · <a href="https://support.apple.com/en-us/108285" target="_blank" rel="noopener">Apple redemption help</a> · <a href="https://help.openai.com/en/articles/20001491-buying-and-redeeming-openai-gift-cards" target="_blank" rel="noopener">OpenAI gift cards</a><br>Not affiliated with Apple or OpenAI. Official rules come first.</div>
 </section>
 </main>
+<script>
+/* 细线画：一张层层叠起的卡片，系着一条金色丝带 */
+(function(){
+  var cv=document.getElementById("art"),c=cv.getContext("2d"),W,H,G="154,116,68",I="31,28,25",t0=performance.now();
+  function size(){var d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0)}
+  function card(w,h,r){c.beginPath();c.moveTo(-w+r,-h);c.arcTo(w,-h,w,h,r);c.arcTo(w,h,-w,h,r);c.arcTo(-w,h,-w,-h,r);c.arcTo(-w,-h,w,-h,r);c.closePath();c.stroke()}
+  function draw(t){
+    var big=W>760,S=big?520:Math.min(W,480)*.84,cx=big?W/2+250:W*.79,cy=big?150:122,k,j,s,a,r;
+    c.clearRect(0,0,W,H);c.save();c.translate(cx,cy);c.rotate(-.2+.02*Math.sin(t*.35));c.lineWidth=.6;
+    for(k=0;k<20;k++){c.strokeStyle="rgba("+I+","+(.15-.0055*k)+")";card(S*(.36-k*.0125),S*(.235-k*.0085),S*.03)}
+    for(k=-4;k<=4;k++){c.strokeStyle="rgba("+G+","+(.42-.05*Math.abs(k))+")";
+      c.beginPath();c.moveTo(k*2.6,-S*.235);c.lineTo(k*2.6,S*.235);c.stroke();c.beginPath();c.moveTo(-S*.36,k*2.6);c.lineTo(S*.36,k*2.6);c.stroke()}
+    for(s=-1;s<=1;s+=2)for(k=0;k<9;k++){c.strokeStyle="rgba("+G+","+(.62-.05*k)+")";c.lineWidth=.8;c.beginPath();
+      for(j=0;j<=70;j++){a=j/70*3.1416;r=S*(.2-k*.013)*Math.sin(a)*(1+.04*Math.sin(t*.6+k*.35));
+        var th=(a-1.5708)*.62,x=s*r*Math.cos(th),y=r*Math.sin(th)*1.15-r*.34;j?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
+    c.restore()}
+  size();addEventListener("resize",function(){size();draw(8)});
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){draw(8);return}
+  (function loop(n){if(scrollY<H)draw((n-t0)/1000);requestAnimationFrame(loop)})(t0);
+})();
+</script>
 <script>
 document.addEventListener("langchange",t);document.addEventListener("DOMContentLoaded",t);
 function t(){document.title=I18N.pick({zh:"苹果礼品卡怎么买，怎么给 ChatGPT 充值 · Amber",en:"How to buy an Apple Gift Card for ChatGPT · Amber"})}

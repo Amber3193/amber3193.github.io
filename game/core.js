@@ -31,7 +31,7 @@ const G={T,rand,shuffle,store,tone,noise,note,audio,games,get lang(){return lang
 window.Game=G;
 
 /* 和朋友比：成绩和每 10 秒的进度都写在链接里，不用注册 */
-let duel=null,runT=0,runS=[];
+let duel=null,runT=0,runS=[],mark=[0,[]];
 const SITE='https://amber319.com/game/';
 function parse(){const m=/^#?([a-z]+)-(\d{1,6})(?:-([0-9a-z_]{0,160}))?(?:-([0-9]{2}))?$/.exec(location.hash);if(!m)return{id:location.hash.slice(1)};return{id:m[1],v:+m[2],p:(m[3]||'').split('_').filter(Boolean).map(x=>parseInt(x,36)),k:m[4]||''}}
 const ghost=t=>{if(!duel)return 0;const a=[0,...duel.p],i=Math.floor(t/10);if(i>=a.length-1){const l=a[a.length-1];return Math.round(l+(duel.v-l)*Math.min(1,t/10-(a.length-1)))}return Math.round(a[i]+(a[i+1]-a[i])*(t/10-i))};
@@ -48,13 +48,16 @@ function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.04,(t-last)/
 G.hud=h=>{$('#hud').innerHTML=h};
 G.sheet=html=>{let s=$('.sheet');if(s)s.remove();if(!html)return null;s=document.createElement('div');s.className='sheet';s.innerHTML=html;$('#stage').append(s);return s};
 G.start=()=>{audio();ev(cur.id+'_start');G.sheet();state='play';runT=0;runS=[];cur.init();vs();if(cur.id!=='beat'){tone(392,.12,.1,'triangle');tone(587,.2,.1,'triangle',.08)}};
+/* 重来这一关：和朋友比的进度也退回到这一关开头 */
+G.mark=()=>{mark=[runT,runS.slice()]};
+G.retry=fn=>{audio();ev(cur.id+'_retry');G.sheet();state='play';runT=mark[0];runS=mark[1].slice();fn();vs();tone(392,.12,.1,'triangle');tone(587,.2,.1,'triangle',.08)};
 G.ready=()=>{state='ready';cur.init();G.hud('');
  const s=G.sheet(`<h2>${duel?T(`朋友拿了 ${duel.v}${cur.u?T(...cur.u):''}`,`Your friend got ${duel.v}${cur.u?T(...cur.u):''}`):T(...cur.name)}</h2><p>${T(...cur.how)}</p>${cur.info?cur.info():''}${cur.pick?cur.pick():`<div class="row"><button class="btn pri" id="go">${T('开始','Play')}</button></div>`}`);
  const b=s.querySelector('#go');if(b)b.onclick=G.start;cur.picked&&cur.picked(s)};
 G.over=(score,o={})=>{if(state!=='play')return;state='over';const k='best_'+cur.id+(o.key||''),old=+store.get(k,0),best=Math.max(old,score);if(score>old)store.set(k,score);
  const me=cur;setTimeout(()=>{if(cur!==me||state!=='over')return;
- const s=G.sheet(`<h2>${duel&&(!duel.k||duel.k===o.key)?(score>duel.v?T(`赢了朋友 ${score-duel.v}${o.unit||''}`,`You won by ${score-duel.v}${o.unit||''}`):score===duel.v?T('和朋友打平','A tie with your friend'):T(`差朋友 ${duel.v-score}${o.unit||''}`,`${duel.v-score}${o.unit||''} behind your friend`)):o.title||(score>old&&old?T('新纪录','New best'):T('这一局','This round'))}</h2><div class="big">${score}${o.unit||''}</div><p>${o.text?o.text+' · ':''}${T('最好','Best')} ${best}${o.unit||''}</p><div class="row">${o.extra||''}<button class="btn pri" id="again">${T('再来一局','Again')}</button></div><div class="row" style="margin-top:10px"><button class="btn" id="duel">${duel?T('把成绩发回给朋友','Send mine back'):T('发给朋友比一比','Challenge a friend')}</button></div>${o.more||''}`);vs();s.querySelector('#duel').onclick=e=>{ev(cur.id+'_duel');const n=T(...cur.name);copy(T(`我在「${n}」拿了 ${score}${o.unit||T(...(cur.u||['','']))}，来比比看？ `,`I got ${score}${o.unit||''} in ${n}. Can you beat it? `)+SITE+'#'+cur.id+'-'+score+'-'+runS.filter((x,i)=>i<runS.length).map(x=>x.toString(36)).join('_').replace(/(?:_(\w+))(?:_\1)+$/,'_$1')+(o.key?'-'+o.key:''),e.target)};
- s.querySelector('#again').onclick=()=>cur.pick?G.ready():G.start();o.bind&&o.bind(s)},o.wait===undefined?650:o.wait)};
+ const s=G.sheet(`<h2>${duel&&(!duel.k||duel.k===o.key)?(score>duel.v?T(`赢了朋友 ${score-duel.v}${o.unit||''}`,`You won by ${score-duel.v}${o.unit||''}`):score===duel.v?T('和朋友打平','A tie with your friend'):T(`差朋友 ${duel.v-score}${o.unit||''}`,`${duel.v-score}${o.unit||''} behind your friend`)):o.title||(score>old&&old?T('新纪录','New best'):T('这一局','This round'))}</h2><div class="big">${score}${o.unit||''}</div><p>${o.text?o.text+' · ':''}${T('最好','Best')} ${best}${o.unit||''}</p><div class="row">${o.extra||''}${o.retry?`<button class="btn pri" id="retry">${o.retry.label}</button>`:`<button class="btn pri" id="again">${T('再来一局','Again')}</button>`}</div><div class="row" style="margin-top:10px">${o.retry?`<button class="btn" id="again">${T('从头开始','Start over')}</button>`:''}<button class="btn" id="duel">${duel?T('把成绩发回给朋友','Send mine back'):T('发给朋友比一比','Challenge a friend')}</button></div>${o.more||''}`);vs();s.querySelector('#duel').onclick=e=>{ev(cur.id+'_duel');const n=T(...cur.name);copy(T(`我在「${n}」拿了 ${score}${o.unit||T(...(cur.u||['','']))}，来比比看？ `,`I got ${score}${o.unit||''} in ${n}. Can you beat it? `)+SITE+'#'+cur.id+'-'+score+'-'+runS.filter((x,i)=>i<runS.length).map(x=>x.toString(36)).join('_').replace(/(?:_(\w+))(?:_\1)+$/,'_$1')+(o.key?'-'+o.key:''),e.target)};
+ if(o.retry)s.querySelector('#retry').onclick=()=>G.retry(o.retry.go);s.querySelector('#again').onclick=()=>cur.pick?G.ready():G.start();o.bind&&o.bind(s)},o.wait===undefined?650:o.wait)};
 G.show=(src,txt)=>{const d=document.createElement('div');d.className='ov';d.innerHTML=`<img alt=""><p>${txt}</p><button class="btn">${T('关闭','Close')}</button>`;d.querySelector('img').src=src;d.querySelector('button').onclick=()=>d.remove();document.body.append(d)};
 
 /* 页面 */

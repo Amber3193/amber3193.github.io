@@ -27,7 +27,7 @@ main{position:relative}
 main{max-width:640px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 24px calc(64px + env(safe-area-inset-bottom))}
 nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:34px}
 nav a,nav button{min-height:44px;display:inline-flex;align-items:center;font:11px/1 var(--mono);letter-spacing:.2em;color:var(--soft);background:none;border:0;text-decoration:none;cursor:pointer}
-nav button{border:1px solid var(--line);border-radius:2px;padding:0 14px;min-height:36px;letter-spacing:.1em}
+nav button{border:1px solid var(--line);border-radius:2px;padding:0 14px;min-height:44px;letter-spacing:.1em}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:1px solid var(--amber);outline-offset:4px}
 h1 i{font-style:normal;color:#9a7444}
 h1{font-family:var(--serif);font-weight:400;font-size:clamp(30px,8.4vw,46px);line-height:1.3;letter-spacing:.06em;text-wrap:balance}
@@ -59,7 +59,15 @@ nav.flow a:first-child{border-left:0}
 nav.flow a.on+a.on{border-left-color:rgba(243,239,232,.35)}
 nav.flow a.on{background:var(--paper);color:var(--bg)}
 html[lang="en"] nav.flow a{font-size:11.5px}
+nav.flow{counter-reset:f}
+nav.flow a{flex-direction:column;gap:6px;min-height:58px;counter-increment:f}
+nav.flow a::before{content:counter(f);font:10px/1 var(--mono);color:var(--amber)}
+nav.flow a.on::before{content:"✓";font-size:12px;color:#d1ab7c}
+.flowtip{margin-top:8px;font-size:12px;color:var(--dim)}
 h2{scroll-margin-top:8px}
+.ok p::before{content:"完成标准";display:block;margin-bottom:5px;font:10px/1.4 var(--mono);letter-spacing:.2em;color:var(--amber)}
+html[lang="en"] .ok p::before{content:"DONE WHEN"}
+h2.x{color:var(--dim)}
 .ok{display:flex;align-items:center;gap:16px;margin-top:26px;padding:14px 14px 14px 16px;border-left:2px solid #9a7444;background:rgba(255,255,255,.45)}
 .ok p{flex:1;margin:0;font-size:14px;line-height:1.65}
 .ok button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--paper);border-radius:2px;background:none;color:var(--paper);font:inherit;font-size:13px;cursor:pointer;transition:background .25s,color .25s}
@@ -89,7 +97,7 @@ h2{scroll-margin-top:8px}
 .qr figcaption{margin-top:10px;font-size:12px;line-height:1.7;color:var(--dim)}
 .qr b{display:block;font-family:var(--serif);font-weight:600;font-size:14px;color:var(--paper)}
 .end .qn{font:13px/1.8 inherit;font-family:inherit;font-size:13px;color:var(--soft);margin:0 0 26px}
-.end a{font-size:14px;color:var(--soft);text-decoration:none;border-bottom:1px solid rgba(133,97,47,.6);padding-bottom:2px}
+.end a{display:inline-block;padding:20px 0 6px;font-size:14px;color:var(--soft);text-decoration:none;border-bottom:1px solid rgba(133,97,47,.6);padding-bottom:2px}
 .src{margin-top:40px;font-size:12px;line-height:1.9;color:var(--dim)}
 .src a{color:var(--soft)}
 html[lang="en"] section[lang="zh-CN"]{display:none}
@@ -109,11 +117,12 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
   <p class="meta"><span>填写约 <b>10 分钟</b></span><span>等卡通常 <b>1 小时内</b></span><span>共 <b>5 步</b></span></p>
 
   <nav class="flow" aria-label="五步流程"><a href="#zh1" data-s="1">准备</a><a href="#zh2" data-s="2">对一致</a><a href="#zh3" data-s="3">买卡</a><a href="#zh4" data-s="4">充值</a><a href="#zh5" data-s="5">订阅</a></nav>
+  <p class="flowtip">点一格跳到那一步；做完一步点「标记完成」，这里会打勾。</p>
 
   <h2 id="zh1">01　要先有什么</h2>
   <ol>
     <li><h3>一台 iPhone 或 iPad</h3><p>ChatGPT 和 Claude 都能在 App 里订阅，由苹果收款，所以能用苹果余额付。</p></li>
-    <li><h3>一个苹果账号，先看清是哪个地区</h3><p>App Store → 右上角头像 → 点你的名字 → 国家/地区。这篇以<b>美区账号</b>为例。</p></li>
+    <li><h3>一个苹果账号，先看清是哪个地区</h3><p>App Store → 右上角头像 → 点你的名字 → 国家/地区。<b>它是哪个地区，就买哪个地区的卡。</b>这篇以美区账号为例。</p></li>
     <li><h3>你的 ChatGPT 或 Claude 账号</h3><p>先注册好、登录进 App。<b>以后长期用哪个，就用哪个订</b>。</p></li>
     <li><h3>一张能付外币的银行卡</h3><p>有 <b>Visa、Mastercard 或银联</b>标志，开通了境外网上支付，卡里钱够。</p></li>
     <li><h3>一个能收信的邮箱</h3><p>兑换码会发到这里。</p></li>
@@ -175,22 +184,23 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
 
   <div class="ok" data-s="5"><p>App 里显示的是付费套餐，不再是免费版。</p><button type="button" aria-pressed="false">标记完成</button></div>
 
-  <h2>06　订完以后</h2>
+  <h2 class="x">订完以后</h2>
   <ol>
     <li><h3>每月自动续费</h3><p>到期前看余额够不够，不够就提前再充一张。</p></li>
     <li><h3>不想续了</h3><p>iPhone 设置 → 最上面你的名字 → 订阅 → 取消。<b>至少提前 24 小时</b>。</p></li>
     <li><h3>付了钱，却还显示免费版</h3><p>先确认登录的是订阅时那个账号，再点 Restore purchases（恢复购买）：ChatGPT 在设置里，Claude 在 Billing 里。<b>别再付第二次</b>。</p></li>
   </ol>
 
-  <h2>07　付款失败，先查这些</h2>
+  <h2 class="x">付款失败，先查这些</h2>
   <details open><summary>提示 payment authorization failed</summary><p>先看这张卡的<b>美元余额</b>。我们第一次就卡在这里：换好的美元留在了另一张卡里。转过去再付，就成了。</p></details>
   <details><summary>余额够，还是失败</summary><p>看境外网上支付开了没有、限额够不够，再问银行客服拒绝原因。别连着重试。</p></details>
   <details><summary>账单地址不在美国，行吗</summary><p>不保证。苹果的付款说明要求美国账单地址；我们选中国、填国内地址，实测下单成功了一次。别为了过关编一个美国地址。</p></details>
   <details><summary>有余额，苹果还要我加银行卡</summary><p>苹果说明过，有些购买即使用余额付，也可能要求账号里留一张卡。遇到了就联系苹果客服。</p></details>
   <details><summary>和 ChatGPT 自己的礼品卡，是一回事吗</summary><p>不是。那种卡只能在 ChatGPT 网页上用，目前只在美国买卖和兑换，不能充进 App Store。</p></details>
+  <details><summary>美国的卡，能充韩国等其他地区的账号吗</summary><p>看是哪个账号。<b>苹果账号：不能</b>，卡和苹果账号必须同一地区。<b>ChatGPT 或 Claude 账号：卡不是充给它们的</b>，是充进苹果账号。我们没看到官方要求 AI 账号和苹果账号同一地区。</p></details>
   <details><summary>我的账号不是美区，怎么办</summary><p>买你账号所在地区的礼品卡。换地区要先花完余额，还要有当地能用的付款方式和地址，不建议只为了买卡去换。</p></details>
 
-  <h2>08　别踩这几个坑</h2>
+  <h2 class="x">别踩这几个坑</h2>
   <p>· 来路不明的低价卡别买，可能是盗刷的，会连累账号。</p>
   <p>· 兑换码等于现金。有人让你买卡、把码发给他，就是骗局。</p>
   <p>· 地址和姓名填真实的，和银行登记的一致。</p>
@@ -212,11 +222,12 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
   <p class="meta"><span>About <b>10 min</b> of forms</span><span>Card usually within <b>1 hour</b></span><span><b>5</b> steps</span></p>
 
   <nav class="flow" aria-label="Five steps"><a href="#en1" data-s="1">Prepare</a><a href="#en2" data-s="2">Match</a><a href="#en3" data-s="3">Buy</a><a href="#en4" data-s="4">Redeem</a><a href="#en5" data-s="5">Subscribe</a></nav>
+  <p class="flowtip">Tap a step to jump to it. Mark a step done and it gets a tick here.</p>
 
   <h2 id="en1">01 What you need</h2>
   <ol>
     <li><h3>An iPhone or iPad</h3><p>Both ChatGPT and Claude can be subscribed to in the app, with Apple taking the payment. That's why Apple balance works.</p></li>
-    <li><h3>An Apple Account, and its region</h3><p>App Store → your photo → your name → Country/Region. This guide uses a <b>US account</b> as the example.</p></li>
+    <li><h3>An Apple Account, and its region</h3><p>App Store → your photo → your name → Country/Region. <b>Buy the card for that region.</b> This guide uses a US account as the example.</p></li>
     <li><h3>Your ChatGPT or Claude account</h3><p>Signed up and signed in. <b>Subscribe on the one you plan to keep</b>.</p></li>
     <li><h3>A bank card that works abroad</h3><p>For Apple's US store: <b>Visa, Mastercard or UnionPay</b>, among others, with international online payments on and enough money.</p></li>
     <li><h3>An email inbox</h3><p>The code arrives there.</p></li>
@@ -268,22 +279,23 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
 
   <div class="ok" data-s="5"><p>The app shows a paid plan, not Free.</p><button type="button" aria-pressed="false">Mark done</button></div>
 
-  <h2>06 Afterwards</h2>
+  <h2 class="x">Afterwards</h2>
   <ol>
     <li><h3>It renews monthly</h3><p>Check your balance before the date and top up early if it's short.</p></li>
     <li><h3>To stop</h3><p>iPhone Settings → your name → Subscriptions → Cancel, <b>at least 24 hours ahead</b>.</p></li>
     <li><h3>Paid, but still shows Free</h3><p>Make sure it's the account you subscribed on, then tap Restore purchases: in Settings for ChatGPT, in Billing for Claude. <b>Don't pay twice</b>.</p></li>
   </ol>
 
-  <h2>07 If the payment fails</h2>
+  <h2 class="x">If the payment fails</h2>
   <details open><summary>“Payment authorization failed”</summary><p>Check the <b>dollar balance</b> on that card. That was our first mistake: the dollars were sitting on a different card. We moved them over and it worked.</p></details>
   <details><summary>Enough balance, still declined</summary><p>Check that international online payments are on and the limit is high enough, then ask your bank why. Don't keep retrying.</p></details>
   <details><summary>My billing address isn't in the US</summary><p>No guarantee. Apple's payment page asks for a US billing address; our one order with an address in China was accepted. Don't make up a US address to get through.</p></details>
   <details><summary>Apple asks for a card despite my balance</summary><p>Apple says some purchases may need a card on file even when you pay from your balance. If so, contact Apple Support.</p></details>
   <details><summary>What about ChatGPT's own gift card?</summary><p>That's a different card. It works only on ChatGPT web, is currently US-only, and can't be added to the App Store.</p></details>
+  <details><summary>Can a US card top up a Korean (or other) account?</summary><p>Depends which account. <b>Apple Account: no.</b> The card and the Apple Account must share a region. <b>ChatGPT or Claude account: the card never goes there</b>; it goes to your Apple Account. We found no official rule that the AI account must match the Apple Account's region.</p></details>
   <details><summary>My account isn't a US one</summary><p>Buy a gift card for your own region. Switching region means spending your balance first and having a valid local payment method and address, so don't switch just for this.</p></details>
 
-  <h2>08 Stay safe</h2>
+  <h2 class="x">Stay safe</h2>
   <p>· Skip suspiciously cheap codes. They may be stolen and can put your account at risk.</p>
   <p>· A code is cash. Anyone asking you to buy a card and send them the code is scamming you.</p>
   <p>· Use your real name and address, as your bank has them.</p>

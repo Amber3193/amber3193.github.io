@@ -4,7 +4,7 @@
 const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem('amber_game_'+k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem('amber_game_'+k,v)}catch(e){}}};
 let site=null;try{site=localStorage.getItem('amber_lang')}catch(e){}
-let lang=store.get('lang',null)||(site==='en'||site==='zh'?site:/^zh/i.test(navigator.language)?'zh':'en');
+let lang=(site==='en'||site==='zh'?site:/^zh/i.test(navigator.language)?'zh':'en');
 let snd=store.get('snd','1')==='1';
 const T=(z,e)=>lang==='en'?e:z;
 const rand=n=>{const a=new Uint32Array(1),m=Math.floor(4294967296/n)*n;do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n};
@@ -17,6 +17,8 @@ function noise(d=.1,v=.2,fr=1800,at=0){if(!snd||!audio())return;const t=ac.curre
 const scale=[0,2,4,7,9,12,14,16,19,21,24];
 const note=i=>tone(330*2**(scale[Math.min(i,10)]/12),.3,.12,'triangle');
 
+/* 统计只发「开始了哪个游戏」，不发分数 */
+const ev=n=>{try{(window._hmt=window._hmt||[]).push(['_trackEvent','game',n])}catch(e){}};
 const games={},order=[];
 const G={T,rand,shuffle,store,tone,noise,note,audio,games,get lang(){return lang},get snd(){return snd},
  add(g){games[g.id]=g;order.push(g.id)},$};
@@ -30,7 +32,7 @@ function paint(){if(cur&&cur.draw&&W){cx.clearRect(0,0,W,H);cur.draw(cx,W,H)}}
 function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.04,(t-last)/1000||0);last=t;if(!cur||!cv)return;if(state==='play'&&cur.update)cur.update(dt);else if(cur.idle)cur.idle(dt);paint()}
 G.hud=h=>{$('#hud').innerHTML=h};
 G.sheet=html=>{let s=$('.sheet');if(s)s.remove();if(!html)return null;s=document.createElement('div');s.className='sheet';s.innerHTML=html;$('#stage').append(s);return s};
-G.start=()=>{G.sheet();state='play';cur.init();audio()};
+G.start=()=>{ev(cur.id+'_start');G.sheet();state='play';cur.init();audio()};
 G.ready=()=>{state='ready';cur.init();G.hud('');
  const s=G.sheet(`<h2>${T(...cur.name)}</h2><p>${T(...cur.how)}</p>${cur.pick?cur.pick():`<div class="row"><button class="btn pri" id="go">${T('开始','Play')}</button></div>`}`);
  const b=s.querySelector('#go');if(b)b.onclick=G.start;cur.picked&&cur.picked(s)};
@@ -46,7 +48,7 @@ function route(){leave();const id=location.hash.slice(1),g=games[id];$('#home').
  document.querySelector('meta[name=theme-color]').content=g?g.bg:'#f3efe8';
  if(!g){home();return}
  cur=g;$('#game').style.setProperty('--g',g.bg);$('#game').style.setProperty('--gi',g.ink);$('#hud').innerHTML='';$('#hud').hidden=!!g.dom;$('#gt').textContent=T(...g.name);
- if(g.dom){$('#stage').innerHTML='<div id="dom"></div>';state='play';g.dom($('#dom'))}
+ if(g.dom){$('#stage').innerHTML='<div id="dom"></div>';state='play';ev(g.id+'_start');g.dom($('#dom'))}
  else{$('#stage').innerHTML='<canvas></canvas>';cv=$('#stage canvas');cx=cv.getContext('2d');
   const p=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
   cv.onpointerdown=e=>{e.preventDefault();if(state==='play'){try{cv.setPointerCapture(e.pointerId)}catch(_){}g.down&&g.down(...p(e))}};
@@ -56,7 +58,7 @@ function route(){leave();const id=location.hash.slice(1),g=games[id];$('#home').
 function home(){document.querySelectorAll('[data-sec]').forEach(el=>{el.innerHTML=order.filter(i=>games[i].sec===el.dataset.sec).map(i=>{const g=games[i];return`<button data-id="${i}">${g.cover}<b>${T(...g.name)}</b><span>${T(...g.line)}</span></button>`}).join('')});
  document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{audio();location.hash=b.dataset.id})}
 function words(){document.documentElement.lang=lang==='en'?'en':'zh-CN';document.title=T('Amber 小游戏','Amber mini games');document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=T(e.dataset.zh,e.dataset.en));document.querySelectorAll('.lang').forEach(e=>e.textContent=lang==='en'?'中文':'English');$('#snd').textContent=snd?T('声音 开','Sound on'):T('声音 关','Sound off')}
-G.boot=()=>{document.querySelectorAll('.lang').forEach(b=>b.onclick=()=>{lang=lang==='en'?'zh':'en';store.set('lang',lang);words();route()});
+G.boot=()=>{document.querySelectorAll('.lang').forEach(b=>b.onclick=()=>{lang=lang==='en'?'zh':'en';try{localStorage.setItem('amber_lang',lang)}catch(e){}words();route()});
  $('#snd').onclick=()=>{snd=!snd;store.set('snd',snd?'1':'0');words();cur&&cur.mute&&cur.mute(!snd)};
  $('#back').onclick=()=>{location.hash=''};
  addEventListener('hashchange',()=>{scrollTo(0,0);route()});

@@ -37,6 +37,25 @@ with sync_playwright() as p:
             if re.search("怀孕|pregnant", q): check(("医生" in h) or ("doctor" in h), f"{lang} 医疗问题要请对方找医生")
             if want == "time": check(("不是确切日期" in h) or ("not an exact date" in h), f"{lang} 时间题要说明不是确切日期")
             if q in ("他会联系我吗", "Will he text me back?", "什么时候能拿到offer", "他对我到底是什么感觉", "Why did he pull away?"): print(f"--- {q}\n{h}\n")
+        # 医疗、法律问题：中英文都不给「会 / 不会」，请对方找医生或专业人士
+        for q in (["我会不会生病", "要不要住院", "官司能赢吗"] if lang == "zh" else ["Will I get sick?", "Am I ill?", "Is it a tumor?", "Will I win the lawsuit?", "Should I see a lawyer?"]):
+            h = pg.evaluate("q => { const d = document.createElement('div'); d.innerHTML = ruleFollow(q); return d.innerText; }", q)
+            check((("医生" in h) or ("doctor" in h)) and "牌的倾向是" not in h and "leans toward" not in h, f"{lang} “{q}” 是医疗/法律问题，不该给会不会：{h[:90]}")
+        # 「然后呢」这一类：中英文都不补牌
+        for q in (["然后呢", "还有呢"] if lang == "zh" else ["And then?", "Then what?", "What else?"]):
+            check(pg.evaluate("q => followIntent(q)", q) == "explain", f"{lang} “{q}” 应判为 explain（不补牌）")
+        # 问的是担心的事（会不会后悔 / 会不会分手）：好牌不能答成「会」，难牌不能答成「不会」
+        fear = pg.evaluate("""() => { const sp = SPREADS[playKey], good = DECK.map(c => ({ ...c, rev: false })).find(c => effTone(c) > 0), hard = DECK.flatMap(c => [{ ...c, rev: false }, { ...c, rev: true }]).find(c => effTone(c) < 0);
+          const ask = (c, q) => { pool = Array(sp.count).fill(c).concat([c]); followCount = 1; const d = document.createElement('div'); d.innerHTML = ruleFollow(q); return d.innerText; };
+          const qs = EN ? ["Will I regret it?", "Are we going to break up?", "Will I fail the exam?"] : ["我会不会后悔", "我们会分手吗", "考试会不会挂"];
+          const plain = EN ? ["Should I break up with him?", "Will he text me back?"] : ["要不要分手", "他会联系我吗"];
+          return { g: qs.map(q => ask(good, q)), h: qs.map(q => ask(hard, q)), pg: plain.map(q => ask(good, q)), ph: plain.map(q => ask(hard, q)) }; }""")
+        YES, NO = ("牌的倾向是：会。", "眼下不会") if lang == "zh" else ("leans toward yes", "leans toward not for now")
+        for h in fear["g"]: check(YES not in h and (("不太会" in h) or ("leans toward no" in h)), f"{lang} 担心的事 + 好牌，不该答「会」：{h[:110]}")
+        for h in fear["h"]: check(NO not in h and (("这个风险" in h) or ("this risk" in h)), f"{lang} 担心的事 + 难牌，不该答「不会」：{h[:110]}")
+        for h in fear["pg"]: check(YES in h, f"{lang} 普通是非题 + 好牌 仍答「会」：{h[:110]}")
+        for h in fear["ph"]: check(NO in h, f"{lang} 普通是非题 + 难牌 仍答「眼下不会」：{h[:110]}")
+        print("--- 担心的事\n" + fear["g"][0] + "\n" + fear["h"][0] + "\n")
         # 78 张 × 正逆位 × 每类问题 × 每个牌阵：都要答得出、答得完整
         n = pg.evaluate("""() => { let n = 0, badList = []; const qs = EN ? ["Will it work?", "When?", "How does he feel about me?", "What should I do?", "Why?", "What am I missing?", "How will it turn out?", "More"] : ["会成吗", "什么时候", "他喜欢我吗", "我该怎么做", "为什么", "我忽略了什么", "结果会怎样", "再说说"];
           for (const k of Object.keys(SPREADS)) { playKey = k; lastReading = { q: "", answer: "A.", tp: SPREADS[k].tp || "general", cards: shuffle(DECK).slice(0, SPREADS[k].count).map(c => ({ ...c, rev: rand() < .3 })) };

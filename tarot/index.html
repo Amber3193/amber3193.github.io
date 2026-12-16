@@ -1913,11 +1913,14 @@ const ROLE = {
 };
 const LOOK = { time: ["out", "now"], yes: ["out", "now"], them: ["them"], act: ["act", "block"], why: ["why", "block"], blind: ["blind", "block"], out: ["out"], open: ["now"] };
 const F_CRISIS = /不想活|想死|自杀|轻生|活不下去|结束生命|kill myself|suicid|end my life|want to die|don'?t want to live/i;
-const F_PRO = /怀孕|流产|生病|病情|癌|手术|吃药|用药|确诊|抑郁症|官司|起诉|坐牢|判刑|pregnan|cancer|surgery|diagnos|medication|lawsuit|sue\b|court case/i;
+const F_PRO = /怀孕|流产|生病|病情|癌|手术|吃药|用药|确诊|抑郁症|住院|肿瘤|得病|看病|官司|起诉|坐牢|判刑|律师|犯法|pregnan|miscarr|cancer|tumou?r|surgery|diagnos|medication|\bsick\b|\bill\b|illness|disease|hospital|lawsuit|lawyer|attorney|sue\b|court case|\bjail\b|prison/i;
+/* 问的是一件担心的事（会不会后悔 / 会不会分手）：好牌的意思是「不太会」，不能照字面答成「会」。「要不要 / 该不该」是在做选择，不算 */
+const F_FEAR = /后悔|失败|分手|分开|离开我|不要我|抛弃|变心|被裁|裁员|失业|落榜|挂科|挂掉|会不会挂|被拒|拒绝我|黄了|吹了|搞砸|出事|亏钱|赔钱|血本无归|regret|\bfail|break ?up|split up|leave me|dump me|abandon|get fired|be fired|laid off|lose (my|the|him|her|it|this)|reject|fall apart|go wrong|mess (it|this) up|screw (it|this) up/i;
+const F_CHOICE = /要不要|该不该|应不应该|应该|能不能|可不可以|值不值|还是|should i|shall i|can i|\bdo i\b|\bor\b/i;
 const F_FACT = /出轨|劈腿|小三|外面有人|骗我|撒谎|说谎|cheat|affair|lying to me|lie to me|someone else/i;
 /* 问的是「这次占卜本身」：准不准、什么意思。这两类不补牌，直接回答 */
 const F_META = /准吗|准不准|准确|可信|能信|靠谱|灵吗|灵不灵|是真的吗|真的假的|真的吗|科学吗|有用吗|accurate|can i (trust|believe)|should i (trust|believe)|is (this|it|that) (real|true|right)\b|reliable|legit|does (this|it|tarot) work/i;
-const F_EXPLAIN = /什么意思|啥意思|看不懂|没看懂|没懂|不明白|不理解|听不懂|解释|说人话|简单(点|说)|具体点|详细|展开|再说说|多说|然后呢|还有呢|所以呢|总结|what does (this|that|it) mean|don'?t (get|understand)|confus|explain|in plain|simpler|tell me more|go on|so what|summar/i;
+const F_EXPLAIN = /什么意思|啥意思|看不懂|没看懂|没懂|不明白|不理解|听不懂|解释|说人话|简单(点|说)|具体点|详细|展开|再说说|多说|然后呢|还有呢|所以呢|总结|and then|then what|what else|anything else|what does (this|that|it) mean|don'?t (get|understand)|confus|explain|in plain|simpler|tell me more|go on|so what|summar/i;
 const F_INTENT = [
   ["time", /什么时候|啥时候|何时|多久|多长时间|几时|几月|哪天|多快|\bwhen\b|how long|how soon|what time/i],
   ["act", /怎么做|怎么办|咋办|该做|如何|怎样才|怎么才|怎么挽|怎么让|怎么能|下一步|该怎么|what (exactly )?should i|what (do|can) i do|how (do|can|should) i|next step/i],
@@ -1944,6 +1947,7 @@ const mkF = () => EN ? {
   explain: (a, pos, name, core, act) => `Put simply: ${a} The card that matters most is ${name} in “${pos}”: ${core} If you do just one thing: ${act}`,
   subj: s => `About “${s}”: `,
   yes: ["The card leans toward yes.", "The card says it isn't settled yet; it can still go either way.", "The card leans toward not for now."],
+  fear: ["The card leans toward no: what you're worried about isn't taking hold right now.", "The card says it isn't settled yet; it can still go either way.", "The card does see this risk. It is real for now, but nothing is fixed and there is still room to adjust."],
   yesWhy: (kw, core) => `It speaks of “${kw}”. ${core}`,
   time: { wands: "This moves fast: days to a few weeks, as long as you make the first move.", swords: "It won't drag on: expect news or a decision within weeks. One clear conversation is what sets it off.", cups: "It follows the pace of feelings: a few weeks to a few months. It can't be hurried.", pents: "This one is slow: think in months, built step by step.", major: kw => `This doesn't run on the calendar. It moves once one lesson is settled: “${kw}”.` },
   timeRev: " The card is reversed, so there is a delay right now. Deal with what's stuck and the clock starts.",
@@ -1964,6 +1968,7 @@ const mkF = () => EN ? {
   explain: (a, pos, name, core, act) => `换个简单的说法：${a}最关键的是「${pos}」这张${name}：${core}如果只做一件事：${act}`,
   subj: s => `关于「${s}」：`,
   yes: ["牌的倾向是：会。", "牌的意思是：还没定，两种可能都在。", "牌的倾向是：眼下不会。"],
+  fear: ["牌的倾向是：不太会。你担心的这件事，眼下没有站住脚。", "牌的意思是：还没定，两种可能都在。", "牌看见了这个风险：眼下它是真的，但还没定，来得及调整。"],
   yesWhy: (kw, core) => `它说的是「${kw}」。${core}`,
   time: { wands: "来得快，以天到几周计。前提是你先动起来。", swords: "不会拖太久，几周之内会有消息或决定。关键是一次把话说清楚。", cups: "跟着感情的节奏走，大约几周到几个月，急不来。", pents: "偏慢，要按月算，一步一步积累。", major: kw => `这件事不按日历走。要等一个课题先过关：「${kw}」。` },
   timeRev: "这张牌是逆位，说明眼下有延迟。先处理卡住的地方，时间才会开始走。",
@@ -1999,7 +2004,7 @@ function ruleFollow(text) {
   let said = "";
   if (pro) out.push(F.pro);
   if (kind === "time") said = (c.major ? F.time.major(kw) : F.time[c.suit]) + (c.rev ? F.timeRev : "") + (EN ? " " : "") + F.timeNote;
-  else if (kind === "yes") said = F.yes[lv] + (EN ? " " : "") + F.yesWhy(kw, core);
+  else if (kind === "yes") said = (F_FEAR.test(text) && !F_CHOICE.test(text) ? F.fear : F.yes)[lv] + (EN ? " " : "") + F.yesWhy(kw, core);
   else if (kind === "them") said = F.them(love || core);
   else if (kind === "act") said = F.act(act) + (EN ? " " : "") + core;
   else if (kind === "why") said = F.why(kw, tp === "love" && love ? love : core) + (EN ? " " : "") + frame;

@@ -83,13 +83,19 @@ with sync_playwright() as p:
     for v, want in ((3, "100%"), (0, "0%")):
         c, pg = ctx("zh"); pg.goto(B + "/play/crush/"); pg.wait_for_selector(".oo button")
         for n in range(8): pg.locator(".oo button").nth(pg.evaluate("([n,v]) => PlayData.T.crush.q[n].o.findIndex(o => o[0] === v)", [n, v])).click(); pg.wait_for_timeout(330)
-        pg.wait_for_selector(".ap.on"); tx = pg.locator(".ap").inner_text(); ck(("÷ 24 = " + want) in tx, f"恋爱脑 {want} 没写出算法: {tx[-120:]}"); ck(pg.locator(".nm").inner_text() == pg.evaluate("v => PlayData.T.crush.r[v ? 'b4' : 'b0'].zh[0]", v), f"恋爱脑 {want} 档位不对"); c.close()
+        pg.wait_for_selector(".ap.on"); tx = pg.locator(".ap").inner_text(); ck("÷" not in tx, f"恋爱脑 {want} 不该写算法"); ck(pg.locator(".nm").inner_text() == pg.evaluate("v => PlayData.T.crush.r[v ? 'b4' : 'b0'].zh[0]", v), f"恋爱脑 {want} 档位不对"); c.close()
     # 大五人格：报告里五个维度各一条、都能点开；写了分数怎么来的和依据；不标「仅供娱乐」
     c, pg = ctx("zh", reduced_motion="reduce"); pg.goto(B + "/play/big5/"); play(pg, "big5"); tx = pg.locator(".ap").inner_text()
-    ck(pg.locator(".rp details").count() == 5 and pg.locator(".rp details[open]").count() == 1, "大五：报告要有五行，最鲜明的一行默认展开"); ck("分数怎么来的" in tx and "IPIP" in tx and "不是诊断" in tx and "仅供娱乐" not in tx, "大五：依据和说明没写全")
+    ck(pg.locator(".rp details").count() == 5 and pg.locator(".rp details[open]").count() == 1, "大五：报告要有五行，最鲜明的一行默认展开"); ck("分数怎么来的" not in tx and "IPIP" not in tx and "不是诊断" in tx and "仅供娱乐" not in tx, "大五：只留「不是诊断」，不写算法和出处")
     pg.locator(".rp details:not([open]) summary").first.click(); ck(pg.locator(".rp details[open]").count() == 2, "大五：每一项要能点开"); nofit(pg, "大五报告"); c.close()
     # 社交电量和恋爱脑共用一套算法，但画面不一样：电量画的是电池
     ck(json.loads(subprocess.check_output(["node", "-e", "const P=require('./assets/play-data.js');console.log(JSON.stringify([P.T.battery.shape,P.T.crush.shape||null]))"], cwd=R)) == ["bat", None], "社交电量要画成电池")
+    # 转发：按一下就复制（微信里弹系统分享发不出去，Amber 2026-12-17）；页面上不写出处和计分方法
+    for lg in ("zh", "en"):
+        c, pg = ctx(lg); c.grant_permissions(["clipboard-read", "clipboard-write"], origin=B); pg.add_init_script("window.__sh=0;Object.defineProperty(navigator,'share',{value:()=>{window.__sh++;return Promise.resolve()},configurable:true})")
+        pg.goto(B + "/play/words/"); [pg.locator(".chips button").nth(k).click() for k in (0, 3, 7)]; pg.locator(".go").click(); pg.wait_for_selector(".lk"); pg.locator(".ac .btn.pri").click(); pg.wait_for_selector(".toast")
+        cb = pg.evaluate("navigator.clipboard.readText()"); ck("https://amber319.com/play/words/" in cb and "#a=" in cb and pg.evaluate("__sh") == 0, "转发要直接复制出带链接的话: " + cb); ck(not re.search("乔哈里|Johari|服务器|No server", pg.locator("body").inner_text()), "页面上还有技术说明")
+        pg.goto(B + "/play/"); pg.goto(B + "/play/words/" + cb.split("/play/words/")[1]); pg.wait_for_selector(".chips"); ck(pg.locator(".lk").count() == 0, "朋友打开链接要直接能选"); c.close()
     # 朋友眼中的我：结果链接谁打开都是同一个结果；换语言不变；坏链接不报错；页面不放统计，事件里也没有词和名字
     c, pg = ctx("zh"); pg.goto(B + "/play/words/#a=%E5%B0%8F%E5%AE%89-khg&b=Bo-kgl"); pg.wait_for_selector(".nm"); tx = pg.locator(".pl").inner_text()
     ck(pg.locator(".nm").inner_text() == "重合 2 个" and "温柔、敢说" in tx and "爱热闹" in tx and "嘴硬心软" in tx and "小安 × Bo" in tx, "结果链接读得不对: " + tx[:200]); ck("{a}" not in tx and "{b}" not in tx, "名字没填进去"); nofit(pg, "words 结果链接")

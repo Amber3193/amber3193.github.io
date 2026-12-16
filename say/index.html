@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>这句话怎么说 · Amber</title>
+<meta name="description" content="不知道怎么回？选一个场景，温柔、直接、幽默三种说法，点一下复制。What to say: pick a situation, get a gentle, a direct and a funny way to put it.">
+<link rel="canonical" href="https://amber319.com/say/">
+<meta name="author" content="Amber · 徐悦洪">
+<meta property="og:title" content="这句话怎么说">
+<meta property="og:description" content="选一个场景，温柔、直接、幽默三种说法，点一下复制。">
+<meta property="og:image" content="https://amber319.com/share/home.jpg">
+<meta property="og:url" content="https://amber319.com/say/">
+<meta name="theme-color" content="#f3efe8">
+<link rel="icon" href="/favicon.ico">
+<script src="/assets/i18n.js"></script>
+<link rel="stylesheet" href="/assets/tools.css">
+<style>
+#gs{display:flex;margin-top:28px;border:1px solid var(--paper);border-radius:2px}
+#gs button{flex:1;min-height:48px;border:0;background:none;font:inherit;font-size:16px;color:var(--paper);cursor:pointer}
+#gs button[aria-selected="true"]{background:var(--paper);color:var(--bg)}
+#ss{margin-top:14px}
+#res{margin-top:34px;scroll-margin-top:12px}
+#res h2{font-size:26px;font-weight:400}
+#res .why{margin-top:8px;font-size:15px;line-height:1.8;color:var(--soft)}
+.card{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:2px;padding:18px 18px 12px}
+.card h3{font:400 15px/1.4 var(--serif);color:var(--amber)}
+.card p{margin:8px 0 12px;font-family:var(--serif);font-size:20px;line-height:1.75;min-height:3.5em;-webkit-user-select:text;user-select:text;text-wrap:pretty}
+html[lang="en"] .card p{font-size:18px;line-height:1.65}
+.card .r{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.card .b{flex:1}
+.mind{margin-top:16px;padding:12px 14px;background:#eadfcd;font-size:14px;line-height:1.75;color:#4b3c25;border-radius:2px}
+@media(min-width:700px){#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card{display:flex;flex-direction:column}.card p{flex:1;font-size:18px}.card .r{flex-direction:column}}
+</style>
+<script>var _hmt=_hmt||[];(function(){try{var q=location.search;if(/[?&]me=1(&|$)/.test(q))localStorage.setItem("amber_me","1");if(/[?&]me=0(&|$)/.test(q))localStorage.removeItem("amber_me");if(localStorage.getItem("amber_me")==="1")return}catch(e){}var hm=document.createElement("script");hm.src="https://hm.baidu.com/hm.js?9387b5eb6ae265e030af4c2337022430";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(hm,s)})();</script>
+</head>
+<body>
+<canvas id="art" aria-hidden="true"></canvas>
+<main>
+<nav class="top"><a href="/" data-i18n="nav.home">← 首页</a><button data-i18n-switch>English</button></nav>
+<h1 data-i18n="s.h1">这句话怎么说</h1>
+<p class="lead" data-i18n="s.lead">不知道怎么回的时候，选一个场景。温柔、直接、幽默，挑一句最像你的。</p>
+<div id="gs" role="tablist"></div>
+<div id="ss" class="chips"></div>
+<section id="res" aria-live="polite"><h2></h2><p class="why"></p><div id="cards"></div><p class="mind"></p></section>
+<p class="foot" data-i18n-html="s.foot">这些句子是参考，改成你平时说话的样子会更自然。<br>写法参考了公开的沟通研究：<a href="https://news.osu.edu/the-6-elements-of-an-effective-apology-according-to-science/" target="_blank" rel="noopener">有效道歉的六个要素</a>（俄亥俄州立大学）、<a href="https://en.wikipedia.org/wiki/Nonviolent_Communication" target="_blank" rel="noopener">非暴力沟通</a>。句子都是自己写的。<br>你选了什么不会上传。</p>
+</main>
+<script src="/assets/say-data.js"></script>
+<script src="/assets/tools.js"></script>
+<script>
+I18N.add("en",{"nav.home":"← Home","s.h1":"How Do I Say This?","s.lead":"Stuck on a reply? Pick the situation, then choose the line that sounds most like you: gentle, direct or funny.","s.foot":"Use these as a starting point and make them sound like you.<br>Informed by published communication research: <a href=\"https://news.osu.edu/the-6-elements-of-an-effective-apology-according-to-science/\" target=\"_blank\" rel=\"noopener\">six elements of an effective apology</a> (Ohio State University) and <a href=\"https://en.wikipedia.org/wiki/Nonviolent_Communication\" target=\"_blank\" rel=\"noopener\">Nonviolent Communication</a>. All lines are original.<br>Your choices are never uploaded."});
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)},P=I18N.pick,K="amber_say",TONE=[["s",{zh:"温柔",en:"Gentle"}],["d",{zh:"直接",en:"Direct"}],["h",{zh:"幽默",en:"Funny"}]],cur=SAY.scenes[0],idx={s:0,d:0,h:0};
+/* 场景只从链接里读一次就抹掉：统计脚本看不到你选了什么 */
+var want=location.hash.slice(1);if(want)try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}want=want||(Tools.load(K)||{}).id;var hit=SAY.scenes.filter(function(s){return s.id===want})[0];if(hit)cur=hit;
+function btn(c,t,f){var b=document.createElement("button");if(c)b.className=c;b.type="button";b.textContent=t;b.onclick=f;return b}
+function pick(s,go){cur=s;idx={s:0,d:0,h:0};Tools.save(K,{id:s.id});draw();if(go&&$("res").getBoundingClientRect().top>innerHeight*.55)$("res").scrollIntoView({block:"start"})}
+function draw(){
+  document.title=P({zh:"这句话怎么说 · Amber",en:"How Do I Say This? · Amber"});
+  $("gs").textContent="";SAY.groups.forEach(function(g){var b=btn("",P(g[1]),function(){pick(SAY.scenes.filter(function(s){return s.g===g[0]})[0])});b.setAttribute("role","tab");b.setAttribute("aria-selected",g[0]===cur.g);$("gs").appendChild(b)});
+  $("ss").textContent="";var list=SAY.scenes.filter(function(s){return s.g===cur.g});$("ss").hidden=list.length<2;list.forEach(function(s){var b=btn("chip",P(s.n),function(){pick(s,true)});b.setAttribute("aria-pressed",s===cur);$("ss").appendChild(b)});
+  var r=$("res");r.querySelector("h2").textContent=P(cur.n);r.querySelector(".why").textContent=P(cur.why);var m=r.querySelector(".mind");m.hidden=!cur.mind;m.textContent=cur.mind?P(cur.mind):"";
+  $("cards").textContent="";TONE.forEach(function(t){var a=document.createElement("article"),h=document.createElement("h3"),p=document.createElement("p"),d=document.createElement("div");a.className="card";d.className="r";h.textContent=P(t[1]);p.textContent=P(cur[t[0]][idx[t[0]]]);
+    d.appendChild(btn("b",P({zh:"换一句",en:"Another"}),function(){idx[t[0]]=(idx[t[0]]+1)%cur[t[0]].length;p.textContent=P(cur[t[0]][idx[t[0]]])}));d.appendChild(btn("b k",P({zh:"复制",en:"Copy"}),function(){Tools.copy(p.textContent)}));
+    a.appendChild(h);a.appendChild(p);a.appendChild(d);$("cards").appendChild(a)})}
+document.addEventListener("langchange",draw);addEventListener("hashchange",function(){var s=SAY.scenes.filter(function(s){return s.id===location.hash.slice(1)})[0];if(s){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}pick(s)}});
+I18N.apply();draw();Tools.art("say");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+/* 小游戏 · 暖白纸底，和全部测试页同一套；每个游戏有自己的一种颜色 */
+:root{color-scheme:light;--bg:#f3efe8;--ink:#1f1c19;--soft:rgba(31,28,25,.74);--line:rgba(31,28,25,.16);--gold:#8a6537;
+--serif:"Noto Serif SC","Songti SC","Noto Serif CJK SC",serif;--disp:"Cormorant Garamond","Noto Serif SC",Georgia,serif}
+*{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"PingFang SC","Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,.serif{font-family:var(--serif);font-weight:300;letter-spacing:.06em}
+html[lang=en] h1,html[lang=en] h2,html[lang=en] .serif{font-family:var(--disp);letter-spacing:0}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(6px + env(safe-area-inset-top)) 16px 6px}
+.bar>*{min-height:44px;display:inline-flex;align-items:center;font-size:14.5px}
+/* 列表 */
+#home{max-width:980px;margin:0 auto;padding-bottom:60px}
+#home main{padding:14px 16px 0}
+#home h1{font-size:clamp(34px,9vw,48px);line-height:1.2}
+#home h2{font-size:21px;margin:34px 0 14px}html[lang=en] #home h2{font-size:27px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 18px}}
+.grid button{text-align:left;display:block;width:100%}
+.grid svg{display:block;width:100%;aspect-ratio:4/5;transition:transform .25s}
+.grid button:active svg{transform:scale(.98)}
+.grid b{display:block;font-family:var(--serif);font-weight:300;font-size:18px;margin-top:10px;letter-spacing:.04em}
+html[lang=en] .grid b{font-family:var(--disp);font-size:23px;letter-spacing:0;line-height:1.3}
+.grid span{display:block;font-size:13.5px;color:var(--soft);line-height:1.5}
+.note{margin-top:36px;font-size:13.5px;color:var(--soft)}
+/* 游戏 */
+#game{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--g);color:var(--gi);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
+#game .hud{display:flex;justify-content:center;align-items:baseline;gap:26px;min-height:44px;padding:0 16px;text-align:center}
+.hud b{font-family:var(--disp);font-weight:400;font-size:38px;line-height:1;font-variant-numeric:lining-nums tabular-nums}
+.hud small{font-size:13.5px;opacity:.82;margin-left:6px}
+#stage{flex:1;position:relative;min-height:0}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#dom{position:absolute;inset:0;overflow-y:auto;padding:0 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet{position:absolute;left:0;right:0;bottom:0;padding:26px 20px calc(26px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);text-align:center;animation:up .35s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.sheet h2{font-size:27px;line-height:1.3}html[lang=en] .sheet h2{font-size:34px}
+.sheet p{color:var(--soft);font-size:15.5px;max-width:30em;margin:6px auto 0}
+.sheet .big{font-family:var(--disp);font-size:68px;line-height:1.05;font-variant-numeric:lining-nums}
+.row{display:flex;gap:10px;justify-content:center;margin:18px auto 0;width:100%;max-width:440px}
+.btn{flex:1;min-height:52px;padding:8px 14px;border:1px solid currentColor;border-radius:2px;font-size:16px;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.3}
+.btn.pri{background:var(--ink);color:#f3efe8;border-color:var(--ink)}
+.btn:active{transform:scale(.98)}.btn:disabled{opacity:.4}
+#game .btn.lit{background:#f3efe8;color:#1f1c19;border-color:#f3efe8}
+.songs{display:grid;gap:8px;max-width:440px;margin:16px auto 0}
+.songs button{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:8px 16px;border:1px solid var(--line);text-align:left;font-size:17px}
+.songs span{font-size:13.5px;color:var(--soft)}
+.ov{position:fixed;inset:0;z-index:9;background:#d6d0c5;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+.ov img{max-width:100%;max-height:calc(100dvh - 160px);box-shadow:0 18px 50px rgba(31,28,25,.25);-webkit-touch-callout:default;-webkit-user-select:auto}
+.ov .btn{flex:none;min-width:160px}
+/* 酒桌 */
+.party{max-width:460px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.party .tip{font-size:15.5px;min-height:3.2em;display:flex;align-items:center;justify-content:center;opacity:.92}
+.party details{margin-top:16px;font-size:14.5px;text-align:left;border-top:1px solid;border-color:color-mix(in srgb,currentColor 25%,transparent)}
+.party summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:4px}
+.party details p{margin-bottom:8px}
+.step{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px}
+.step button{width:44px;height:44px;font-size:22px}
+.scene{display:block;width:100%;max-height:52vh;touch-action:none}
+.cup{transition:transform .38s cubic-bezier(.3,.9,.3,1),opacity .3s}
+.cup.peek{transform:translate(26px,-170px) rotate(9deg)}
+.cup.off{transform:translate(60px,-440px) rotate(16deg);opacity:0}
+.shake{animation:shake .16s linear infinite}
+@keyframes shake{0%{transform:translate(-9px,3px) rotate(-3deg)}25%{transform:translate(7px,-6px) rotate(2deg)}50%{transform:translate(-5px,-3px) rotate(-1.5deg)}75%{transform:translate(9px,5px) rotate(3deg)}}
+.cnt{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:100%}
+.cnt div{line-height:1.2}.cnt svg{width:30px;height:30px;display:block;margin:0 auto 4px}.cnt b{font-family:var(--disp);font-weight:400;font-size:24px}.cnt .z{opacity:.35}
+.deck{position:relative;width:min(66vw,250px,38vh);aspect-ratio:5/7;margin:8px auto 14px;perspective:900px;display:block}
+.deck .c{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.deck .flip{position:absolute;inset:0;transform-style:preserve-3d}
+.deck .flip.go{animation:flip .55s cubic-bezier(.3,.7,.3,1)}
+@keyframes flip{from{transform:translateY(-12px) rotateY(180deg)}to{transform:none}}
+.deck .back{transform:rotateY(180deg)}.deck .face{background:#f6f1e7;color:#1f1c19}
+.deck .under{transform:translate(5px,6px);opacity:.55}
+.rule h2{font-size:26px;line-height:1.3}.rule p{font-size:16.5px;max-width:22em;margin:4px auto 0;min-height:3.2em}
+.keep{font-size:14px;min-height:1.6em;opacity:.88}
+.mines{display:grid;gap:7px;margin:10px auto;width:min(100%,400px,56vh)}
+.mines button{aspect-ratio:1;border-radius:50%;background:#f3efe8;box-shadow:0 3px 0 rgba(31,28,25,.22);transition:transform .2s,background .2s}
+.mines button:active{transform:translateY(2px)}
+.mines button.ok{background:transparent;box-shadow:inset 0 0 0 1px rgba(31,28,25,.28)}
+.mines button svg{width:100%;height:100%;display:block}
+.mines button.hit{background:#1f1c19}
+.boom{animation:shake .12s linear 4}
+.rng{font-family:var(--disp);font-size:clamp(50px,16vw,78px);line-height:1;display:flex;justify-content:center;gap:.3em;font-variant-numeric:lining-nums}
+.line{position:relative;height:12px;border:1px solid currentColor;margin:18px 0}.line i{position:absolute;top:0;bottom:0;background:currentColor}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pad button{min-height:min(54px,7.6vh);border:1px solid color-mix(in srgb,currentColor 40%,transparent);font-size:22px;font-family:var(--disp)}
+.pad button:last-child{background:#1f1c19;color:#f3efe8;font:16px/1 -apple-system,"PingFang SC",sans-serif}
+.in{font-family:var(--disp);font-size:44px;line-height:1.2;min-height:1.2em}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

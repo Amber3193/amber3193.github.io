@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>上台小助手 · Amber</title>
+<meta name="description" content="贴进稿子，自动标好停顿、连读、重音和拼音，算出要讲几分钟，还能全屏当提词器。主持、答辩、面试都能用。Paste a Chinese speech and get pauses, stress, pinyin, timing and a teleprompter.">
+<link rel="canonical" href="https://amber319.com/cue/">
+<meta name="author" content="Amber · 徐悦洪">
+<meta property="og:title" content="上台小助手：自动标停连重音">
+<meta property="og:description" content="贴进稿子，自动标好停顿、重音和拼音，还能当提词器。">
+<meta property="og:image" content="https://amber319.com/share/home.jpg">
+<meta property="og:url" content="https://amber319.com/cue/">
+<meta name="theme-color" content="#f3efe8">
+<link rel="icon" href="/favicon.ico">
+<script src="/assets/i18n.js"></script>
+<link rel="stylesheet" href="/assets/tools.css">
+<style>
+.in{margin-top:26px;border:1px solid var(--line);background:var(--card);border-radius:2px}
+.in textarea{display:block;width:100%;height:172px;padding:16px;border:0;background:none;color:var(--paper);font:16px/1.8 inherit;font-family:inherit;font-size:16px;line-height:1.8;resize:vertical}
+.in .r{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.in .r .k{flex:1}
+.ex{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
+.ex button{min-height:44px;border:0;background:none;color:var(--paper);font:inherit;font-size:15px;text-decoration:underline;text-decoration-color:rgba(133,97,47,.6);text-decoration-thickness:1px;text-underline-offset:7px;cursor:pointer;padding:0}
+.stat{margin-top:44px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 22px;font-size:15px;color:var(--soft)}
+.stat b{font:400 40px/1 var(--disp);color:var(--amber);margin-right:5px;font-variant-numeric:lining-nums}
+.set{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 22px}
+.set label{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--soft);min-height:44px}
+.set input[type=range]{flex:1;accent-color:#85612f;height:44px}
+.seg{display:flex;flex:1;border:1px solid var(--line);border-radius:2px;background:var(--card)}
+.seg button{flex:1;min-height:42px;border:0;background:none;font:inherit;font-size:14px;color:var(--paper);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--paper);color:var(--bg)}
+.bar{position:sticky;top:0;z-index:6;margin:18px -22px 0;padding:8px 22px;background:var(--bg);border-block:1px solid var(--line)}
+.bar .row{display:flex;gap:8px;align-items:center}
+.bar .seg{flex:1}
+.bar .u{flex:none;min-height:44px;padding:0 13px;font-size:14px}
+.bar p{margin-top:7px;font-size:13px;line-height:1.5;color:var(--dim);min-height:20px}
+#doc{margin-top:6px;padding:20px 0 8px;font-size:var(--fs,23px);line-height:1}
+#doc p{margin:0 0 .7em;display:flex;flex-wrap:wrap;align-items:flex-end}
+#doc .g{height:.5em}
+.w{display:inline-flex;align-items:flex-end;max-width:100%}
+.c{display:inline-flex;flex-direction:column;align-items:center;padding:0 .035em;margin-bottom:.42em;cursor:pointer;border-radius:2px;position:relative}
+.c i{font:normal .46em/1.5 "Helvetica Neue",Arial,"DejaVu Sans",sans-serif;color:var(--dim);height:1.5em;white-space:nowrap;padding:0 .12em}
+.c u{text-decoration:none;font-family:var(--serif);line-height:1.22;white-space:pre}
+.nopy .c i{display:none}
+.c.s u{color:var(--st);font-weight:700}.c.s i{color:var(--st)}
+.m{font-style:normal;font-family:Arial,sans-serif;font-weight:700;line-height:1.22;margin:0 .14em .42em;color:var(--ps);cursor:pointer}
+.m.l{color:var(--lk);margin:0 .02em .42em}.m.x{font-size:1.1em}
+#doc .stage .c u,#doc .sk u,#doc .stage .c i,#doc .sk i{color:var(--dim)}
+#doc .stage{font-size:.74em}
+#doc .head .c u{font-weight:700;color:var(--amber)}
+#doc.t-p .c:hover,#doc.t-s .w:hover{background:rgba(154,116,68,.16)}
+.leg{margin-top:4px;padding:14px 0;border-block:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:8px 14px;font-size:14px;color:var(--soft)}
+.leg b{display:inline-block;min-width:26px;font-family:Arial,sans-serif;color:var(--ps)}
+.act{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px}
+.act .k{flex:1 1 100%;min-height:54px;font-size:17px}
+.act .b:not(.k){flex:1 1 130px}
+#pop{position:absolute;z-index:20;background:var(--paper);color:var(--bg);padding:8px;border-radius:2px;display:flex;flex-wrap:wrap;gap:6px;max-width:290px}
+#pop button{min-width:52px;min-height:44px;border:1px solid rgba(243,239,232,.35);background:none;color:inherit;font:17px/1 Arial,sans-serif;border-radius:2px;cursor:pointer;padding:0 10px}
+#pop button[aria-pressed="true"]{background:var(--bg);color:var(--paper)}
+#pop input{width:118px;min-height:44px;border:1px solid rgba(243,239,232,.35);border-radius:2px;background:none;color:inherit;font:16px Arial,sans-serif;padding:0 10px}
+/* 提词器 */
+#tp{position:fixed;inset:0;z-index:60;background:#0d0c0b;color:#f3efe8;overflow:hidden;touch-action:none;--st:#ff8f7e;--ps:#8fb4ee;--lk:#7cc79c;--dim:#a49b8e;--amber:#d9b27c}
+#tp .v{position:absolute;inset:0;overflow:hidden}
+#tp .scr{padding:36vh max(22px,calc(50vw - 520px)) 74vh;font-size:var(--tf,38px);will-change:transform}
+#tp .scr p{margin:0 0 .8em;display:flex;flex-wrap:wrap;align-items:flex-end;line-height:1}
+#tp .c{cursor:default}
+#tp .scr .stage{font-size:.6em;color:var(--dim)}#tp .scr .stage u,#tp .sk u{color:var(--dim)}
+#tp .scr .head u{color:var(--amber)}#tp .g{height:.4em}
+#tp.mir .scr{scale:-1 1}
+#tp .ln{position:absolute;left:0;right:0;top:36vh;height:1px;pointer-events:none}
+#tp .ln::before,#tp .ln::after{content:"";position:absolute;top:calc(var(--tf,38px)*.75);width:14px;height:2px;background:#d9b27c}
+#tp .ln::after{right:0}
+#tp .ui{position:absolute;left:0;right:0;bottom:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:#171513;display:flex;flex-wrap:wrap;gap:8px;align-items:center;transition:transform .25s}
+#tp.run .ui{transform:translateY(100%)}
+#tp .ui button{min-height:48px;min-width:48px;border:1px solid rgba(243,239,232,.3);border-radius:2px;background:none;color:inherit;font:inherit;font-size:15px;padding:0 12px;cursor:pointer}
+#tp .ui .k{background:#f3efe8;color:#1f1c19;flex:1 1 110px}
+@media(max-width:640px) and (orientation:portrait){#tp .ui{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#tp .ui .k,#tp .ui span{grid-column:span 2}#tp .ui button{padding:0 4px}}
+#tp .ui button[aria-pressed="true"]{background:#f3efe8;color:#1f1c19}
+#tp .ui span{font-variant-numeric:tabular-nums;font-size:15px;min-width:104px;text-align:center;color:#cfc7ba}
+#tp .cd{position:absolute;inset:0;display:grid;place-items:center;font:300 34vmin/1 var(--disp);pointer-events:none;background:rgba(13,12,11,.72)}
+#tp .pg{position:absolute;top:0;left:0;height:3px;background:#d9b27c;width:0}
+@media print{@page{size:A4;margin:15mm}#art,.top,.lead,.in,.ex,.set,.bar,.act,.foot,#toast,#tp,#pop{display:none!important}html,body{background:#fff}main{max-width:none;padding:0}h1{font-size:18pt}.stat{margin-top:6pt;font-size:10pt}.stat b{font-size:13pt}#doc{font-size:15pt}#doc p{break-inside:avoid}.leg{font-size:9pt}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<script>var _hmt=_hmt||[];(function(){try{var q=location.search;if(/[?&]me=1(&|$)/.test(q))localStorage.setItem("amber_me","1");if(/[?&]me=0(&|$)/.test(q))localStorage.removeItem("amber_me");if(localStorage.getItem("amber_me")==="1")return}catch(e){}var hm=document.createElement("script");hm.src="https://hm.baidu.com/hm.js?9387b5eb6ae265e030af4c2337022430";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(hm,s)})();</script>
+</head>
+<body>
+<canvas id="art" aria-hidden="true"></canvas>
+<main>
+<nav class="top"><a href="/" data-i18n="nav.home">← 首页</a><button data-i18n-switch>English</button></nav>
+<h1 data-i18n="t.h1">上台小助手</h1>
+<p class="lead" data-i18n="t.lead">贴进稿子，自动标好停顿、重音和拼音，顺便算出要讲几分钟。练熟了，还能全屏当提词器。</p>
+
+<div class="in">
+  <textarea id="src" spellcheck="false" maxlength="20000" data-i18n-attr="aria-label:t.ta;placeholder:t.ph" aria-label="你的稿子" placeholder="把稿子贴在这里"></textarea>
+  <div class="r"><button class="b" id="clr" data-i18n="t.clear">清空</button><button class="b k" id="go" data-i18n="t.go">自动标注</button></div>
+</div>
+<div class="ex"><span class="note" data-i18n="t.try">没有稿子？看看示例：</span><button data-x="0" data-i18n="t.x0">主持开场</button><button data-x="1" data-i18n="t.x1">论文答辩</button><button data-x="2" data-i18n="t.x2">面试自我介绍</button></div>
+
+<section id="out">
+  <div class="stat" aria-live="polite"><span><b id="dur"></b></span><span id="cnt"></span></div>
+  <div class="set">
+    <label><span data-i18n="t.pace">语速</span><input type="range" id="pace" min="150" max="300" step="10" value="220"><span id="pacev"></span></label>
+    <div style="display:flex;align-items:center;gap:12px;font-size:15px;color:var(--soft)"><span data-i18n="t.den">标记</span><div class="seg" id="den"><button data-v="0" data-i18n="t.d0">少</button><button data-v="1" data-i18n="t.d1">适中</button><button data-v="2" data-i18n="t.d2">多</button></div></div>
+  </div>
+  <div class="bar"><div class="row"><div class="seg" id="mode"><button data-v="s" data-i18n="t.ms">改重音</button><button data-v="p" data-i18n="t.mp">改停顿</button><button data-v="y" data-i18n="t.my">改拼音</button></div><button class="b u" id="undo" data-i18n="t.undo">撤销</button></div><p id="tip"></p></div>
+  <div id="doc" lang="zh-CN"></div>
+  <div class="leg"><span><b>/</b><span data-i18n="t.l1">短停，半拍</span></span><span><b>//</b><span data-i18n="t.l2">中停，一拍</span></span><span><b>‖</b><span data-i18n="t.l3">大停，等掌声</span></span><span><b style="color:var(--lk)">⌒</b><span data-i18n="t.l4">连读，不换气</span></span><span><b style="color:var(--st);font-family:var(--serif)" data-i18n="t.l5a">红字</b> <span data-i18n="t.l5">重音，说重说慢</span></span></div>
+  <div class="act"><button class="b k" id="tpo" data-i18n="t.tp">全屏提词</button><button class="b" id="pyt" aria-pressed="true" data-i18n="t.py">显示拼音</button><button class="b" id="fs" data-i18n="t.fs">字大一点</button><button class="b" id="cp" data-i18n="t.copy">复制标注稿</button><button class="b" id="pr" data-i18n="t.print">打印或存 PDF</button></div>
+</section>
+<p class="foot" data-i18n-html="t.foot">自动标注是一份初稿：停顿和重音按常见的播音规则来，多音字按上下文判断，难免有标错的，点一下就能改。时长是按语速估算的。<br>稿子只在你这台设备上处理，不会上传。</p>
+</main>
+
+<div id="tp" hidden role="dialog" aria-modal="true" data-i18n-attr="aria-label:t.tp" aria-label="全屏提词"><div class="v"><div class="scr" lang="zh-CN"></div></div><div class="ln"></div><div class="pg"></div><div class="cd" hidden></div>
+<div class="ui"><button class="k" id="tpp" data-i18n="p.play">开始</button><span id="tpt"></span><button id="tps-" data-i18n-attr="aria-label:p.slow" aria-label="慢一点" data-i18n="p.slow">慢一点</button><button id="tps+" data-i18n="p.fast">快一点</button><button id="tpf-" data-i18n-attr="aria-label:p.small" aria-label="字小一点">A−</button><button id="tpf+" data-i18n-attr="aria-label:p.big" aria-label="字大一点">A+</button><button id="tpy" aria-pressed="false" data-i18n="p.py">拼音</button><button id="tpm" aria-pressed="false" data-i18n="p.mir">镜像</button><button id="tpr" data-i18n="p.top">从头</button><button id="tpx" data-i18n="p.exit">退出</button></div></div>
+
+<script src="/assets/cue-pinyin.js"></script>
+<script src="/assets/cue-engine.js"></script>
+<script src="/assets/tools.js"></script>
+<script>
+I18N.add("en",{"nav.home":"← Home","t.h1":"Cue Sheet","t.lead":"Paste a Chinese speech. Get pauses, stress and pinyin marked for you, plus how long it runs. When you're ready, use it as a teleprompter.","t.ta":"Your script","t.ph":"Paste your Chinese script here","t.clear":"Clear","t.go":"Mark it up","t.try":"No script yet? Try one:","t.x0":"Event opening","t.x1":"Thesis defense","t.x2":"Interview intro","t.pace":"Pace","t.den":"Marks","t.d0":"Few","t.d1":"Medium","t.d2":"More","t.ms":"Stress","t.mp":"Pauses","t.my":"Pinyin","t.undo":"Undo","t.l1":"short pause","t.l2":"full beat","t.l3":"long, for applause","t.l4":"carry on, no breath","t.l5a":"Red","t.l5":"stress: heavier, slower","t.tp":"Open teleprompter","t.py":"Show pinyin","t.fs":"Bigger text","t.copy":"Copy marked script","t.print":"Print or save PDF","t.foot":"This is a first draft: marks follow common broadcast rules and some readings will be wrong. Tap to fix them. Timing is an estimate.<br>Your script stays on this device and is never uploaded.","p.play":"Start","p.slow":"Slower","p.fast":"Faster","p.small":"Smaller text","p.big":"Bigger text","p.py":"Pinyin","p.mir":"Mirror","p.top":"Restart","p.exit":"Exit"});
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)},P=I18N.pick,K="amber_cue";
+var EX=["尊敬的各位来宾，亲爱的朋友们，大家晚上好！\n欢迎来到2026年城市青年音乐会，我是今晚的主持人小满。\n这个冬天，我们从五座城市走到一起，只为了做一件事：把写给自己的歌，唱给更多人听。\n今晚的演出分为三个部分：城市来信、深夜练习、一起回家。\n接下来，让我们用最热烈的掌声，有请第一位歌手上台！\n（掌声，灯光转暗）",
+"各位老师好，我叫林小雨，我的论文题目是《短视频如何影响大学生的购买决定》。\n我的研究主要回答两个问题：第一，哪些内容最容易让人下单；第二，这种影响在不同的人身上有没有差别。\n我一共收集了412份问卷，又访谈了十二位同学。\n结果发现，影响最大的是真实感，而不是画面有多精美。\n我的汇报到这里，请各位老师批评指正。",
+"面试官您好，我叫周一然，做了三年活动策划。\n我最擅长的是把复杂的现场变简单。去年我负责过一场八百人的发布会，开场前二十分钟，主讲人的航班晚点了。\n我马上调整了流程，把互动环节提到前面，最后整场活动准时结束。\n我想加入贵公司，是因为你们重视每一个到场的人。这也是我做活动一直在意的事。"];
+var st=Object.assign({src:"",pace:220,den:1,py:true,fs:23,tf:0,k:1},T(Tools.load(K))),doc,mode="s",undo=[],tpOn=false;
+function T(o){if(!o||typeof o!=="object")return {};var r={};if(typeof o.src==="string")r.src=o.src.slice(0,20000);["pace","den","fs","tf","k"].forEach(function(k){if(typeof o[k]==="number"&&isFinite(o[k]))r[k]=o[k]});if(typeof o.py==="boolean")r.py=o.py;if(o.doc&&Array.isArray(o.doc.lines))r.doc=o.doc;r.pace=Math.min(300,Math.max(150,r.pace||220));r.den=[0,1,2].indexOf(r.den)<0?1:r.den;return r}
+function save(){Tools.save(K,{src:$("src").value,pace:st.pace,den:st.den,py:st.py,fs:st.fs,tf:st.tf,k:st.k})}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+/* 画一份：每个词是一组（不会从词中间断行），标点跟在前一个字后面 */
+function paint(box,d,live){
+  box.textContent="";
+  d.lines.forEach(function(l,li){
+    if(l.kind==="gap"){box.appendChild(el("div","g"));return}
+    var p=el("p",l.kind),w=null,id=-1;
+    l.chars.forEach(function(x,i){
+      var pun=/[，。、；：！？,.;:!?…—”’」』》）)\]】]/.test(x.c);
+      if(x.w!==id&&!(pun&&w)||!w){w=el("span","w");p.appendChild(w)}id=x.w;
+      var c=el("span","c"+(x.st?" s":"")+(x.skip?" sk":""));c.appendChild(el("i","",x.py||""));c.appendChild(el("u","",x.c));
+      c.dataset.p=li+","+i;if(live)c.tabIndex=-1;w.appendChild(c);
+      if(x.m){var m=el("b","m"+(x.m==="⌒"?" l":x.m==="‖"?" x":""),x.m);m.dataset.p=li+","+i;w.appendChild(m)}
+    });box.appendChild(p)});
+}
+function dur(s){s=Math.round(s);var m=Math.floor(s/60),r=s%60;return P({zh:(m?m+" 分 ":"")+r+" 秒",en:(m?m+" min ":"")+r+" s"})}
+function stats(){var r=Cue.timing(doc,st.pace),n=0;doc.lines.forEach(function(l){var on=0;l.chars.forEach(function(x){if(x.st&&!on)n++;on=x.st})});
+  $("dur").textContent=dur(r.sec);$("cnt").textContent=P({zh:"约 "+r.syl+" 个字音，"+n+" 处重音",en:"about "+r.syl+" syllables, "+n+" stressed"});$("pacev").textContent=P({zh:st.pace+" 字/分",en:st.pace+"/min"})}
+function draw(){$("doc").style.setProperty("--fs",st.fs+"px");$("doc").className=(st.py?"":"nopy ")+"t-"+mode;paint($("doc"),doc,true);stats();$("undo").disabled=!undo.length}
+function ui(){
+  [["den",String(st.den)],["mode",mode]].forEach(function(g){[].forEach.call($(g[0]).children,function(b){b.setAttribute("aria-pressed",b.dataset.v===g[1])})});
+  $("pace").value=st.pace;$("pyt").setAttribute("aria-pressed",st.py);
+  $("tip").textContent=P({s:{zh:"点一个词，标红或取消。",en:"Tap a word to stress it, or tap again to clear."},p:{zh:"点一个字，换它后面的停顿：无、/、//、‖、⌒。",en:"Tap a character to change the pause after it: none, /, //, ‖, ⌒."},y:{zh:"点一个字，换读音。",en:"Tap a character to change its reading."}}[mode])}
+function run(scroll){var v=$("src").value;if(!v.trim()){Tools.toast(P({zh:"先贴一段稿子",en:"Paste a script first"}));$("src").focus();return}
+  doc=Cue.annotate(v,{density:st.den});undo=[];$("out").hidden=false;draw();ui();save();if(scroll)document.querySelector(".stat").scrollIntoView({block:"start"})}
+var snap=function(){undo.push(JSON.stringify(doc));if(undo.length>60)undo.shift()};
+$("go").onclick=function(){run(true)};
+$("clr").onclick=function(){var was=$("src").value;$("src").value="";$("out").hidden=true;save();$("src").focus()};
+$("src").addEventListener("input",save);
+[].forEach.call(document.querySelectorAll("[data-x]"),function(b){b.onclick=function(){$("src").value=EX[+b.dataset.x];run(true)}});
+$("pace").oninput=function(){st.pace=+this.value;stats();save()};
+$("den").onclick=function(e){var b=e.target.closest("button");if(!b)return;snap();var keep=undo;st.den=+b.dataset.v;doc=Cue.annotate($("src").value,{density:st.den});undo=keep;draw();ui();save()};
+$("mode").onclick=function(e){var b=e.target.closest("button");if(!b)return;mode=b.dataset.v;if(mode==="y"&&!st.py)st.py=true;close();draw();ui()};
+$("undo").onclick=function(){if(!undo.length)return;doc=JSON.parse(undo.pop());close();draw()};
+$("pyt").onclick=function(){st.py=!st.py;draw();ui();save()};
+$("fs").onclick=function(){st.fs=st.fs>=33?19:st.fs+4;draw();save();Tools.toast(P({zh:"字号 ",en:"Size "})+st.fs)};
+$("cp").onclick=function(){Tools.copy(Cue.toText(doc),P({zh:"已复制，重音在【】里",en:"Copied. Stress is in 【】"}))};
+$("pr").onclick=function(){window.print()};
+var pop=null;function close(){if(pop){var q=pop;pop=null;q.remove()}}
+/* 手写读音：hao3 → hǎo，v → ü */
+function tone(s){return s.replace(/v/g,"ü").replace(/^([a-zü]+)([1-5])$/,function(m,a,n){if(n==="5")return a;var i=a.search(/[ae]/);if(i<0)i=a.indexOf("ou");if(i<0)for(i=a.length-1;i>=0&&!/[iouü]/.test(a[i]);i--);if(i<0)return a;var T={a:"āáǎà",e:"ēéěè",i:"īíǐì",o:"ōóǒò",u:"ūúǔù","ü":"ǖǘǚǜ"};return a.slice(0,i)+T[a[i]][n-1]+a.slice(i+1)})}
+$("doc").onclick=function(e){var c=e.target.closest("[data-p]");if(!c)return;var p=c.dataset.p.split(","),l=doc.lines[+p[0]],x=l.chars[+p[1]],y=scrollY;
+  if(l.kind==="stage"&&mode!=="y")return;
+  if(mode==="y"){if(!/[㐀-鿿]/.test(x.c))return;close();pop=el("div");pop.id="pop";
+    var set=function(v){v=tone(v.trim().toLowerCase());if(!v||!pop)return;snap();x.py=v;close();draw()};
+    Cue.alts(x.c,x.py).slice(0,6).forEach(function(v){var b=el("button","",v);b.setAttribute("aria-pressed",v===x.py);b.onclick=function(){set(v)};pop.appendChild(b)});
+    var inp=el("input");inp.id="pyin";inp.placeholder=P({zh:"自己写 hao3",en:"Type hao3"});inp.setAttribute("aria-label",inp.placeholder);inp.onkeydown=function(ev){if(ev.key==="Enter")set(inp.value)};inp.onchange=function(){if(pop)set(inp.value)};pop.appendChild(inp);
+    document.body.appendChild(pop);var r=c.getBoundingClientRect();pop.style.top=(r.bottom+scrollY+4)+"px";pop.style.left=Math.max(12,Math.min(r.left,innerWidth-pop.offsetWidth-12))+"px";return}
+  snap();
+  if(mode==="s"){var on=!x.st;l.chars.forEach(function(q){if(q.w===x.w&&!/[，。、；：！？]/.test(q.c))q.st=on?1:0})}
+  else{var i=+p[1];while(l.chars[i+1]&&/[，。、；：！？”’」』》）]/.test(l.chars[i+1].c)&&!c.classList.contains("m"))i++;var o=["","/","//","‖","⌒"],q=l.chars[i];q.m=o[(o.indexOf(q.m||"")+1)%5]}
+  draw();scrollTo({top:y,behavior:"instant"})};
+document.addEventListener("pointerdown",function(e){if(pop&&!pop.contains(e.target)&&!e.target.closest("#doc"))close()});
+
+/* ---------- 提词器：按每一行该讲到的时间来滚，停顿处会跟着慢下来 ---------- */
+var tp=$("tp"),sc=tp.querySelector(".scr"),pts=[],pos=0,total=0,run2=false,raf=0,lastT=0,wake=null,drag=null,cdT=0;
+function build(){
+  var h=innerWidth;tp.style.setProperty("--tf",(st.tf||Math.max(32,Math.min(64,Math.round(h*.085))))+"px");
+  paint(sc,doc,false);sc.classList.toggle("nopy",!tp.pyOn);
+  total=Cue.timing(doc,st.pace).sec;pts=[];var top0=null;
+  [].forEach.call(sc.querySelectorAll(".c"),function(c){var p=c.dataset.p.split(","),x=doc.lines[+p[0]].chars[+p[1]],y=c.offsetTop;if(top0===null)top0=y;if(!pts.length||y-pts[pts.length-1].y>4)pts.push({y:y,t:x.t})});
+  var yy=pts[0]?pts[0].y:0;pts.forEach(function(q){q.y-=yy});if(pts.length)pts.push({y:pts[pts.length-1].y+10,t:total});place()}
+function yAt(t){var i=0;while(i<pts.length-2&&pts[i+1].t<=t)i++;var a=pts[i],b=pts[i+1];if(!b)return a?a.y:0;var d=b.t-a.t;return a.y+(b.y-a.y)*(d>0?Math.min(1,Math.max(0,(t-a.t)/d)):1)}
+function tAt(y){if(y<=0)return 0;for(var i=0;i<pts.length-1;i++)if(pts[i+1].y>y){var a=pts[i],b=pts[i+1];return a.t+(b.t-a.t)*(y-a.y)/Math.max(1,b.y-a.y)}return total}
+function clock(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
+function place(){sc.style.transform="translateY("+(-yAt(pos))+"px)";tp.querySelector(".pg").style.width=(total?pos/total*100:0)+"%";$("tpt").textContent=clock(pos/st.k)+" / "+clock(total/st.k);$("tpp").textContent=run2?P({zh:"暂停",en:"Pause"}):pos>0&&pos<total?P({zh:"继续",en:"Resume"}):P({zh:"开始",en:"Start"})}
+function tick(n){if(!run2)return;pos=Math.min(total,pos+Math.min(.1,(n-lastT)/1000)*st.k);lastT=n;place();if(pos>=total){stop();return}raf=requestAnimationFrame(tick)}
+function stop(){run2=false;clearInterval(cdT);tp.querySelector(".cd").hidden=true;tp.classList.remove("run");cancelAnimationFrame(raf);place()}
+function start(){if(pos>=total)pos=0;var cd=tp.querySelector(".cd"),n=3;function go(){cd.hidden=true;run2=true;lastT=performance.now();place();raf=requestAnimationFrame(tick)}
+  tp.classList.add("run");if(pos>0){go();return}cd.hidden=false;cd.textContent=n;clearInterval(cdT);cdT=setInterval(function(){n--;if(n>0)cd.textContent=n;else{clearInterval(cdT);go()}},800)}
+function counting(){return !tp.querySelector(".cd").hidden}
+function lock(){if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){if(tpOn)wake=w;else w.release()},function(){})}
+$("tpo").onclick=function(){tpOn=true;pos=0;tp.hidden=false;document.body.style.overflow="hidden";build();$("tpp").focus();lock();var r=document.documentElement.requestFullscreen;if(r)try{Promise.resolve(tp.requestFullscreen()).then(build,function(){})}catch(e){}};
+function exit(){stop();tpOn=false;tp.hidden=true;document.body.style.overflow="";if(wake){try{wake.release()}catch(e){}wake=null}if(document.fullscreenElement)document.exitFullscreen().catch(function(){});$("tpo").focus()}
+$("tpx").onclick=exit;$("tpp").onclick=function(){run2||counting()?stop():start()};
+$("tpr").onclick=function(){stop();pos=0;place()};
+$("tps-").onclick=function(){st.k=Math.max(.5,+(st.k-.1).toFixed(1));place();save();Tools.toast("× "+st.k)};$("tps+").onclick=function(){st.k=Math.min(2,+(st.k+.1).toFixed(1));place();save();Tools.toast("× "+st.k)};
+function font(d){var now=parseInt(getComputedStyle(tp).getPropertyValue("--tf"),10);st.tf=Math.max(22,Math.min(120,now+d));build();save()}
+$("tpf-").onclick=function(){font(-4)};$("tpf+").onclick=function(){font(4)};
+$("tpy").onclick=function(){tp.pyOn=!tp.pyOn;this.setAttribute("aria-pressed",!!tp.pyOn);build()};
+$("tpm").onclick=function(){this.setAttribute("aria-pressed",tp.classList.toggle("mir"))};
+var v=tp.querySelector(".v");
+v.addEventListener("pointerdown",function(e){drag={y:e.clientY,p:yAt(pos),m:false,r:run2||counting()}});
+v.addEventListener("pointermove",function(e){if(!drag)return;var d=drag.y-e.clientY;if(Math.abs(d)>8||drag.m){if(!drag.m&&run2){run2=false;cancelAnimationFrame(raf)}drag.m=true;pos=Math.min(total,tAt(drag.p+d));place()}});
+addEventListener("pointerup",function(){if(!drag)return;var g=drag;drag=null;if(g.m){if(g.r){run2=true;lastT=performance.now();raf=requestAnimationFrame(tick)}return}if(tpOn)g.r?stop():start()});
+addEventListener("pointercancel",function(){drag=null});
+v.addEventListener("wheel",function(e){pos=Math.min(total,tAt(yAt(pos)+e.deltaY));place()},{passive:true});
+addEventListener("keydown",function(e){if(!tpOn){if(e.key==="Escape")close();return}if(e.key==="Escape")exit();else if(e.key===" "){e.preventDefault();run2||counting()?stop():start()}else if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();pos=Math.min(total,tAt(yAt(pos)+(e.key==="ArrowDown"?60:-60)));place()}});
+addEventListener("resize",function(){close();if(tpOn)build()});
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&tpOn)lock();if(document.hidden&&run2)stop()});
+document.addEventListener("langchange",function(){document.title=P({zh:"上台小助手 · Amber",en:"Cue Sheet · Amber"});if(doc){stats();ui()}});
+$("src").value=st.src||EX[0];
+I18N.apply();run(false);document.title=P({zh:"上台小助手 · Amber",en:"Cue Sheet · Amber"});Tools.art("cue");
+})();
+</script>
+</body>
+</html>

@@ -68,6 +68,12 @@ with sync_playwright() as p:
     al = json.dumps(e, ensure_ascii=False) + fr.evaluate("document.referrer+location.href"); ck(not re.search("小安|khg|#a=", al), "词、名字、网址里的内容没有出去")
     fr.evaluate("window.n0=_hmt.length"); g.evaluate("document.querySelector('iframe').contentWindow.postMessage({t:'amber-count',a:'测试结果',b:'朋友眼中的我',c:'小安 温柔'},'*')"); g.wait_for_timeout(100); ck(fr.evaluate("_hmt.length===window.n0"), "不在白名单里的内容会被丢掉"); c.close()
     c, g, hits = ctx(); g.goto(B + "/play/words/?me=1"); g.wait_for_selector(".chips"); g.wait_for_timeout(300); ck(not hits and g.locator("iframe").count() == 0, "自己的设备不统计"); g.locator(".chips button").first.click(); c.close()
+    # ---- 我猜你怎么选：步骤数到了，名字没出去 ----
+    c, g, hits = ctx(); g.goto(B + "/guess/"); g.wait_for_timeout(700); fr = next(f for f in g.frames if f.url.endswith("/guess/stat.html")); g.locator("input").first.fill("小安"); g.locator("button.big").first.click(); g.wait_for_timeout(300); e = fr.evaluate(EV); ck(e == [["guess", "start", "zh"]] and len(hits) == 1, f"我猜你怎么选：{e}"); c.close()
+    # ---- 公开页面都装了统计（/os 是交上去的作业，不动）----
+    import glob
+    miss = [f for f in sorted(glob.glob(str(R / "*/index.html")) + glob.glob(str(R / "play/*/index.html")) + [str(R / "index.html")]) if not re.search(r"hm\.baidu\.com|stat\.html|location\.replace\(.*/|noindex", pathlib.Path(f).read_text("utf8")) and "/os/" not in f]
+    ck(not miss, f"没装统计的公开页面：{miss}")
     # ---- 16 型人格 ----
     for lang in ("zh", "en"):
         c, g, _ = ctx(lang); g.goto(B + "/mbti/"); g.evaluate("start()")

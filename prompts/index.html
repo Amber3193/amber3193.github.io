@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI 新手包 · Amber</title>
+<meta name="description" content="12 条可以直接复制的提示词：写简历、做 PPT、改文案。填两三个空，粘贴到 ChatGPT 或 Claude 就能用。12 copy-ready prompts for résumés, slides and rewriting.">
+<link rel="canonical" href="https://amber319.com/prompts/">
+<meta name="author" content="Amber · 徐悦洪">
+<meta property="og:title" content="AI 新手包：12 条直接复制的提示词">
+<meta property="og:description" content="写简历、做 PPT、改文案。填几个空，复制就能用。">
+<meta property="og:image" content="https://amber319.com/share/home.jpg">
+<meta property="og:url" content="https://amber319.com/prompts/">
+<meta name="theme-color" content="#f3efe8">
+<link rel="icon" href="/favicon.ico">
+<script src="/assets/i18n.js"></script>
+<link rel="stylesheet" href="/assets/tools.css">
+<style>
+.how{display:flex;margin-top:24px;border:1px solid var(--line);background:rgba(255,255,255,.45);list-style:none}
+.how li{flex:1;padding:12px 8px;text-align:center;font-size:14px;line-height:1.5;border-left:1px solid var(--line)}.how li:first-child{border-left:0}
+#tabs{display:flex;margin-top:30px;border:1px solid var(--paper);border-radius:2px;position:sticky;top:0;z-index:5;background:var(--bg)}
+#tabs button{flex:1;min-height:50px;border:0;background:none;font:inherit;font-size:16px;color:var(--paper);cursor:pointer}
+#tabs button[aria-selected="true"]{background:var(--paper);color:var(--bg)}
+.it{border-bottom:1px solid var(--line)}
+.it>button{width:100%;padding:20px 0;display:flex;justify-content:space-between;align-items:center;gap:14px;border:0;background:none;color:var(--paper);text-align:left;font:inherit;cursor:pointer}
+.it>button b{display:block;font:600 19px/1.5 var(--serif)}.it>button small{font-size:14px;line-height:1.6;color:var(--dim)}
+.it>button em{flex:none;font:normal 20px/1 var(--mono);color:var(--amber)}
+.bd{padding:0 0 24px}
+.bd label{display:block;margin-bottom:10px;font-size:14px;color:var(--soft)}
+.bd input,.bd textarea{display:block;width:100%;margin-top:5px;padding:11px 12px;border:1px solid var(--line);border-radius:2px;background:var(--card);color:var(--paper);font:inherit;font-size:16px;line-height:1.6}
+.bd textarea{height:74px;resize:vertical}
+.bd pre{margin:14px 0 10px;padding:16px;background:#eadfcd;border-radius:2px;font:15px/1.8 inherit;font-family:inherit;font-size:15px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto}
+.bd pre mark{background:none;color:#8a3d12;font-weight:600}
+.bd .b{width:100%}
+.three{margin-top:48px}.three p{padding:14px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:1.75;color:var(--soft)}.three p b{font-weight:600;color:var(--paper)}
+.nx{margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.nx a{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:56px;padding:12px 16px;border:1px solid var(--paper);border-radius:2px;color:var(--paper);text-decoration:none;font-size:15px}
+</style>
+<script>var _hmt=_hmt||[];(function(){try{var q=location.search;if(/[?&]me=1(&|$)/.test(q))localStorage.setItem("amber_me","1");if(/[?&]me=0(&|$)/.test(q))localStorage.removeItem("amber_me");if(localStorage.getItem("amber_me")==="1")return}catch(e){}var hm=document.createElement("script");hm.src="https://hm.baidu.com/hm.js?9387b5eb6ae265e030af4c2337022430";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(hm,s)})();</script>
+</head>
+<body>
+<canvas id="art" aria-hidden="true"></canvas>
+<main>
+<nav class="top"><a href="/" data-i18n="nav.home">← 首页</a><button data-i18n-switch>English</button></nav>
+<h1 data-i18n="k.h1">AI 新手包</h1>
+<p class="lead" data-i18n="k.lead">12 条现成的提示词，写简历、做 PPT、改文案都有。ChatGPT、Claude 这类 AI 都能用。</p>
+<ol class="how"><li data-i18n="k.s1">选一条</li><li data-i18n="k.s2">填几个空</li><li data-i18n="k.s3">复制，发给 AI</li></ol>
+<div id="tabs" role="tablist"></div>
+<div id="list"></div>
+<section class="three"><h2 data-i18n="k.t">用之前，记住三件事</h2>
+<p data-i18n-html="k.t1"><b>别贴隐私。</b>电话、证件号、银行卡号、公司内部资料，先删掉再贴。</p>
+<p data-i18n-html="k.t2"><b>数字和事实自己核对。</b>AI 有时会说得很肯定，但其实不对。</p>
+<p data-i18n-html="k.t3"><b>不满意就接着说。</b>比如「短一点」「换个开头」，不用从头再来。</p></section>
+<div class="nx"><a href="/gift-card/"><span data-i18n="k.n1">还没订 ChatGPT 或 Claude？</span><span>→</span></a><a href="/cue/"><span data-i18n="k.n2">讲稿写好了，去标停顿和重音</span><span>→</span></a></div>
+<p class="foot" data-i18n="k.foot">填的内容只留在这个页面里，不会上传，关掉就没了。</p>
+</main>
+<script src="/assets/kit-data.js"></script>
+<script src="/assets/tools.js"></script>
+<script>
+I18N.add("en",{"nav.home":"← Home","k.h1":"AI Starter Kit","k.lead":"12 ready-made prompts for résumés, slides and rewriting. They work in ChatGPT, Claude and similar AI apps.","k.s1":"Pick one","k.s2":"Fill in the blanks","k.s3":"Copy and send","k.t":"Three things to remember","k.t1":"<b>Leave out private details.</b> Remove phone numbers, ID and card numbers, and internal company material before you paste.","k.t2":"<b>Check facts and numbers yourself.</b> AI can sound certain and still be wrong.","k.t3":"<b>Not happy? Keep talking.</b> Say \"shorter\" or \"different opening\". No need to start over.","k.n1":"Need ChatGPT or Claude first?","k.n2":"Mark pauses in a Chinese speech","k.foot":"What you type stays on this page. It isn't uploaded, and it's gone when you close it."});
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)},P=I18N.pick,tab=0,open=0,val={};
+var h=location.hash.slice(1);KIT.forEach(function(k,i){if(k.id===h)tab=i});
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function fill(it,key,pre){var r="";if(pre)pre.textContent="";P(it.t).split(/(\{\{\w+\}\})/).forEach(function(s){var m=/^\{\{(\w+)\}\}$/.exec(s),t=s,v;if(m){v=(val[key+m[1]]||"").trim();t=v||P({zh:"【",en:"["})+P(it.f[m[1]])+P({zh:"】",en:"]"})}r+=t;if(pre)pre.appendChild(m?el("mark","",t):document.createTextNode(t))});return r}
+function draw(){
+  document.title=P({zh:"AI 新手包 · Amber",en:"AI Starter Kit · Amber"});
+  $("tabs").textContent="";KIT.forEach(function(k,i){var b=el("button","",P(k.n));b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",i===tab);b.onclick=function(){tab=i;open=0;try{history.replaceState(null,"","#"+k.id)}catch(e){}draw()};$("tabs").appendChild(b)});
+  $("list").textContent="";KIT[tab].list.forEach(function(it,i){
+    var key=KIT[tab].id+i+"-",w=el("div","it"),b=el("button"),s=el("span");b.type="button";s.appendChild(el("b","",P(it.n)));s.appendChild(el("small","",P(it.u)));b.appendChild(s);b.appendChild(el("em","",i===open?"–":"+"));b.setAttribute("aria-expanded",i===open);b.onclick=function(){open=open===i?-1:i;draw();var n=$("list").children[i];if(n.getBoundingClientRect().top<56)n.scrollIntoView({block:"start"})};w.appendChild(b);
+    if(i===open){var d=el("div","bd"),pre=el("pre"),miss;Object.keys(it.f).forEach(function(f){var l=el("label","",P(it.f[f])),n=el(it.f[f].big?"textarea":"input");n.id="f-"+key+f;n.value=val[key+f]||"";n.oninput=function(){val[key+f]=n.value;fill(it,key,pre)};l.appendChild(n);d.appendChild(l)});
+      fill(it,key,pre);d.appendChild(pre);var c=el("button","b k",P({zh:"复制这条提示词",en:"Copy this prompt"}));c.type="button";c.onclick=function(){miss=Object.keys(it.f).filter(function(f){return !(val[key+f]||"").trim()}).length;Tools.copy(fill(it,key),miss?P({zh:"已复制，还有 "+miss+" 个空没填",en:"Copied, "+miss+" blank"+(miss>1?"s":"")+" left to fill"}):null)};d.appendChild(c);w.appendChild(d)}
+    $("list").appendChild(w)})}
+document.addEventListener("langchange",draw);I18N.apply();draw();Tools.art("kit");
+})();
+</script>
+</body>
+</html>

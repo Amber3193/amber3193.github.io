@@ -38,7 +38,8 @@
     });
     return el;
   }
-  function ev(action) {}                                                // 这一页不加载任何统计（隐私边界），步骤打点保留为空操作
+  /* 步骤计数：只把写死的步骤名和界面语言交给沙盒里的 /guess/stat.html（它再按白名单校验一遍）；名字、选择、链接都不经过这里 */
+  function ev(action) { try { var f = document.querySelector('iframe[src="/guess/stat.html"]'); if (f && f.contentWindow) f.contentWindow.postMessage({ t: "guess-ev", a: String(action), l: window.I18N && window.I18N.lang === "en" ? "en" : "zh" }, "*"); } catch (e) {} }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
   function nm(n) { return n || L("ta", "your friend"); }
@@ -365,11 +366,11 @@
     return h("div", { class: "shareblk" }, [box, status, h("div", { class: "acts" }, acts),
       h("p", { class: "muted", style: "margin-top:14px" }, [kind === "a"
         ? (canSend(p)
-          ? L("链接里有你猜的和你自己的选择，没有加密，只发给 ta。页面会等 ta 先猜完你，才揭晓你的答案。ta 答完后，结果会加密传回给你：服务器只存密文，看不到内容。",
-              "The link holds your guesses and your own answers and isn't encrypted — send it only to them. The page only reveals your answers after they've guessed you. When they finish, the result comes back to you encrypted: the server stores only ciphertext and can't read it.")
-          : L("链接里有你猜的和你自己的选择。页面会等 ta 先猜完你，才揭晓你的答案。选择不上传服务器，但链接没有加密，只发给 ta。",
-              "The link holds your guesses and your own answers. The page only reveals your answers after they've guessed you. Nothing is uploaded, but the link isn't encrypted — send it only to them."))
-        : L("这条链接里有你们俩的选择，没有加密，只发给 ta。", "This link holds both of your choices and isn't encrypted — send it only to them.")])
+          ? L("只发给 ta 一个人。ta 猜完，才会看到你的答案，结果也会自动回到你这里。",
+              "Send it only to them. They see your answers after they've guessed, and the result comes back to you by itself.")
+          : L("只发给 ta 一个人。ta 猜完，才会看到你的答案。",
+              "Send it only to them. They see your answers after they've guessed."))
+        : L("这里有你们俩的答案，只发给 ta 一个人。", "It holds both of your answers, so send it only to them.")])
     ]);
   }
 
@@ -451,9 +452,9 @@
       h("section", { class: "blk" }, f.el.concat([
         h("button", { class: "btn pri big", on: { click: function () { S.name = f.get(); ev("b_start"); startQuiz("b_self"); } } }, [L("开始作答 →", "Start →")]),
         h("p", { class: "muted" }, [canSend(S.p) && !rolesOf(S.p.id).a
-          ? L("答完后，结果会加密传给 " + nm(a) + "：服务器只存密文，看不到内容。进度只存在这台设备上。",
-              "When you finish, the result is sent to " + nm(a) + " encrypted: the server stores only ciphertext and can't read it. Progress stays on this device.")
-          : L("你的选择不上传服务器，进度只存在这台设备上。", "Your answers aren't uploaded; progress stays on this device.")])
+          ? L("答完后，" + nm(a) + " 也会看到结果。",
+              "When you finish, " + nm(a) + " will see the result too.")
+          : ""])
       ]))
     ];
   }

@@ -7,7 +7,7 @@
   var ONE = !!window.PLAY_ONEPAGE;   // 预览用的单文件版：用 #city 代替 /play/city/
   var RM = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   I.add("zh", { title: "小测试", home: "← 全部测试", pick: "随便点一个", you: "你：", back: "上一题", why: "因为你选了", good: "最合拍", bad: "容易互相气死", save: "保存图片", share: "发给朋友", again: "再来一次", all: "全部测试", next: "下一个",
-    fun: "仅供娱乐", hold: "长按图片，保存到相册", dl: "下载", close: "关闭", copied: "已复制，去粘贴给朋友吧", copyfail: "没能自动复制，网址是：", press: "开始", running: "……", tenA: "不看钟，不数数。\n觉得到十秒了，再按一下。", tenB: "觉得到十秒了，按一下", sec: "秒 · 你的十秒", tenF: "按你的感觉，一天有 {h} 小时。",
+    fun: "仅供娱乐", hold: "长按图片，保存到相册", dl: "下载", close: "关闭", copied: "已复制，去微信粘贴", copyfail: "没能自动复制，网址是：", press: "开始", running: "……", tenA: "不看钟，不数数。\n觉得到十秒了，再按一下。", tenB: "觉得到十秒了，按一下", sec: "秒 · 你的十秒", tenF: "按你的感觉，一天有 {h} 小时。",
     dusk: "还是傍晚", night: "已经是夜", duskQ: "现在，天黑了吗？", duskU: "你说“天黑了”的时间", duskF: "你说“夜”的那一刻，太阳在地平线{d}。{s}", da: "上 {n}°", db: "下 {n}°", ds0: "天文上，这时还没日落。", ds1: "天文上这一段叫“民用昏影”，蓝调时刻就在这里。", ds2: "天文上这一段叫“航海昏影”，海上已经看不清地平线。", ds3: "天文上这一段叫“天文昏影”，过了它才算真正的黑夜。", dl0: "路灯一般在太阳落到地平线下 6° 前后亮起，你比路灯早。", dl1: "路灯一般在太阳落到地平线下 6° 前后亮起，你和路灯差不多同时。", dl2: "路灯一般在太阳落到地平线下 6° 前后亮起，你比路灯晚。", st: "别想，画一笔。", stS: "用手指在下面画，抬手就算画完", stF: "你画了 {s} 秒，{b}{r}。", sb0: "没有急弯", bn: "转了 {n} 个急弯", r0: "，收笔和起笔差不多高", r1: "，收笔比起笔高", r2: "，收笔比起笔低", tg: "这一笔：{a}、{b}、{c}。", p0: "慢", p1: "不快不慢", p2: "快", z0: "小", z1: "不大不小", z2: "大", e0: "圆", e1: "有弯有角", e2: "带角", mT: "这一笔量到的", mP: "速度", mZ: "大小", mE: "弯和角", vP: "每秒走过 {v} 个纸宽", vZ: "占了纸的 {v}%", vE0: "没有急弯", vE: "{n} 个急弯", nP0: "慢的线，看的人觉得安静。", nP1: "", nP2: "快的线，看的人觉得有劲。", nZ0: "小的线更收着。", nZ1: "", nZ2: "大的线更放得开。", nE0: "圆的线，看的人觉得温和。", nE1: "", nE2: "带角的线，看的人觉得干脆、有力。", mS: "这些说法来自线条给人什么感觉的实验研究，说的是线。",
     rpT: "九个类型，你各像几分", rpL: "七个脉轮，现在各有多亮", rpH: "点开每一项，看它的解释", f0: "核心渴望", f1: "核心害怕", f2: "状态好的时候", f3: "压力大的时候", f4: "成长的方向", cen: "所属中心", c0: "本能中心（8、9、1 号）：先用直觉和行动回应世界", c1: "情感中心（2、3、4 号）：先用感受和关系回应世界", c2: "思考中心（5、6、7 号）：先用分析和计划回应世界", wing: "你的侧翼更靠近「{n}」：相邻的两型里，你在这一型上分数更高，会带上一点它的味道。", b0: "明亮", b1: "平稳", b2: "想被照顾", mid: "这一处现在是平稳的，不用特别做什么。", try1: "可以试试：",
     sc0: "很像我", sc1: "有点像", sc2: "说不准", sc3: "不太像", sc4: "完全不像", near: "也很接近：{a}、{b}", low: "最想被照顾的是「{n}」：{t}",
@@ -15,13 +15,13 @@
     bSum: "日 {d} + 月 {m} + 年 {y} = {n}", bNo: "第 {k} 号是「{n}」", bFool: "22 在塔罗里记作 0 号「{n}」", bP: "人格牌，你平时给人的样子", bS: "灵魂牌，你心里一直绕着的主题", bMid: "夹在中间的一张，只有 19 号的人有", bOne: "人格牌和灵魂牌是同一张",
     sh: "我测出来是「{n}」，你呢？", artErr: "图片没能生成，截个图也可以。",
     tT: "五个维度，你各在什么位置", tB1: "偏高", tB2: "偏低", tB3: "中间", tWhat: "这一项在看什么", tYou: "你的位置",
-    tBase: "分数怎么来的：每个维度 {n} 句，一半正着问、一半反着问，反着问的倒过来计分，加起来换成 0–100%。这是你自己回答的位置，不是和别人比出来的排名。",
-    tSrc: "五个维度来自心理学的五因素模型；句子参考公共领域的 IPIP 题库的写法（Goldberg，1992），全部是自己写的简版。",
-    pBase: "{n} 道题，每个选项 0–3 分；你的总分 ÷ {m} = {p}%。", pF: "{n} 道题加起来，你的指数是 {p}%。", shP: "我是 {p}%（{n}），你呢？",
+   
+   
+    pF: "{n} 道题加起来，你的指数是 {p}%。", shP: "我是 {p}%（{n}），你呢？",
     dA: "TA", dB: "朋友", dQA: "选三个最像你的词。", dPA: "选完会生成一条链接。朋友也选三个，看看你们重合几个。", dQB: "你觉得最像 {a} 的三个词是？", dPB: "{a} 已经给自己选了三个。你选完，马上看重合几个。",
-    dName: "你的名字（可不填）", dGo: "生成链接", dGoB: "看结果", dMore: "再选 {n} 个", dMax: "最多三个。想换的话，先点掉一个。", dSendH: "发给朋友。", dSendP: "朋友打开就能选。选完 TA 会看到结果，也可以把结果发回给你。", dCopy: "复制链接", dRedo: "重选",
+    dName: "你的名字（可不填）", dGo: "生成链接", dGoB: "看结果", dMore: "再选 {n} 个", dMax: "最多三个。想换的话，先点掉一个。", dSendH: "发给朋友。", dSendP: "朋友打开就能选。选完 TA 会看到结果，也可以把结果发回给你。", dCopy: "复制，发给朋友", dRedo: "重选",
     dMsgA: "我选了三个最像自己的词。你觉得我是哪三个？", dMsgR: "「朋友眼中的我」：{a} 和 {b} 重合 {n} 个。", dBack: "把结果发给 {a}", dMine: "我也来选三个词", dG0: "两个人都选了", dG1: "{b} 看见、{a} 没选的", dG2: "{a} 选了、{b} 没选的",
-    dBase: "分法来自心理学里的「乔哈里窗」（Luft 和 Ingham，1955）：自己和别人都看见的、只有别人看见的、只有自己知道的。三个词只在链接里，不经过服务器，也不进统计。", dBad: "这条链接不完整。可以从这里重新开始。" });
+    dBad: "这条链接不完整。可以从这里重新开始。" });
   I.add("en", { title: "Little Tests", home: "← All tests", pick: "Pick any one", you: "You: ", back: "Back", why: "Because you chose", good: "Best match", bad: "Will drive you mad", save: "Save image", share: "Send to a friend", again: "Play again", all: "All tests", next: "Next",
     fun: "Just for fun", hold: "Press and hold the image to save it", dl: "Download", close: "Close", copied: "Copied. Paste it to a friend", copyfail: "Couldn't copy. The link is: ", press: "Start", running: "…", tenA: "No clock. No counting.\nWhen it feels like ten seconds, tap again.", tenB: "Tap when it feels like ten", sec: "seconds · your ten", tenF: "At your pace, a day has {h} hours.",
     dusk: "Still dusk", night: "It's night", duskQ: "Is it night yet?", duskU: "is when you called it night", duskF: "When you said “night”, the sun was {d} the horizon. {s}", da: "{n}° above", db: "{n}° below", ds0: "Astronomically, the sun had not set yet.", ds1: "Astronomers call this civil twilight. The blue hour happens here.", ds2: "Astronomers call this nautical twilight: at sea, the horizon is already hard to see.", ds3: "Astronomers call this astronomical twilight. True night begins only after it.", dl0: "Streetlights usually come on when the sun is about 6° below the horizon. You were ahead of them.", dl1: "Streetlights usually come on when the sun is about 6° below the horizon. You were right in step.", dl2: "Streetlights usually come on when the sun is about 6° below the horizon. You were later than them.", st: "Don't think. Draw one line.", stS: "Use your finger. Lifting it ends the line", stF: "It took you {s} s, with {b}{r}.", sb0: "no sharp turns", bn: function (v) { return v.n + (v.n === 1 ? " sharp turn" : " sharp turns"); }, r0: ", ending about level with the start", r1: ", ending higher than you began", r2: ", ending lower than you began", tg: "This line: {a}, {b}, {c}.", p0: "slow", p1: "unhurried", p2: "fast", z0: "small", z1: "medium", z2: "big", e0: "round", e1: "curves and corners", e2: "angular", mT: "What this line measured", mP: "Speed", mZ: "Size", mE: "Curves and corners", vP: "{v} page-widths a second", vZ: "{v}% of the page", vE0: "no sharp turns", vE: function (v) { return v.n + (v.n === 1 ? " sharp turn" : " sharp turns"); }, nP0: "Slow lines read as quiet.", nP1: "", nP2: "Fast lines read as energetic.", nZ0: "Small lines read as held in.", nZ1: "", nZ2: "Big lines read as open.", nE0: "Round lines read as gentle.", nE1: "", nE2: "Angular lines read as crisp and strong.", mS: "These come from experiments on how lines feel to people. They describe the line.",
@@ -31,13 +31,13 @@
     bSum: "Day {d} + month {m} + year {y} = {n}", bNo: "No. {k} is {n}", bFool: "in tarot, 22 counts as No. 0, {n}", bP: "your personality card: how you come across day to day", bS: "your soul card: the theme you keep circling back to", bMid: "the card in between, which only 19s have", bOne: "your personality card and soul card are the same one",
     sh: "I got “{n}”. What are you?", artErr: "The image didn't render. A screenshot works too.",
     tT: "Where you sit on each of the five", tB1: "High", tB2: "Low", tB3: "Middle", tWhat: "What this measures", tYou: "Where you are",
-    tBase: "How the scores work: {n} statements per dimension, half asked one way and half the other, with the reversed ones flipped before adding up to 0–100%. It shows where your own answers put you. It is not a ranking against other people.",
-    tSrc: "The five dimensions come from the five-factor model in psychology. The statements follow the style of the public-domain IPIP item pool (Goldberg, 1992) and are our own short form.",
-    pBase: "{n} questions, 0–3 points per answer. Your total ÷ {m} = {p}%.", pF: "Across {n} questions, your score is {p}%.", shP: "I got {p}% ({n}). You?",
+   
+   
+    pF: "Across {n} questions, your score is {p}%.", shP: "I got {p}% ({n}). You?",
     dA: "Player 1", dB: "Player 2", dQA: "Pick the three words most like you.", dPA: "You'll get a link. Your friend picks three as well, and you see how many match.", dQB: "Which three words are most like {a}?", dPB: "{a} has already picked three. Choose yours and see how many match.",
-    dName: "Your name (optional)", dGo: "Make the link", dGoB: "See the result", dMore: "Pick {n} more", dMax: "Three at most. Tap one off to swap.", dSendH: "Send it to a friend.", dSendP: "They open it and pick. They'll see the result and can send it back to you.", dCopy: "Copy link", dRedo: "Pick again",
+    dName: "Your name (optional)", dGo: "Make the link", dGoB: "See the result", dMore: "Pick {n} more", dMax: "Three at most. Tap one off to swap.", dSendH: "Send it to a friend.", dSendP: "They open it and pick. They'll see the result and can send it back to you.", dCopy: "Copy & send", dRedo: "Pick again",
     dMsgA: "I picked the three words most like me. Which three would you pick for me?", dMsgR: "As Friends See Me: {a} and {b} have {n} in common.", dBack: "Send the result to {a}", dMine: "Pick my own three", dG0: "Both picked", dG1: "{b} sees it, {a} didn't pick it", dG2: "{a} picked it, {b} didn't",
-    dBase: "The three groups come from the Johari window (Luft & Ingham, 1955): what you and others both see, what only others see, and what only you know. The words live in the link only. No server, no analytics.", dBad: "This link is incomplete. You can start fresh here." });
+    dBad: "This link is incomplete. You can start fresh here." });
   var t = I.t, en = function () { return I.lang === "en"; }, L = function (o) { return en() ? o.en : o.zh; };
 
   function load() { try { var v = JSON.parse(localStorage.getItem(KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
@@ -62,9 +62,10 @@
   function td(k, v) { return tight(t(k, v)); }
   function duoNames() { var d = S.duo; return { a: (d.a && d.a.name) || t("dA"), b: (d.b && d.b.name) || t("dB") }; }
   function duoUrl(both) { var d = S.duo; return "https://amber319.com/play/" + id + "/" + (en() ? "?lang=en" : "") + "#a=" + encodeURIComponent(D.duoPack(d.a.name, d.a.picks)) + (both ? "&b=" + encodeURIComponent(D.duoPack(d.b.name, d.b.picks)) : ""); }
-  function copy(s, url) { function old() { var a = el("textarea"); a.value = s; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove(); toast(ok ? t("copied") : t("copyfail") + url); }
+  function copy(s, url) { function old() { var a = el("textarea"); a.value = s; a.readOnly = true; a.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px"; document.body.appendChild(a); a.focus(); a.select(); try { a.setSelectionRange(0, s.length); } catch (e) {} var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove(); toast(ok ? t("copied") : t("copyfail") + url); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(function () { toast(t("copied")); }, old); else old(); }
-  function send(txt, url) { if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) navigator.share({ text: txt, url: url }).catch(function (e) { if (!e || e.name !== "AbortError") copy(txt + " " + url, url); }); else copy(txt + " " + url, url); }
+  /* 一律先复制（和「我猜你怎么选」同一套）：微信里弹系统分享发不出去 */
+  function send(txt, url) { copy(txt + " " + url, url); }
   function stop() { cancelAnimationFrame(raf); raf = 0; }
   function clear() { stop(); app.textContent = ""; }
   function top() { window.scrollTo(0, 0); }
@@ -96,7 +97,7 @@
     D.traitScores(id, S.ans).forEach(function (x) { var dm = T.dims[x[0]], m = L(dm.more), band = D.traitBand(x[1]), d = el("details", x[0] === top ? "on" : ""), sm = el("summary"), bar = el("span", "bar"), fill = el("i"), body = el("div", "bd");
       if (x[0] === top) d.open = true; fill.style.width = Math.max(2, x[1]) + "%"; bar.appendChild(fill); sm.appendChild(el("b", "", L(dm)[0])); sm.appendChild(bar); sm.appendChild(el("u", band === 3 ? "" : "b0", t("tB" + band))); sm.appendChild(el("em", "", x[1] + "%")); d.appendChild(sm);
       [["tWhat", m[0]], ["tYou", m[band]]].forEach(function (z) { var r = el("p"); r.appendChild(el("span", "", t(z[0]))); r.appendChild(document.createTextNode(z[1])); body.appendChild(r); }); d.appendChild(body); box.appendChild(d); });
-    box.appendChild(el("p", "fn lg", t("tBase", { n: T.items.length / Object.keys(T.dims).length }))); box.appendChild(el("p", "fn lg", t("tSrc"))); w.appendChild(box);
+    w.appendChild(box);
   }
   function scaleArt(T) { var k = D.rank(id, S.ans), v = {}; k.forEach(function (x) { v[x[0]] = x[2]; }); return { e: k[0][0], style: T.style, v: v }; }
   /* 量表类的报告：每一项的比例画成条，点开是这一项的解释 */
@@ -163,7 +164,7 @@
       var shown = duoUrl(false).replace("https://", ""); try { shown = decodeURIComponent(shown); } catch (e) {} x = el("div", "lk", shown); b.appendChild(x);
       var ac = el("div", "ac"), cp = el("button", "btn pri", t("dCopy")), re = el("button", "btn", t("dRedo")); cp.type = re.type = "button";
       cp.onclick = function () { ev(id, "share"); send(t("dMsgA"), duoUrl(false)); }; re.onclick = function () { d.picks = d.a.picks.slice(); d.name = d.a.name; d.a = null; d.sent = false; render(); top(); };
-      ac.appendChild(cp); ac.appendChild(re); b.appendChild(ac); b.appendChild(el("p", "fn lg", t("dBase"))); return; }
+      ac.appendChild(cp); ac.appendChild(re); b.appendChild(ac); return; }
     var friend = !!d.a, h = el("h1", "qq", friend ? td("dQB", nm) : t("dQA")), g = el("div", "chips"), inp = el("input", "nmi"), go = el("button", "btn pri go"), bs = [];
     h.style.marginTop = "clamp(22px,5vh,44px)"; h.style.marginBottom = "10px"; b.appendChild(h); b.appendChild(el("p", "dp", friend ? td("dPB", nm) : t("dPA"))); if (d.bad) b.appendChild(el("p", "dp", t("dBad")));
     function sync() { bs.forEach(function (k, i) { var on = d.picks.indexOf(i) >= 0; k.className = on ? "on" : ""; k.setAttribute("aria-pressed", on ? "true" : "false"); }); var left = 3 - d.picks.length; go.disabled = left > 0; go.textContent = left > 0 ? t("dMore", { n: left }) : t(friend ? "dGoB" : "dGo"); }
@@ -224,7 +225,6 @@
     x = el("div", "wy"); if (isDuo) { x.className = "wy dg"; var cmp = D.duoCompare(S.duo.a.picks, S.duo.b.picks); [["dG0", cmp.both], ["dG1", cmp.friend], ["dG2", cmp.self]].forEach(function (z) { x.appendChild(el("span", "", td(z[0], nm))); x.appendChild(el("div", "", duoWords(T, z[1]))); }); }
     else if (T.q) { x.appendChild(el("span", "", t("why"))); (T.kind === "pct" ? D.pctWhy(id, S.ans) : D.why(id, S.ans, S.res)).forEach(function (z) { var o = T.q[z.q].o[z.a]; x.appendChild(el("div", "", en() ? o[2] : o[1])); }); } else if (T.kind === "birth") { x.appendChild(el("span", "", t("bWhy"))); x.appendChild(el("div", "", birthSum(true))); birthCards().forEach(function (z) { x.appendChild(el("div", "", z)); }); } else x.textContent = facts(); w.appendChild(x);
     if (S.art.kind === "stroke") measured(w);
-    if (T.kind === "pct") w.appendChild(el("p", "fn lg", t("pBase", { n: T.q.length, m: T.q.length * 3, p: S.art.pct })));
     if (T.kind === "trait") reportTrait(T, w); else if (T.items) report(T, w);
     if (R.good) { x = el("div", "pr"); [["good", R.good], ["bad", R.bad]].forEach(function (z) { var d = el("div"); d.appendChild(el("span", "", t(z[0]))); d.appendChild(el("b", "", L(T.r[z[1]])[0])); x.appendChild(d); }); w.appendChild(x); }
     x = el("div", "ac"); var sv = el("button", "btn pri", t("save")), sh = el("button", "btn", isDuo && S.duo.mine ? td("dBack", nm) : t("share")); sv.type = sh.type = "button"; sv.onclick = function () { save(T, r); }; sh.onclick = function () { share(T, r); }; x.appendChild(sv); x.appendChild(sh); w.appendChild(x);
@@ -232,7 +232,6 @@
     x = el("a", "nx"); x.href = href(nx); x.appendChild(el("span", "", L(D.T[nx])[0])); x.appendChild(el("i", "", "→")); w.appendChild(x);
     x = el("div", "two"); var ag = el("button", "fn", t("again")), al = el("a", "fn", t("all")); ag.type = "button"; if (isDuo) ag.textContent = t("dMine"); ag.onclick = function () { if (isDuo) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} } reset(); render(); top(); }; al.href = href(""); x.appendChild(ag); x.appendChild(al); w.appendChild(x); if (C && (!isDuo || S.duo.mine)) C.who(x, T.zh[0]);
     if (T.note) w.appendChild(el("p", "fn", L(T.note).split(/[。.] ?\d/)[0] + (en() ? "." : "。")));
-    if (isDuo) w.appendChild(el("p", "fn lg", t("dBase")));
     if (T.kind !== "trait") w.appendChild(el("p", "fn", t("fun")));   // 大五人格有依据，上面已经写了「不是诊断」
   }
   function duoWords(T, a) { return a.length ? a.map(function (i) { return T.w[i][en() ? 1 : 0]; }).join(en() ? ", " : "、") : "—"; }

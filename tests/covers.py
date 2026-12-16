@@ -9,7 +9,12 @@ ORDER = json.loads(subprocess.check_output(["node", "-e", "console.log(JSON.stri
 ART = json.loads(subprocess.check_output(["node", "-e", "const C=require('./tests/cover-art.js').C;console.log(JSON.stringify(Object.fromEntries(Object.keys(C).map(k=>[k,C[k].what||'']))))"], cwd=R))
 EXTRA = json.loads(subprocess.check_output(["node", "-e", "const C=require('./tests/cover-art.js').C;console.log(JSON.stringify(Object.keys(C).filter(k=>C[k].extra)))"], cwd=R))
 SEQ = list(ORDER); ORDER = ORDER + EXTRA   # 挨着的底色只查小测试的顺序；其余检查所有封面都过
+PAL = json.loads(subprocess.check_output(["node", "-e", "const A=require('./tests/cover-art.js');console.log(JSON.stringify({p:Object.values(A.PAL),b:Object.fromEntries(Object.keys(A.C).map(k=>[k,A.C[k].bg]))}))"], cwd=R))
+import re
+PAGE = re.findall(r'<img src="/assets/play/([a-z0-9]+)\.webp"', (R / "quiz/index.html").read_text("utf8"))   # 页面上的真实顺序
 bad = []; info = {}
+for k, c in PAL["b"].items():
+    if c not in PAL["p"]: bad.append(f"{k}: 底色 {c} 不在全站那六种底色里（tests/cover-art.js 的 PAL）")
 def ground(px):   # 出现最多的颜色 = 底色
     c = {}
     for p in px: k = (p[0] >> 3, p[1] >> 3, p[2] >> 3); c[k] = c.get(k, 0) + 1
@@ -39,12 +44,13 @@ ks = [k for k in ORDER if k in info]
 for i, a in enumerate(ks):
     for b in ks[i + 1:]:
         d = sum(dist(p, q) for p, q in zip(info[a]["small"], info[b]["small"])) / 576
-        if d < 22: bad.append(f"{a} 和 {b} 的封面太像（差 {d:.0f}）")
-sq = [k for k in SEQ if k in info]
+        if d < 10: bad.append(   # 同一套底色以后，同色的两张本来就接近；这里只抓「几乎是同一张图」
+            f"{a} 和 {b} 的封面太像（差 {d:.0f}）")
+sq = [k for k in PAGE if k in info]
 for a, b in zip(sq, sq[1:]):
-    if dist(info[a]["g"], info[b]["g"]) < 12 and abs(info[a]["lum"] - info[b]["lum"]) < 12: bad.append(f"{a} 和 {b} 挨在一起，底色一样，换一个")
-dark = sum(1 for k in ks if info[k]["lum"] < 70) / max(1, len(ks))
-if dark > .5: bad.append(f"深色封面太多（{dark:.0%}），整页会压抑")
+    if PAL["b"].get(a) == PAL["b"].get(b): bad.append(f"{a} 和 {b} 在页面上挨着，底色一样，换一个")
+lums = [info[k]["lum"] for k in ks]
+if max(lums) - min(lums) > 75: bad.append(f"封面之间明暗差太大（{min(lums):.0f} 到 {max(lums):.0f}），放在一起会一块深一块浅")
 for k in ks: print(f"{k:8s} 底色 #{'%02x%02x%02x' % info[k]['g']}  画面 {info[k]['fig']:.0%}  饱和 {info[k]['sat']:.2f}  亮度 {info[k]['lum']:.0f}  {ART[k]}")
 if bad: print("\n封面没过：\n- " + "\n- ".join(bad)); sys.exit(1)
 print(f"\n封面 ALL OK（{len(ks)} 张）")

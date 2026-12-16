@@ -127,6 +127,9 @@ section{scroll-margin-top:16px}
 .work.wide .frame{aspect-ratio:16/9}
 @media (max-width:520px){.work.wide .frame{aspect-ratio:4/3}}
 .frame canvas{position:absolute;inset:0;width:100%;height:100%;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+/* 2026-12-17：首页五个分区的画换成和「全部测试」页同一套封面。原来的五张生成画的代码还在下面的 ART 里，没删 */
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.work:hover .frame img{transform:scale(1.035)}
 .work:hover canvas{transform:scale(1.035)}
 .frame .tag{position:absolute;left:10px;top:10px;color:var(--soft);display:flex;align-items:center;gap:8px;z-index:2}
 .frame .tag i{width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber);animation:blink 1.8s ease-in-out infinite}
@@ -353,7 +356,7 @@ var _hmt = _hmt || [];
     <div class="sh"><h2><span data-i18n="home.tests">测试</span></h2><a class="more" href="quiz/" data-i18n="home.more">更多测试 →</a></div>
     <div class="grid">
       <a class="work wide" href="mbti/index.html">
-        <div class="frame"><canvas data-k="mbti"></canvas></div>
+        <div class="frame" style="background:#b8975a"><img src="/assets/play/home-mbti.webp" width="960" height="960" alt="" loading="eager"></div>
         <div class="cap"><span class="no mono">01</span><span class="ti"><span data-i18n="w.mbti">16型人格</span></span><span class="meta mono" data-i18n="w.mbti.meta">我最近像哪一型</span></div>
       </a>
     </div>
@@ -363,7 +366,7 @@ var _hmt = _hmt || [];
     <div class="sh"><h2><span data-i18n="home.tarot">塔罗</span></h2><span class="mono idx">02</span></div>
     <div class="grid">
       <a class="work wide" href="tarot/index.html">
-        <div class="frame"><canvas data-k="tarot"></canvas></div>
+        <div class="frame" style="background:#6c7a86"><img src="/assets/play/home-tarot.webp" width="960" height="960" alt="" loading="lazy"></div>
         <div class="cap"><span class="no mono">02</span><span class="ti"><span data-i18n="w.tarot">夜曲塔罗</span></span><span class="meta mono" data-i18n="w.tarot.meta">15 个牌阵</span></div>
       </a>
     </div>
@@ -373,7 +376,7 @@ var _hmt = _hmt || [];
     <div class="sh"><h2><span data-i18n="home.duo">双人</span></h2><span class="mono idx">03</span></div>
     <div class="grid">
       <a class="work wide" href="guess/">
-        <div class="frame"><canvas data-k="guess"></canvas></div>
+        <div class="frame" style="background:#b98a86"><img src="/assets/play/home-guess.webp" width="960" height="960" alt="" loading="lazy"></div>
         <div class="cap"><span class="no mono">03</span><span class="ti"><span data-i18n="w.guess">我猜你怎么选</span></span></div>
       </a>
     </div>
@@ -383,7 +386,7 @@ var _hmt = _hmt || [];
     <div class="sh"><h2><span data-i18n="home.radio">音乐</span></h2><span class="mono idx">04</span></div>
     <div class="grid">
       <a class="work wide" href="radio/">
-        <div class="frame"><canvas data-k="radio"></canvas></div>
+        <div class="frame" style="background:#b77f63"><img src="/assets/play/home-radio.webp" width="960" height="960" alt="" loading="lazy"></div>
         <div class="cap"><span class="no mono">04</span><span class="ti"><span data-i18n="w.radio.ti">听歌台</span></span><span class="meta mono" data-i18n="w.radio.meta">7 首 · MV</span></div>
       </a>
     </div>
@@ -393,7 +396,7 @@ var _hmt = _hmt || [];
     <div class="sh"><h2><span data-i18n="home.os">AI 总控台</span></h2><span class="mono idx">05</span></div>
     <div class="grid">
       <a class="work wide" href="amber-os/">
-        <div class="frame"><canvas data-k="os"></canvas></div>
+        <div class="frame" style="background:#6f8f94"><img src="/assets/play/home-os.webp" width="960" height="960" alt="" loading="lazy"></div>
         <div class="cap"><span class="no mono">05</span><span class="ti"><span data-i18n="w.os.ti">一个人，一支 AI 团队</span></span><span class="meta mono" data-i18n="w.os.meta">总控台 · 6 个工作台</span></div>
       </a>
     </div>

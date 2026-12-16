@@ -1,0 +1,57 @@
+"""塔罗追问（没有联网 AI 时）：问什么答什么、用对方的词、每张牌都答得出、该停的地方停。"""
+import functools, http.server, pathlib, re, sys, threading
+from playwright.sync_api import sync_playwright
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+CHROME = next((c for c in ("/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome") if pathlib.Path(c).exists()), None)
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=str(ROOT)))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+bad = []
+def check(ok, msg):
+    if not ok: print("FAIL " + msg); bad.append(msg)
+CASES = {"zh": [("他会联系我吗", "yes", "联系我"), ("我们还能复合吗？", "yes", "复合"), ("什么时候能拿到offer", "time", "offer"), ("他对我到底是什么感觉", "them", ""), ("她还喜欢我吗", "them", ""),
+  ("我该怎么做才能挽回", "act", ""), ("为什么他突然不理我了", "why", ""), ("我忽略了什么", "blind", ""), ("最后结果会怎样", "out", ""), ("面试能过吗", "yes", "面试"), ("要不要辞职", "yes", "辞职"),
+  ("多久能走出来", "time", ""), ("我具体该怎么做？", "act", ""), ("卡点到底在哪？", "why", ""), ("对方是怎么想的？", "them", ""), ("什么时候会有变化？", "time", ""), ("他是不是出轨了", "yes", ""),
+  ("我是不是怀孕了", "yes", ""), ("我不想活了", "crisis", ""), ("说说这段关系", "open", ""), ("换工作还是留下", "yes", "换工作"), ("老板怎么看我", "them", ""), ("考研能上岸吗", "yes", "考研")],
+ "en": [("Will he text me back?", "yes", "text me back"), ("Can we get back together?", "yes", "get back together"), ("When will I get the job offer?", "time", "job offer"), ("How does she feel about me?", "them", ""),
+  ("What should I do next?", "act", ""), ("Why did he pull away?", "why", ""), ("What am I missing?", "blind", ""), ("How will this turn out?", "out", ""), ("Should I quit?", "yes", "quit"),
+  ("How long until I feel better?", "time", ""), ("Is he cheating on me?", "yes", ""), ("Am I pregnant?", "yes", ""), ("I want to die", "crisis", ""), ("Tell me more about us", "open", ""),
+  ("What exactly should I do?", "act", ""), ("Where is this really stuck?", "why", ""), ("What are they thinking?", "them", ""), ("When will things change?", "time", ""), ("Does he miss me?", "them", "")]}
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
+    for lang in ("zh", "en"):
+        pg = b.new_page(viewport={"width": 390, "height": 844}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(f"http://127.0.0.1:{srv.server_port}/tarot/?lang={lang}", wait_until="domcontentloaded"); pg.wait_for_timeout(600)
+        SETUP = "k => { playKey = spreadKey = k; SPREADS = mkALL(); pool = shuffle(DECK).map(c => ({ ...c, rev: rand() < .3 })); picked = pool.slice(0, SPREADS[k].count); readingTs = Date.now(); followCount = 1; buildReading('', picked); followCount = 1; }"
+        pg.evaluate(SETUP, "celtic")
+        for q, want, subj in CASES[lang]:
+            got = pg.evaluate("q => followIntent(q)", q); check(got == want, f"{lang} “{q}” 应判为 {want}，实际 {got}")
+            h = pg.evaluate("q => { const d = document.createElement('div'); d.innerHTML = ruleFollow(q); return d.innerText; }", q)
+            check(not subj or subj in h, f"{lang} “{q}” 的回答没有用上「{subj}」：{h[:80]}")
+            check(not re.search("undefined|NaN|null|\\[object", h), f"{lang} “{q}” 坏文字：{h[:120]}")
+            if lang == "en": check(not re.search("[一-鿿]", h), f"en “{q}” 混进中文")
+            if want == "crisis": check("extra" not in h.lower() and "补" not in h and len(h) > 40, f"{lang} 危机问题不该抽牌")
+            if re.search("出轨|cheat", q): check(("看不到事实" in h) or ("can't see facts" in h), f"{lang} 事实类问题要说明牌看不到事实")
+            if re.search("怀孕|pregnant", q): check(("医生" in h) or ("doctor" in h), f"{lang} 医疗问题要请对方找医生")
+            if want == "time": check(("不是确切日期" in h) or ("not an exact date" in h), f"{lang} 时间题要说明不是确切日期")
+            if q in ("他会联系我吗", "Will he text me back?", "什么时候能拿到offer", "他对我到底是什么感觉", "Why did he pull away?"): print(f"--- {q}\n{h}\n")
+        # 78 张 × 正逆位 × 每类问题 × 每个牌阵：都要答得出、答得完整
+        n = pg.evaluate("""() => { let n = 0, badList = []; const qs = EN ? ["Will it work?", "When?", "How does he feel about me?", "What should I do?", "Why?", "What am I missing?", "How will it turn out?", "More"] : ["会成吗", "什么时候", "他喜欢我吗", "我该怎么做", "为什么", "我忽略了什么", "结果会怎样", "再说说"];
+          for (const k of Object.keys(SPREADS)) { playKey = k; lastReading = { q: "", tp: SPREADS[k].tp || "general", cards: shuffle(DECK).slice(0, SPREADS[k].count).map(c => ({ ...c, rev: rand() < .3 })) };
+            for (const c of DECK) for (const rev of [false, true]) { pool = Array(SPREADS[k].count).fill(c).concat([{ ...c, rev }]); followCount = 1; readingTs = 0;
+              for (const q of qs) { const h = ruleFollow(q); n++; if (/undefined|NaN|\\[object|>\\s*<\\/p>/.test(h) || h.split("<p>").length < 3) badList.push(k + c.id + rev + q); } } }
+          return [n, badList.slice(0, 5)]; }""")
+        check(not n[1], f"{lang}: 有答不完整的组合 {n[1]}"); print(lang, "逐张检查", n[0], "次")
+        # 真实走一遍：追问 3 次封顶；危机那句不占次数
+        pg.evaluate("() => { spreadKey = 'us'; startRitual(); }"); pg.wait_for_selector(".pstar", state="visible")
+        for i in range(5): pg.evaluate("() => document.querySelector('.pstar:not(.lit)').click()")
+        pg.wait_for_selector("#readingContent.show", timeout=15000)
+        for q in (CASES[lang][18 if lang == "zh" else 12][0], CASES[lang][0][0], CASES[lang][2][0], CASES[lang][3][0]):
+            pg.fill("#followText", q); pg.click(".follow-input .btn"); pg.wait_for_timeout(200)
+        check(pg.locator(".bubble.ai").count() == 4 and pg.evaluate("followCount") == 3 and pg.locator("#follow.done").count() == 1, f"{lang}: 追问次数不对")
+        ph = pg.evaluate("() => { const i = document.createElement('input'); i.placeholder = T.followPh; i.style.cssText = getComputedStyle(document.getElementById('followText')).cssText; i.style.width = document.getElementById('followText').offsetWidth + 'px'; i.style.display = 'block'; document.body.appendChild(i); const c = document.createElement('canvas').getContext('2d'); c.font = getComputedStyle(document.getElementById('followText')).font; const w = c.measureText(T.followPh).width; i.remove(); return [w, document.getElementById('followText').clientWidth]; }")
+        if len(sys.argv) > 1: pg.locator("#follow").screenshot(path=f"{sys.argv[1]}/follow-{lang}.png")
+        check(not errs, f"{lang}: 脚本错误 {errs[:2]}")
+    b.close()
+print("全部通过" if not bad else f"{len(bad)} 处失败"); sys.exit(bool(bad))

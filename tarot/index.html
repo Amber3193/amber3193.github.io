@@ -1095,10 +1095,10 @@ const mkT = () => EN ? {
   bShare: "Share with a friend", bCopy: "Copy reading", bAgain: "Draw again for this question", bNew: "Ask a new question",
   endNote: "This reading is generated from traditional Rider-Waite-Smith symbolism, card positions and the type of question. It is a tool for seeing yourself more clearly; the answer is always in your own hands.",
   followTitle: "Want to ask a follow-up?",
-  chips: love => ["What exactly should I do?", "Where is this really stuck?", love ? "What are they thinking?" : "What am I missing?"],
-  followPh: "Or type your own follow-up", followSend: "Send",
+  chips: love => ["What exactly should I do?", "Where is this really stuck?", love ? "What are they thinking?" : "What am I missing?", "When will things change?"],
+  followPh: "Type your own question", followSend: "Send",
   hintAI: "The AI answers using the cards you have already drawn. Up to 3 follow-ups per question.",
-  hintRule: "Each follow-up draws one extra card to answer you. Up to 3 follow-ups per question.",
+  hintRule: "Ask one specific thing at a time. Each follow-up draws one extra card to answer exactly that. Up to 3 follow-ups per question.",
   hintDone: "You have asked 3 follow-ups on this question. To go on, ask a new question and draw again.",
   groupText: "Want to talk tarot and AI with other people?", groupBtn: "Join Amber's group chat",
   copied: "Copied. Ready to send to a friend.", copyFail: "Couldn't copy. Please select the text and copy it manually.",
@@ -1161,10 +1161,10 @@ const mkT = () => EN ? {
   bShare: "分享给朋友", bCopy: "复制解读", bAgain: "同一问题再抽一次", bNew: "问新问题",
   endNote: "本解读基于传统 Rider-Waite-Smith 象征、牌位和问题类型生成，是帮你看清自己的工具，答案始终在你自己手里。",
   followTitle: "还想追问？",
-  chips: love => ["我具体该怎么做？", "卡点到底在哪？", love ? "对方是怎么想的？" : "我忽略了什么？"],
-  followPh: "也可以自己写一句追问", followSend: "发送追问",
+  chips: love => ["我具体该怎么做？", "卡点到底在哪？", love ? "对方是怎么想的？" : "我忽略了什么？", "什么时候会有变化？"],
+  followPh: "写下你想问的", followSend: "发送追问",
   hintAI: "AI 会结合你已经抽到的牌来回答，同一个问题最多追问 3 次。",
-  hintRule: "每次追问会为你补抽一张牌来回答，同一个问题最多追问 3 次。",
+  hintRule: "一次问一件具体的事，问得越具体，答得越准。每次追问会补抽一张牌来回答，同一个问题最多追问 3 次。",
   hintDone: "这个问题已经追问 3 次了。想继续，可以换一个新问题重新抽牌。",
   groupText: "想和其他人聊聊牌、聊聊 AI？", groupBtn: "加入 Amber 的交流群",
   copied: "已复制，可以发给朋友了", copyFail: "复制失败，请手动选择文字复制",
@@ -1881,18 +1881,108 @@ function addBubble(role, html) {
   document.getElementById("chatLog").appendChild(d);
   return d;
 }
+/* ---------- 追问（没有联网 AI 时）----------
+   标准见 docs/tarot-followup-prompt.md：先正面回答问的那件事，用对方自己的词；
+   再用补抽的牌给依据，回看原牌阵里相关的那张，最后给一步能做的事。 */
+/* 每个牌阵里，哪张牌管哪类追问 */
+const ROLE = {
+  one: { now: 0 }, three: { past: 0, now: 1, out: 2 }, choice: { want: 2 },
+  us: { self: 0, them: 1, block: 3, out: 4 }, crush: { them: 0, blind: 1, act: 2, out: 3 },
+  again: { why: 0, self: 1, them: 2, out: 3, act: 4 }, stay: { now: 0, blind: 3, act: 4 },
+  chance: { self: 0, block: 1, out: 3 }, money: { now: 0, block: 1, out: 2, act: 3 }, unstick: { now: 0, block: 1, act: 2 },
+  body: { now: 1 }, week: { now: 0 }, half: { now: 0 },
+  horseshoe: { past: 0, now: 1, blind: 2, block: 3, them: 4, act: 5, out: 6 },
+  celtic: { now: 0, block: 1, why: 2, past: 3, want: 4, self: 6, them: 7, out: 9 }
+};
+const LOOK = { time: ["out", "now"], yes: ["out", "now"], them: ["them"], act: ["act", "block"], why: ["why", "block"], blind: ["blind", "block"], out: ["out"], open: ["now"] };
+const F_CRISIS = /不想活|想死|自杀|轻生|活不下去|结束生命|kill myself|suicid|end my life|want to die|don'?t want to live/i;
+const F_PRO = /怀孕|流产|生病|病情|癌|手术|吃药|用药|确诊|抑郁症|官司|起诉|坐牢|判刑|pregnan|cancer|surgery|diagnos|medication|lawsuit|sue\b|court case/i;
+const F_FACT = /出轨|劈腿|小三|外面有人|骗我|撒谎|说谎|cheat|affair|lying to me|lie to me|someone else/i;
+const F_INTENT = [
+  ["time", /什么时候|啥时候|何时|多久|多长时间|几时|几月|哪天|多快|\bwhen\b|how long|how soon|what time/i],
+  ["act", /怎么做|怎么办|咋办|该做|如何|怎样才|怎么才|怎么挽|怎么让|怎么能|下一步|该怎么|what (exactly )?should i|what (do|can) i do|how (do|can|should) i|next step/i],
+  ["why", /为什么|为啥|原因|卡点|卡在|问题出在|问题在|怎么会|\bwhy\b|what went wrong|reason|stuck|block/i],
+  ["blind", /忽略|没看到|没看清|盲点|注意什么|小心|提防|提醒|missing|overlook|blind spot|watch out|be careful|warning/i],
+  ["them", /(他|她|对方|ta|前任|那个人|老板|领导).{0,8}(怎么想|怎么看|想法|心意|态度|感觉|在乎|认真|真心|喜欢|爱|想我|想念|放下)|喜欢我|爱我|想我|在乎我|对我.{0,4}(感觉|意思)|\b(he|she|they)\b.{0,24}(think|feel|want|miss|love|like|serious)|(think|feel|feelings?) (of|about|for) me|miss me|love me|like me/i],
+  ["out", /结果|结局|最后|最终|以后|将来|未来|走向|会怎样|会怎么样|会如何|下场|outcome|end up|turn out|in the end|future/i],
+  ["yes", /会不会|能不能|是不是|有没有|要不要|该不该|可不可以|值不值|行不行|好不好|对不对|适不适合|还是|吗[？?。！!\s]*$|^(will|would|should|can|could|is|are|am|do|does|did|has|have)\b|\bor not\b/i]
+];
+function followIntent(t) {
+  if (F_CRISIS.test(t)) return "crisis";
+  for (const [k, re] of F_INTENT) if (re.test(t)) return k;
+  return "open";
+}
+/* 把对方问的那件事，用 TA 自己的词接住 */
+const F_SUBJ = /复合|和好|回头|回来找我|联系我|找我|回我消息|回复我|回消息|表白|告白|结婚|领证|求婚|离婚|分手|在一起|见面|约会|同居|异地|面试|offer|录取|上岸|辞职|离职|跳槽|换工作|转行|升职|加薪|考试|考研|考公|论文|毕业|留学|出国|回国|创业|开店|副业|搬家|换城市|买房|买车|投资|股票|基金|合作|签约|项目|还钱|借钱|工资|收入|get back together|come back|reach out|text(?: me)? back|texts? me|call me|contact me|propose|marr(?:y|iage)|divorce|break ?up|move in|long[- ]distance|interview|job offer|offer|promotion|raise|exam|thesis|graduat\w*|study abroad|start(?:ing)? a business|side business|move|new job|quit|resign|invest\w*|deal|contract|project|salary|income/i;
+const followSubject = t => { const m = t.match(F_SUBJ); return m ? m[0] : ""; };
+const mkF = () => EN ? {
+  subj: s => `About “${s}”: `,
+  yes: ["The card leans toward yes.", "The card says it isn't settled yet; it can still go either way.", "The card leans toward not for now."],
+  yesWhy: (kw, core) => `It speaks of “${kw}”. ${core}`,
+  time: { wands: "This moves fast: days to a few weeks, as long as you make the first move.", swords: "It won't drag on: expect news or a decision within weeks. One clear conversation is what sets it off.", cups: "It follows the pace of feelings: a few weeks to a few months. It can't be hurried.", pents: "This one is slow: think in months, built step by step.", major: kw => `This doesn't run on the calendar. It moves once one lesson is settled: “${kw}”.` },
+  timeRev: " The card is reversed, so there is a delay right now. Deal with what's stuck and the clock starts.",
+  timeNote: "The cards show a pace, not an exact date.",
+  them: l => `What this card says about them: ${l}`,
+  fact: "The cards can't see facts or prove what someone did. They show the energy between you. If you need to know, ask directly and look at what they do.",
+  act: a => `Start with this one thing: ${a}`,
+  why: (kw, frame) => `The root of it is “${kw}”. ${frame}`,
+  blind: (kw, core) => `What you may be missing is “${kw}”. ${core}`,
+  out: ["If things go on as they are, the outcome leans in your favour.", "If things go on as they are, the outcome is still open.", "If things go on as they are, it will be uphill."],
+  back: (pos, name, kw) => `Looking back at your spread: in “${pos}” you drew ${name}, which speaks of “${kw}”.`,
+  agree: " Both cards point the same way, so you can trust this.", differ: " The two cards pull in different directions, which means this is still moving. What you do next decides it.",
+  step: a => `One step you can take: ${a}`,
+  pro: "The cards can't answer medical or legal questions; please ask a doctor or a professional. What they can show is the state you're in while facing it:",
+  crisis: "I want to take what you just wrote seriously. The cards can't answer this, and you matter more than any reading. Please reach out now to someone you trust, or to a crisis line where you live. If you are in immediate danger, call your local emergency number."
+} : {
+  subj: s => `关于「${s}」：`,
+  yes: ["牌的倾向是：会。", "牌的意思是：还没定，两种可能都在。", "牌的倾向是：眼下不会。"],
+  yesWhy: (kw, core) => `它说的是「${kw}」。${core}`,
+  time: { wands: "来得快，以天到几周计。前提是你先动起来。", swords: "不会拖太久，几周之内会有消息或决定。关键是一次把话说清楚。", cups: "跟着感情的节奏走，大约几周到几个月，急不来。", pents: "偏慢，要按月算，一步一步积累。", major: kw => `这件事不按日历走。要等一个课题先过关：「${kw}」。` },
+  timeRev: "这张牌是逆位，说明眼下有延迟。先处理卡住的地方，时间才会开始走。",
+  timeNote: "牌给的是节奏，不是确切日期。",
+  them: l => `从这张牌看 TA：${l}`,
+  fact: "牌看不到事实，也不能证明谁做了什么，它照见的是你们之间的状态。想确认，最好直接问，再看 TA 怎么做。",
+  act: a => `先做这一件事：${a}`,
+  why: (kw, frame) => `根子在「${kw}」上。${frame}`,
+  blind: (kw, core) => `你可能没留意的是「${kw}」。${core}`,
+  out: ["照现在这样走下去，结果偏顺。", "照现在这样走下去，结果还在两可之间。", "照现在这样走下去，会比较吃力。"],
+  back: (pos, name, kw) => `回看你刚才的牌：「${pos}」这个位置是${name}，说的是「${kw}」。`,
+  agree: "两张牌说的是同一个方向，可以信。", differ: "两张牌的方向不一样，说明这件事还在变，关键看你接下来怎么做。",
+  step: a => `可以做的一步：${a}`,
+  pro: "医疗和法律上的事，牌回答不了，请找医生或专业人士。牌能照见的，是你面对这件事时的状态：",
+  crisis: "你写的这句话，我想认真接住。牌回答不了它，但你比任何一次占卜都重要。请现在就联系一个你信任的人，或者当地的心理援助热线；如果有立刻的危险，请拨打当地的急救电话。"
+};
 function ruleFollow(text) {
-  const c = pool[SPREADS[playKey].count + followCount - 1], tp = lastReading.tp;
+  const F = mkF(), intent = followIntent(text);
+  if (intent === "crisis") return `<p>${F.crisis}</p>`;   // 不抽牌、不解读、不存这句话
+  const sp = SPREADS[playKey], c = pool[sp.count + followCount - 1], cards = lastReading.cards;
+  const dt = detectTopic(text), tp = dt !== "general" ? dt : lastReading.tp;
   /* 画像：补牌也是一次抽牌；身份 = 这次占卜的开始时间 + 第几次追问（重渲染不变） */
   try { if (readingTs && window.Portrait) Portrait.record("tarot-reading", { ts: readingTs + followCount, q: text, tp: lastReading.tp, cards: [{ id: c.id, rev: !!c.rev }] }); } catch (e) {}
-  const core = c.rev ? c.rv : c.up, act = c.rev ? c.rdo : c.do, kw = kwInline(c);
-  let body;
-  if (/怎么做|怎么办|该做|行动|下一步|what (exactly )?should i|what do i do|how do i|next step/i.test(text)) body = T.fDo(core, act);
-  else if (/卡|阻|为什么|原因|问题在|stuck|why|block|reason|problem/i.test(text)) body = T.fBlock(kw, FRAME[tp][c.major ? "major" : c.suit]);
-  else if (/他|她|对方|怎么想|心意|\b(he|she|they|them|him|her)\b|thinking|feel/i.test(text) && LOVEX[c.id]) body = LOVEX[c.id][c.rev ? 1 : 0];
-  else if (/忽略|没看到|盲点|missing|overlook|blind spot/i.test(text)) body = T.fBlind(kw, core);
-  else body = T.fDefault(core, act);
-  return `<p><b>${T.extraCard(c)}</b></p><p>${body}</p>`;
+  const core = c.rev ? c.rv : c.up, act = c.rev ? c.rdo : c.do, kw = kwInline(c), tone = effTone(c), lv = tone > 0 ? 0 : tone < 0 ? 2 : 1;
+  const frame = FRAME[tp][c.major ? "major" : c.suit], love = LOVEX[c.id] && LOVEX[c.id][c.rev ? 1 : 0];
+  const pro = F_PRO.test(text), kind = pro ? "open" : intent, s = followSubject(text), lead = s ? F.subj(esc(s)) : "";
+  const out = [`<b>${T.extraCard(c)}</b>`];
+  let said = "";
+  if (pro) out.push(F.pro);
+  if (kind === "time") said = (c.major ? F.time.major(kw) : F.time[c.suit]) + (c.rev ? F.timeRev : "") + (EN ? " " : "") + F.timeNote;
+  else if (kind === "yes") said = F.yes[lv] + (EN ? " " : "") + F.yesWhy(kw, core);
+  else if (kind === "them") said = F.them(love || core);
+  else if (kind === "act") said = F.act(act) + (EN ? " " : "") + core;
+  else if (kind === "why") said = F.why(kw, tp === "love" && love ? love : core) + (EN ? " " : "") + frame;
+  else if (kind === "blind") said = F.blind(kw, core);
+  else if (kind === "out") said = F.out[lv] + (EN ? " " : "") + core;
+  else said = (tp === "love" && love ? love + (EN ? " " : "") : "") + core;
+  out.push(lead + said);
+  if (F_FACT.test(text)) out.push(F.fact);
+  /* 回看原牌阵里管这类问题的那张牌，和补牌对一对方向 */
+  const role = ROLE[playKey] || {}, key = (LOOK[kind] || []).find(k => k in role);
+  if (key !== undefined && cards.length > 1 && cards[role[key]]) {
+    const o = cards[role[key]], a = effTone(o);
+    out.push(F.back(sp.positions[role[key]], nameOri(o), kwInline(o)) + (kind === "time" || !a || !tone ? "" : (a > 0) === (tone > 0) ? F.agree : F.differ));
+  }
+  if (kind !== "act") out.push(F.step(act));
+  return out.map(x => `<p>${x}</p>`).join("");
 }
 async function sendFollow(preset) {
   const inp = document.getElementById("followText");
@@ -1903,9 +1993,10 @@ async function sendFollow(preset) {
   document.querySelectorAll("#followChips .chip").forEach(b => { if (b.textContent === text) b.remove(); });
   addBubble("me", esc(text));
   track("followup");
+  const crisis = followIntent(text) === "crisis";
   const wait = addBubble("ai", `<p class="ai-wait">${T.aiThinking}</p>`);
   let reply = null;
-  if (aiReady) {
+  if (aiReady && !crisis) {
     try {
       reply = await askAI({ ...readingPayload(), mode: "follow", follow: text, history: chat.slice(-6) });
       if (seq !== readingSeq) return;
@@ -1914,6 +2005,7 @@ async function sendFollow(preset) {
     } catch (e) { reply = null; }
   }
   if (reply === null && seq === readingSeq) wait.innerHTML = ruleFollow(text);
+  if (followIntent(text) === "crisis") followCount--;   // 这一句不算追问次数
   if (followCount >= FOLLOW_MAX) {
     document.getElementById("follow").classList.add("done");
     document.getElementById("followHint").textContent = T.hintDone;

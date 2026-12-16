@@ -25,8 +25,9 @@ let n=+G.store.get('dice',5)||5,v=[],at=[],st='cover',tm=0;
 function spots(){const P=n===6?[[0,0]].concat(ring(5)):n===1?[[0,0]]:ring(n);at=G.shuffle(P).map(p=>[180+p[0]+(Math.random()-.5)*5,262+p[1]*.84+(Math.random()-.5)*5,Math.random()*80-40])}
 const ring=m=>{const r={2:38,3:46,4:54}[m]||66,o=Math.random()*6;return Array.from({length:m},(_,i)=>[Math.cos(o+i*6.283/m)*r,Math.sin(o+i*6.283/m)*r])};
 const roll=()=>{v=Array.from({length:n},()=>G.rand(6)+1);spots()};
+G.PD={die,cupArt};
 const inside=()=>v.map((x,i)=>die(x,...at[i])).join('');
-G.add({id:'dice',sec:'party',bg:'#2d4238',ink:'#f3ead8',name:['摇骰子','Dice cup'],line:['一人一部手机，各摇各的','A phone each, shake your own'],
+G.add({id:'dice',online:true,sec:'party',bg:'#2d4238',ink:'#f3ead8',name:['摇骰子','Dice cup'],line:['一人一部手机，各摇各的','A phone each, shake your own'],
  cover:svg('#2d4238',`<ellipse cx="80" cy="152" rx="66" ry="30" fill="#24362d"/>${die(5,52,150,-14,15)}${die(1,90,160,20,15)}${die(4,118,142,-30,15)}<g transform="translate(22 -2) scale(.34) rotate(-9)">${cupArt}</g>`),
  stop(){clearTimeout(tm);removeEventListener('devicemotion',G._dm)},
  dom(el){st='cover';roll();
@@ -61,7 +62,8 @@ const KING=[['第一张 K','你来决定，中间那杯放什么。','First king
 const SU=[['M0-12C5-5 12-1 11 5 10 10 4 10 1.5 7L4 13H-4L-1.5 7C-4 10-10 10-11 5-12-1-5-5 0-12Z','#1f1c19'],['M0 12C-20-3-11-15 0-6 11-15 20-3 0 12Z','#a8402f'],['M0-12A6 6 0 0 1 5-3 6 6 0 1 1 1.5 6L4 13H-4L-1.5 6A6 6 0 1 1-5-3 6 6 0 0 1 0-12Z','#1f1c19'],['M0-14L10 0 0 14-10 0Z','#a8402f']],RK=['A',2,3,4,5,6,7,8,9,10,'J','Q','K'];let deck=[],kings=0,top=null,P=[],turn=0,who=-1;
 const back=`<svg class="c back" viewBox="0 0 250 350"><rect width="250" height="350" fill="#f3ead8"/><rect x="12" y="12" width="226" height="326" rx="6" fill="#7c3038"/>${Array.from({length:7},(_,i)=>`<circle cx="125" cy="175" r="${18+i*17}" fill="none" stroke="#d9b98a" stroke-width="1.6" opacity="${1-i*.1}"/>`).join('')}<path d="M139 130a48 48 0 1 0 0 90 38 38 0 1 1 0-90" fill="#f0dcb4"/></svg>`;
 const face=c=>{const[s,q]=SU[c.s],r=c.r;return`<svg class="c face" viewBox="0 0 250 350"><rect width="250" height="350" fill="#f8f3e9"/><g fill="${q}" font-family="Cormorant Garamond,Georgia,serif"><text x="33" y="56" font-size="46" text-anchor="middle">${r}</text><path d="${s}" transform="translate(33 84)"/><g transform="rotate(180 125 175)"><text x="33" y="56" font-size="46" text-anchor="middle">${r}</text><path d="${s}" transform="translate(33 84)"/></g><text x="125" y="228" font-size="${r===10?150:170}" text-anchor="middle">${r}</text></g></svg>`};
-G.add({id:'cards',sec:'party',bg:'#4b2129',ink:'#f5ead9',name:['小姐牌','Kings'],line:['轮流翻一张，照着牌做','Turn a card, do what it says'],
+G.PC={RULE,SHOW,KING,SU,RK,face,back};
+G.add({id:'cards',online:true,sec:'party',bg:'#4b2129',ink:'#f5ead9',name:['小姐牌','Kings'],line:['轮流翻一张，照着牌做','Turn a card, do what it says'],
  cover:svg('#4b2129','<g transform="rotate(-14 80 110)"><rect x="34" y="48" width="82" height="116" rx="7" fill="#f3ead8"/><rect x="39" y="53" width="72" height="106" rx="3" fill="#7c3038"/><path d="M81 90a18 18 0 1 0 0 33 14 14 0 1 1 0-33" fill="#f0dcb4"/></g><g transform="rotate(10 80 110)"><rect x="56" y="44" width="82" height="116" rx="7" fill="#f8f3e9"/><text x="63" y="68" font-family="Georgia,serif" font-size="22" fill="#a8402f">2</text><path d="M97 124c-26-20-14-38 0-24 14-14 26 4 0 24" fill="#a8402f"/></g>'),
  dom(el){const nm=i=>esc(P[i].n||T(`${i+1} 号`,`No. ${i+1}`)),KEEP=[2,5,6,8,10],ONCE=[5,6,8,10];
   const save=()=>{Seats.n=P.map(p=>p.n);Seats.save();G.store.set('cards',JSON.stringify({P,turn,deck,kings,top,who}))};
@@ -99,7 +101,8 @@ G.add({id:'cards',sec:'party',bg:'#4b2129',ink:'#f5ead9',name:['小姐牌','King
 let sz=5,bad=1;const FL=['#c9824f','#d3a24c','#a85f5a','#5d7a6c','#50678a'];
 const flower=i=>{const c=FL[i%5],n=5+i%3;return`<svg viewBox="-30 -30 60 60">${Array.from({length:n},(_,k)=>`<ellipse cx="0" cy="-11" rx="6.5" ry="10" fill="${c}" transform="rotate(${k*360/n+i*13})"/>`).join('')}<circle r="5" fill="#f6ecd4"/></svg>`};
 const bomb='<svg viewBox="-30 -30 60 60"><path d="M0-25l5 14 13-8-5 14 15 5-15 5 5 14-13-8-5 14-5-14-13 8 5-14-15-5 15-5-5-14 13 8z" fill="#d9913f"/><circle r="8" fill="#f8e6b8"/></svg>';
-G.add({id:'mine',sec:'party',bg:'#a9bac0',ink:'#1f1c19',name:['踩雷','Minefield'],line:['轮流点一颗，别踩中','Take turns, dodge the mine'],
+G.PM={flower,bomb};
+G.add({id:'mine',online:true,sec:'party',bg:'#a9bac0',ink:'#1f1c19',name:['踩雷','Minefield'],line:['轮流点一颗，别踩中','Take turns, dodge the mine'],
  cover:svg('#a9bac0',Array.from({length:20},(_,i)=>{const x=26+i%4*36,y=28+(i/4|0)*36;return i===6||i===13?`<g transform="translate(${x} ${y}) scale(.5)">${flower(i).replace(/<\/?svg[^>]*>/g,'')}</g>`:i===11?`<circle cx="${x}" cy="${y}" r="15" fill="#1f1c19"/><g transform="translate(${x} ${y}) scale(.5)">${bomb.replace(/<\/?svg[^>]*>/g,'')}</g>`:`<circle cx="${x}" cy="${y+2}" r="15" fill="rgba(31,28,25,.2)"/><circle cx="${x}" cy="${y}" r="15" fill="#f3efe8"/>`}).join('')),
  dom(el){const me=this;let mines,left,end=false;const all=G.shuffle(Array.from({length:sz*sz},(_,i)=>i));mines=new Set(all.slice(0,bad));left=sz*sz-bad;me.m=mines;
   el.innerHTML=`<div class="party"><div id="st">${Seats.row(Seats.t)}</div><div class="tip" id="tip"></div><div class="mines" id="mn" style="grid-template-columns:repeat(${sz},minmax(0,1fr))">${all.map((_,i)=>`<button aria-label="${i+1}"></button>`).join('')}</div>
@@ -111,7 +114,7 @@ G.add({id:'mine',sec:'party',bg:'#a9bac0',ink:'#1f1c19',name:['踩雷','Minefiel
 
 /* 数字炸弹 */
 {
-G.add({id:'bomb',sec:'party',bg:'#d0aa69',ink:'#1f1c19',name:['数字炸弹','Number bomb'],line:['1 到 100，谁猜中谁喝','1 to 100, hit it and you drink'],
+G.add({id:'bomb',online:true,sec:'party',bg:'#d0aa69',ink:'#1f1c19',name:['数字炸弹','Number bomb'],line:['1 到 100，谁猜中谁喝','1 to 100, hit it and you drink'],
  cover:svg('#d0aa69','<circle cx="74" cy="122" r="50" fill="#1f1c19"/><path d="M42 104a38 38 0 0 1 24-18" stroke="#6b6259" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="90" y="62" width="26" height="20" rx="3" fill="#1f1c19" transform="rotate(38 103 72)"/><path d="M110 64q14-22 26-10" stroke="#7a4a2a" stroke-width="4" fill="none"/><path d="M136 34l3 12 12-3-8 9 9 9-12-2-4 11-4-11-12 2 8-9-8-9 12 3z" fill="#f6e3ae"/><text x="74" y="138" font-family="Georgia,serif" font-size="42" fill="#f3efe8" text-anchor="middle">?</text>'),
  dom(el){const me=this;let x=2+G.rand(98),lo=1,hi=100,s='',end=false;me.x=x;
   el.innerHTML=`<div class="party"><div id="st">${Seats.row(Seats.t)}</div><div class="rng"><span id="lo">1</span><span>–</span><span id="hi">100</span></div><div class="line" id="ln"><i id="L" style="left:0"></i><i id="Rr" style="right:0"></i></div><div class="tip" id="tip">${T(`炸弹藏在中间，${Seats.nm(Seats.t)} 先猜`,`The bomb hides in between. ${Seats.nm(Seats.t)} goes first`)}</div><div class="in" id="in" aria-live="polite"></div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(i=>`<button data-k="${i}">${i}</button>`).join('')}<button data-k="del" aria-label="${T('删除','Delete')}">←</button><button data-k="0">0</button><button data-k="ok">${T('就猜它','Guess')}</button></div><div class="row" style="margin-top:12px"><button class="btn" id="re">${T('换一颗炸弹','New bomb')}</button></div>${who}${T('加人 / 改名','Players')}</button></div></div>`;const seat=()=>{$('#st').innerHTML=Seats.row(Seats.t);Seats.bind(el,i=>{Seats.t=i;seat()})};seat();$('#who').onclick=()=>Seats.edit(el,()=>me.dom(el));

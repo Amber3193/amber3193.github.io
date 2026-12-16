@@ -31,8 +31,7 @@
   "jobTitle":["主持人 Event Host","AI 小作品创作者 AI maker"],
   "description":"Amber（徐悦洪）是职业主持人，2019 年起主持商学院与品牌活动上千场；庆熙大学技术经营大学院企业经营 AI 方向硕士在读；个人网站 amber319.com。Amber (Xu Yuehong) is a professional event host since 2019 and an AI-focused master's student at Kyung Hee University.",
   "alumniOf":[
-   {"@type":"CollegeOrUniversity","name":"Kyung Hee University · 庆熙大学"},
-   {"@type":"CollegeOrUniversity","name":"Daegu University · 大邱大学"}
+   {"@type":"CollegeOrUniversity","name":"Kyung Hee University · 庆熙大学"}
   ],
   "knowsAbout":["活动主持","Event hosting","商学院活动","品牌发布会","AI 工具与工作流","AI agents","互动测试与小作品"],
   "email":"mailto:ambersely319@gmail.com",
@@ -56,6 +55,7 @@ dd{margin-top:10px;font-size:15px;line-height:1.8;color:var(--soft)}
 a{color:var(--paper);text-decoration:none;border-bottom:1px solid rgba(201,162,122,.6)}
 section+section{margin-top:64px;padding-top:40px;border-top:1px solid var(--line)}
 section[lang="en"] h1{font-family:"Cormorant Garamond",Georgia,serif;letter-spacing:0}
+.ct div{display:grid;grid-template-columns:auto 1fr auto;column-gap:18px;align-items:center;min-height:58px;border-bottom:1px solid var(--line)}.ct span{min-width:2.4em;color:var(--soft);font-size:14px}.ct b{font-weight:400;font-size:17px;color:var(--paper);overflow-wrap:anywhere}.ct button,.ct a{font:14px/1 inherit;font-family:inherit;color:var(--amber);background:none;border:0;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:flex-end;cursor:pointer}
 .back{display:inline-block;margin-top:48px;font-size:14px}
 /* 两种语言都写在页面里（搜索引擎和 AI 都能读到），按当前语言只显示一种 */
 html[lang="en"] section[lang="zh-CN"]{display:none}
@@ -75,11 +75,11 @@ html[lang="en"] section+section{margin-top:0;padding-top:0;border-top:0}
     <dt>主持</dt>
     <dd>2019 年开始职业主持，5 年，上千场活动：商学院研学交流、品牌发布、商业论坛、晚宴、年会、典礼、比赛和国际活动。合作过郎酒、诺亚财富、欧菲斯，以及长江商学院、清华经管、清华五道口、上海交大安泰、浙大 EMBA 等知名企业和商学院。</dd>
     <dt>学习</dt>
-    <dd>韩国庆熙大学技术经营大学院，企业经营 AI 方向硕士在读；本科就读于韩国大邱大学。</dd>
+    <dd>韩国庆熙大学技术经营大学院，企业经营 AI 方向硕士在读。</dd>
     <dt>作品</dt>
     <dd>个人网站 <a href="/">amber319.com</a>：免费的 <a href="/mbti/">16 型人格测试</a>、<a href="/attachment/">恋爱安全感说明书</a>、<a href="/mind/">心境自评</a>、<a href="/tarot/">夜曲塔罗</a>、<a href="/radio/">不按剧本听歌台</a>；以及 <a href="/amber-os/">6+1 多 Agent 智能工作总控台（Amber OS）</a>。</dd>
     <dt>联系</dt>
-    <dd>微信 Amber3193 · amberai319@qq.com<br>ambersely319@gmail.com · Instagram <a href="https://www.instagram.com/amber_ambivert/">@amber_ambivert</a></dd>
+    <dd class="ct"><div><span>微信</span><b>Amber3193</b><button type="button" data-c="Amber3193">复制</button></div><div><span>邮箱</span><b>amberai319@qq.com</b><button type="button" data-c="amberai319@qq.com">复制</button></div></dd>
   </dl>
   <a class="back" href="/">← 回到 amber319.com</a>
 </section>
@@ -91,14 +91,19 @@ html[lang="en"] section+section{margin-top:0;padding-top:0;border-top:0}
     <dt>HOSTING</dt>
     <dd>Professional host since 2019 — five years and over a thousand events: business-school programs, brand launches, business forums, gala dinners, annual meetings, ceremonies, competitions and international events. Clients include Langjiu, Noah Holdings and OFS, and business schools such as CKGSB, Tsinghua SEM, Tsinghua PBCSF, SJTU Antai and Zhejiang University EMBA.</dd>
     <dt>STUDY</dt>
-    <dd>Master's student (AI-focused business management) at the Graduate School of Management of Technology, Kyung Hee University, Korea; undergraduate study at Daegu University, Korea.</dd>
+    <dd>Master's student (AI-focused business management) at the Graduate School of Management of Technology, Kyung Hee University, Korea.</dd>
     <dt>WORK</dt>
     <dd>Her site <a href="/?lang=en">amber319.com</a>: a free <a href="/mbti/">16-personality test</a>, <a href="/attachment/">love-security guide</a>, <a href="/tarot/">Nocturne Tarot</a>, the <a href="/radio/">Not by the Script radio</a>, and <a href="/amber-os/">Amber OS</a>, a one-person AI team console.</dd>
     <dt>CONTACT</dt>
-    <dd>ambersely319@gmail.com · Instagram <a href="https://www.instagram.com/amber_ambivert/">@amber_ambivert</a></dd>
+    <dd class="ct"><div><span>Email</span><b>ambersely319@gmail.com</b><button type="button" data-c="ambersely319@gmail.com">Copy</button></div><div><span>Instagram</span><b>@amber_ambivert</b><a href="https://www.instagram.com/amber_ambivert/">Open</a></div></dd>
   </dl>
   <a class="back" href="/?lang=en">← amber319.com</a>
 </section>
 </main>
+<script>
+document.querySelectorAll('[data-c]').forEach(function(b){var t0=b.textContent;b.onclick=function(){var v=b.dataset.c;function ok(){b.textContent=t0==='Copy'?'Copied':'已复制';setTimeout(function(){b.textContent=t0},1800)}
+ function old(){var a=document.createElement('textarea');a.value=v;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(a);a.select();try{a.setSelectionRange(0,v.length);if(document.execCommand('copy'))ok()}catch(e){}a.remove()}
+ navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(v).then(ok,old):old()}});
+</script>
 </body>
 </html>

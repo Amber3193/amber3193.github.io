@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n="q.title">全部测试 · Amber</title>
+<meta name="description" content="Amber 的全部测试：16型人格、恋爱安全感说明书、心境自评，还有 9 个几十秒就能玩完的小测试。免费，不用注册。">
+<link rel="canonical" href="https://amber319.com/quiz/">
+<meta name="theme-color" content="#0c0b0a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="全部测试 · Amber">
+<meta property="og:description" content="3 个认真的测试，9 个几十秒的小测试。免费，不用注册。">
+<meta property="og:image" content="https://amber319.com/share/play-all.jpg">
+<meta property="og:url" content="https://amber319.com/quiz/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+SC:wght@300;500&family=DM+Mono&display=swap" media="print" onload="this.media='all'">
+<script src="/assets/i18n.js"></script>
+<script>
+I18N.add("en",{
+ "q.title":"All tests · Amber","q.back":"← Home","q.h":"All tests","q.lead":"Free. No sign-up. Your answers stay on your device.",
+ "q.deep":"Take your time","q.quick":"Under a minute","q.fun":"The little ones are just for fun.",
+ "q.mbti":"16 Personalities","q.mbti.d":"Which type fits you these days","q.mbti.t":"About 10 min",
+ "q.attach":"Your Love Security Guide","q.attach.d":"Your attachment style, and what helps you feel safe","q.attach.t":"About 5 min",
+ "q.mind":"Mood Check-in","q.mind.d":"A look at how you've been. Not a diagnosis.","q.mind.t":"30 sec and up",
+ "p.city":"Soul City","p.love":"Love Script","p.animal":"Night Animal","p.ten":"Ten Seconds","p.ancient":"Past Role","p.talent":"Hidden Talent","p.dusk":"Nightfall","p.work":"Office Type","p.stroke":"One Line",
+ "foot.share":"Feel free to share. For commercial use or adaptations, please ask for written permission first."
+});
+</script>
+<style>
+:root{color-scheme:dark;--bg:#0c0b0a;--paper:#ece6dc;--soft:rgba(236,230,220,.66);--dim:rgba(236,230,220,.42);--line:rgba(236,230,220,.14);--amber:#c9a27a;
+ --disp:"Cormorant Garamond","Cormorant",Georgia,"Times New Roman",serif;--serif:"Noto Serif SC","Songti SC","STSong",serif;--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;--mono:"DM Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--paper);-webkit-font-smoothing:antialiased}
+body{font-family:var(--sans);background:radial-gradient(70% 50vh at 18% -8%,rgba(201,162,122,.10),transparent 70%),var(--bg);background-repeat:no-repeat}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:1px solid var(--amber);outline-offset:4px}
+.page{max-width:760px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+nav{display:flex;justify-content:space-between;align-items:center;color:var(--soft)}
+nav a,nav button{min-height:44px;display:inline-flex;align-items:center}
+nav .lang{font:inherit;letter-spacing:inherit;text-transform:none;color:var(--soft);background:none;border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:30px;cursor:pointer}
+h1{font-family:var(--serif);font-weight:300;font-size:34px;letter-spacing:.12em;margin-top:40px}
+html[lang="en"] h1{font-family:var(--disp);font-size:46px;letter-spacing:.01em}
+.lead{margin-top:12px;color:var(--soft);font-size:14px;line-height:1.7}
+.sh{border-top:1px solid var(--line);padding-top:14px;margin:52px 0 6px;color:var(--dim)}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:baseline;padding:20px 0;border-bottom:1px solid var(--line)}
+.row b{font-family:var(--serif);font-weight:300;font-size:21px;letter-spacing:.08em}
+html[lang="en"] .row b{font-family:var(--disp);font-size:27px;letter-spacing:.01em}
+.row i{font-style:normal;color:var(--dim)}
+.row p{grid-column:1/-1;color:var(--soft);font-size:14px;line-height:1.6}
+.row:hover b{color:var(--amber)}
+.pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 10px;margin-top:22px}
+.pg img{width:100%;height:auto;aspect-ratio:1;display:block;background:#f3efe8}
+.pg span{display:block;margin-top:8px;font-family:var(--serif);font-weight:300;font-size:13.5px;letter-spacing:.08em;line-height:1.4}
+html[lang="en"] .pg span{font-family:var(--disp);font-size:17px;letter-spacing:.01em;line-height:1.15}
+.fun{margin-top:26px;color:var(--dim);font-size:12.5px}
+footer{margin-top:64px;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;color:var(--dim);font-size:11.5px}
+@media (min-width:760px){.pg{gap:34px 24px}.pg span{font-size:16px}html[lang="en"] .pg span{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="mono"><a href="/" data-i18n="q.back">← 首页</a><button class="lang" data-i18n-switch>English</button></nav>
+  <h1 data-i18n="q.h">全部测试</h1>
+  <p class="lead" data-i18n="q.lead">免费，不用注册。你的回答只留在自己的设备上。</p>
+
+  <div class="sh mono" data-i18n="q.deep">慢慢测</div>
+  <a class="row" href="/mbti/"><b data-i18n="q.mbti">16型人格</b><i class="mono" data-i18n="q.mbti.t">约 10 分钟</i><p data-i18n="q.mbti.d">看看最近的你，像哪一型</p></a>
+  <a class="row" href="/attachment/"><b data-i18n="q.attach">恋爱安全感说明书</b><i class="mono" data-i18n="q.attach.t">约 5 分钟</i><p data-i18n="q.attach.d">你在感情里的依恋方式，和让你安心的东西</p></a>
+  <a class="row" href="/mind/"><b data-i18n="q.mind">心境自评</b><i class="mono" data-i18n="q.mind.t">30 秒起</i><p data-i18n="q.mind.d">看看自己最近的状态。不是诊断。</p></a>
+
+  <div class="sh mono" data-i18n="q.quick">几十秒</div>
+  <div class="pg">
+    <a href="/play/city/"><img src="/assets/play/city.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.city">灵魂老家</span></a>
+    <a href="/play/love/"><img src="/assets/play/love.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.love">恋爱剧本</span></a>
+    <a href="/play/animal/"><img src="/assets/play/animal.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.animal">深夜动物</span></a>
+    <a href="/play/ten/"><img src="/assets/play/ten.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.ten">十秒</span></a>
+    <a href="/play/ancient/"><img src="/assets/play/ancient.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.ancient">古代身份</span></a>
+    <a href="/play/talent/"><img src="/assets/play/talent.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.talent">隐藏天赋</span></a>
+    <a href="/play/dusk/"><img src="/assets/play/dusk.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.dusk">天黑</span></a>
+    <a href="/play/work/"><img src="/assets/play/work.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.work">打工人</span></a>
+    <a href="/play/stroke/"><img src="/assets/play/stroke.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.stroke">一笔</span></a>
+  </div>
+  <p class="fun" data-i18n="q.fun">小测试仅供娱乐。</p>
+
+  <footer><span>© 2026 Amber</span><span data-i18n="foot.share">欢迎分享；商用或改编请先取得书面授权</span></footer>
+</div>
+</body>
+</html>

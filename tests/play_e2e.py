@@ -47,7 +47,7 @@ with sync_playwright() as p:
                 n0 = pg.locator(".nm").inner_text(); pg.locator("[data-i18n-switch]").click(); pg.wait_for_timeout(200); n1 = pg.locator(".nm").inner_text(); ck(n0 != n1, "换语言没生效"); pg.locator("[data-i18n-switch]").click(); ck(pg.locator(".nm").inner_text() == n0, "换回来结果变了")
         pg.goto(B + "/play/"); ck(pg.locator(".tiles i").count() == 9, "列表没记住结果")
         if OUT: pg.wait_for_timeout(300); pg.screenshot(path=OUT / f"list-{lang}.png", full_page=True)
-        evs = pg.evaluate("JSON.stringify(window._hmt||[])"); pg.goto(B + "/"); pg.wait_for_timeout(700); ck(pg.locator("#play .pg a").count() == 9, "首页 9 个"); nofit(pg, "首页")
+        evs = pg.evaluate("JSON.stringify(window._hmt||[])"); pg.goto(B + "/"); pg.wait_for_timeout(700); ck(pg.locator("#works a.more").count() == 1 and pg.locator("section .work.wide").count() == 5, "首页每区一个 + 更多测试"); pg.goto(B + "/quiz/"); pg.wait_for_timeout(400); ck(pg.locator(".pg a").count() == 9 and pg.locator("a.row").count() == 3, "全部测试页 3 + 9"); pg.goto(B + "/"); pg.wait_for_timeout(500); nofit(pg, "首页")
         if OUT: pg.locator("#play").screenshot(path=OUT / f"home-{lang}.png"); pg.screenshot(path=OUT / f"homefull-{lang}.png", full_page=True)
         c.close()
     # 返回上一题

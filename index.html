@@ -27,6 +27,7 @@ I18N.add("en",{
  "w.tarot":"Nocturne Tarot","w.tarot.em":"Tarot","w.tarot.me":"Draw three cards and hear what they say",
  "w.radio":"Not by the Script Radio","w.radio.em":"Small works","w.radio.ti":"Radio","w.radio.meta":"7 tracks · MV","w.radio.me":"Three moods — Stardust, Film, Ignite. Press play.",
  "w.guess":"Guess Me","w.guess.em":"A game for two","w.guess.me":"Guess their 5 choices, swap links — you both get the same light-painting card.",
+ "home.more":"More tests →","home.tarot":"Tarot","w.mbti.meta":"Which type am I lately","w.tarot.meta":"15 spreads",
  "home.play":"Little tests","home.playAll":"All →","p.city":"Soul City","p.love":"Love Script","p.animal":"Night Animal","p.ten":"Ten Seconds","p.ancient":"Past Role","p.talent":"Hidden Talent","p.dusk":"Nightfall","p.work":"Office Type","p.stroke":"One Line",
  "home.os":"Amber OS","w.os.ti":"One person, a whole AI team","w.os.meta":"Console · 6 workbenches","home.osline":"Built by me and my AI team →",
  "os.h":"One person. <i>A whole AI team.</i>",
@@ -164,7 +165,7 @@ section{scroll-margin-top:16px}
   .cap .ti{font-size:16px;line-height:1.35;letter-spacing:0;overflow-wrap:anywhere}
   html[lang="en"] .cap .ti{font-size:clamp(16px,4.6vw,20px);line-height:1.2}
   .cap .ti>span{display:block}
-  html[lang="en"] #works .cap .ti>span{min-height:2.4em}
+  
   .cap .ti em{display:block;margin:3px 0 0;font-size:13px;color:var(--soft)}
   .cap .me{grid-column:1;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 }
@@ -228,8 +229,8 @@ nav .links{display:flex;align-items:center;gap:clamp(10px,3.5vw,22px)}
 nav .links a.dly{color:var(--soft);text-decoration:none;font-family:var(--serif);font-size:13px;letter-spacing:.2em}
 html[lang="en"] nav .links a.dly{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.18em}
 #radio .frame.mvf{aspect-ratio:16/9;border:0;background:#070708}
-#radio .cap,#os .cap{grid-template-columns:auto 1fr auto}
-#radio .cap .meta,#os .cap .meta{font-size:10px;letter-spacing:.18em;color:var(--dim);white-space:nowrap}
+#radio .cap,#os .cap,#works .cap,#tarot .cap{grid-template-columns:auto 1fr auto}
+#radio .cap .meta,#os .cap .meta,#works .cap .meta,#tarot .cap .meta{font-size:10px;letter-spacing:.18em;color:var(--dim);white-space:nowrap}
 
 /* 2026-12-07 编辑式排版（参考：杂志/美术馆网站的通行做法——不等分的网格、大小交错制造节奏、细线分区、角标编号、大留白）
    1. 每个分区上方一条细线，左边分区名，右边编号范围，像画册目录；
@@ -310,6 +311,10 @@ html[lang="en"] #os .shots img.zh-only,html:not([lang="en"]) #os .shots img.en-o
   #os .shots{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 /* 2026-12-16 小测试：3×3 小方格，跟上面四个大测试拉开大小；封面由 assets/play-art.js 画好存成图片 */
+.sh .more{font-family:var(--serif);font-size:13.5px;letter-spacing:.12em;color:var(--paper);border-bottom:1px solid rgba(201,162,122,.6);padding-bottom:2px;min-height:24px}
+html[lang="en"] .sh .more{font-family:var(--disp);font-size:17px;letter-spacing:.02em}
+#works .work.wide,#tarot .work.wide{grid-column:1/-1}
+@media (min-width:760px){#works .work.wide .frame,#tarot .work.wide .frame{aspect-ratio:21/9}}
 #play .pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}
 #play .pg img{width:100%;height:auto;aspect-ratio:1;display:block;background:#f3efe8}
 #play .pg span{display:block;margin-top:8px;font-family:var(--serif);font-weight:300;font-size:13.5px;letter-spacing:.08em;line-height:1.4}
@@ -345,39 +350,42 @@ var _hmt = _hmt || [];
   </header>
 
   <section id="works">
-    <div class="sh"><h2><span data-i18n="home.tests">测试</span></h2><span class="mono idx">01 — 04</span></div>
+    <div class="sh"><h2><span data-i18n="home.tests">测试</span></h2><a class="more" href="quiz/" data-i18n="home.more">更多测试 →</a></div>
     <div class="grid">
-      <a class="work" href="mbti/index.html">
+      <a class="work wide" href="mbti/index.html">
         <div class="frame"><canvas data-k="mbti"></canvas></div>
-        <div class="cap"><span class="no mono">01</span><span class="ti"><span data-i18n="w.mbti">16型人格</span></span></div>
-      </a>
-      <a class="work" href="attachment/index.html">
-        <div class="frame"><canvas data-k="attach"></canvas></div>
-        <div class="cap"><span class="no mono">02</span><span class="ti"><span data-i18n="w.attach">恋爱安全感说明书</span></span></div>
-      </a>
-      <a class="work" href="mind/index.html">
-        <div class="frame"><canvas data-k="mind"></canvas></div>
-        <div class="cap"><span class="no mono">03</span><span class="ti"><span data-i18n="w.mind">心境自评</span></span></div>
-      </a>
-      <a class="work" href="tarot/index.html">
-        <div class="frame"><canvas data-k="tarot"></canvas></div>
-        <div class="cap"><span class="no mono">04</span><span class="ti"><span data-i18n="w.tarot">夜曲塔罗</span></span></div>
+        <div class="cap"><span class="no mono">01</span><span class="ti"><span data-i18n="w.mbti">16型人格</span></span><span class="meta mono" data-i18n="w.mbti.meta">我最近像哪一型</span></div>
       </a>
     </div>
   </section>
 
-  <section id="play">
-    <div class="sh"><h2><span data-i18n="home.play">小测试</span></h2><a class="mono idx" href="play/" data-i18n="home.playAll">全部 →</a></div>
-    <div class="pg">
-      <a href="play/city/"><img src="assets/play/city.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.city">灵魂老家</span></a>
-      <a href="play/love/"><img src="assets/play/love.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.love">恋爱剧本</span></a>
-      <a href="play/animal/"><img src="assets/play/animal.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.animal">深夜动物</span></a>
-      <a href="play/ten/"><img src="assets/play/ten.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.ten">十秒</span></a>
-      <a href="play/ancient/"><img src="assets/play/ancient.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.ancient">古代身份</span></a>
-      <a href="play/talent/"><img src="assets/play/talent.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.talent">隐藏天赋</span></a>
-      <a href="play/dusk/"><img src="assets/play/dusk.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.dusk">天黑</span></a>
-      <a href="play/work/"><img src="assets/play/work.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.work">打工人</span></a>
-      <a href="play/stroke/"><img src="assets/play/stroke.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.stroke">一笔</span></a>
+  <section id="tarot">
+    <div class="sh"><h2><span data-i18n="home.tarot">塔罗</span></h2><span class="mono idx">02</span></div>
+    <div class="grid">
+      <a class="work wide" href="tarot/index.html">
+        <div class="frame"><canvas data-k="tarot"></canvas></div>
+        <div class="cap"><span class="no mono">02</span><span class="ti"><span data-i18n="w.tarot">夜曲塔罗</span></span><span class="meta mono" data-i18n="w.tarot.meta">15 个牌阵</span></div>
+      </a>
+    </div>
+  </section>
+
+  <section id="duo">
+    <div class="sh"><h2><span data-i18n="home.duo">双人</span></h2><span class="mono idx">03</span></div>
+    <div class="grid">
+      <a class="work wide" href="guess/">
+        <div class="frame"><canvas data-k="guess"></canvas></div>
+        <div class="cap"><span class="no mono">03</span><span class="ti"><span data-i18n="w.guess">我猜你怎么选</span></span></div>
+      </a>
+    </div>
+  </section>
+
+  <section id="radio">
+    <div class="sh"><h2><span data-i18n="home.radio">音乐</span></h2><span class="mono idx">04</span></div>
+    <div class="grid">
+      <a class="work wide" href="radio/">
+        <div class="frame"><canvas data-k="radio"></canvas></div>
+        <div class="cap"><span class="no mono">04</span><span class="ti"><span data-i18n="w.radio.ti">听歌台</span></span><span class="meta mono" data-i18n="w.radio.meta">7 首 · MV</span></div>
+      </a>
     </div>
   </section>
 
@@ -390,29 +398,6 @@ var _hmt = _hmt || [];
       </a>
     </div>
   </section>
-
-  <section id="duo">
-    <div class="sh"><h2><span data-i18n="home.duo">双人</span></h2><span class="mono idx">06</span></div>
-    <div class="grid">
-      <a class="work wide" href="guess/">
-        <div class="frame"><canvas data-k="guess"></canvas></div>
-        <div class="cap"><span class="no mono">06</span><span class="ti"><span data-i18n="w.guess">我猜你怎么选</span></span></div>
-      </a>
-    </div>
-  </section>
-
-  <section id="radio">
-    <div class="sh"><h2><span data-i18n="home.radio">音乐</span></h2><span class="mono idx">07</span></div>
-    <div class="grid">
-      <a class="work wide" href="radio/">
-        <div class="frame"><canvas data-k="radio"></canvas></div>
-        <div class="cap"><span class="no mono">07</span><span class="ti"><span data-i18n="w.radio.ti">听歌台</span></span><span class="meta mono" data-i18n="w.radio.meta">7 首 · MV</span></div>
-      </a>
-    </div>
-  </section>
-
-
-
 
   <div class="minor"><span data-i18n="home.guide">指南</span><a href="gift-card/" data-i18n="w.gift">用礼品卡订 ChatGPT 和 Claude</a></div>
 

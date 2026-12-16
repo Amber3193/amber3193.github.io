@@ -22,7 +22,7 @@ I18N.add("en",{
  "q.mbti":"16 Personalities","q.mbti.d":"Which type fits you these days","q.mbti.t":"About 10 min",
  "q.attach":"Your Love Security Guide","q.attach.d":"Your attachment style, and what helps you feel safe","q.attach.t":"About 5 min",
  "q.mind":"Mood Check-in","q.mind.d":"A look at how you've been. Not a diagnosis.","q.mind.t":"30 sec and up",
- "q.two":"For two","q.words":"As Friends See Me","q.words.t":"1 min","q.words.d":"Pick three words for yourself, and let a friend pick three for you","q.guess":"Guess Me","q.guess.t":"3 min","q.guess.d":"Guess each other's choices in five everyday scenes",
+ "q.two":"For two","s.kind":"Personality","s.love":"Love","s.mood":"Mood & energy","s.work":"Talent & work","s.fun":"Just for fun","s.play":"Hands-on","t.s":"Under a minute","t.m":"2–3 min","q.words":"As Friends See Me","q.words.t":"1 min","q.words.d":"Pick three words for yourself, and let a friend pick three for you","q.guess":"Guess Me","q.guess.t":"3 min","q.guess.d":"Guess each other's choices in five everyday scenes",
  "p.tea":"Bubble Tea","p.crush":"Crush Meter","p.city":"Soul City","p.love":"Love Script","p.animal":"Night Animal","p.ten":"Ten Seconds","p.ancient":"Past Role","p.talent":"Hidden Talent","p.dusk":"Nightfall","p.work":"Office Type","p.stroke":"One Line",
  "foot.share":"Feel free to share. For commercial use or adaptations, please ask for written permission first."
 });
@@ -43,7 +43,7 @@ nav .lang{font:inherit;letter-spacing:inherit;text-transform:none;color:var(--so
 h1{font-family:var(--serif);font-weight:300;font-size:34px;letter-spacing:.12em;margin-top:40px}
 html[lang="en"] h1{font-family:var(--disp);font-size:46px;letter-spacing:.01em}
 .lead{margin-top:12px;color:var(--soft);font-size:14px;line-height:1.7}
-.sh{border-top:1px solid var(--line);padding-top:14px;margin:52px 0 6px;color:var(--dim)}
+.sh{border-top:1px solid var(--line);padding-top:14px;margin:44px 0 6px;color:var(--soft);font-size:12px}
 .row{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:baseline;padding:20px 0;border-bottom:1px solid var(--line)}
 .row b{font-family:var(--serif);font-weight:300;font-size:21px;letter-spacing:.08em}
 html[lang="en"] .row b{font-family:var(--disp);font-size:27px;letter-spacing:.01em}
@@ -55,6 +55,11 @@ html[lang="en"] .row b{font-family:var(--disp);font-size:27px;letter-spacing:.01
 .pg span{display:block;margin-top:8px;font-family:var(--serif);font-weight:300;font-size:13.5px;letter-spacing:.08em;line-height:1.4}
 html[lang="en"] .pg span{font-family:var(--disp);font-size:17px;letter-spacing:.01em;line-height:1.15}
 .pg i{display:block;margin-top:4px;font-style:normal;color:var(--dim);font-size:10px;letter-spacing:.1em}
+.chips{display:flex;gap:8px;margin:26px -20px 0;padding:0 20px 4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.chips::-webkit-scrollbar{display:none}
+.chips a{flex:none;min-height:36px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--soft);white-space:nowrap}
+.chips a:hover{border-color:var(--paper);color:var(--paper)}
+.sh{scroll-margin-top:16px}
+html{scroll-behavior:smooth}
 .fun{margin-top:26px;color:var(--dim);font-size:12.5px}
 footer{margin-top:64px;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;color:var(--dim);font-size:11.5px}
 @media (min-width:760px){.pg{gap:34px 24px}.pg span{font-size:16px}html[lang="en"] .pg span{font-size:21px}}
@@ -66,40 +71,56 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding-top:14px;display
   <h1 data-i18n="q.h">全部测试</h1>
   <p class="lead" data-i18n="q.lead">免费，不用注册。你的回答只留在自己的设备上。</p>
 
-  <div class="sh mono" data-i18n="q.deep">慢慢测</div>
+  <div class="chips" aria-label="分区"><a href="#kind" data-i18n="s.kind">性格</a><a href="#love" data-i18n="s.love">感情</a><a href="#mood" data-i18n="s.mood">心情与能量</a><a href="#work" data-i18n="s.work">天赋与职场</a><a href="#two" data-i18n="q.two">两个人玩</a><a href="#fun" data-i18n="s.fun">趣味</a><a href="#play" data-i18n="s.play">动手玩</a></div>
+
+<!-- 分区按测试类型分（性格 / 感情 / 心情与能量 / 天赋与职场 / 两个人玩 / 趣味 / 动手玩）。加新测试：放进对应类型的分区；都不合适再新开一个分区，并在上面的 chips 里加一项。 -->
+  <div class="sh mono" id="kind" data-i18n="s.kind">性格</div>
   <div class="pg">
     <a href="/mbti/"><img src="/assets/play/mbti.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="q.mbti">16型人格</span><i class="mono" data-i18n="q.mbti.t">约 10 分钟</i></a>
-    <a href="/attachment/"><img src="/assets/play/attachment.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="q.attach">恋爱安全感说明书</span><i class="mono" data-i18n="q.attach.t">约 5 分钟</i></a>
-    <a href="/mind/"><img src="/assets/play/mind.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="q.mind">心境自评</span><i class="mono" data-i18n="q.mind.t">30 秒起</i></a>
+    <a href="/play/ennea/"><img src="/assets/play/ennea.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.ennea">九型人格</span><i class="mono" data-i18n="t.m">两三分钟</i></a>
   </div>
 
-  <div class="sh mono" data-i18n="q.mid">两三分钟</div>
+  <div class="sh mono" id="love" data-i18n="s.love">感情</div>
   <div class="pg">
-    <a href="/play/ennea/"><img src="/assets/play/ennea.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.ennea">九型人格</span></a>
-    <a href="/play/chakra/"><img src="/assets/play/chakra.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.chakra">脉轮</span></a>
-    <a href="/tarot/"><img src="/assets/play/tarot.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.tarot">夜曲塔罗</span></a>
+    <a href="/attachment/"><img src="/assets/play/attachment.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="q.attach">恋爱安全感说明书</span><i class="mono" data-i18n="q.attach.t">约 5 分钟</i></a>
+    <a href="/play/crush/"><img src="/assets/play/crush.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.crush">恋爱脑指数</span><i class="mono" data-i18n="t.s">几十秒</i></a>
+    <a href="/play/love/"><img src="/assets/play/love.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.love">恋爱剧本</span><i class="mono" data-i18n="t.s">几十秒</i></a>
   </div>
 
-  <div class="sh mono" data-i18n="q.two">两个人玩</div>
+  <div class="sh mono" id="mood" data-i18n="s.mood">心情与能量</div>
+  <div class="pg">
+    <a href="/mind/"><img src="/assets/play/mind.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="q.mind">心境自评</span><i class="mono" data-i18n="q.mind.t">30 秒起</i></a>
+    <a href="/play/chakra/"><img src="/assets/play/chakra.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.chakra">脉轮</span><i class="mono" data-i18n="t.m">两三分钟</i></a>
+    <a href="/tarot/"><img src="/assets/play/tarot.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.tarot">夜曲塔罗</span><i class="mono" data-i18n="t.m">两三分钟</i></a>
+  </div>
+
+  <div class="sh mono" id="work" data-i18n="s.work">天赋与职场</div>
+  <div class="pg">
+    <a href="/play/talent/"><img src="/assets/play/talent.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.talent">隐藏天赋</span><i class="mono" data-i18n="t.s">几十秒</i></a>
+    <a href="/play/work/"><img src="/assets/play/work.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.work">打工人</span><i class="mono" data-i18n="t.s">几十秒</i></a>
+  </div>
+
+  <div class="sh mono" id="two" data-i18n="q.two">两个人玩</div>
   <div class="pg">
     <a href="/play/words/"><img src="/assets/play/words.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="q.words">朋友眼中的我</span><i class="mono" data-i18n="q.words.t">1 分钟</i></a>
     <a href="/guess/"><img src="/assets/play/guess.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="q.guess">我猜你怎么选</span><i class="mono" data-i18n="q.guess.t">3 分钟</i></a>
   </div>
 
-  <div class="sh mono" data-i18n="q.quick">几十秒</div>
+  <div class="sh mono" id="fun" data-i18n="s.fun">趣味</div>
   <div class="pg">
-    <a href="/play/tea/"><img src="/assets/play/tea.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.tea">奶茶</span></a>
-    <a href="/play/crush/"><img src="/assets/play/crush.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.crush">恋爱脑指数</span></a>
-    <a href="/play/city/"><img src="/assets/play/city.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.city">灵魂老家</span></a>
-    <a href="/play/love/"><img src="/assets/play/love.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.love">恋爱剧本</span></a>
-    <a href="/play/animal/"><img src="/assets/play/animal.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.animal">深夜动物</span></a>
-    <a href="/play/ten/"><img src="/assets/play/ten.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.ten">十秒</span></a>
-    <a href="/play/ancient/"><img src="/assets/play/ancient.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.ancient">古代身份</span></a>
-    <a href="/play/talent/"><img src="/assets/play/talent.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.talent">隐藏天赋</span></a>
-    <a href="/play/dusk/"><img src="/assets/play/dusk.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.dusk">天黑</span></a>
-    <a href="/play/work/"><img src="/assets/play/work.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.work">打工人</span></a>
-    <a href="/play/stroke/"><img src="/assets/play/stroke.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.stroke">一笔</span></a>
+    <a href="/play/tea/"><img src="/assets/play/tea.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.tea">奶茶</span><i class="mono" data-i18n="t.s">几十秒</i></a>
+    <a href="/play/city/"><img src="/assets/play/city.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.city">灵魂老家</span><i class="mono" data-i18n="t.s">几十秒</i></a>
+    <a href="/play/animal/"><img src="/assets/play/animal.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.animal">深夜动物</span><i class="mono" data-i18n="t.s">几十秒</i></a>
+    <a href="/play/ancient/"><img src="/assets/play/ancient.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.ancient">古代身份</span><i class="mono" data-i18n="t.s">几十秒</i></a>
   </div>
+
+  <div class="sh mono" id="play" data-i18n="s.play">动手玩</div>
+  <div class="pg">
+    <a href="/play/ten/"><img src="/assets/play/ten.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.ten">十秒</span><i class="mono" data-i18n="t.s">几十秒</i></a>
+    <a href="/play/dusk/"><img src="/assets/play/dusk.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.dusk">天黑</span><i class="mono" data-i18n="t.s">几十秒</i></a>
+    <a href="/play/stroke/"><img src="/assets/play/stroke.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="p.stroke">一笔</span><i class="mono" data-i18n="t.s">几十秒</i></a>
+  </div>
+
   <p class="fun" data-i18n="q.fun">小测试仅供娱乐。</p>
 
   <footer><span>© 2026 Amber</span><span data-i18n="foot.share">欢迎分享；商用或改编请先取得书面授权</span></footer>

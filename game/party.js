@@ -2,6 +2,8 @@
 (function(){
 "use strict";
 const G=Game,T=G.T,$=s=>document.querySelector(s);
+/* 谁最懂我是单独一页（/know/），答案只写在链接里，不和这一页的统计放在一起 */
+G.add({id:'know',sec:'party',href:'/know/',name:['谁最懂我','Who knows me best'],line:['你出题，朋友来猜','You ask, friends guess']});
 const svg=(bg,x)=>`<svg viewBox="0 0 160 200" aria-hidden="true"><rect width="160" height="200" fill="${bg}"/>${x}</svg>`;
 const PIP={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
 const die=(n,x,y,r,s=25)=>`<g transform="translate(${x} ${y})"><rect x="${-s}" y="${-s+6}" width="${2*s}" height="${2*s}" rx="${s*.3}" fill="rgba(0,0,0,.28)" transform="rotate(${r})"/><g transform="rotate(${r})"><rect x="${-s}" y="${-s}" width="${2*s}" height="${2*s}" rx="${s*.3}" fill="#f6f0e4"/><rect x="${-s+2}" y="${-s+2}" width="${2*s-4}" height="${2*s-4}" rx="${s*.26}" fill="#fffaf0"/>${PIP[n].map(p=>`<circle cx="${p[0]*s*.5}" cy="${p[1]*s*.5}" r="${n===1?s*.27:s*.16}" fill="${n===1||n===4?'#a8402f':'#1f1c19'}"/>`).join('')}</g></g>`;

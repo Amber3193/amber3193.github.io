@@ -1,0 +1,17 @@
+.kn h1{letter-spacing:.08em}.kn .who1{white-space:nowrap}
+.kn .lead{margin-top:14px;font-size:17px;line-height:1.75;color:var(--soft);max-width:24em}
+.kn .cv{display:block;width:100%;height:auto;max-width:340px;aspect-ratio:8/9;object-fit:cover;border-radius:12px;margin:24px 0 4px}
+.kn .rk,.kn .rkf{max-width:none}.kn .rk{margin-top:26px}
+.kn .rkf{margin-top:22px}.kn .rkf .btn{min-height:52px}
+.kn .qt{display:flex;justify-content:space-between;align-items:center;min-height:44px}.kn .qt button{min-height:44px;font-size:14px;color:var(--soft);text-decoration:underline;text-underline-offset:4px}
+.kn .bars{margin-top:4px}
+.kn .oo button{display:flex;justify-content:space-between;gap:12px;align-items:center}.kn .oo em{font-style:normal;font-size:13.5px;flex:none}
+.kn .oo .yes{border-color:#54705c;background:rgba(84,112,92,.16)}.kn .oo .no{border-color:#b0533c;background:rgba(189,82,56,.1)}.kn .oo .off{opacity:.45}.kn .oo button:disabled{cursor:default}
+.kn .re{min-height:56px;margin-top:18px;font-family:var(--serif);font-weight:300;font-size:19px;line-height:1.5}html[lang=en] .kn .re{font-family:var(--disp);font-size:23px}
+.kn .sc{font-family:var(--disp);font-weight:300;font-size:112px;line-height:.95;margin-top:6px;font-variant-numeric:lining-nums}.kn .sc small{font-size:38px;color:var(--soft)}
+.kn .two2{display:grid;gap:10px;margin-top:24px}.kn .two2 .btn{min-height:52px}
+.kn .lk{margin-top:20px;padding:14px;border:1px solid var(--line);background:rgba(255,255,255,.55);font-size:15px;line-height:1.6;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+.kn h2{font-family:var(--serif);font-weight:300;font-size:20px;margin:38px 0 4px;border-top:1px solid var(--line);padding-top:18px}html[lang=en] .kn h2{font-family:var(--disp);font-size:25px}
+.kn .miss{list-style:none;margin:0;padding:0}.kn .miss li{padding:14px 0;border-bottom:1px solid var(--line);font-size:15.5px;line-height:1.65}.kn .miss span{display:block;color:var(--soft);font-size:14.5px}
+.kn .nt{margin-top:14px;font-size:13.5px;line-height:1.65;color:var(--soft)}
+.kn details{margin-top:26px;border-top:1px solid var(--line)}.kn summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-size:15px;text-decoration:underline;text-underline-offset:4px;list-style:none}

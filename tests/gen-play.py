@@ -87,5 +87,7 @@ if "--covers" in sys.argv:
             (R / f"share/play-{k}.jpg").write_bytes(base64.b64decode(pg.evaluate(JS, [k, 600, "image/jpeg"])))
         for k in pg.evaluate("Object.keys(CoverArt.C).filter(k=>CoverArt.C[k].extra)"):   # 不在小测试引擎里的测试（16 型、依恋、心境、我猜你怎么选）
             (R / f"assets/play/{k}.webp").write_bytes(base64.b64decode(pg.evaluate(JS, [k, 480, "image/webp"])))
+        for k in ("mbti", "tarot", "guess", "radio", "os"):   # 首页五个分区用同一套封面的大图
+            (R / f"assets/play/home-{k}.webp").write_bytes(base64.b64decode(pg.evaluate("""([id,sz])=>{const c=PlayArt.mk(sz,sz);CoverArt.draw(c.getContext('2d'),sz,id,PlayArt,true);return c.toDataURL('image/webp',.92).split(',')[1]}""", [k, 960])))
         (R / "share/play-all.jpg").write_bytes((R / "share/play-animal.jpg").read_bytes()); b.close()
     print("covers ok")

@@ -134,7 +134,7 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
 
   <div class="ok" data-s="2"><p>上面六行，每一行都对得上。</p><button type="button" aria-pressed="false">标记完成</button></div>
 
-  <aside class="key"><small>最重要的一条</small><strong>先看地区，再看美元，<br>最后才下单。</strong><p>地区买错，卡兑换不了，通常也退不了。</p><ol><li>账号是美区</li><li>卡里美元够</li><li>再点下单</li></ol></aside>
+  <aside class="key"><small>最重要的一条</small><strong>先看地区，再看美元，<br>最后才下单。</strong><p>地区买错，卡兑换不了，通常也退不了。</p><ol><li>账号是美区</li><li>银行卡美元够</li><li>再点下单</li></ol></aside>
 
   <h2 id="zh3">03　去苹果官网买</h2>
   <ol>
@@ -237,7 +237,7 @@ section[lang="en"] h2{letter-spacing:.16em;text-transform:uppercase}
 
   <div class="ok" data-s="2"><p>Every one of the six rows matches.</p><button type="button" aria-pressed="false">Mark done</button></div>
 
-  <aside class="key"><small>The one that matters most</small><strong>Check the region, then the dollars. Only then order.</strong><p>A card for the wrong region can't be redeemed, and usually can't be returned.</p><ol><li>US account</li><li>Enough dollars on this card</li><li>Place the order</li></ol></aside>
+  <aside class="key"><small>The one that matters most</small><strong>Check the region, then the dollars. Only then order.</strong><p>A card for the wrong region can't be redeemed, and usually can't be returned.</p><ol><li>US account</li><li>Enough dollars on your bank card</li><li>Place the order</li></ol></aside>
 
   <h2 id="en3">03 Buy it from Apple</h2>
   <ol>
@@ -302,7 +302,7 @@ if(Date.now()>=Date.parse("2026-12-23T00:00:00+08:00"))document.getElementById("
 /* 五步进度 + ChatGPT / Claude 切换：只记在这台手机上，不上传 */
 (function(){
   var K="amber_giftcard",q=function(x){return [].slice.call(document.querySelectorAll(x))},st={d:[],t:"gpt"};
-  try{var r=JSON.parse(localStorage.getItem(K)||"null");if(r){st.d=(Array.isArray(r.d)?r.d:[]).filter(function(n,i,a){return n>=1&&n<=5&&n%1===0&&a.indexOf(n)===i});if(r.t==="claude")st.t="claude"}}catch(e){}
+  try{var r=JSON.parse(localStorage.getItem(K)||"null");if(r){st.d=(Array.isArray(r.d)?r.d:[]).filter(function(n,i,a){return typeof n==="number"&&n>=1&&n<=5&&n%1===0&&a.indexOf(n)===i});if(r.t==="claude")st.t="claude"}}catch(e){}
   function save(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
   function paint(){
     q(".flow a").forEach(function(a){a.classList.toggle("on",st.d.indexOf(+a.dataset.s)>-1)});

@@ -49,7 +49,7 @@ G.hud=h=>{$('#hud').innerHTML=h};
 G.sheet=html=>{let s=$('.sheet');if(s)s.remove();if(!html)return null;s=document.createElement('div');s.className='sheet';s.innerHTML=html;$('#stage').append(s);return s};
 G.start=()=>{audio();ev(cur.id+'_start');G.sheet();state='play';runT=0;runS=[];cur.init();vs();if(cur.id!=='beat'){tone(392,.12,.1,'triangle');tone(587,.2,.1,'triangle',.08)}};
 G.ready=()=>{state='ready';cur.init();G.hud('');
- const s=G.sheet(`<h2>${duel?T(`朋友拿了 ${duel.v}${cur.u?T(...cur.u):''}`,`Your friend got ${duel.v}${cur.u?T(...cur.u):''}`):T(...cur.name)}</h2><p>${T(...cur.how)}</p>${cur.pick?cur.pick():`<div class="row"><button class="btn pri" id="go">${T('开始','Play')}</button></div>`}`);
+ const s=G.sheet(`<h2>${duel?T(`朋友拿了 ${duel.v}${cur.u?T(...cur.u):''}`,`Your friend got ${duel.v}${cur.u?T(...cur.u):''}`):T(...cur.name)}</h2><p>${T(...cur.how)}</p>${cur.info?cur.info():''}${cur.pick?cur.pick():`<div class="row"><button class="btn pri" id="go">${T('开始','Play')}</button></div>`}`);
  const b=s.querySelector('#go');if(b)b.onclick=G.start;cur.picked&&cur.picked(s)};
 G.over=(score,o={})=>{if(state!=='play')return;state='over';const k='best_'+cur.id+(o.key||''),old=+store.get(k,0),best=Math.max(old,score);if(score>old)store.set(k,score);
  const me=cur;setTimeout(()=>{if(cur!==me||state!=='over')return;
@@ -70,7 +70,7 @@ function route(){leave();const h=parse(),g=games[h.id];duel=g&&h.v!==undefined&&
   cv.onpointermove=e=>{state==='play'&&g.move&&e.buttons&&g.move(...p(e))};
   cv.onpointerup=cv.onpointercancel=e=>{state==='play'&&g.up&&g.up(...p(e))};
   ro=new ResizeObserver(size);size();G.ready();ro.observe(cv);last=performance.now();raf=requestAnimationFrame(loop)}}
-function home(){document.querySelectorAll('[data-sec]').forEach(el=>{el.innerHTML=order.filter(i=>games[i].sec===el.dataset.sec).map(i=>{const g=games[i];return`<button data-id="${i}">${g.cover}<b>${T(...g.name)}</b><span>${T(...g.line)}</span></button>`}).join('')});
+function home(){document.querySelectorAll('[data-sec]').forEach(el=>{el.innerHTML=order.filter(i=>games[i].sec===el.dataset.sec).map(i=>{const g=games[i];return`<button data-id="${i}"><img src="/assets/covers/g-${i}.webp?v=2" width="480" height="540" alt="" loading="lazy"><b>${T(...g.name)}</b><span>${T(...g.line)}</span></button>`}).join('')});
  document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{audio();location.hash=b.dataset.id})}
 function words(){document.documentElement.lang=lang==='en'?'en':'zh-CN';document.title=T('Amber 小游戏','Amber mini games');document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=T(e.dataset.zh,e.dataset.en));document.querySelectorAll('.lang').forEach(e=>e.textContent=lang==='en'?'中文':'English');const b=$('#snd');b.setAttribute('aria-label',snd?T('关掉声音','Mute'):T('打开声音','Unmute'));b.innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/>${snd?'<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`}
 G.boot=()=>{document.querySelectorAll('.lang').forEach(b=>b.onclick=()=>{lang=lang==='en'?'zh':'en';try{localStorage.setItem('amber_lang',lang)}catch(e){}words();route()});
@@ -78,7 +78,7 @@ G.boot=()=>{document.querySelectorAll('.lang').forEach(b=>b.onclick=()=>{lang=la
  $('#back').onclick=()=>{location.hash=''};
  /* 手指抬起算一次正式操作：声音被系统打断后，从这里接上 */
  ['touchend','click'].forEach(t=>addEventListener(t,()=>{if(snd&&(!ac||ac.state!=='running'))audio();if(snd&&sil&&sil.paused)unmute()},{passive:true}));
- addEventListener('hashchange',()=>{scrollTo(0,0);route()});
+ const sec=()=>{const e=/^#(solo|party)$/.test(location.hash)&&$(location.hash);e&&e.scrollIntoView()};addEventListener('hashchange',()=>{scrollTo(0,0);route();sec()});setTimeout(sec,60);
  addEventListener('keydown',e=>{if(state==='play'&&cur){if(cur.key&&cur.key(e.key))e.preventDefault();else if(e.key===' '&&cur.down&&!cur.dom&&e.target.tagName!=='BUTTON'){e.preventDefault();cur.down(W/2,H/2)}}});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(cur&&cur.hide)cur.hide();if(sil)sil.pause();/* 切走再回来，iPhone 上旧的声音通道常常变哑：关掉，下次点屏幕时重新开 */if(ac){try{ac.close()}catch(e){}ac=null}}});
  words();route()};

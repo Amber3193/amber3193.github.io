@@ -17,7 +17,7 @@
 <script src="/assets/i18n.js"></script>
 <script>
 I18N.add("en",{
- "q.title":"All tests · Amber","q.back":"← Home","q.h":"All tests","q.lead":"Free. No sign-up. Your answers stay on your device.",
+ "q.title":"All tests · Amber","q.back":"← Home","q.h":"All tests","q.lead":"Free. No sign-up. Your answers and questions stay on your device. We only count how many people get each result.",
  "q.deep":"Take your time","q.quick":"Under a minute","q.mid":"Two or three minutes","p.ennea":"Enneagram","p.chakra":"Chakra","p.tarot":"Nocturne Tarot","q.fun":"The little ones are just for fun.",
  "q.mbti":"16 Personalities","q.mbti.d":"Which type fits you these days","q.mbti.t":"About 6 min",
  "q.attach":"Your Love Security Guide","q.attach.d":"Your attachment style, and what helps you feel safe","q.attach.t":"About 5 min",
@@ -66,12 +66,13 @@ html[lang="en"] .pg span{font-family:var(--disp);font-size:17px;letter-spacing:.
 footer{margin-top:64px;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;color:var(--dim);font-size:11.5px}
 @media (min-width:760px){.pg{gap:20px;margin-left:0;margin-right:0;padding-left:0;padding-right:0}.pg a{flex-basis:22%}.pg span{font-size:15px}html[lang="en"] .pg span{font-size:19px}}
 </style>
+<script>var _hmt=_hmt||[];(function(){try{var q=location.search;if(/[?&]me=1(&|$)/.test(q))localStorage.setItem("amber_me","1");if(/[?&]me=0(&|$)/.test(q))localStorage.removeItem("amber_me");if(localStorage.getItem("amber_me")==="1")return}catch(e){}var hm=document.createElement("script");hm.src="https://hm.baidu.com/hm.js?9387b5eb6ae265e030af4c2337022430";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(hm,s)})();</script>
 </head>
 <body>
 <div class="page">
   <nav class="mono"><a href="/" data-i18n="q.back">← 首页</a><button class="lang" data-i18n-switch>English</button></nav>
   <h1 data-i18n="q.h">全部测试</h1>
-  <p class="lead" data-i18n="q.lead">免费，不用注册。你的回答只留在自己的设备上。</p>
+  <p class="lead" data-i18n="q.lead">免费，不用注册。你选的、写的，只留在自己的设备上；我们只数每种结果有多少人。</p>
 
   <div class="chips" aria-label="分区"><a href="#tarot" data-i18n="s.tarot">塔罗</a><a href="#kind" data-i18n="s.kind">性格</a><a href="#love" data-i18n="s.love">感情</a><a href="#two" data-i18n="q.two">两个人玩</a><a href="#mood" data-i18n="s.mood">心情与能量</a><a href="#fun" data-i18n="s.fun">趣味</a><a href="#work" data-i18n="s.work">天赋与职场</a><a href="#play" data-i18n="s.play">动手玩</a></div>
 

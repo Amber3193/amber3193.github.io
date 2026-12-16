@@ -38,7 +38,8 @@
     });
     return el;
   }
-  function ev(action) {}                                                // 这一页不加载任何统计（隐私边界），步骤打点保留为空操作
+  /* 步骤计数：只把写死的步骤名和界面语言交给沙盒里的 /guess/stat.html（它再按白名单校验一遍）；名字、选择、链接都不经过这里 */
+  function ev(action) { try { var f = document.querySelector('iframe[src="/guess/stat.html"]'); if (f && f.contentWindow) f.contentWindow.postMessage({ t: "guess-ev", a: String(action), l: window.I18N && window.I18N.lang === "en" ? "en" : "zh" }, "*"); } catch (e) {} }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
   function nm(n) { return n || L("ta", "your friend"); }

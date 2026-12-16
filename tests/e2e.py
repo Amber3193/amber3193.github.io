@@ -96,6 +96,9 @@ async def run():
         check(n == 2, "新的一次占卜另记一条（%d）" % n)
         await pg.evaluate("()=>{followCount=1; ruleFollow('然后呢'); ruleFollow('然后呢');}"); await pg.wait_for_timeout(200)
         n = await pg.evaluate("Object.keys(JSON.parse(localStorage.amber_portrait_v2).profile.draws).filter(k=>k[0]==='r').length")
+        check(n == 2, "「然后呢」这类追问不补牌，也就不多记（%d）" % n)   # 标准见 docs/tarot-followup-prompt.md
+        await pg.evaluate("()=>{followCount=1; ruleFollow('我该怎么做'); ruleFollow('我该怎么做');}"); await pg.wait_for_timeout(200)
+        n = await pg.evaluate("Object.keys(JSON.parse(localStorage.amber_portrait_v2).profile.draws).filter(k=>k[0]==='r').length")
         check(n == 3, "追问补的牌也记一次，重复渲染不重复（%d）" % n)
         await pg.goto(B + "/mbti/"); await pg.wait_for_timeout(800)
         await pg.evaluate("()=>{phase='main';order=buildOrder();answers={};order.forEach((q,i)=>answers[q]=[3,-2,2,-1,1][i%5]);lastTs=Date.now();finish(true)}")

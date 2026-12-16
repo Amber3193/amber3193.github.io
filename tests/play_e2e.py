@@ -16,7 +16,18 @@ with sync_playwright() as p:
         pg.on("pageerror", lambda e: ck(False, f"{lang} js error {e}")); pg.on("console", lambda m: ck("[i18n]" not in m.text, m.text)); return c, pg
     def nofit(pg, m): ck(pg.evaluate("document.documentElement.scrollWidth<=innerWidth"), m + " 横向溢出")
     def play(pg, i):
-        if i == "ten":
+        if i == "birth":
+            ck("不保存" in pg.locator(".pl").inner_text() or "isn't saved" in pg.locator(".pl").inner_text(), "生命牌开头要说明生日不保存"); nofit(pg, "birth 开头")
+            if OUT: pg.screenshot(path=OUT / f"start-birth-{pg.evaluate('I18N.lang')}.png")
+            pg.locator(".bgo").click(); ck(pg.locator(".bmsg").inner_text() != "" and pg.locator(".nm").count() == 0, "生命牌：没选生日不该出结果")
+            pg.locator(".bsel select").nth(0).select_option("1999"); pg.locator(".bsel select").nth(1).select_option("2"); pg.locator(".bsel select").nth(2).select_option("30"); pg.locator(".bgo").click()
+            ck(pg.locator(".bmsg").inner_text() != "" and pg.locator(".nm").count() == 0, "生命牌：2 月 30 日不该出结果")
+            pg.locator(".bsel select").nth(0).select_option("2026"); pg.locator(".bsel select").nth(1).select_option("12"); pg.locator(".bsel select").nth(2).select_option("31"); pg.locator(".bgo").click(); ck(pg.locator(".nm").count() == 0, "生命牌：还没到的日子不该出结果")
+            pg.locator(".bsel select").nth(0).select_option("1969"); pg.locator(".bsel select").nth(1).select_option("4"); pg.locator(".bsel select").nth(2).select_option("7"); pg.locator(".bgo").click(); pg.wait_for_selector(".ap.on", timeout=6000); tx = pg.locator(".ap").inner_text()
+            ck("7" in tx and "1980" in tx and "1 + 9 + 8 + 0 = 18" in tx and "1 + 8 = 9" in tx, f"生命牌：结果里要有算式：{tx[:200]}")
+            ck(pg.locator(".nm").inner_text() in ("月亮 · 隐士", "The Moon · The Hermit"), "生命牌：1969-04-07 应是月亮 + 隐士")
+            ck("1969" not in pg.evaluate("JSON.stringify(localStorage)") and "1969" not in pg.evaluate("JSON.stringify(window._hmt||[])"), "生命牌：生日不该写进本机存储，也不该进统计")
+        elif i == "ten":
             pg.locator(".hold").click(); pg.wait_for_timeout(2300); pg.locator(".hold").click()
         elif i == "dusk":
             for n in range(7): pg.locator(".duskw button").nth(n % 2).click(); pg.wait_for_timeout(60)

@@ -30,6 +30,18 @@
       KS.forEach(function (key, i) { var cy = y + H2 - i / 6 * 2 * H2, pc = v[key] == null ? 55 : v[key], r = S * (0.012 + 0.026 * pc / 100) * Math.min(1, k * 7 - i * 0.6 > 0 ? k * 7 - i * 0.6 : 0); if (r <= 0) return;
         g.beginPath(); g.arc(x, cy, r, 0, 7); g.fillStyle = key === hi ? GOLD : BG; g.fill(); if (key !== hi) { g.lineWidth = Math.max(1, S * 0.0036); g.stroke(); } });
       g.restore(); return; }
+    if (style === "b") {   /* 生命牌：几张细线的牌并排微微错开；牌上是它的号码（罗马数字，愚人是 0）；人格牌在最前面，带一点金。封面不写号码 */
+      var nums = (o && o.nums) || [0, 0], N = nums.length, cw = R * 0.98, ch = R * 1.62, rr = cw * 0.09, blank = !(o && o.nums);
+      var lay = N === 1 ? [[0, 0, 0]] : N === 2 ? [[-0.4, 0.03, -0.12], [0.4, -0.03, 0.1]] : [[-0.78, 0.05, -0.17], [0, -0.04, 0], [0.78, 0.05, 0.17]];
+      var roman = function (v) { if (v === 22 || !v) return "0"; var out = ""; [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]].forEach(function (z) { while (v >= z[0]) { out += z[1]; v -= z[0]; } }); return out; };
+      var box = function (a, b, r) { g.beginPath(); g.moveTo(-a / 2 + r, -b / 2); g.arcTo(a / 2, -b / 2, a / 2, b / 2, r); g.arcTo(a / 2, b / 2, -a / 2, b / 2, r); g.arcTo(-a / 2, b / 2, -a / 2, -b / 2, r); g.arcTo(-a / 2, -b / 2, a / 2, -b / 2, r); g.closePath(); };
+      for (i = N - 1; i >= 0; i--) { q = lay[i]; g.save(); g.translate(x + q[0] * cw * (0.35 + 0.65 * k), y + q[1] * ch); g.rotate(q[2] * k);
+        box(cw, ch, rr); g.fillStyle = BG; g.fill(); g.globalAlpha = k; g.lineWidth = Math.max(1, S * 0.0042); g.stroke();
+        g.globalAlpha = 0.3 * k; g.lineWidth = Math.max(1, S * 0.002); box(cw * 0.84, ch * 0.9, rr * 0.6); g.stroke(); g.globalAlpha = k;
+        if (!blank) { g.fillStyle = INK; g.font = "300 " + Math.round(S * 0.085) + "px " + F.disp; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(roman(nums[i]), 0, ch * 0.04); }
+        if (i === 0) { g.fillStyle = GOLD; g.beginPath(); g.arc(0, blank ? 0 : -ch * 0.3, S * (blank ? 0.022 : 0.014), 0, 7); g.fill(); }
+        g.restore(); }
+      g.restore(); return; }
     if (style === "u") {   /* 天黑的封面：半个太阳沉在一条线上，下面三道水纹 */
       g.beginPath(); g.moveTo(x - R * 1.15, y + R * 0.1); g.lineTo(x + R * 1.15, y + R * 0.1); g.stroke();
       g.save(); g.beginPath(); g.rect(0, 0, w, y + R * 0.1 - S * 0.004); g.clip(); g.fillStyle = GOLD; g.beginPath(); g.arc(x, y + R * 0.1 + R * 0.16, R * 0.42, 0, 7); g.fill(); g.restore();

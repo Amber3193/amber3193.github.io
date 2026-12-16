@@ -113,3 +113,35 @@ html[lang="en"] .chips button{font-size:13.5px}
 .lk{margin:22px 0 4px;padding:16px 14px;border:1px solid var(--line);background:var(--tile);font-family:var(--mono);font-size:13px;line-height:1.6;word-break:break-all;user-select:all;-webkit-user-select:all}
 .wy.dg div{font-size:15.5px;color:var(--paper);margin-bottom:10px}
 p.fn.lg{display:block;min-height:0;line-height:1.7;margin-top:10px}
+
+/* 生命牌：年 / 月 / 日三个下拉框 */
+.bsel{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:10px}
+.bsel select{width:100%;min-height:56px;padding:0 12px;border:1px solid var(--line);border-radius:0;background:var(--tile);color:var(--ink);font:inherit;font-size:16px}
+.bgo{width:100%;min-height:56px;margin-top:14px}
+.bmsg{min-height:24px;color:var(--amber)}
+.bmsg:empty{display:none}
+
+/* 量表类：五个回答更紧凑；进度条更细密 */
+.oo.five{gap:8px}.oo.five button{min-height:52px;padding:11px 18px;text-align:center}
+.bars.fine{gap:2px}
+/* 量表类的报告：比例条 + 展开的解释 */
+.rp{margin:26px 0 6px;border-top:1px solid var(--line);padding-top:22px}
+.rp h2{font-family:var(--serif);font-weight:300;font-size:20px;letter-spacing:.06em;margin:0 0 4px}
+html[lang="en"] .rp h2{font-family:var(--disp);font-size:26px;letter-spacing:0}
+.rp>.fn{margin:0 0 12px}
+.rp details{border-bottom:1px solid var(--line)}
+.rp summary{list-style:none;display:grid;grid-template-columns:minmax(5.6em,auto) 1fr auto auto;gap:10px;align-items:center;min-height:48px;cursor:pointer;font-size:14.5px}
+.rp summary::-webkit-details-marker{display:none}
+.rp summary b{font-weight:400;white-space:nowrap}
+.rp .bar{height:3px;background:var(--line);display:block;min-width:40px}
+.rp .bar i{display:block;height:100%;background:var(--ink);transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.rp details.on .bar i{background:var(--amber)}
+.rp details.on summary b{color:var(--amber)}
+.rp summary em{font-style:normal;font-family:var(--mono);font-size:12px;min-width:3.2em;text-align:right;color:var(--soft)}
+.rp summary u{text-decoration:none;font-size:11.5px;color:var(--soft);white-space:nowrap}
+.rp summary u.b0{color:var(--amber)}
+.rp .bd{padding:2px 0 16px;font-size:14px;line-height:1.75;color:var(--soft)}
+.rp .bd p{margin:0 0 6px}
+.rp .bd p span{display:block;font-size:11.5px;letter-spacing:.08em;color:var(--dim, var(--soft));opacity:.75;margin-top:8px}
+.rp .wg{margin:16px 0 4px;font-size:14px;line-height:1.75}
+@media (max-width:420px){.rp summary{grid-template-columns:minmax(5.2em,auto) 1fr auto auto;gap:8px;font-size:13.5px}}

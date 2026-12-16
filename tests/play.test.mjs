@@ -59,3 +59,22 @@ test("朋友眼中的我：24 个词中英文齐且不重复；词表指纹不�
   for (const k of ["n0", "n1", "n2", "n3"]) assert.ok(t.r[k]); });
 test("每个测试都有自己设计的封面（tests/cover-art.js），并写清楚画的是什么", async () => { const { createRequire } = await import("node:module"); const C = createRequire(import.meta.url)("./cover-art.js").C;
   for (const id of P.ORDER) { assert.ok(C[id], id + " 没有设计封面"); assert.ok((C[id].what || "").length >= 6, id + " 没写封面画的是什么"); assert.ok(C[id].bg, id + " 没有底色"); } });
+
+test("生命牌：按 Greer 的算法（日 + 月 + 年，各位相加，超过 22 再加）；和公开资料里的例子对得上；每个生日都有结果", () => {
+  const c = (y, m, d) => P.birthCalc(y, m, d);
+  assert.deepEqual(c(1969, 4, 7).chain, [18, 9]); assert.equal(c(1969, 4, 7).n, 1980);          // Biddy Tarot 的例子：月亮 + 隐士
+  assert.deepEqual(c(1947, 10, 14).chain, [18, 9]);                                              // 10 + 14 + 1947 = 1971 → 18 → 9
+  assert.deepEqual(c(1970, 10, 10).chain, [19, 10, 1]);                                          // 只有 19 有三张：太阳、命运之轮、魔术师
+  assert.deepEqual(c(1980, 6, 7).chain, [22, 4]);                                                // 22 = 愚人，灵魂牌是皇帝
+  assert.deepEqual(c(1975, 12, 12).chain, [10, 1]); assert.deepEqual(c(1975, 12, 12).steps, [[1999, 28], [28, 10], [10, 1]]);   // 超过 22 再加一次
+  assert.deepEqual(c(1990, 6, 6).chain, [4]);                                                    // 一位数：两张是同一张
+  assert.equal(P.T.birth.r.p22.zh[0], "愚人 · 皇帝"); assert.equal(P.T.birth.r.p19.en[0], "The Sun · Wheel of Fortune · The Magician"); assert.equal(P.T.birth.r.p9.zh[0], "隐士");
+  assert.equal(P.MAJ.length, 22); assert.equal(Object.keys(P.T.birth.r).length, 22);
+  for (const m of P.MAJ) { assert.equal(m.length, 6); assert.ok(m.every(Boolean) && !zhRe.test(m[1] + m[3] + m[5]) && zhRe.test(m[0] + m[2] + m[4])); }
+  const seen = new Set(), end = new Date(2026, 11, 17);
+  for (let t = new Date(1900, 0, 1); t <= end; t.setDate(t.getDate() + 1)) { const r = c(t.getFullYear(), t.getMonth() + 1, t.getDate()); assert.ok(P.T.birth.r["p" + r.p], String(t)); assert.ok(r.p >= 1 && r.p <= 22);
+    assert.deepEqual(r.chain, P.T.birth.r["p" + r.p].nums); assert.equal(r.chain.at(-1), ((r.n - 1) % 9) + 1); seen.add(r.p); }
+  assert.ok(seen.size >= 19, "常见生日至少覆盖 19 种：" + [...seen]);
+  assert.ok(P.birthValid(2000, 2, 29, end) && !P.birthValid(1999, 2, 29, end) && !P.birthValid(2026, 12, 18, end) && !P.birthValid(1899, 12, 31, end) && !P.birthValid(2000, 13, 1, end) && P.birthValid(2026, 12, 17, end));
+  assert.ok(/不是预测/.test(P.T.birth.note.zh) && /Not a prediction/.test(P.T.birth.note.en));
+});

@@ -104,3 +104,6 @@ html[lang=en] .grid b{font-family:var(--disp);font-size:19px;letter-spacing:0;li
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .songs.art{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;max-height:52vh;padding-bottom:4px}.songs.art button{display:block;border:0;padding:0;font-size:15px;line-height:1.35;min-height:0;text-align:center}.songs.art canvas{position:static!important;touch-action:auto;display:block;width:100%!important;height:auto!important;aspect-ratio:4/5;border-radius:8px;margin-bottom:6px}.songs.art b{display:block;font-weight:400}.songs.art span{display:block;font-size:13px}
+
+.worth{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px;max-width:440px;margin:18px auto 4px}.worth img{display:block;width:44px;height:44px;margin:0 auto;background:#2b4257;border-radius:50%}.worth b{display:block;font-family:var(--disp);font-weight:400;font-size:22px;line-height:1.2;margin-top:4px;font-variant-numeric:lining-nums}.worth span{display:block;font-size:12px;line-height:1.35;color:var(--soft)}
+.sheet .newk{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--ink)}.newk img{width:44px;height:44px;background:#2b4257;border-radius:50%}

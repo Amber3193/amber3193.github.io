@@ -6,10 +6,10 @@
   var D = window.PlayData, A = window.PlayArt, I = window.I18N, app = document.getElementById("app"), KEY = "amber_play_v1";
   var ONE = !!window.PLAY_ONEPAGE;   // 预览用的单文件版：用 #city 代替 /play/city/
   var RM = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-  I.add("zh", { title: "小测试", home: "小测试", pick: "随便点一个", you: "你：", back: "上一题", why: "因为你选了", good: "最合拍", bad: "容易互相气死", save: "保存图片", share: "发给朋友", again: "再来一次", all: "全部小测试", next: "下一个",
+  I.add("zh", { title: "小测试", home: "← 全部测试", pick: "随便点一个", you: "你：", back: "上一题", why: "因为你选了", good: "最合拍", bad: "容易互相气死", save: "保存图片", share: "发给朋友", again: "再来一次", all: "全部测试", next: "下一个",
     fun: "仅供娱乐", hold: "长按图片，保存到相册", dl: "下载", close: "关闭", copied: "已复制，去粘贴给朋友吧", copyfail: "没能自动复制，网址是：", press: "开始", running: "……", tenA: "不看钟，不数数。\n觉得到十秒了，再按一下。", tenB: "觉得到十秒了，按一下", sec: "秒 · 你的十秒", tenF: "按你的感觉，一天有 {h} 小时。",
-    dusk: "还是傍晚", night: "已经是夜", duskQ: "现在，天黑了吗？", duskU: "你说“天黑了”的时间", duskF: "你说“夜”的那一刻，太阳在地平线{d}。{s}", da: "上 {n}°", db: "下 {n}°", ds0: "天文上，这时还没日落。", ds1: "天文上这一段叫“民用昏影”，蓝调时刻就在这里。", ds2: "天文上这一段叫“航海昏影”，海上已经看不清地平线。", ds3: "天文上这一段叫“天文昏影”，过了它才算真正的黑夜。", st: "别想，画一笔。", stS: "用手指在下面画，抬手就算画完", stF: "你画了 {s} 秒，{b}{r}。", b0: "没有急弯", bn: "转了 {n} 个急弯", r0: "，收笔和起笔差不多高", r1: "，收笔比起笔高", r2: "，收笔比起笔低",
-    rpT: "九个类型，你各像几分", rpL: "七个脉轮，现在各有多亮", rpH: "点开每一项，看它的解释", f0: "核心渴望", f1: "核心害怕", f2: "状态好的时候", f3: "压力大的时候", f4: "成长的方向", cen: "所属中心", c0: "本能中心（8、9、1 号）：先用直觉和行动回应世界", c1: "情感中心（2、3、4 号）：先用感受和关系回应世界", c2: "思考中心（5、6、7 号）：先用分析和计划回应世界", wing: "你的侧翼更靠近「{n}」：相邻的两型里，你在这一型上分数更高，会带上一点它的味道。", b0: "明亮", b1: "平稳", b2: "想被照顾", mid: "这一处现在是平稳的，不用特别做什么。", try1: "可以试试：", base: "分数是你自己的回答加出来的：每一类 {n} 句，全选“很像我”是 100%。",
+    dusk: "还是傍晚", night: "已经是夜", duskQ: "现在，天黑了吗？", duskU: "你说“天黑了”的时间", duskF: "你说“夜”的那一刻，太阳在地平线{d}。{s}", da: "上 {n}°", db: "下 {n}°", ds0: "天文上，这时还没日落。", ds1: "天文上这一段叫“民用昏影”，蓝调时刻就在这里。", ds2: "天文上这一段叫“航海昏影”，海上已经看不清地平线。", ds3: "天文上这一段叫“天文昏影”，过了它才算真正的黑夜。", dl0: "路灯一般在太阳落到地平线下 6° 前后亮起，你比路灯早。", dl1: "路灯一般在太阳落到地平线下 6° 前后亮起，你和路灯差不多同时。", dl2: "路灯一般在太阳落到地平线下 6° 前后亮起，你比路灯晚。", st: "别想，画一笔。", stS: "用手指在下面画，抬手就算画完", stF: "你画了 {s} 秒，{b}{r}。", sb0: "没有急弯", bn: "转了 {n} 个急弯", r0: "，收笔和起笔差不多高", r1: "，收笔比起笔高", r2: "，收笔比起笔低", tg: "这一笔：{a}、{b}、{c}。", p0: "慢", p1: "不快不慢", p2: "快", z0: "小", z1: "不大不小", z2: "大", e0: "圆", e1: "有弯有角", e2: "带角", mT: "这一笔量到的", mP: "速度", mZ: "大小", mE: "弯和角", vP: "每秒走过 {v} 个纸宽", vZ: "占了纸的 {v}%", vE0: "没有急弯", vE: "{n} 个急弯", nP0: "慢的线，看的人觉得安静。", nP1: "", nP2: "快的线，看的人觉得有劲。", nZ0: "小的线更收着。", nZ1: "", nZ2: "大的线更放得开。", nE0: "圆的线，看的人觉得温和。", nE1: "", nE2: "带角的线，看的人觉得干脆、有力。", mS: "这些说法来自线条给人什么感觉的实验研究，说的是线。",
+    rpT: "九个类型，你各像几分", rpL: "七个脉轮，现在各有多亮", rpH: "点开每一项，看它的解释", f0: "核心渴望", f1: "核心害怕", f2: "状态好的时候", f3: "压力大的时候", f4: "成长的方向", cen: "所属中心", c0: "本能中心（8、9、1 号）：先用直觉和行动回应世界", c1: "情感中心（2、3、4 号）：先用感受和关系回应世界", c2: "思考中心（5、6、7 号）：先用分析和计划回应世界", wing: "你的侧翼更靠近「{n}」：相邻的两型里，你在这一型上分数更高，会带上一点它的味道。", b0: "明亮", b1: "平稳", b2: "想被照顾", mid: "这一处现在是平稳的，不用特别做什么。", try1: "可以试试：",
     sc0: "很像我", sc1: "有点像", sc2: "说不准", sc3: "不太像", sc4: "完全不像", near: "也很接近：{a}、{b}", low: "最想被照顾的是「{n}」：{t}",
     sh: "我测出来是「{n}」，你呢？", artErr: "图片没能生成，截个图也可以。",
     tT: "五个维度，你各在什么位置", tB1: "偏高", tB2: "偏低", tB3: "中间", tWhat: "这一项在看什么", tYou: "你的位置",
@@ -20,10 +20,10 @@
     dName: "你的名字（可不填）", dGo: "生成链接", dGoB: "看结果", dMore: "再选 {n} 个", dMax: "最多三个。想换的话，先点掉一个。", dSendH: "发给朋友。", dSendP: "朋友打开就能选。选完 TA 会看到结果，也可以把结果发回给你。", dCopy: "复制链接", dRedo: "重选",
     dMsgA: "我选了三个最像自己的词。你觉得我是哪三个？", dMsgR: "「朋友眼中的我」：{a} 和 {b} 重合 {n} 个。", dBack: "把结果发给 {a}", dMine: "我也来选三个词", dG0: "两个人都选了", dG1: "{b} 看见、{a} 没选的", dG2: "{a} 选了、{b} 没选的",
     dBase: "分法来自心理学里的「乔哈里窗」（Luft 和 Ingham，1955）：自己和别人都看见的、只有别人看见的、只有自己知道的。三个词只在链接里，不经过服务器，也不进统计。", dBad: "这条链接不完整。可以从这里重新开始。" });
-  I.add("en", { title: "Little Tests", home: "Little Tests", pick: "Pick any one", you: "You: ", back: "Back", why: "Because you chose", good: "Best match", bad: "Will drive you mad", save: "Save image", share: "Send to a friend", again: "Play again", all: "All little tests", next: "Next",
+  I.add("en", { title: "Little Tests", home: "← All tests", pick: "Pick any one", you: "You: ", back: "Back", why: "Because you chose", good: "Best match", bad: "Will drive you mad", save: "Save image", share: "Send to a friend", again: "Play again", all: "All tests", next: "Next",
     fun: "Just for fun", hold: "Press and hold the image to save it", dl: "Download", close: "Close", copied: "Copied. Paste it to a friend", copyfail: "Couldn't copy. The link is: ", press: "Start", running: "…", tenA: "No clock. No counting.\nWhen it feels like ten seconds, tap again.", tenB: "Tap when it feels like ten", sec: "seconds · your ten", tenF: "At your pace, a day has {h} hours.",
-    dusk: "Still dusk", night: "It's night", duskQ: "Is it night yet?", duskU: "is when you called it night", duskF: "When you said “night”, the sun was {d} the horizon. {s}", da: "{n}° above", db: "{n}° below", ds0: "Astronomically, the sun had not set yet.", ds1: "Astronomers call this civil twilight. The blue hour happens here.", ds2: "Astronomers call this nautical twilight: at sea, the horizon is already hard to see.", ds3: "Astronomers call this astronomical twilight. True night begins only after it.", st: "Don't think. Draw one line.", stS: "Use your finger. Lifting it ends the line", stF: "It took you {s} s, with {b}{r}.", b0: "no sharp turns", bn: function (v) { return v.n + (v.n === 1 ? " sharp turn" : " sharp turns"); }, r0: ", ending about level with the start", r1: ", ending higher than you began", r2: ", ending lower than you began",
-    rpT: "How much of each type is in you", rpL: "How bright each chakra is right now", rpH: "Tap any row to read about it", f0: "Core desire", f1: "Core fear", f2: "At your best", f3: "Under stress", f4: "How you grow", cen: "Centre", c0: "Body centre (types 8, 9, 1): you meet the world through instinct and action first", c1: "Heart centre (types 2, 3, 4): you meet the world through feeling and relationship first", c2: "Head centre (types 5, 6, 7): you meet the world through analysis and planning first", wing: "Your wing leans toward {n}: of your two neighbouring types, you scored higher on this one, so you carry a little of its flavour.", b0: "Bright", b1: "Steady", b2: "Wants care", mid: "This one is steady right now. Nothing special to do.", try1: "You could try: ", base: "The scores are simply your own answers added up: {n} statements per row, and “That's me” on all of them is 100%.",
+    dusk: "Still dusk", night: "It's night", duskQ: "Is it night yet?", duskU: "is when you called it night", duskF: "When you said “night”, the sun was {d} the horizon. {s}", da: "{n}° above", db: "{n}° below", ds0: "Astronomically, the sun had not set yet.", ds1: "Astronomers call this civil twilight. The blue hour happens here.", ds2: "Astronomers call this nautical twilight: at sea, the horizon is already hard to see.", ds3: "Astronomers call this astronomical twilight. True night begins only after it.", dl0: "Streetlights usually come on when the sun is about 6° below the horizon. You were ahead of them.", dl1: "Streetlights usually come on when the sun is about 6° below the horizon. You were right in step.", dl2: "Streetlights usually come on when the sun is about 6° below the horizon. You were later than them.", st: "Don't think. Draw one line.", stS: "Use your finger. Lifting it ends the line", stF: "It took you {s} s, with {b}{r}.", sb0: "no sharp turns", bn: function (v) { return v.n + (v.n === 1 ? " sharp turn" : " sharp turns"); }, r0: ", ending about level with the start", r1: ", ending higher than you began", r2: ", ending lower than you began", tg: "This line: {a}, {b}, {c}.", p0: "slow", p1: "unhurried", p2: "fast", z0: "small", z1: "medium", z2: "big", e0: "round", e1: "curves and corners", e2: "angular", mT: "What this line measured", mP: "Speed", mZ: "Size", mE: "Curves and corners", vP: "{v} page-widths a second", vZ: "{v}% of the page", vE0: "no sharp turns", vE: function (v) { return v.n + (v.n === 1 ? " sharp turn" : " sharp turns"); }, nP0: "Slow lines read as quiet.", nP1: "", nP2: "Fast lines read as energetic.", nZ0: "Small lines read as held in.", nZ1: "", nZ2: "Big lines read as open.", nE0: "Round lines read as gentle.", nE1: "", nE2: "Angular lines read as crisp and strong.", mS: "These come from experiments on how lines feel to people. They describe the line.",
+    rpT: "How much of each type is in you", rpL: "How bright each chakra is right now", rpH: "Tap any row to read about it", f0: "Core desire", f1: "Core fear", f2: "At your best", f3: "Under stress", f4: "How you grow", cen: "Centre", c0: "Body centre (types 8, 9, 1): you meet the world through instinct and action first", c1: "Heart centre (types 2, 3, 4): you meet the world through feeling and relationship first", c2: "Head centre (types 5, 6, 7): you meet the world through analysis and planning first", wing: "Your wing leans toward {n}: of your two neighbouring types, you scored higher on this one, so you carry a little of its flavour.", b0: "Bright", b1: "Steady", b2: "Wants care", mid: "This one is steady right now. Nothing special to do.", try1: "You could try: ",
     sc0: "That's me", sc1: "Somewhat", sc2: "Not sure", sc3: "Not really", sc4: "Not me at all", near: "Also close: {a}, {b}", low: "The one asking for care is {n}: {t}",
     sh: "I got “{n}”. What are you?", artErr: "The image didn't render. A screenshot works too.",
     tT: "Where you sit on each of the five", tB1: "High", tB2: "Low", tB3: "Middle", tWhat: "What this measures", tYou: "Where you are",
@@ -40,7 +40,7 @@
   function remember(id, r) { try { var v = load(); v[id] = r; localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
   function ev(id, a) { try { (window._hmt = window._hmt || []).push(["_trackEvent", "play", id + "_" + a]); } catch (e) {} }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
-  function href(id) { return ONE ? (id ? "#" + id : "#") : "/play/" + (id ? id + "/" : ""); }
+  function href(id) { return ONE ? (id ? "#" + id : "#") : id ? "/play/" + id + "/" : "/quiz/"; }   // 列表只有一页：/quiz/
   function toast(s) { var o = document.querySelector(".toast"); if (o) o.remove(); var e = el("div", "toast", s); e.setAttribute("role", "status"); document.body.appendChild(e); setTimeout(function () { e.remove(); }, 2600); }
 
   var id = ONE ? (location.hash || "").slice(1) : (window.PLAY_ID || ""); if (!D.T[id]) id = "";
@@ -65,10 +65,11 @@
 
   function list() {
     document.title = t("title") + " · Amber"; clear(); var box = el("div", "pl"), g = el("div", "tiles"), mem = load(); box.appendChild(el("h1", "", t("title"))); box.appendChild(g);
-    D.ORDER.forEach(function (k) { var T = D.T[k], a = el("a", k === "dusk" && D.ORDER.length % 2 ? "wide" : ""), f = el("div", "f"), im = el("img"); a.href = href(k); im.alt = ""; im.loading = "lazy"; im.width = 480; im.height = 480; im.src = (window.PLAY_COVERS && window.PLAY_COVERS[k]) || "/assets/play/" + k + ".webp"; f.appendChild(im); a.appendChild(f); a.appendChild(el("b", "", L(T)[0]));
+    D.ORDER.forEach(function (k) { var T = D.T[k], a = el("a"), f = el("div", "f"), im = el("img"); a.href = href(k); im.alt = ""; im.loading = "lazy"; im.width = 480; im.height = 480; im.src = (window.PLAY_COVERS && window.PLAY_COVERS[k]) || "/assets/play/" + k + ".webp"; f.appendChild(im); a.appendChild(f); a.appendChild(el("b", "", L(T)[0]));
       if (mem[k] && T.r[mem[k]]) a.appendChild(el("i", "", t("you") + L(T.r[mem[k]])[0])); g.appendChild(a); });
     app.appendChild(box);
   }
+  if (!id && !ONE) { location.replace("/quiz/" + location.search); return; }
   function head(T) { document.title = L(T)[0] + " · Amber"; var b = el("div", "pl"); app.appendChild(b); return b; }
 
   function quiz(T) {
@@ -105,7 +106,7 @@
       else { var band = p >= 70 ? 0 : p >= 40 ? 1 : 2; sm.insertBefore(el("u", "b" + band, t("b" + band)), sm.lastChild); body.appendChild(el("p", "", m[0])); body.appendChild(el("p", "", band === 0 ? m[1] : band === 2 ? m[2] : t("mid"))); if (band === 2) body.appendChild(el("p", "", t("try1") + L(R.tip))); }
       d.appendChild(body); box.appendChild(d); });
     if (type) { var n = +S.res.slice(1), a = "t" + (n === 1 ? 9 : n - 1), b = "t" + (n === 9 ? 1 : n + 1); box.appendChild(el("p", "wg", t("wing", { n: L(T.r[pc[a] >= pc[b] ? a : b])[0] }))); }
-    box.appendChild(el("p", "fn", t("base", { n: T.items.length / keys.length }))); w.appendChild(box);
+    w.appendChild(box);
   }
   /* 量表类：一句话，五个回答；先显示一句说明（不是诊断） */
   function scale(T) {
@@ -175,9 +176,16 @@
     var T = D.T[id]; if (T.kind === "pct") return t("pF", { n: T.q.length, p: S.art.pct }); if (T.kind === "trait") return D.traitScores(id, S.ans).map(function (x) { return L(T.dims[x[0]])[1] + " " + x[1]; }).join(" · "); if (T.items) { var k = D.rank(id, S.ans), nm = function (x) { return L(T.r[x[0]])[0]; }, lo = T.r[k[k.length - 1][0]];
       return lo.tip ? t("low", { n: nm(k[k.length - 1]), t: L(lo.tip) }) : t("near", { a: nm(k[1]), b: nm(k[2]) }); }
     if (S.art.kind === "ten") return t("tenF", { h: (240 / S.sec).toFixed(1) });
-    if (S.art.kind === "dusk") { var al = D.duskAlt(S.t); return t("duskF", { d: t(al >= 0 ? "da" : "db", { n: Math.abs(al).toFixed(1) }), s: t("ds" + "abcd".indexOf(D.duskType(S.t))) }); }
-    if (S.art.kind === "stroke") { var f = S.f, n = f.bends, r = f.size < 0.07 || Math.abs(f.rise) < Math.max(0.05, f.size * 0.15) ? "r0" : f.rise > 0 ? "r1" : "r2"; return t("stF", { s: Math.max(0.1, f.ms / 1000).toFixed(1), b: n ? t("bn", { n: n }) : t("b0"), r: t(r) }); }
+    if (S.art.kind === "dusk") { var al = D.duskAlt(S.t); return t("duskF", { d: t(al >= 0 ? "da" : "db", { n: Math.abs(al).toFixed(1) }), s: t("ds" + (al >= 0 ? 0 : al > -6 ? 1 : al > -12 ? 2 : 3)) }) + (en() ? " " : "") + t("dl" + (al > -4 ? 0 : al >= -8 ? 1 : 2)); }
+    if (S.art.kind === "stroke") { var f = S.f, n = f.bends, r = f.size < 0.07 || Math.abs(f.rise) < Math.max(0.05, f.size * 0.15) ? "r0" : f.rise > 0 ? "r1" : "r2"; var q = D.strokeTraits(f); return t("tg", { a: t("p" + q.pace), b: t("z" + q.span), c: t("e" + q.edge) }) + (en() ? " " : "") + t("stF", { s: Math.max(0.1, f.ms / 1000).toFixed(1), b: n ? t("bn", { n: n }) : t("sb0"), r: t(r) }); }
     return "";
+  }
+  /* 一笔：三个量到的数，各配一句「这样的线给人什么感觉」（依据见 docs/stroke-dusk-prompt.md） */
+  function measured(w) {
+    var q = D.strokeTraits(S.f), box = el("div", "ms"); box.appendChild(el("span", "", t("mT")));
+    [["mP", "p" + q.pace, t("vP", { v: q.v.toFixed(1) }), "nP" + q.pace], ["mZ", "z" + q.span, t("vZ", { v: q.area }), "nZ" + q.span], ["mE", "e" + q.edge, S.f.bends ? t("vE", { n: S.f.bends }) : t("vE0"), "nE" + q.edge]].forEach(function (r) {
+      var d = el("div"); d.appendChild(el("b", "", t(r[0]) + (en() ? ": " : "：") + t(r[1]))); d.appendChild(el("i", "", r[2])); if (t(r[3])) d.appendChild(el("p", "", t(r[3]))); box.appendChild(d); });
+    box.appendChild(el("p", "fn", t("mS"))); w.appendChild(box);
   }
   function result(T) {
     var R = T.r[S.res], isDuo = T.kind === "duo", nm = isDuo ? duoNames() : null, r = L(R).map(function (s) { return isDuo ? tight(s.replace(/\{a\}/g, nm.a).replace(/\{b\}/g, nm.b)) : s; }), b = head(T), st = el("div", "stage"), c = A.mk(900, 800), g = c.getContext("2d"), w = el("div", "ap"), x; st.appendChild(c); b.appendChild(st); b.appendChild(w); c.setAttribute("role", "img"); c.setAttribute("aria-label", r[0]);
@@ -187,6 +195,7 @@
     w.appendChild(el("div", "tt", L(T)[0] + (isDuo ? " · " + nm.a + " × " + nm.b : ""))); w.appendChild(el("h1", "nm", r[0])); w.appendChild(el("p", "ln", r[1])); w.appendChild(el("p", "de", r[2]));
     x = el("div", "wy"); if (isDuo) { x.className = "wy dg"; var cmp = D.duoCompare(S.duo.a.picks, S.duo.b.picks); [["dG0", cmp.both], ["dG1", cmp.friend], ["dG2", cmp.self]].forEach(function (z) { x.appendChild(el("span", "", td(z[0], nm))); x.appendChild(el("div", "", duoWords(T, z[1]))); }); }
     else if (T.q) { x.appendChild(el("span", "", t("why"))); (T.kind === "pct" ? D.pctWhy(id, S.ans) : D.why(id, S.ans, S.res)).forEach(function (z) { var o = T.q[z.q].o[z.a]; x.appendChild(el("div", "", en() ? o[2] : o[1])); }); } else x.textContent = facts(); w.appendChild(x);
+    if (S.art.kind === "stroke") measured(w);
     if (T.kind === "pct") w.appendChild(el("p", "fn lg", t("pBase", { n: T.q.length, m: T.q.length * 3, p: S.art.pct })));
     if (T.kind === "trait") reportTrait(T, w); else if (T.items) report(T, w);
     if (R.good) { x = el("div", "pr"); [["good", R.good], ["bad", R.bad]].forEach(function (z) { var d = el("div"); d.appendChild(el("span", "", t(z[0]))); d.appendChild(el("b", "", L(T.r[z[1]])[0])); x.appendChild(d); }); w.appendChild(x); }

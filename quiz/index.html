@@ -52,6 +52,7 @@ html[lang="en"] .row b{font-family:var(--disp);font-size:27px;letter-spacing:.01
 .row:hover b{color:var(--amber)}
 .pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 10px;margin-top:22px}
 .pg img{width:100%;height:auto;aspect-ratio:1;display:block;background:#f3efe8;border:1px solid var(--line)}
+.pg em{display:block;margin-top:2px;font-style:normal;font-size:11.5px;line-height:1.4;color:var(--amber)}
 .pg span{display:block;margin-top:8px;font-family:var(--serif);font-weight:300;font-size:13.5px;letter-spacing:.08em;line-height:1.4}
 html[lang="en"] .pg span{font-family:var(--disp);font-size:17px;letter-spacing:.01em;line-height:1.15}
 .pg i{display:block;margin-top:4px;font-style:normal;color:var(--dim);font-size:10px;letter-spacing:.1em}
@@ -128,5 +129,14 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding-top:14px;display
 
   <footer><span>© 2026 Amber</span><span data-i18n="foot.share">欢迎分享；商用或改编请先取得书面授权</span></footer>
 </div>
+<script defer src="/assets/play-data.js"></script>
+<script>
+/* 玩过的小测试，在名字下面写一句「你：……」。只读本机，读不到就不显示 */
+window.addEventListener("DOMContentLoaded",function(){
+  function draw(){var D=window.PlayData,m={};if(!D)return;try{m=JSON.parse(localStorage.getItem("amber_play_v1")||"{}")||{}}catch(e){}
+    var en=I18N.lang==="en";[].forEach.call(document.querySelectorAll('.pg a[href^="/play/"]'),function(a){var k=(a.getAttribute("href").match(/^\/play\/(\w+)\//)||[])[1],T=D.T[k],o=a.querySelector("em");if(o)o.remove();
+      if(T&&m[k]&&T.r[m[k]]){o=document.createElement("em");o.textContent=(en?"You: ":"你：")+(en?T.r[m[k]].en:T.r[m[k]].zh)[0];a.appendChild(o)}})}
+  draw();document.addEventListener("langchange",draw)});
+</script>
 </body>
 </html>

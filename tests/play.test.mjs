@@ -15,9 +15,14 @@ test("4096 种答法全跑：每个结果都拿得到，没有谁特别难或特
     const s = Object.values(c).map(x => x / 4096); if (process.env.SHOW) console.log(id, c);
     assert.equal(s.length, 8, id); assert.ok(Math.min(...s) > 0.08 && Math.max(...s) < 0.18, id + JSON.stringify(c)); } });
 test("十秒 / 天黑 的分段连续覆盖", () => { for (let x = 0; x < 40; x += .05) assert.ok(P.T.ten.r[P.tenType(x)]); for (let x = 0; x <= 1; x += .01) assert.ok(P.T.dusk.r[P.duskType(x)]); assert.equal(P.tenType(10), "exact"); });
+test("天黑：在路灯亮的时候（太阳在地平线下 6° 前后）说天黑，是「和路灯同时」，不算舍不得；五段都拿得到", () => { const alt = a => (6 - a) / 24;
+  assert.equal(P.duskType(alt(-6.8)), "m"); assert.equal(P.duskType(alt(-6)), "m"); assert.equal(P.duskType(alt(2)), "a"); assert.equal(P.duskType(alt(-2)), "b"); assert.equal(P.duskType(alt(-10)), "c"); assert.equal(P.duskType(alt(-15)), "d"); assert.equal(Object.keys(P.T.dusk.r).length, 5); });
+test("一笔：同一种形状，画得快慢、大小不同，读数不一样（结果不会都差不多）", () => { const line = (len, ms) => P.strokeFacts([[.5 - len / 2, .5, 0], [.5, .5, ms / 2], [.5 + len / 2, .5, ms]]);
+  const a = P.strokeTraits(line(.9, 400)), b = P.strokeTraits(line(.2, 4000)); assert.equal(a.pace, 2); assert.equal(b.pace, 0); assert.equal(a.span, 1); assert.equal(b.span, 0);
+  const seen = new Set(); for (const len of [.2, .6, .9]) for (const ms of [300, 1500, 6000]) { const q = P.strokeTraits(line(len, ms)); seen.add(q.pace + "" + q.span); } assert.ok(seen.size >= 5, [...seen].join()); });
 const mk = (f, n = 80) => Array.from({ length: n }, (_, i) => { const [x, y] = f(i / (n - 1)); return [x, y, i * 16]; });
 const S = { dot: t => [.5 + t * .02, .5], circle: t => [.5 + .25 * Math.cos(t * 6.2), .5 + .25 * Math.sin(t * 6.2)], straight: t => [.1 + .8 * t, .5 + .1 * t],
-  zigzag: t => { const k = t * 5, i = Math.floor(k) % 2; return [.1 + .8 * t, i ? .7 - .4 * (k % 1) : .3 + .4 * (k % 1)]; }, knot: t => [.5 + .2 * Math.cos(t * 22), .5 + .2 * Math.sin(t * 21)],
+  zigzag: t => { const k = t * 5, i = Math.floor(k) % 2; return [.1 + .8 * t, i ? .7 - .4 * (k % 1) : .3 + .4 * (k % 1)]; }, knot: t => [.5 + .25 * Math.sin(t * 14) * Math.cos(t * 5), .5 + .25 * Math.sin(t * 9)], spiral: t => [.5 + (.05 + .3 * t) * Math.cos(t * 16), .5 + (.05 + .3 * t) * Math.sin(t * 16)], arc: t => [.5 + .35 * Math.cos(Math.PI * (1 + t)), .6 + .3 * Math.sin(Math.PI * (1 + t))],
   up: t => [.1 + .7 * t, .9 - .7 * t * t], down: t => [.1 + .7 * t, .1 + .7 * t * t], wave: t => [.1 + .8 * t, .5 + .12 * Math.sin(t * 9)] };
 test("一笔：典型的 8 种线都认得出，而且跟画得快慢（取点疏密）无关", () => { for (const [k, f] of Object.entries(S)) for (const n of [40, 80, 400]) { const g = P.strokeFacts(mk(f, n)); assert.equal(P.strokeType(g), k, `${k} n=${n} ${JSON.stringify(g)}`); } });
 

@@ -164,7 +164,8 @@
     r: {
       a: { zh: ["早早点灯的人", "太阳还没落下去，你就说是夜了。", "你对“要结束了”特别敏感。一段关系、一场聚会，别人还在兴头上，你已经感觉到它在变凉。"], en: ["First to Light the Lamp", "The sun was still up, and you called it night.", "You sense endings early. At a party, in a relationship, while others are still enjoying it, you already feel it cooling."] },
       b: { zh: ["喜欢蓝调时刻的人", "最后一点金色没了，你才松口。", "你把夜的开始，放在了颜色换掉的那一刻。你不赶，也不拖，什么时候该翻篇，你心里有数。"], en: ["Blue Hour Person", "You waited for the last gold to go.", "You put the start of night exactly where the colour turns. You don't rush or linger. You know when to turn the page."] },
-      c: { zh: ["舍不得天黑的人", "星星都出来了，你还说“再等等”。", "你总能在快看不见的地方再找出一点光。别人觉得没希望的事，到你这里还能多撑一会儿。"], en: ["Not Ready for Dark", "The stars were out, and you said “wait.”", "You can always find a bit more light where it's almost gone. What others call hopeless lasts a little longer with you."] },
+      m: { zh: ["和路灯同时的人", "路灯亮起来的那一下，你也说：天黑了。", "你说天黑的时候，正好是户外需要开灯的时候。你不抢跑，也不硬撑，该收工就收工，该回家就回家。"], en: ["In Step with the Streetlights", "The streetlights came on, and you said: night.", "You called it night right when outdoor light starts to be needed. You don't jump ahead or hold out. When it's time to wrap up, you do."] },
+      c: { zh: ["舍不得天黑的人", "路灯早亮了，星星也出来了，你才肯说天黑。", "你总能在快看不见的地方再找出一点光。别人觉得没希望的事，到你这里还能多撑一会儿。"], en: ["Not Ready for Dark", "Streetlights on, stars out, and only then did you call it night.", "You can always find a bit more light where it's almost gone. What others call hopeless lasts a little longer with you."] },
       d: { zh: ["眼里一直有傍晚的人", "别人的深夜，是你的黄昏。", "几乎没有光了，你还是没说它是夜。你不是看不见黑，是不肯先认输。"], en: ["Always Dusk in There", "Their midnight is your evening.", "There was almost no light left, and you still wouldn't call it night. You do see the dark. You just won't concede first."] }
     }
   };
@@ -178,6 +179,8 @@
       knot: { zh: ["一团线", "越画越多，越想越深。", "你在原地绕了很多圈。别人看是乱，你自己知道每一圈都在想同一件事，只是还没找到线头。"], en: ["A Tangle", "The more you drew, the deeper you went.", "You circled the same place many times. It looks messy to others. You know each loop was about one thing, and you haven't found the loose end yet."] },
       up: { zh: ["一条上坡", "收笔的地方，比开头高。", "你没有画直线，但整条线在往上走。你会抱怨、会绕路，可回头看，你一直在往高处去。"], en: ["An Uphill Line", "You ended higher than you began.", "It isn't straight, but the whole line climbs. You complain and take detours, yet looking back, you were going up the entire time."] },
       down: { zh: ["一条下坡", "慢慢往下，是在找地方落脚。", "你的线一路沉下来，没有突然断掉。最近的你更想落地，而不是再往上够什么。这不是没劲，是想踏实。"], en: ["A Line Coming Down", "Going down slowly, looking for ground.", "Your line sank all the way without breaking. Lately you'd rather land than reach for more. That isn't giving up. It's wanting solid ground."] },
+      spiral: { zh: ["一个旋涡", "一圈套一圈，一直朝同一个方向。", "你的线始终往同一边转，没有回头。你认准一件事会一层一层钻进去，别人喊你，你要过一会儿才听见。"], en: ["A Spiral", "Ring inside ring, always turning the same way.", "Your line kept turning one way and never doubled back. Once something has you, you go in layer by layer. When someone calls, it takes you a moment to hear."] },
+      arc: { zh: ["一道弧", "只弯了一次，弯得很完整。", "你的线只朝一边弯，没有来回。你不爱硬碰硬，绕一下就过去了，而且绕得挺好看。"], en: ["An Arc", "One bend, and a complete one.", "Your line curved one way only, with no back and forth. You'd rather go around than collide, and you make the detour look good."] },
       wave: { zh: ["一道波浪", "不往上，也不往下，就这么过去了。", "你的线有起有落，最后回到差不多的高度。你的情绪不小，但你很会带着它继续走，别人常常看不出来。"], en: ["A Wave", "Not up, not down. Just through.", "Your line rose and fell, then came back to about where it started. You feel plenty, and you're good at carrying it along. People often can't tell."] }
     }
   };
@@ -504,7 +507,9 @@
   function tenType(sec) { return sec < 7.5 ? "rush" : sec < 9.3 ? "early" : sec <= 10.7 ? "exact" : sec <= 13.5 ? "late" : "slow"; }
   /* 天黑：t 对应太阳高度 6° − 24°·t。分段用的是天文学上真实的分界：
      日落（0°）、民用昏影结束（−6°）、航海昏影结束（−12°）；再往后是天文昏影，到 −18° 才算全黑 */
-  function duskType(t) { return t < 0.25 ? "a" : t < 0.5 ? "b" : t < 0.75 ? "c" : "d"; }
+  /* 天黑：按太阳高度分五段。中间那段以 −6°（民用昏影结束、户外开始需要开灯）为中心，前后各 2°，
+     这是“和大家差不多”的答案；比它早、比它晚才各有说法 */
+  function duskType(t) { var al = 6 - 24 * t; return al >= 0 ? "a" : al > -4 ? "b" : al >= -8 ? "m" : al >= -12 ? "c" : "d"; }
   function duskAlt(t) { return 6 - 24 * t; }
   /* 一笔：只看量得出来的东西——长度、首尾距离、转弯、起落 */
   function strokeFacts(p) {
@@ -523,20 +528,28 @@
     }
     var gap = Math.hypot(p[n - 1][0] - p[0][0], p[n - 1][1] - p[0][1]), size = Math.hypot(maxx - minx, maxy - miny);
     len += Math.hypot(p[n - 1][0] - last[0], p[n - 1][1] - last[1]);
-    return { len: len || raw, gap: gap, size: size, turn: turn, abs: abs, bends: bends, rise: p[0][1] - p[n - 1][1], ms: p[n - 1][2] - p[0][2] };
+    return { len: len || raw, gap: gap, size: size, turn: turn, abs: abs, bends: bends, rise: p[0][1] - p[n - 1][1], ms: p[n - 1][2] - p[0][2], w: maxx - minx, h: maxy - miny };
+  }
+  /* 一笔的三个读数：快慢（每秒走过几个纸宽）、大小（外框占纸的比例）、圆还是带角（急弯的密度）。
+     只是把量到的数分档，不做任何推断 */
+  function strokeTraits(f) {
+    var sec = Math.max(0.05, f.ms / 1000), v = f.len / sec, area = Math.max(1, Math.min(100, Math.round((f.w || 0) * (f.h || 0) / 1.08 * 100)));
+    return { v: v, area: area, pace: v < 0.45 ? 0 : v > 1.3 ? 2 : 1, span: f.size < 0.45 ? 0 : f.size > 0.95 ? 2 : 1, edge: f.bends >= 3 || (f.bends >= 1 && f.bends / Math.max(0.3, f.len) > 0.9) ? 2 : f.bends === 0 && f.abs > 1.2 ? 0 : 1 };
   }
   function strokeType(f) {
     if (f.size < 0.07) return "dot";
-    if (Math.abs(f.turn) > 9 || f.abs > 16) return f.bends >= 4 && Math.abs(f.turn) < 6 ? "zigzag" : "knot";
-    if (f.gap < f.size * 0.28 && Math.abs(f.turn) > 4) return "circle";
+    if (Math.abs(f.turn) > 9 && f.abs - Math.abs(f.turn) < 3.2 && f.bends < 3) return "spiral";   // 一直朝同一边转了一圈半以上
+    if (Math.abs(f.turn) > 9 || f.abs > 11) return f.bends >= 4 && Math.abs(f.turn) < 6 && f.abs < 16 ? "zigzag" : "knot";   // 来回转了很多：一团
+    if (f.gap < f.size * 0.28 && Math.abs(f.turn) > 4 && f.abs - Math.abs(f.turn) < 3) return "circle";
     if (f.gap / f.len > 0.97) return "straight";
     if (f.bends >= 2) return "zigzag";
     if (f.rise > f.size * 0.33) return "up";
     if (f.rise < -f.size * 0.33) return "down";
+    if (Math.abs(f.turn) > 1.2 && f.abs - Math.abs(f.turn) < 0.9) return "arc";   // 只朝一边弯，没有来回
     return "wave";
   }
 
-  var api = { T: T, ORDER: ORDER, rank: rank, score: score, why: why, tenType: tenType, duskType: duskType, duskAlt: duskAlt, strokeFacts: strokeFacts, strokeType: strokeType,
+  var api = { T: T, ORDER: ORDER, rank: rank, score: score, why: why, tenType: tenType, duskType: duskType, duskAlt: duskAlt, strokeFacts: strokeFacts, strokeType: strokeType, strokeTraits: strokeTraits,
     pctOf: pctOf, pctBand: pctBand, pctWhy: pctWhy, duoName: duoName, duoPack: duoPack, duoRead: duoRead, duoCompare: duoCompare, traitScores: traitScores, traitTop: traitTop, traitBand: traitBand };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.PlayData = api;
 })(typeof window !== "undefined" ? window : globalThis);

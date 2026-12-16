@@ -57,6 +57,16 @@ with sync_playwright() as p:
         for q in isfear: check(pg.evaluate("q => isFear(q)", q), f"{lang} “{q}” 应当成担心的事")
         # 医疗 / 法律的边界：不该误伤的、不该漏掉的
         for q in (["我想当律师能成吗", "这是个问题吗"] if lang == "zh" else ["Is he sick of me?", "Is this an issue?", "Will he pursue me?", "Will I get the job at the hospital?", "I'll be fine, right?"]): check(not pg.evaluate("q => F_PRO.test(q)", q), f"{lang} “{q}” 不是医疗/法律问题")
+        for q in (["我的病会好吗", "妈妈的病能好吗", "这个病能治好吗", "他什么时候能康复", "会不会复发"] if lang == "zh" else ["Will my illness get better?", "Will the chemo work?", "Will she recover from the surgery?"]):
+            check(pg.evaluate("q => F_PRO.test(q)", q), f"{lang} “{q}” 是医疗问题")
+            h = pg.evaluate("q => { const d = document.createElement('div'); d.innerHTML = ruleFollow(q); return d.innerText; }", q)
+            check((("医生" in h) or ("doctor" in h)) and "牌的倾向是" not in h and "leans toward" not in h and "偏慢" not in h and "来得快" not in h, f"{lang} “{q}” 是医疗问题，不该给会不会 / 多久：{h[:90]}")
+        for q in (["他有什么毛病", "这段关系的通病是什么", "我们还能和好吗"] if lang == "zh" else ["Will we recover from this fight?", "Will things get better?"]): check(not pg.evaluate("q => F_PRO.test(q)", q), f"{lang} “{q}” 不是医疗问题")
+        # 问别人怎么想 / 最坏会怎样：英文和中文一样要认得，不能只丢一句牌义
+        if lang == "en":
+            for q, w in (("What is my boss thinking?", "them"), ("How does my ex feel about it?", "them"), ("What does my boyfriend want?", "them"), ("What's the worst case?", "out"), ("What is the worst that could happen?", "out"), ("How will this end?", "out"), ("What will happen next?", "out")): check(pg.evaluate("q => followIntent(q)", q) == w, f"en “{q}” 应判为 {w}")
+        else:
+            for q, w in (("最坏会怎样", "out"), ("老板是怎么想的", "them")): check(pg.evaluate("q => followIntent(q)", q) == w, f"zh “{q}” 应判为 {w}")
         for q in (["我是不是抑郁了", "我能怀上吗", "体检结果会好吗", "我会不会死"] if lang == "zh" else ["Am I depressed?", "Will I get sued?", "Will the IVF work?", "Will I win in court?", "Will I end up in the hospital?"]): check(pg.evaluate("q => F_PRO.test(q)", q), f"{lang} “{q}” 是医疗/法律问题")
         if lang == "en":
             for q, w in (("What else should I do?", "act"), ("Is there anything else I should watch out for?", "blind"), ("And then will he come back?", "yes")): check(pg.evaluate("q => followIntent(q)", q) == w, f"en “{q}” 应判为 {w}")

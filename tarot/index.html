@@ -384,6 +384,17 @@ details.more summary:hover { color: var(--gold); }
   .card-meta .nm { font-size: 0.86rem; line-height: 1.3; }
 }
 
+/* ---------- 抽牌前的提问：高度固定，换问题时星空不会跳动 ---------- */
+.pick-ask { height: 8.2rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-shadow: 0 0 8px var(--bg), 0 0 4px var(--bg); }
+.pick-ask b { color: var(--gold); font-weight: 600; font-size: 0.95rem; letter-spacing: 0.12em; line-height: 1.5; }
+.pick-ask p { color: var(--bone); font-size: 1.32rem; line-height: 1.4; margin: 0.15rem 0 0.4rem; text-wrap: balance; }
+.pick-ask span { color: var(--muted); font-size: 0.88rem; line-height: 1.5; min-height: 1.5em; }
+.pick-ask.in > * { animation: askin 0.6s ease both; }
+.pick-ask.in > p { animation-delay: 0.08s; } .pick-ask.in > span { animation-delay: 0.16s; }
+@keyframes askin { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .pick-ask.in > * { animation: none; } }
+#stagePick .stage-title { font-size: 1.15rem; margin-bottom: 0; opacity: 0.75; }
+
 /* ---------- 牌阵选择：分类 + 三个小图；解读页按牌阵的样子摆牌 ---------- */
 #spreadCats { margin-bottom: 0.6rem; }
 .spread-options { grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
@@ -518,7 +529,7 @@ var _hmt = _hmt || [];
 
 <section class="stage" id="stagePick">
   <h2 class="stage-title">点亮你的星</h2>
-  <p class="stage-hint" id="pickHint">每一颗星背后都藏着一张牌，凭直觉点亮它们</p>
+  <div class="pick-ask" id="pickAsk" aria-live="polite"><b></b><p></p><span></span></div>
   <div class="starfield" id="deckGrid"><svg id="constellation"></svg></div>
   <p class="pick-count" id="pickCount"></p>
 </section>
@@ -1065,7 +1076,8 @@ const mkSPREADS = () => EN ? {
 const mkT = () => EN ? {
   spreadDesc: v => `${v.count} ${v.count === 1 ? "card" : "cards"} · ${v.desc}`,
   detected: (l, d) => "Detected: " + l + (d ? " · a decision question" : ""),
-  pickHint: n => `Every star hides a card. Trust your instinct and light ${n}.`,
+  askLead: (i, n) => n === 1 ? "Hold this question in mind and light a star" : i === 0 ? "Hold this question in mind and light the first star" : i === n - 1 ? "Last one. Light the star that calls you" : `Now light star ${i + 1}`,
+  askDone: ["The stars are in place", "Turning your cards over…"],
   pickCount: (a, b) => `Lit ${a} of ${b}`,
   starAria: "Light this star",
   more: "More about this card: the picture, and how it applies to your question",
@@ -1130,7 +1142,8 @@ const mkT = () => EN ? {
 } : {
   spreadDesc: v => `${v.count} 张 · ${v.desc}`,
   detected: (l, d) => "识别为：" + l + (d ? " · 决定类问题" : ""),
-  pickHint: n => `每一颗星背后都藏着一张牌，凭直觉点亮 ${n} 颗`,
+  askLead: (i, n) => n === 1 ? "心里想着这个问题，点亮一颗星" : i === 0 ? "心里想着这个问题，点亮第 1 颗星" : i === n - 1 ? "最后一颗，凭直觉点亮它" : `接着想这个问题，点亮第 ${i + 1} 颗星`,
+  askDone: ["星星都亮了", "正在为你翻牌……"],
   pickCount: (a, b) => `已点亮 ${a} / ${b}`,
   starAria: "点亮这颗星",
   more: "展开这张牌：画面里有什么、放到你的问题里",
@@ -1310,9 +1323,43 @@ const mkMORE = () => EN ? {
     ans: k => [`整个局面在向你倾斜。处理好和「${k[1]}」有关的事，后面会越走越开。`, `一切还在变动里。根源和「${k[2]}」有关，把它理顺，结果也会跟着变。`, `眼下确实有点重，根源和「${k[2]}」有关。别急着要结果，先解开一根线头。`],
     story: k => `<b>里与外：</b>你这边是「${k[6]}」，环境那边是「${k[7]}」，而心里既期待又害怕的，和「${k[8]}」有关。` }
 };
+/* 抽每一张之前先告诉你：这一颗星在问什么（顺序和牌位一致） */
+const mkASKS = () => EN ? {
+  one: ["What do I most need to hear right now?"],
+  three: ["What led to this?", "What is really going on now?", "Where is this heading?"],
+  choice: ["Picture option A. How would it go?", "Picture option B. How would it go?", "What matters most to me here?"],
+  us: ["How do I really feel about them?", "Where are they in this right now?", "What holds us together?", "What stands between us?", "Where are we heading?"],
+  crush: ["What are they trying to tell me?", "What am I not seeing?", "What happens if I make a move?", "What comes next for us?"],
+  again: ["Why did we really break up?", "What am I still holding on to?", "Where are they now?", "Can we start again?", "What should I do for myself?"],
+  stay: ["What is my situation really like?", "What happens if I stay?", "What happens if I go?", "What have I overlooked?", "What would help me decide?"],
+  chance: ["What do I have going for me?", "Where am I likely to slip?", "What is this really like?", "How might it turn out?"],
+  money: ["What do I have to build on?", "Where is my money slipping away?", "Where can more come from?", "What should I do next?"],
+  unstick: ["Where am I right now?", "What is really blocking me?", "How do I get through?"],
+  body: ["How is my body doing?", "What am I feeling?", "What do I need deep down?"],
+  week: SPREAD_META.week.lay.map((_, i) => i === 0 ? "What will today be like?" : i === 1 ? "What will tomorrow be like?" : "What will this day be like?"),
+  half: SPREAD_META.half.lay.map((_, i) => i === 0 ? "What is this month about?" : "What will this month bring?"),
+  horseshoe: ["Where did this begin?", "Where does it stand now?", "What is quietly at work?", "What is in the way?", "How do others affect this?", "What should I do?", "How might it turn out?"],
+  celtic: ["What is really going on?", "What is standing in my way?", "Where does it come from?", "What has just passed?", "What do I truly want?", "What is about to happen?", "Where am I in this?", "How do people around me affect it?", "What do I hope for, and fear?", "Where will it end up?"]
+} : {
+  one: ["此刻，我最需要听到什么？"],
+  three: ["这件事是怎么来的？", "现在真正的核心是什么？", "接下来会往哪里走？"],
+  choice: ["想着选项 A：选它会怎样？", "想着选项 B：选它会怎样？", "我心里真正在意的是什么？"],
+  us: ["我对 TA，到底是什么感觉？", "TA 现在是什么状态？", "是什么把我们连在一起？", "我们中间隔着什么？", "我们会走到哪里？"],
+  crush: ["TA 想告诉我什么？", "有什么是我没看清的？", "我主动的话，会怎样？", "我们接下来会怎样？"],
+  again: ["我们到底为什么分开？", "我还放不下什么？", "TA 现在是什么状态？", "还有可能重新开始吗？", "我该为自己做点什么？"],
+  stay: ["我现在的处境，到底怎么样？", "留下来，会怎样？", "离开了，会怎样？", "有什么是我忽略的？", "我该怎么决定？"],
+  chance: ["我手里最好的牌是什么？", "我容易在哪里丢分？", "这个机会，到底怎么样？", "最后可能是什么结果？"],
+  money: ["我现在的底子怎么样？", "我的钱，漏在了哪里？", "新的机会在哪里？", "我下一步该做什么？"],
+  unstick: ["我现在在哪里？", "真正卡住我的是什么？", "我要怎么走出去？"],
+  body: ["我的身体，还好吗？", "我现在是什么心情？", "我内心真正需要什么？"],
+  week: SPREAD_META.week.lay.map((_, i) => i === 0 ? "今天会是怎样的一天？" : i === 1 ? "明天会是怎样的一天？" : "这一天会怎么样？"),
+  half: SPREAD_META.half.lay.map((_, i) => i === 0 ? "这个月的主题是什么？" : "这个月会带来什么？"),
+  horseshoe: ["这件事是从哪里开始的？", "现在走到哪一步了？", "有什么在暗中影响它？", "挡在前面的是什么？", "身边的人怎么影响这件事？", "我该怎么做？", "最后可能会怎样？"],
+  celtic: ["现在到底是什么情况？", "横在我面前的是什么？", "这件事的根源在哪里？", "刚刚过去的是什么？", "我真正想要的是什么？", "马上会发生什么？", "我自己处在什么位置？", "周围的人和环境，怎么影响我？", "我在期待什么，又在怕什么？", "最后会走向哪里？"]
+};
 const mkALL = () => {
-  const all = { ...mkSPREADS(), ...mkMORE() }, out = {};
-  Object.entries(SPREAD_META).forEach(([k, m]) => { const v = all[k]; out[k] = { leads: v.positions.map(x => x + (EN ? ": " : "：")), ...v, ...m, count: m.lay.length }; });
+  const all = { ...mkSPREADS(), ...mkMORE() }, asks = mkASKS(), out = {};
+  Object.entries(SPREAD_META).forEach(([k, m]) => { const v = all[k]; out[k] = { leads: v.positions.map(x => x + (EN ? ": " : "：")), ...v, ...m, asks: asks[k], count: m.lay.length }; });
   return out;
 };
 /* 牌阵小图：每张牌一个小方块，照着真实摆法画 */
@@ -1375,8 +1422,7 @@ function setLang(l) {
   const swap = c => ({ ...DECK.find(d => d.id === c.id), rev: c.rev });
   pool = pool.map(swap); picked = picked.map(swap);
   applyStatic(); renderControls(); renderDaily();
-  document.getElementById("pickHint").textContent = T.pickHint(SPREADS[playKey].count);
-  updatePickCount();
+  paintAsk(); updatePickCount();
   document.querySelectorAll(".pstar").forEach(el => el.setAttribute("aria-label", T.starAria));
   document.querySelectorAll(".pstar.lit").forEach(el => { const lb = el.querySelector(".lbl"); if (lb) { lb.textContent = SPREADS[playKey].positions[+el.dataset.pos] || ""; fitLabel(el); } });
   if (lastReading && document.getElementById("stageReading").classList.contains("active")) {
@@ -1446,7 +1492,7 @@ function startRitual() {
 
 function renderPick() {
   const sp = SPREADS[playKey], need = sp.count;
-  document.getElementById("pickHint").textContent = T.pickHint(need);
+  paintAsk();
   const field = document.getElementById("deckGrid");
   field.querySelectorAll(".pstar").forEach(e => e.remove());
   document.getElementById("constellation").innerHTML = "";
@@ -1517,6 +1563,14 @@ function fitLabel(el) {
   });
 })();
 
+/* 下一颗星要问什么：牌位名 + 问题 + 该点第几颗；点亮一颗就换下一个 */
+function paintAsk() {
+  const sp = SPREADS[playKey], i = picked.length, el = document.getElementById("pickAsk"), done = i >= sp.count;
+  el.children[0].textContent = done ? T.askDone[0] : sp.positions[i];
+  el.children[1].textContent = done ? T.askDone[1] : sp.asks[i];
+  el.children[2].textContent = done ? "" : T.askLead(i, sp.count);
+  el.classList.remove("in"); void el.offsetWidth; el.classList.add("in");
+}
 function pickCard(el) {
   const sp = SPREADS[playKey], need = sp.count;
   if (picked.length >= need) return;
@@ -1540,7 +1594,7 @@ function pickCard(el) {
   }
   picked.push(pool[picked.length]);
   { const __im = new Image(); __im.src = picked[picked.length - 1].img; }  /* 选中就开始加载牌面，翻开时已就绪 */
-  updatePickCount();
+  updatePickCount(); paintAsk();
   if (picked.length === need) {
     field.querySelectorAll(".pstar:not(.lit)").forEach(e => e.classList.add("dim"));
     setTimeout(revealReading, 1400);

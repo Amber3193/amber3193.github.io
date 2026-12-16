@@ -35,7 +35,17 @@ with sync_playwright() as p:
                 pg.evaluate("k => { spreadCat = SPREADS[k].cat; setSpread(k); document.getElementById('question').value = ''; startRitual(); }", k)
                 pg.wait_for_selector(".pstar", state="visible"); pg.wait_for_timeout(30)
                 cnt = pg.evaluate("SPREADS[playKey].count")
-                for i in range(cnt): pg.evaluate("() => document.querySelector('.pstar:not(.lit)').click()")
+                top, seen = None, []
+                for i in range(cnt):  # 每一颗点之前，都要先看到它的牌位和问题；换问题时星空不能跳
+                    a = pg.evaluate("() => [...document.querySelectorAll('#pickAsk > *')].map(e => e.textContent)"); f = pg.evaluate("() => document.getElementById('deckGrid').getBoundingClientRect().top + scrollY")
+                    fit = pg.evaluate("() => { const a = document.getElementById('pickAsk'); return a.scrollHeight <= a.clientHeight + 1; }")
+                    check(a[0] == pg.evaluate("i => SPREADS[playKey].positions[i]", i) and len(a[1]) > 4 and a[1][-1] in "?？" and len(a[2]) > 4, f"{tag}: 第 {i + 1} 颗的提问不对 {a}")
+                    check(fit, f"{tag}: 第 {i + 1} 颗的提问放不下 {a}"); check(top is None or abs(f - top) < 1, f"{tag}: 换问题时星空跳动")
+                    if lang == "en": check(not re.search(r"[\u4e00-\u9fff]", "".join(a)), f"{tag}: 英文提问混进中文")
+                    top = f; seen.append(a[1])
+                    if OUT and name == "phone" and (k, i) in (("chance", 0), ("chance", 1), ("celtic", 7)): pg.wait_for_timeout(1000); pg.screenshot(path=str(OUT / f"ask-{lang}-{k}-{i}.png"))
+                    pg.evaluate("() => document.querySelector('.pstar:not(.lit)').click()")
+                check(k in ("week", "half") or len(set(seen)) == cnt, f"{tag}: 提问有重复")
                 pg.evaluate("setSpread('one')")  # 中途改选别的牌阵，不能影响这一次
                 pg.wait_for_selector("#readingContent.show", timeout=8000); pg.wait_for_timeout(60)
                 t = pg.inner_text("#stageReading")

@@ -110,7 +110,29 @@
 
     stroke: { bg: "#f3efe8", what: "一笔画出来的一束墨线，末端一点金", draw: function (g, u, P) {
       var pts = [], k; for (k = 0; k <= 140; k++) { var t = k / 140; pts.push([0.1 + 0.75 * t + 0.12 * Math.sin(t * 9), 0.75 - 0.5 * t + 0.16 * Math.sin(t * 7 + 0.5), 0]); }
-      P.art(g, 100 * u, 100 * u, { kind: "stroke", pts: pts }, 1, 0); } }
+      P.art(g, 100 * u, 100 * u, { kind: "stroke", pts: pts }, 1, 0); } },
+
+    /* 不在小测试引擎里的几个测试，也各有一张封面（「全部测试」页用） */
+    mbti: { bg: "#c9a45c", extra: true, what: "四乘四十六个圆点，代表十六型，其中一个是亮的", draw: function (g, u) {
+      var i, j; for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) { var x = (27.5 + j * 15) * u, y = (27.5 + i * 15) * u, me = i === 1 && j === 2;
+        if (me) { dot(g, x, y, 8.4 * u, CREAM, 0.3); dot(g, x, y, 5.2 * u, CREAM); } else dot(g, x, y, 4.2 * u, "#3b2b23", 0.88); } } },
+
+    attachment: { bg: "#7d5548", extra: true, what: "一把伞下面有一颗心：被好好护着的安全感", draw: function (g, u) {
+      g.fillStyle = CREAM; g.beginPath(); g.arc(50 * u, 46 * u, 27 * u, Math.PI, 0); g.closePath(); g.fill();
+      g.fillStyle = "#7d5548"; [32, 50, 68].forEach(function (x) { g.beginPath(); g.arc(x * u, 46 * u, 9 * u, Math.PI, 0); g.fill(); });
+      g.fillStyle = CREAM; g.fillRect(49.3 * u, 17 * u, 1.4 * u, 4 * u);
+      L(g, u, 1.2); g.beginPath(); g.moveTo(50 * u, 38 * u); g.lineTo(50 * u, 76 * u); g.arc(46.5 * u, 76 * u, 3.5 * u, 0, Math.PI); g.stroke();
+      g.fillStyle = GOLD; g.beginPath(); g.moveTo(66 * u, 70 * u); g.bezierCurveTo(58.5 * u, 65 * u, 60.5 * u, 58.5 * u, 66 * u, 62 * u); g.bezierCurveTo(71.5 * u, 58.5 * u, 73.5 * u, 65 * u, 66 * u, 70 * u); g.fill(); } },
+
+    mind: { bg: "#c5d3d6", extra: true, what: "一朵云后面露出半个太阳：心情像天气", draw: function (g, u) {
+      dot(g, 62 * u, 40 * u, 21 * u, GOLD, 0.2); dot(g, 62 * u, 40 * u, 13 * u, "#d9a860");
+      g.fillStyle = CREAM; [[36, 58, 10], [48, 51, 13], [61, 56, 10.5], [70, 60, 8]].forEach(function (c) { g.beginPath(); g.arc(c[0] * u, c[1] * u, c[2] * u, 0, 7); g.fill(); }); g.fillRect(36 * u, 58 * u, 34 * u, 10 * u);
+      L(g, u, 0.4, "#5d7078", 0.55); [[30, 78, 44], [48, 83, 70]].forEach(function (l) { g.beginPath(); g.moveTo(l[0] * u, l[1] * u); g.lineTo(l[2] * u, l[1] * u); g.stroke(); }); g.globalAlpha = 1; } },
+
+    guess: { bg: "#3a3f5c", extra: true, what: "两张牌：一张翻开了，一张还扣着、上面是问号", draw: function (g, u) {
+      g.save(); g.translate(37 * u, 51 * u); g.rotate(-0.14); g.fillStyle = CREAM; g.fillRect(-13 * u, -19 * u, 26 * u, 38 * u); dot(g, 0, 0, 5 * u, GOLD); L(g, u, 0.35, "#3a3f5c", 0.5); g.strokeRect(-10.4 * u, -16.4 * u, 20.8 * u, 32.8 * u); g.restore();
+      g.save(); g.translate(64 * u, 51 * u); g.rotate(0.12); g.fillStyle = "#262a40"; g.fillRect(-13 * u, -19 * u, 26 * u, 38 * u); L(g, u, 0.5, CREAM, 0.9); g.strokeRect(-13 * u, -19 * u, 26 * u, 38 * u); g.globalAlpha = 1;
+      g.fillStyle = CREAM; g.font = "300 " + Math.round(22 * u) + "px Georgia,'Times New Roman',serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("?", 0, 1 * u); g.restore(); } },
   };
 
   function draw(g, S, id, P) { var c = C[id]; if (!c) throw new Error("没有为「" + id + "」设计封面：在 tests/cover-art.js 里加一项"); g.save(); if (c.bg !== "sky") { g.fillStyle = c.bg; g.fillRect(0, 0, S, S); } c.draw(g, S / 100, P); g.restore(); g.globalAlpha = 1; paper(g, S, id.length * 97 + id.charCodeAt(0)); }

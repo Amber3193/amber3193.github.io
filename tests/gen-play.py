@@ -69,5 +69,7 @@ if "--covers" in sys.argv:
         for k in D["o"]:   # 每个测试必须在 tests/cover-art.js 里有自己设计的封面，没有就报错，不用通用图顶替
             (R / f"assets/play/{k}.webp").write_bytes(base64.b64decode(pg.evaluate(JS, [k, 480, "image/webp"])))
             (R / f"share/play-{k}.jpg").write_bytes(base64.b64decode(pg.evaluate(JS, [k, 600, "image/jpeg"])))
+        for k in pg.evaluate("Object.keys(CoverArt.C).filter(k=>CoverArt.C[k].extra)"):   # 不在小测试引擎里的测试（16 型、依恋、心境、我猜你怎么选）
+            (R / f"assets/play/{k}.webp").write_bytes(base64.b64decode(pg.evaluate(JS, [k, 480, "image/webp"])))
         (R / "share/play-all.jpg").write_bytes((R / "share/play-animal.jpg").read_bytes()); b.close()
     print("covers ok")

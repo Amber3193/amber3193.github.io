@@ -62,15 +62,11 @@ if "--covers" in sys.argv:
     import base64
     from playwright.sync_api import sync_playwright
     (R / "assets/play").mkdir(exist_ok=True)
-    JS = """([o,sz,ty])=>{const c=PlayArt.mk(sz,sz);PlayArt.art(c.getContext('2d'),sz,sz,o,1,0);return c.toDataURL(ty,.86).split(',')[1]}"""
-    ART = {"ten": {"kind": "ten", "sec": 8.6}, "dusk": {"e": "", "style": "u"}, "stroke": {"kind": "stroke", "pts": None}}
+    JS = """([id,sz,ty])=>{const c=PlayArt.mk(sz,sz);CoverArt.draw(c.getContext('2d'),sz,id,PlayArt);return c.toDataURL(ty,.9).split(',')[1]}"""
     with sync_playwright() as p:
-        b = p.chromium.launch(channel="chrome", args=["--no-sandbox"]); pg = b.new_page(); pg.set_content("<canvas></canvas>"); pg.add_script_tag(path=str(R / "assets/play-art.js")); pg.wait_for_timeout(300)
-        import math
-        ART["stroke"]["pts"] = [[.1 + .75 * t + .12 * math.sin(t * 9), .75 - .5 * t + .16 * math.sin(t * 7 + .5), 0] for t in [k / 140 for k in range(141)]]
-        for k in D["o"]:
-            a = (ART.get(D["t"][k].get("k")) if D["t"][k].get("k") != "scale" else None) or {"e": D["t"][k]["e"], "style": D["t"][k]["s"], "gap": 15.5}
-            (R / f"assets/play/{k}.webp").write_bytes(base64.b64decode(pg.evaluate(JS, [a, 480, "image/webp"])))
-            (R / f"share/play-{k}.jpg").write_bytes(base64.b64decode(pg.evaluate(JS, [a, 600, "image/jpeg"])))
+        b = p.chromium.launch(channel="chrome", args=["--no-sandbox"]); pg = b.new_page(); pg.set_content("<canvas></canvas>"); pg.add_script_tag(path=str(R / "assets/play-art.js")); pg.add_script_tag(path=str(R / "tests/cover-art.js")); pg.wait_for_timeout(300)
+        for k in D["o"]:   # 每个测试必须在 tests/cover-art.js 里有自己设计的封面，没有就报错，不用通用图顶替
+            (R / f"assets/play/{k}.webp").write_bytes(base64.b64decode(pg.evaluate(JS, [k, 480, "image/webp"])))
+            (R / f"share/play-{k}.jpg").write_bytes(base64.b64decode(pg.evaluate(JS, [k, 600, "image/jpeg"])))
         (R / "share/play-all.jpg").write_bytes((R / "share/play-animal.jpg").read_bytes()); b.close()
     print("covers ok")

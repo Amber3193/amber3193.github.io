@@ -1,0 +1,98 @@
+/*! 测试封面（只在生成封面时用，不发给用户）。
+ * 每个测试一张自己的图：一种低饱和的底色 + 一个一眼看得出是这个测试的画面 + 奶白线条 + 一点金。
+ * 对标：测测 App 每个测试都有一张对应内容的彩色插画；Co-Star 用克制的单色和留白做出高级感。我们两样都要。
+ * 加新测试：在 C 里加一项 { bg 底色, what 画的是什么（一句话）, draw(g, u) }。u = 边长的 1%，画布是 100u × 100u。
+ * 画完跑 python3 tests/gen-play.py --covers && python3 tests/covers.py
+ */
+(function (root) {
+  "use strict";
+  var CREAM = "#f1ebdd", GOLD = "#c9a063";
+  function L(g, u, w, col, a) { g.lineWidth = u * w; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = col || CREAM; g.globalAlpha = a == null ? 1 : a; }
+  function dot(g, x, y, r, col, a) { g.globalAlpha = a == null ? 1 : a; g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.globalAlpha = 1; }
+  function poly(g, u, P, close) { g.beginPath(); P.forEach(function (p, i) { i ? g.lineTo(p[0] * u, p[1] * u) : g.moveTo(p[0] * u, p[1] * u); }); if (close) g.closePath(); }
+  function rng(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  /* 一层很轻的纸纹和暗角，让色块不像屏幕上的纯色 */
+  function paper(g, S, seed) { var r = rng(seed), i; for (i = 0; i < S * 14; i++) { g.fillStyle = r() < 0.5 ? "rgba(255,255,255,.035)" : "rgba(0,0,0,.035)"; g.fillRect(r() * S, r() * S, 1.2, 1.2); }
+    var v = g.createRadialGradient(S / 2, S / 2, S * 0.35, S / 2, S / 2, S * 0.78); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.10)"); g.fillStyle = v; g.fillRect(0, 0, S, S); }
+
+  var C = {
+    ennea: { bg: "#1f2735", what: "九个点连成的九型图，其中一个点是金色", draw: function (g, u) {
+      var R = 30, pt = function (n) { var a = n * 40 * Math.PI / 180 - Math.PI / 2; return [50 + Math.cos(a) * R, 50 + Math.sin(a) * R]; }, i, q;
+      L(g, u, 0.3, CREAM, 0.22); g.beginPath(); g.arc(50 * u, 50 * u, 37 * u, 0, 7); g.stroke();
+      L(g, u, 0.55); g.beginPath(); g.arc(50 * u, 50 * u, R * u, 0, 7); g.stroke();
+      L(g, u, 0.4, CREAM, 0.6); [[9, 3, 6], [1, 4, 2, 8, 5, 7]].forEach(function (A) { poly(g, u, A.map(pt), true); g.stroke(); }); g.globalAlpha = 1;
+      for (i = 1; i <= 9; i++) { q = pt(i); if (i === 4) { dot(g, q[0] * u, q[1] * u, 6 * u, GOLD, 0.18); dot(g, q[0] * u, q[1] * u, 2.6 * u, GOLD); } else dot(g, q[0] * u, q[1] * u, 1.1 * u, CREAM); } } },
+
+    chakra: { bg: "#efe8da", what: "一条中线上七个圆，从下到上是七个脉轮各自的颜色", draw: function (g, u) {
+      var K = ["#a8483a", "#c57f3a", "#c9a548", "#6f8f6a", "#5d86a0", "#4a5488", "#7a5a8c"];
+      L(g, u, 0.3, "#1a1816", 0.35); g.beginPath(); g.moveTo(50 * u, 5 * u); g.lineTo(50 * u, 95 * u); g.stroke(); g.globalAlpha = 1;
+      dot(g, 50 * u, 50 * u, 30 * u, "#6f8f6a", 0.10);
+      K.forEach(function (c, i) { var y = (86 - i * 12) * u; L(g, u, 0.35, c, 0.55); g.beginPath(); g.arc(50 * u, y, 7 * u, 0, 7); g.stroke(); dot(g, 50 * u, y, 4.7 * u, c); }); } },
+
+    city: { bg: "#bf7a5c", what: "夕阳下一排小房子，有一扇窗亮着灯", draw: function (g, u) {
+      var D = "#7d4331", B = [[14, 12, 16], [26, 9, 24], [35, 13, 14], [48, 10, 30], [58, 14, 18], [72, 8, 22], [80, 9, 12]];
+      dot(g, 64 * u, 38 * u, 21 * u, CREAM, 0.14); dot(g, 64 * u, 38 * u, 13 * u, CREAM);
+      g.fillStyle = D; B.forEach(function (b) { g.fillRect(b[0] * u, (70 - b[2]) * u, b[1] * u, b[2] * u); });
+      poly(g, u, [[33, 56], [41.5, 47], [50, 56]], true); g.fill();            /* 一个尖屋顶 */
+      g.beginPath(); g.arc(53 * u, 40 * u, 5 * u, Math.PI, 0); g.fill();        /* 一个圆顶 */
+      g.fillRect(8 * u, 70 * u, 84 * u, 0.6 * u);
+      g.fillStyle = CREAM; g.globalAlpha = 0.75; [[17, 60], [21, 60], [29, 52], [29, 58], [62, 58], [66, 58], [62, 64], [75, 54], [83, 62]].forEach(function (p) { g.fillRect(p[0] * u, p[1] * u, 1.6 * u, 2.4 * u); }); g.globalAlpha = 1;
+      g.fillStyle = GOLD; g.fillRect(40 * u, 60 * u, 3 * u, 4 * u); dot(g, 41.5 * u, 62 * u, 5 * u, GOLD, 0.22); } },
+
+    love: { bg: "#d4aaa0", what: "一封情书：奶白色的信封，封口是一颗酒红色的心", draw: function (g, u) {
+      g.fillStyle = "rgba(90,40,40,.16)"; g.fillRect(25.5 * u, 37.5 * u, 51 * u, 33 * u);
+      g.fillStyle = CREAM; g.fillRect(24 * u, 35 * u, 52 * u, 33 * u);
+      L(g, u, 0.4, "#b98f86"); poly(g, u, [[24, 35], [50, 54], [76, 35]]); g.stroke(); poly(g, u, [[24, 68], [43, 49]]); g.stroke(); poly(g, u, [[76, 68], [57, 49]]); g.stroke();
+      g.fillStyle = "#8a3340"; g.beginPath(); g.moveTo(50 * u, 60 * u); g.bezierCurveTo(41 * u, 54 * u, 43 * u, 46.5 * u, 50 * u, 50.5 * u); g.bezierCurveTo(57 * u, 46.5 * u, 59 * u, 54 * u, 50 * u, 60 * u); g.fill();
+      dot(g, 70 * u, 28 * u, 1.1 * u, GOLD); L(g, u, 0.3, CREAM, 0.6); g.beginPath(); g.moveTo(14 * u, 82 * u); g.lineTo(86 * u, 82 * u); g.stroke(); g.globalAlpha = 1; } },
+
+    animal: { bg: "#1f3d3b", what: "弯月下坐着一只猫，两只眼睛是金色", draw: function (g, u, P) {
+      var K = "#0a1413"; dot(g, 60 * u, 38 * u, 30 * u, CREAM, 0.06);
+      var m = P.mk(Math.round(100 * u), Math.round(100 * u)), mg = m.getContext("2d"); dot(mg, 60 * u, 38 * u, 20 * u, CREAM); mg.globalCompositeOperation = "destination-out"; dot(mg, 69 * u, 32 * u, 18 * u, "#000"); g.drawImage(m, 0, 0);
+      [[18, 20, .5], [30, 34, .35], [84, 60, .45], [22, 52, .3], [76, 14, .3], [44, 14, .4]].forEach(function (s) { dot(g, s[0] * u, s[1] * u, s[2] * u, CREAM, 0.8); });
+      g.fillStyle = K; g.fillRect(10 * u, 76 * u, 80 * u, 1.2 * u);
+      g.beginPath(); g.ellipse(34 * u, 66 * u, 7 * u, 10.5 * u, 0, 0, 7); g.fill(); g.beginPath(); g.arc(34 * u, 52 * u, 5.8 * u, 0, 7); g.fill();
+      poly(g, u, [[28.6, 50], [29.6, 42.5], [34, 47.5]], true); g.fill(); poly(g, u, [[39.4, 50], [38.4, 42.5], [34, 47.5]], true); g.fill();
+      L(g, u, 2, K); g.beginPath(); g.moveTo(39 * u, 74.6 * u); g.bezierCurveTo(48 * u, 76 * u, 52 * u, 70 * u, 49 * u, 64 * u); g.stroke();
+      dot(g, 31.8 * u, 52 * u, 0.9 * u, GOLD); dot(g, 36.2 * u, 52 * u, 0.9 * u, GOLD); } },
+
+    ten: { bg: "#1c1b19", what: "一只秒表：一圈 100 根刻度，走到快十秒的地方", draw: function (g, u) {
+      var i, a, on; g.fillStyle = CREAM; g.fillRect(48.2 * u, 7 * u, 3.6 * u, 5 * u); g.fillRect(46 * u, 5.4 * u, 8 * u, 2 * u);
+      for (i = 0; i < 100; i++) { a = i / 100 * 6.2832 - 1.5708; on = i < 86; L(g, u, on ? 0.75 : 0.3, CREAM, on ? 0.92 : 0.3); g.beginPath(); g.moveTo((50 + Math.cos(a) * 24) * u, (52 + Math.sin(a) * 24) * u); g.lineTo((50 + Math.cos(a) * (on ? 37 : 35)) * u, (52 + Math.sin(a) * (on ? 37 : 35)) * u); g.stroke(); }
+      a = 0.86 * 6.2832 - 1.5708; L(g, u, 0.7, GOLD); g.beginPath(); g.moveTo(50 * u, 52 * u); g.lineTo((50 + Math.cos(a) * 40) * u, (52 + Math.sin(a) * 40) * u); g.stroke(); dot(g, 50 * u, 52 * u, 1.6 * u, GOLD); } },
+
+    ancient: { bg: "#e4d9c0", what: "一幅卷轴上盖着一枚朱红色的印章", draw: function (g, u) {
+      var K = "#1a1816", R = "#a23b2c"; g.fillStyle = "#efe7d3"; g.fillRect(26 * u, 16 * u, 48 * u, 68 * u);
+      g.fillStyle = K; [14, 84].forEach(function (y) { g.fillRect(22 * u, y * u, 56 * u, 1.6 * u); dot(g, 22 * u, (y + 0.8) * u, 1.6 * u, K); dot(g, 78 * u, (y + 0.8) * u, 1.6 * u, K); });
+      L(g, u, 0.3, K, 0.3); [32, 68].forEach(function (x) { g.beginPath(); g.moveTo(x * u, 20 * u); g.lineTo(x * u, 80 * u); g.stroke(); }); g.globalAlpha = 1;
+      g.fillStyle = R; g.fillRect(37 * u, 37 * u, 26 * u, 26 * u);
+      L(g, u, 1.1, "#efe7d3"); g.strokeRect(40.4 * u, 40.4 * u, 19.2 * u, 19.2 * u);
+      [[[44, 44.6], [56, 44.6]], [[44, 44.6], [44, 50]], [[44, 50], [51, 50]], [[51, 47.4], [51, 55.4]], [[56, 44.6], [56, 55.4]], [[44, 55.4], [56, 55.4]], [[44, 52.8], [47.4, 52.8]]].forEach(function (s) { poly(g, u, s); g.stroke(); });
+      dot(g, 50 * u, 72 * u, 0.9 * u, GOLD); } },
+
+    talent: { bg: "#2c463d", what: "一颗切面宝石，中间一面是金色，上面有光", draw: function (g, u) {
+      poly(g, u, [[44, 47], [56, 47], [50, 74]], true); g.fillStyle = GOLD; g.fill();
+      poly(g, u, [[38, 36], [62, 36], [71, 47], [50, 74], [29, 47]], true); g.fillStyle = "rgba(241,235,221,.07)"; g.fill();
+      L(g, u, 0.55); poly(g, u, [[38, 36], [62, 36], [71, 47], [50, 74], [29, 47]], true); g.stroke();
+      poly(g, u, [[29, 47], [71, 47]]); g.stroke(); poly(g, u, [[38, 36], [44, 47], [50, 36], [56, 47], [62, 36]]); g.stroke(); poly(g, u, [[44, 47], [50, 74], [56, 47]]); g.stroke();
+      L(g, u, 0.4, CREAM, 0.7); [[-90, 8, 14], [-125, 9, 13], [-55, 9, 13], [-155, 11, 14], [-25, 11, 14]].forEach(function (r) { var a = r[0] * Math.PI / 180; g.beginPath(); g.moveTo((50 + Math.cos(a) * r[1] * 1.6) * u, (36 + Math.sin(a) * r[1]) * u); g.lineTo((50 + Math.cos(a) * r[2] * 1.6) * u, (36 + Math.sin(a) * r[2]) * u); g.stroke(); }); g.globalAlpha = 1; } },
+
+    dusk: { bg: "sky", what: "真实的日落：太阳贴着海面，天从暖色过渡到蓝色", draw: function (g, u, P) { P.sky(g, 100 * u, 100 * u, 0.2, false); } },
+
+    work: { bg: "#56656f", what: "一杯冒着热气的咖啡", draw: function (g, u) {
+      L(g, u, 1.7); g.beginPath(); g.arc(64.5 * u, 53 * u, 5.4 * u, -1.35, 1.35); g.stroke();
+      g.fillStyle = CREAM; g.beginPath(); g.moveTo(35 * u, 44 * u); g.lineTo(65 * u, 44 * u); g.lineTo(62 * u, 62 * u); g.quadraticCurveTo(50 * u, 68 * u, 38 * u, 62 * u); g.closePath(); g.fill();
+      g.fillStyle = "#3b2b23"; g.beginPath(); g.ellipse(50 * u, 44 * u, 15 * u, 2.2 * u, 0, 0, 7); g.fill(); L(g, u, 0.5); g.beginPath(); g.ellipse(50 * u, 44 * u, 15 * u, 2.2 * u, 0, 0, 7); g.stroke();
+      L(g, u, 0.6); g.beginPath(); g.ellipse(50 * u, 70.5 * u, 22 * u, 2.4 * u, 0, 0, 7); g.stroke();
+      L(g, u, 0.6, CREAM, 0.75); [43, 50, 57].forEach(function (x, i) { g.beginPath(); g.moveTo(x * u, 37 * u); g.bezierCurveTo((x - 4) * u, 31 * u, (x + 4) * u, 27 * u, x * u, (20 - (i === 1 ? 4 : 0)) * u); g.stroke(); }); g.globalAlpha = 1;
+      dot(g, 50 * u, 13.5 * u, 1.1 * u, GOLD); } },
+
+    stroke: { bg: "#f3efe8", what: "一笔画出来的一束墨线，末端一点金", draw: function (g, u, P) {
+      var pts = [], k; for (k = 0; k <= 140; k++) { var t = k / 140; pts.push([0.1 + 0.75 * t + 0.12 * Math.sin(t * 9), 0.75 - 0.5 * t + 0.16 * Math.sin(t * 7 + 0.5), 0]); }
+      P.art(g, 100 * u, 100 * u, { kind: "stroke", pts: pts }, 1, 0); } }
+  };
+
+  function draw(g, S, id, P) { var c = C[id]; if (!c) throw new Error("没有为「" + id + "」设计封面：在 tests/cover-art.js 里加一项"); g.save(); if (c.bg !== "sky") { g.fillStyle = c.bg; g.fillRect(0, 0, S, S); } c.draw(g, S / 100, P); g.restore(); g.globalAlpha = 1; paper(g, S, id.length * 97 + id.charCodeAt(0)); }
+  var api = { C: C, draw: draw };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.CoverArt = api;
+})(typeof window !== "undefined" ? window : globalThis);

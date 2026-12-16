@@ -34,3 +34,6 @@ import { readFileSync, readdirSync } from "node:fs"; import { createHash } from 
 test("封面不能重复：每个测试一张不一样的图", () => { const dir = new URL("../assets/play/", import.meta.url), seen = new Map();
   for (const f of readdirSync(dir).filter(f => f.endsWith(".webp"))) { const h = createHash("md5").update(readFileSync(new URL(f, dir))).digest("hex"); assert.ok(!seen.has(h), `${f} 和 ${seen.get(h)} 是同一张图`); seen.set(h, f); }
   for (const id of P.ORDER) assert.ok([...seen.values()].includes(id + ".webp"), id + " 没有封面"); });
+
+test("每个测试都有自己设计的封面（tests/cover-art.js），并写清楚画的是什么", async () => { const { createRequire } = await import("node:module"); const C = createRequire(import.meta.url)("./cover-art.js").C;
+  for (const id of P.ORDER) { assert.ok(C[id], id + " 没有设计封面"); assert.ok((C[id].what || "").length >= 6, id + " 没写封面画的是什么"); assert.ok(C[id].bg, id + " 没有底色"); } });

@@ -65,7 +65,6 @@ html[lang=en] .grid b{font-family:var(--disp);font-size:23px;letter-spacing:0;li
 .step button{width:44px;height:44px;font-size:22px}
 .scene{display:block;width:100%;max-height:52vh;touch-action:none}
 .cup{transition:transform .38s cubic-bezier(.3,.9,.3,1),opacity .3s}
-.cup.peek{transform:translate(26px,-170px) rotate(9deg)}
 .cup.off{transform:translate(60px,-440px) rotate(16deg);opacity:0}
 .shake{animation:shake .16s linear infinite}
 @keyframes shake{0%{transform:translate(-9px,3px) rotate(-3deg)}25%{transform:translate(7px,-6px) rotate(2deg)}50%{transform:translate(-5px,-3px) rotate(-1.5deg)}75%{transform:translate(9px,5px) rotate(3deg)}}

@@ -19,17 +19,22 @@ G.add({id:'dice',sec:'party',bg:'#2d4238',ink:'#f3ead8',name:['摇骰子','Dice 
  stop(){clearTimeout(tm);removeEventListener('devicemotion',G._dm)},
  dom(el){st='cover';roll();
   el.innerHTML=`<div class="party"><svg class="scene" viewBox="0 0 360 400" role="img" aria-label="${T('骰盅','Dice cup')}"><ellipse cx="180" cy="290" rx="176" ry="102" fill="#24362d"/><ellipse cx="180" cy="284" rx="166" ry="94" fill="#395346"/><g id="ds"></g><g class="cup" id="cup"><g id="cs">${cupArt}</g></g></svg>
-  <div class="tip" id="tip"></div><div class="row" style="margin-top:6px"><button class="btn" id="peek">${T('按住偷看','Hold to peek')}</button><button class="btn" id="open">${T('开','Reveal')}</button></div><div class="row" style="margin-top:10px"><button class="btn lit" id="roll">${T('摇','Shake')}</button></div>
+  <div class="tip" id="tip"></div><div class="row" style="margin-top:6px"><button class="btn" id="open">${T('开','Reveal')}</button></div><div class="row" style="margin-top:10px"><button class="btn lit" id="roll">${T('摇','Shake')}</button></div>
   <div class="step" style="margin-top:8px"><button id="less" aria-label="${T('少一颗','Fewer')}">−</button><span id="num"></span><button id="more" aria-label="${T('多一颗','More')}">+</button></div>
   <details><summary>${T('大话骰怎么玩','How to play liar’s dice')}</summary><p>${T('每人摇自己的五颗，偷看后盖好。轮流喊全桌一共有几个几，比如「五个三」。下一个人要喊得更大，或者说「开」。','Everyone shakes five dice and peeks in secret. Take turns bidding on the whole table, such as “five threes”. The next player bids higher or calls.')}</p><p>${T('开了以后数全桌：够数，喊开的人喝；不够，被开的人喝。1 可以当任何点数；有人喊过 1，这局 1 就只算 1。','On a call, count every die. If the bid holds, the caller drinks. If not, the bidder does. Ones are wild until someone bids ones.')}</p></details></div>`;
   const cup=$('#cup'),tip=x=>$('#tip').innerHTML=x,num=()=>$('#num').textContent=T(`${n} 颗骰子`,n>1?`${n} dice`:'1 die');
-  const base=T('点「摇」，或者直接点骰盅','Tap Shake, or tap the cup');$('#ds').innerHTML='';num();tip(base);
-  const shake=()=>{if(st==='shake')return;G.audio();st='shake';cup.classList.remove('off','peek');tip(T('正在摇…','Shaking…'));setTimeout(()=>$('#cs')&&$('#cs').classList.add('shake'),120);for(let i=0;i<11;i++)G.noise(.06,.28,1500+Math.random()*1800,.12+i*.075+Math.random()*.03);try{navigator.vibrate&&navigator.vibrate([30,40,30,40,30,40,30])}catch(e){}
-   tm=setTimeout(()=>{roll();$('#ds').innerHTML=inside();$('#cs').classList.remove('shake');st='cover';G.tone(150,.12,.2,'triangle');tip(T('好了，按住可以偷看','Done. Hold to peek'))},1050)};
+  const base=T('点「摇」，或者点一下骰盅','Tap Shake, or tap the cup');$('#ds').innerHTML='';num();tip(base);
+  const shake=()=>{if(st==='shake')return;G.audio();st='shake';cup.classList.remove('off');tip(T('正在摇…','Shaking…'));setTimeout(()=>$('#cs')&&$('#cs').classList.add('shake'),120);for(let i=0;i<11;i++)G.noise(.06,.28,1500+Math.random()*1800,.12+i*.075+Math.random()*.03);try{navigator.vibrate&&navigator.vibrate([30,40,30,40,30,40,30])}catch(e){}
+   tm=setTimeout(()=>{roll();$('#ds').innerHTML=inside();$('#cs').classList.remove('shake');st='cover';G.tone(150,.12,.2,'triangle');tip(T('按住盖子往上滑，就能偷看','Slide the cup up to peek'))},1050)};
   const need=()=>{if(!$('#ds').innerHTML){tip(T('先摇一下','Give it a shake first'));return true}return st==='shake'};
-  $('#roll').onclick=shake;cup.onclick=()=>st==='cover'&&shake();
-  const pk=$('#peek'),dn=e=>{e.preventDefault();if(need()||st==='open')return;cup.classList.add('peek')},up=()=>cup.classList.remove('peek');pk.onpointerdown=dn;['pointerup','pointercancel','pointerleave'].forEach(t=>pk.addEventListener(t,up));pk.oncontextmenu=e=>e.preventDefault();pk.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!need()&&st!=='open')cup.classList.add('peek')};pk.onkeyup=up;
-  $('#open').onclick=()=>{if(need())return;st='open';cup.classList.remove('peek');cup.classList.add('off');G.noise(.1,.2,900);tip(`<div class="cnt">${[1,2,3,4,5,6].map(f=>{const k=v.filter(x=>x===f).length;return`<div class="${k?'':'z'}"><svg viewBox="-27 -27 54 60">${die(f,0,0,0)}</svg><b>${k}</b></div>`}).join('')}</div>`)};
+  $('#roll').onclick=shake;
+  /* 盖子跟着手指走：往上滑多少开多少，松手盖回去；轻点一下是摇 */
+  const sv=cup.ownerSVGElement;let y0=null,up=0;cup.style.touchAction='none';cup.style.cursor='grab';
+  const lift=u=>{up=Math.max(0,Math.min(400,u));cup.style.transform=up?`translate(${up*.06}px,${-up}px) rotate(${up*.02}deg)`:''};
+  cup.onpointerdown=e=>{e.preventDefault();if(st!=='cover')return;y0=e.clientY;up=0;try{cup.setPointerCapture(e.pointerId)}catch(_){}cup.style.transition='none'};
+  cup.onpointermove=e=>{if(y0===null||!$('#ds').innerHTML)return;lift((y0-e.clientY)*360/sv.getBoundingClientRect().width*1.5)};
+  const end=e=>{if(y0===null)return;const tap=e.type==='pointerup'&&Math.abs(y0-e.clientY)<8;y0=null;cup.style.transition='';if(up>20)G.tone(140,.1,.16,'triangle',.22);lift(0);if(tap)shake()};cup.onpointerup=cup.onpointercancel=end;
+  $('#open').onclick=()=>{if(need())return;st='open';cup.classList.add('off');G.noise(.1,.2,900);tip(`<div class="cnt">${[1,2,3,4,5,6].map(f=>{const k=v.filter(x=>x===f).length;return`<div class="${k?'':'z'}"><svg viewBox="-27 -27 54 60">${die(f,0,0,0)}</svg><b>${k}</b></div>`}).join('')}</div>`)};
   const ch=d=>{if(st==='shake')return;n=Math.max(1,Math.min(6,n+d));G.store.set('dice',n);num();$('#ds').innerHTML='';cup.classList.remove('off');st='cover';tip(base)};$('#less').onclick=()=>ch(-1);$('#more').onclick=()=>ch(1);
   let lx=null,cool=0;G._dm=e=>{const a=e.accelerationIncludingGravity;if(!a||a.x===null)return;if(lx&&Math.abs(a.x-lx[0])+Math.abs(a.y-lx[1])+Math.abs(a.z-lx[2])>32&&Date.now()>cool&&st!=='shake'){cool=Date.now()+1800;shake()}lx=[a.x,a.y,a.z]};addEventListener('devicemotion',G._dm)},
  test:{state:()=>({v,st,n})}

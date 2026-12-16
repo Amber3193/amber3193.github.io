@@ -1,18 +1,19 @@
 /*! 上台小助手 · 自动停连重音 + 拼音（纯本机计算，不联网）
  * / 短停（半拍） // 中停（一拍） ‖ 大停（两拍） ⌒ 连（不换气，带过去） 重音标红
+ * 词表 cue-words.js、多音词 cue-readings.js 由词典生成；测试 tests/cue.test.mjs
  *   Cue.annotate(text, {density: 0|1|2}) → {lines: [{kind, chars: [{c, py, st, w, m, skip}]}]}
  */
 (function (root, factory) {
-  if (typeof module !== "undefined" && module.exports) module.exports = factory(require("./cue-pinyin.js"));
-  else root.Cue = factory(root.CUE_PY);
-})(typeof self !== "undefined" ? self : this, function (RAW) {
+  if (typeof module !== "undefined" && module.exports) module.exports = factory(require("./cue-pinyin.js"), require("./cue-words.js"), require("./cue-readings.js"));
+  else root.Cue = factory(root.CUE_PY, root.CUE_WORDS, root.CUE_READ);
+})(typeof self !== "undefined" ? self : this, function (RAW, DICT, READ) {
   "use strict";
   var PY = {};
   RAW.split("|").forEach(function (g) { var i = g.indexOf(":"), p = g.slice(0, i); Array.from(g.slice(i + 1)).forEach(function (c) { PY[c] = p; }); });
 
   /* ---------- 词里的读音（多音字、轻声） ---------- */
   var WORDS = {};
-  ("行业:háng yè|同行:tóng háng|银行:yín háng|行情:háng qíng|行列:háng liè|外行:wài háng|内行:nèi háng|各行各业:gè háng gè yè|排行:pái háng|排行榜:pái háng bǎng|行长:háng zhǎng|本行:běn háng|一行字:yì háng zì|" +
+  ("行业:háng yè|姓曾:xìng zēng|切切实实:qiè qiè shí shí|一百一十:yì bǎi yī shí|同行:tóng háng|银行:yín háng|行情:háng qíng|行列:háng liè|外行:wài háng|内行:nèi háng|各行各业:gè háng gè yè|排行:pái háng|排行榜:pái háng bǎng|行长:háng zhǎng|本行:běn háng|一行字:yì háng zì|" +
   "会长:huì zhǎng|董事长:dǒng shì zhǎng|校长:xiào zhǎng|院长:yuàn zhǎng|部长:bù zhǎng|市长:shì zhǎng|省长:shěng zhǎng|处长:chù zhǎng|科长:kē zhǎng|局长:jú zhǎng|组长:zǔ zhǎng|班长:bān zhǎng|队长:duì zhǎng|店长:diàn zhǎng|家长:jiā zhǎng|团长:tuán zhǎng|社长:shè zhǎng|秘书长:mì shū zhǎng|理事长:lǐ shì zhǎng|首长:shǒu zhǎng|长官:zhǎng guān|船长:chuán zhǎng|成长:chéng zhǎng|增长:zēng zhǎng|生长:shēng zhǎng|长大:zhǎng dà|长辈:zhǎng bèi|长者:zhǎng zhě|年长:nián zhǎng|长子:zhǎng zǐ|长女:zhǎng nǚ|助长:zhù zhǎng|长得:zhǎng de|长相:zhǎng xiàng|又长到:yòu cháng dào|" +
   "重新:chóng xīn|重复:chóng fù|重逢:chóng féng|重来:chóng lái|重庆:chóng qìng|重叠:chóng dié|重建:chóng jiàn|重启:chóng qǐ|重温:chóng wēn|重组:chóng zǔ|重塑:chóng sù|重现:chóng xiàn|重返:chóng fǎn|重申:chóng shēn|双重:shuāng chóng|多重:duō chóng|九重:jiǔ chóng|重阳:chóng yáng|" +
   "音乐:yīn yuè|乐器:yuè qì|乐队:yuè duì|乐团:yuè tuán|乐章:yuè zhāng|乐曲:yuè qǔ|声乐:shēng yuè|民乐:mín yuè|交响乐:jiāo xiǎng yuè|配乐:pèi yuè|奏乐:zòu yuè|" +
@@ -70,36 +71,102 @@
   var STOP = /[，。、；：！？,;!?…—]/;
   function S(s) { return new Set(s.split(" ")); }
 
-  /* ---------- 分词：浏览器自带的中文词典；旧浏览器退回到自带词表 ---------- */
-  var seg = null;
-  try { seg = new Intl.Segmenter("zh", { granularity: "word" }); } catch (e) {}
-  var JOIN = S("为什么 怎么样 大家好 会儿 董事长 面对面 有请 来自 赛事 交流会 主持人 企业家 体育 产业 停连 重音 竞争力 同学们 老师们 朋友们 嘉宾 走进 走向 看到 听到 想到 做到 得到 做过 学过 有过 分为 变成 数据分析 人工智能 一会儿 第一 第二 第三 第四 第五");
-  function words(s) {
-    var out = [], i;
-    if (seg) { for (var x of seg.segment(s)) out.push(x.segment); }
-    else {
-      for (i = 0; i < s.length;) { var n = 1; for (var L = Math.min(MAXW, s.length - i); L > 1; L--) { var t = s.substr(i, L); if (WORDS[t] || JOIN.has(t) || /^[A-Za-z0-9.%]+$/.test(t)) { n = L; break; } } out.push(s.substr(i, n)); i += n; }
+  /* ---------- 分词：自带词表，每台手机结果都一样 ---------- */
+  var LEX = new Map(), LOGT = Math.log(6e7), CODE = "0123456789abcdefghijklmnop";
+  (DICT || "").split("|").forEach(function (g) {
+    var p = g[0], f = CODE.indexOf(g[1]), n = +g[2], lp = (f + .5) * Math.LN2 - LOGT;
+    for (var i = 3; i < g.length; i += n) LEX.set(g.substr(i, n), { p: p, f: lp });
+  });
+  var NU = /^[二三四五六七八九十百千万两几]+(个|位|年|月|日|天|岁|次|场|名|家|件|条|种|人|元|分|点|号|届|层|倍|句|步|张|首|台|本|周|小时|分钟|公斤|公里|米|块|支|队|站|句话|个人|个月)$/;
+  LEX.forEach(function (v, w) { if (NU.test(w) && !/^(十分|百分)$/.test(w) || v.p === "m" && w.length > 1 && /^[二三四五六七八九十百千万两几数]/.test(w) && !/^(十分|千万|万一|百分之|数百|数千|数万|几乎)$/.test(w)) LEX.delete(w); });
+  /* 词表里没有的、或词性在讲稿里用法不同的 */
+  (function () {
+    var add = function (p, ws, f) { ws.split(" ").forEach(function (w) { var o = LEX.get(w); LEX.set(w, { p: p, f: Math.max(o ? o.f : -99, f || -9.5) }); }); };
+    add("v", "有请 停下来 慢下来 降下来 静下来 留下来 带好 谢谢 祝贺 复盘 重达 全长 长达 高达 多达 连 当真 晚点 到场 走进 走向 走过 来自 分为 变成 成为 看到 听到 想到 做到 听懂 看懂 读懂 学会 下单 落地 赋能 破圈 复盘 上线 下雪 起步 结冰 征服 指路 讲述 致以 携手 并肩 点亮 加入 打造 登台 上台 转到 转化 起草 相识 相爱 相遇 相聚 相守 等到");
+    add("g", "互动 策划 分享 提问 交流 演讲 致辞 主持 评估 实践 经营 创业 就业 实习 科研 对话 合作 研究 调查 服务 管理 表演 培训 投资 消费");
+    add("n", "二维码 新人奖 复购率 终点站 东站 大屏幕 新品 市场部 财务部 人事部 观众 校友 药盒 抽奖环节 这一刻 那一刻 选手 讲解员 评委 班主任 汇报人 工作 决定 外出 越野赛 马拉松 入冬以来 贵公司 主讲人 主持人 发布会 交流会 分享会 音乐会 企业家 竞争力 供应商 同学们 老师们 朋友们 女士们 先生们 孩子们 家人们 伙伴们 来宾 嘉宾 歌手 真实感 仪式感 幸福感 安全感 话筒 人流 注意力 短视频 大模型 人工智能 数据分析 公众号 销售额 开场 全场 董事长 创始人 联合创始人 氛围 画面 赛事 新概念 一线 体育产业 面试官 初心 时间 大学生 小程序 朋友圈 幕后 舞台 掌声");
+    add("d", "准时 亲自 亲手 马上 立刻 主动 一直 始终 从来 从未 真正 稳稳 悄悄 默默 深深 紧紧 静静 慢慢 渐渐 仍然 依然 终于 居然 竟然 偏偏 恰恰 尤其 甚至 只 仅 并肩 再次 尽快 尽量 随时 现场 面对面 一步步 逐步 好好 重新 边听边想 彻底 完全 随即 隆重 专门");
+    add("r", "为什么 怎么样 什么样 哪里 哪些 大家 各位 怎么 如何 什么 多少 自己 咱们 每个人");
+    add("t", "接下来 现在 此刻 今天 今晚 明年 去年 今年 昨天夜里 下面 小时候 长大以后 近年来 这些年 如今 毕业后 会后 届时 当年 后来 最后 首先 其次 入冬");
+    add("c", "而是 不是 却是 但是 可是 不过 然而 因为 所以 如果 虽然 不仅 不只 不但 而且 并且 以及 或者 还是 只有 只要 无论 尽管 即使 其实");
+    add("n", "年级 来年"); add("l", "来之不易 养大成人"); add("q", "块钱"); add("a", "刚刚好 坚强 容易 激烈 激动 坚定 勇敢"); add("a", "精彩 热烈 精美 真实 复杂 简单 简短 隆重 温暖 宝贵 难忘 美好 高大 有用 普通 平凡 重要 关键 专业 优秀 独特"); add("v", "许下 指指路 停留 结合 提到 覆盖 增长 降低 提升"); add("n", "庆熙大学 庆熙 专业 部分 一生 大学时 在座"); ["关键", "部分"].forEach(function () {});
+    ["年前", "年后", "年内", "天前", "天后", "多场", "多年", "多个", "多次", "多家", "多种", "多人", "多名", "多位", "多万", "多亿", "的是", "是在", "这也", "也是", "上的", "下了", "到了", "来了", "有了", "一直在", "下一", "慢下", "一是", "二是", "三是", "从来不", "人的", "将在"].forEach(function (w) { LEX.delete(w); });
+  })();
+  var SUR = "赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏陶姜戚谢邹喻柏窦章苏潘葛范彭郎鲁韦马苗方俞任袁柳鲍史唐费薛雷贺倪汤滕罗毕郝安常傅齐康伍余顾孟黄萧尹姚邵汪毛宋庞熊项祝董梁杜阮蓝闵季贾江童颜郭梅林钟徐邱骆高夏蔡田胡霍万柯管卢莫房丁邓石崔龚程邢裴陆翁段侯宁甘武刘景詹龙叶黎白蒲温庄晏瞿阎习向古易廖耿欧文曾关";
+  var NUMC = "零〇一二三四五六七八九十百千万亿两半几多数近约超上成余来";
+  var isNum = function (t) { return /^[\d.,%]+$/.test(t) || /^(上百|上千|上万|成百上千|数百|数千|数万|近百|近千|近万|十多|十几|几十|几百|几千|百分之|半)$/.test(t) || /^百分之[零〇一二三四五六七八九十百点]+$/.test(t) || /^[零〇一二三四五六七八九十百千万亿两几半]+多?$/.test(t); };
+  var UNIT = /^(线|个|位|名|场|次|年|月|日|号|天|分钟|小时|秒|秒钟|岁|种|条|份|件|句|步|家|届|项|支|段|人次|人|倍|元|块|块钱|多|余|米|公里|度|遍|层|轮|部分|环节|专业|页|字|年来|年间|周|周年|季|章|道|把|张|篇|本|台|套|类|座|颗|首|群|双|对|只|点|刻|代|门|节|下|回|笔|片|束|封|间|所|里|号线|斤|公斤|千克|克|厘米|吨|成|平方米|个月|个人|个小时|个亿|星期|世纪|身|口|杯|碗|顿|圈|幅|部|匹|棵|朵|根|辆|艘|架|所|栋|扇|面)$/;
+  function cut(s) {                                  /* 词频最大的切法 */
+    var n = s.length, best = [0], from = [0], i, L;
+    for (i = 1; i <= n; i++) {
+      best[i] = -1e9;
+      for (L = 1; L <= 6 && L <= i; L++) {
+        var t = s.substr(i - L, L), e = LEX.get(t);
+        if (!e && L > 1) continue;
+        var v = best[i - L] + (e ? e.f : -16.5); if (v > best[i]) { best[i] = v; from[i] = i - L; }
+      }
     }
-    /* 把被拆散的常用词拼回来；把「到了」「了一」这类粘连拆开 */
+    var r = []; for (i = n; i > 0; i = from[i]) { var w = s.slice(from[i], i); r.unshift({ t: w, p: (LEX.get(w) || { p: "n" }).p }); }
+    return r;
+  }
+  function tok(s) {
+    var out = [], re = /([A-Za-z][A-Za-z0-9'’\-]*)|(\d[\d,.]*\d%?|\d%?)|([㐀-鿿〇]+)|([\s\S])/g, m, i;
+    /* 人名先框出来，免得被切开 */
+    var nm = {}, r1 = new RegExp("(?:我叫|我是|名叫|叫做|名字是|主持人|歌手|同学|记者|教授|老师|有请|欢迎|感谢|董事长|总经理|会长|院长|校长|嘉宾|创始人|创办人|总监|主任|经理|代表|冠军|亚军|季军|新人|孙子|儿子|女儿|选手|讲解员|设计师|工程师|负责人|志愿者|作者|导演|班主任|学员|部|公司|集团|学院|大学|中心|协会|部的|班的|学院的|公司的|大学的)([" + SUR + "][㐀-鿿]{1,2})(?=[，。,！!、；]|$|先生|女士|教授|老师|同学|博士|院长|董事长|总经理|经理|总监|主任|会长|主席|为大家|给大家|上台|登台)", "g"), r2 = new RegExp("(^|[，。、—：\\s和与])([" + SUR + "][㐀-鿿]{1,2})(?=先生|女士|教授|博士|经理|总监)", "g"), r3 = new RegExp("(^|[，。、\\s])([" + SUR + "][㐀-鿿]{1,2})和([" + SUR + "][㐀-鿿]{1,2}?)(?=[将要在正已今就从，。、的])", "g");
+    var okn = function (w) { var e = LEX.get(w); return !(e && e.f > -11.5) && !/[的了是在我你他她它这那各们]/.test(w) && !/^(欢迎|感谢|大家|今天|今晚|来自|关于|一名|一位)/.test(w); };
+    while ((m = r1.exec(s))) { if (okn(m[1])) nm[m.index + m[0].length - m[1].length] = m[1].length; }
+    var r4 = new RegExp("的([" + SUR + "][㐀-鿿]{1,2})(?=先生|女士|教授|老师|同学|博士|经理|[，。！]|$)", "g"); while ((m = r4.exec(s))) if (okn(m[1]) && !LEX.has(m[1])) nm[m.index + 1] = m[1].length;
+    var r5 = new RegExp("((?:是|有请|欢迎|感谢)[，：:]?)([" + SUR + "][㐀-鿿]{1,2})(?=[，。！]|$)", "g"); while ((m = r5.exec(s))) if (okn(m[2]) && !LEX.has(m[2]) && (m[1].length > 1)) nm[m.index + m[1].length] = m[2].length;
+    while ((m = r2.exec(s))) if (okn(m[2])) nm[m.index + m[1].length] = m[2].length;
+    while ((m = r3.exec(s))) if (okn(m[2]) && okn(m[3])) { nm[m.index + m[1].length] = m[2].length; nm[m.index + m[1].length + m[2].length + 1] = m[3].length; }
+    while ((m = re.exec(s))) {
+      if (m[1]) out.push({ t: m[0], p: "e" });
+      else if (m[2]) out.push({ t: m[0], p: "m" });
+      else if (m[4]) out.push({ t: m[0], p: "w" });
+      else { var a = m.index, e = a + m[0].length, p = a; for (i = a; i < e; i++) if (nm[i]) { if (i > p) out = out.concat(cut(s.slice(p, i))); out.push({ t: s.substr(i, nm[i]), p: "N" }); p = i + nm[i]; i = p - 1; } if (p < e) out = out.concat(cut(s.slice(p, e))); }
+    }
+    /* 数字和量词合成一个词：二十分钟、3200多场、第一位、每一个 */
+    for (i = 0; i < out.length; i++) if (out[i].t === "十分" && ((out[i + 1] || {}).t === "钟" || i && isNum(out[i - 1].t))) { var zz = (out[i + 1] || {}).t === "钟"; out.splice(i, zz ? 2 : 1, { t: "十", p: "m" }, { t: zz ? "分钟" : "分", p: "q" }); }
     var r = [];
     for (i = 0; i < out.length; i++) {
-      var a = out[i];
-      if (/^[到过完好见成]了$/.test(a)) { r.push(a[0], "了"); continue; }
-      for (var k = 3; k >= 1; k--) { var j = out.slice(i, i + k + 1).join(""); if (i + k < out.length && JOIN.has(j)) { a = j; i += k; break; } }
-      r.push(a);
+      var o = out[i], x = i, t = "";
+      if (o.t.length === 1 && out[i + 1] && out[i + 2] && /^[一了]$/.test(out[i + 1].t) && out[i + 2].t === o.t) { r.push({ t: o.t + out[i + 1].t + o.t, p: "v" }); i += 2; continue; }
+      if (SUR.indexOf(o.t) >= 0 && out[i + 1] && /^[总董]$/.test(out[i + 1].t)) { r.push({ t: o.t + out[i + 1].t, p: "n" }); i++; continue; }
+      if (o.p === "v" && /^(做|讲|学|说|看|想|听|写|用|养|变|长|扩|放|走|跑|跳|弄|搞|写|画|准备)$/.test(o.t) && out[i + 1] && /^(好|大|小|强|透|完|稳|懂)$/.test(out[i + 1].t) && (i + 2 >= out.length || !/[ng]/.test(out[i + 2].p))) { r.push({ t: o.t + out[i + 1].t, p: "v" }); i++; continue; }
+      if (/^第[一二三四五六七八九十百\d]*$/.test(o.t) || o.t === "第") { t = o.t; x = i + 1; while (out[x] && isNum(out[x].t)) t += out[x++].t; if (t.length > 1) { if (out[x] && UNIT.test(out[x].t)) t += out[x++].t; r.push({ t: t, p: "O" }); i = x - 1; continue; } x = i; t = ""; }
+      var every = /^(每|整整|近|约|超|每隔)$/.test(o.t) && out[i + 1] && isNum(out[i + 1].t); if (every) { t = o.t; x++; }
+      if (isNum((out[x] || {}).t || "") && !(/^(十分|千万|万一|一一|一二|三三两两)$/.test(out[x].t))) {
+        while (out[x] && (isNum(out[x].t) || (out[x].t === "多" && out[x + 1] && UNIT.test(out[x + 1].t)))) t += out[x++].t;
+        if (/^百分之./.test(t) || /[百千万亿\d%]$/.test(t) && t.length > 1) { if (!(out[x] && UNIT.test(out[x].t))) { r.push({ t: t, p: "M" }); i = x - 1; continue; } }
+        if (t === "一" && !(out[x] && UNIT.test(out[x].t))) { r.push({ t: o.t, p: "m" }); continue; }
+        var u = 0; while (u < 2 && out[x] && UNIT.test(out[x].t) && !(u && !/^(人次|多|余|月|人|小时|亿|万|线)$/.test(out[x].t)) && !(out[x].t === "里" && !/\d|[二三五八十百千]/.test(t))) { t += out[x++].t; u++; }
+        if (/[年天月周小时分钟]$/.test(t) && out[x] && /^(前|后|以前|以后|之前|之后)$/.test(out[x].t)) { r.push({ t: t + out[x].t, p: "t" }); i = x; continue; }
+        r.push({ t: t, p: u || every ? "M" : "m" }); i = x - 1; continue;
+      }
+      if (/^第[一二三四五六七八九十\d]/.test(o.t)) o.p = "O";
+      if (o.t === "人才" && out[i - 1] && out[i - 1].t === "的" && out[i + 1] && /^(会|能|能够|可以|敢|懂|有|是)$/.test(out[i + 1].t)) { r.push({ t: "人", p: "n" }, { t: "才", p: "d" }); continue; }
+      if (o.p === "m" && /^一(倍|半|百|千|万|亿)/.test(o.t)) o.p = "M";
+      if (/^(这|那|上|下|同)$/.test(o.t) && out[i + 1] && /^一./.test(out[i + 1].t + ((out[i + 2] || {}).t || "")) && (out[i + 1].t === "一" || /^一(次|个|站|步|句|场|位|刻|年|天|代|届)$/.test(out[i + 1].t))) { var tj = o.t + out[i + 1].t; i++; if (out[i].t === "一" && out[i + 1] && UNIT.test(out[i + 1].t)) tj += out[++i].t; r.push({ t: tj, p: "r" }); continue; }
+      if (o.t === "每" && out[i + 1] && UNIT.test(out[i + 1].t)) { r.push({ t: o.t + out[i + 1].t, p: "M" }); i++; continue; }
+      if (/^(这|那|哪|几|上|下|本|整|全|各)$/.test(o.t) && out[i + 1] && /^(个|位|场|次|种|条|份|件|句|家|届|项|段|些|天|年|刻|座|首|群|部)$/.test(out[i + 1].t) && !(o.t === "上" && i)) { r.push({ t: o.t + out[i + 1].t, p: "r" }); i++; continue; }
+      r.push({ t: o.t, p: o.p });
     }
     return r;
   }
+  function words(s) { return tok(s).map(function (x) { return x.t; }); }
+  var AUTO = {};                                     /* 词典来的多音词：要和分词边界对得上才用 */
+  (READ || "").split("|").forEach(function (x) { var i = x.indexOf(":"); if (i > 0 && !WORDS[x.slice(0, i)]) { WORDS[x.slice(0, i)] = x.slice(i + 1).split(" "); AUTO[x.slice(0, i)] = 1; } });
+  Object.keys(WORDS).forEach(function (w) { if (w.length > MAXW) delete WORDS[w]; });
 
   /* ---------- 拼音 ---------- */
   function pinyin(s) {
     var cs = Array.from(s), out = cs.map(function (c) { return han(c) ? (PY[c] || "") : ""; }), fixed = {}, i, j;
-    var st = {}, p = 0; words(s).forEach(function (w) { st[p] = w; p += Array.from(w).length; });
+    var st = {}, p = 0, en = {}; words(s).forEach(function (w) { st[p] = w; p += Array.from(w).length; en[p] = 1; });
     for (i = 0; i < cs.length;) {
       var hit = 0;
       for (var L = Math.min(MAXW, cs.length - i); L > 1; L--) {
         var t = cs.slice(i, i + L).join("");
-        if (WORDS[t] && !bad(t, cs, i, st)) { WORDS[t].forEach(function (q, k) { out[i + k] = q; fixed[i + k] = 1; }); hit = L; break; }
+        if (WORDS[t] && !(AUTO[t] && !(st[i] && en[i + L])) && !bad(t, cs, i, st)) { WORDS[t].forEach(function (q, k) { if (q) { out[i + k] = q; fixed[i + k] = 1; } }); hit = L; break; }
       }
       i += hit || 1;
     }
@@ -118,7 +185,7 @@
       if (c === "儿" && /[会点事玩这那哪花块味劲]/.test(pv)) out[i] = "r";
       if (c === "里" && /[心手家眼夜校园城屋嘴梦]/.test(pv)) out[i] = "lǐ";
     }
-    /* 变调：一、不 */
+        /* 变调：一、不 */
     var NUM = /[零〇一二三四五六七八九十百千万亿两\d]/;
     for (i = 0; i < cs.length; i++) {
       if (fixed[i]) continue;
@@ -157,189 +224,301 @@
     return false;
   }
 
-  /* ---------- 词性小表（只放判断停连重音要用的） ---------- */
-  var TOPIC = S("现在 此刻 下面 首先 其次 最后 接下来 目前 同时 因此 然而 如今 近年来 随后 届时 另外 此外 总之 毕业后 大学期间");
-  var HEADV = S("是 有 说 认为 觉得 发现 希望 相信 表示 知道 看到 看见 听到 想 想要 意识到 明白 感谢 欢迎 祝 祝愿 预祝 邀请 有请 请 来自 分为 变成 成为 作为 叫做 包括 需要 就是 还是 可能 可以 能够");
-  var PREP = S("在 从 把 将 对 对于 关于 向 为 为了 给 用 以 由 被 跟 和 与 及 以及 并 并且 而 而且 但 或 或者 还是 让 使 使得 随着 通过 按照 根据 围绕 往 朝 比 就 才 都 也 还 又 能 能够 可以 可能 应该 必须 一定 会 将会 正在 已经 已 曾 不仅 不只 不再 不用 没有 依然 仍然 始终 共同 此次 这次 一起 一共 总共 分别 专门 特意");
-  var VERB = S("进入 走进 走向 举行 举办 来自 变成 成为 分为 分享 参与 做过 做 学习 学会 看见 看到 感受 感受到 带来 带动 落地 完成 实现 推动 提供 打造 建立 创造 创办 负责 担任 主持 组织 策划 解决 帮助 支持 选择 开始 启动 开启 见证 共同 相聚 齐聚 欢聚 迎来 走过 经历 获得 取得 赢得 超过 达到 提升 提高 降低 减少 增加 改变 影响 决定 面对 需要 希望 愿意 准备 介绍 说明 展示 发布 研究 发现 提出 使用 运用 结合 转到 转化 留下 记住 停留 期待 邀请 请 送上 致以 表示 发展 探讨 讨论 聊 讲 讲述 拥有 具备 赴 抽出 回到 来到 站在 坐在 属于 等于 意味着 只是 就是 是 有 没有 不是 而是 说 问 想 等 用 靠 找 写 拿 放 送 接 学 教 听 看 走");
-  var NOLEFT = S("的 地 得 不 没 很 最 更 太 非常 十分 特别 一 第 这 那 每 各 某 几 该 本 此 多 大 小 老 新 好 我的 在 从 把 将 对 向 为 给 用 以 由 被 跟 和 与 及 或 而 并 但 就 才 都 也 还 又 再 只 仅 能 会 要 想 可 可以 应该 必须 可能 已经 正在 曾 让 使 请 是 有 叫 这个 那个 这些 那些 每个 每位 每一 一个 一位 一场 一次 一种 一条 一份 两 两个 三 四 五 六 七 八 九 十 百 千 万 超过 近 约 来 去 越 边 所 之 等 如果 因为 虽然 怎么 如何 为什么 什么 哪些 哪 多少 谁 何");
-  var NORIGHT = S("的 地 得 了 着 过 们 吗 呢 吧 啊 呀 啦 嘛 等 等等 之 里 上 中 下 内 外 时 后 前 间 来 去 起来 下来 出来 下去 个 位 名 场 次 年 月 日 号 点 分 岁 种 条 份 件 句 步 天 家 届 项 支 段 人次 而言 来说 来讲 之间 之后 之前 以上 以下 以来 以内 左右 一样 似的 这样 先生 女士 教授 老师 同学 们 到 在 成 给 好 完 见 住 掉 会儿");
-  var FUNC = S("的 地 得 了 着 过 们 吗 呢 吧 啊 呀 啦 嘛 等 等等 是 有 在 从 把 将 对 向 为 给 用 以 由 被 跟 和 与 及 以及 或 或者 而 并 并且 但 但是 就 才 都 也 还 又 再 只 能 会 要 想 可 可以 可能 已经 正在 让 使 请 来 去 上 下 里 中 内 外 时 后 前 间 到 个 位 名 场 次 种 条 份 件 句 我 你 您 他 她 它 我们 你们 他们 她们 大家 自己 咱们 这 那 这个 那个 这些 那些 这里 那里 各位 每 每位 每个 很多 许多 各 一 一个 一位 一下 一些 一样 来说 来讲 而言 之后 之前 以后 以前 时候 起来 下来 出来 过来 所以 因为 如果 虽然 然后 于是 今天 现在 下面 首先 接下来 什么的 先生 女士 教授 老师 同学 同学们 朋友们 嘉宾 很 太 说 叫 做 没 不 先 身上 谢谢 感谢 欢迎 呢 哦 会儿 开始 进行 一起 尊敬 亲爱 尊敬的 亲爱的".concat(" 第 之 所 其 此 该 本 来自 以上 左右 方面 当中 其中 为了 通过 一会儿 一下子 起步 出发 结束 结合 分别 同样 也是 就是 交流 过来 站在 坐在 走在 来到 在这里 在这儿"));
-  var TITLE = /^(先生|女士|教授|老师|博士|院长|主任|总监|总裁|校长|会长|董事长|经理|主席|书记|局长|部长)$/;
-  var FOCUS = { "真正": 1, "唯一": 1, "关键": 0, "核心": 0, "必须": 1, "一定": 1, "只有": 1, "永远": 1, "绝对": 1, "从未": 1, "第一次": 0, "从来": 1, "亲手": 1, "亲自": 1, "整整": 1, "超过": 1, "突破": 1, "不仅": 1, "而是": 1, "却是": 1, "反而": 1, "尤其": 1, "特别是": 1, "更是": 1, "正是": 1, "恰恰": 1, "首次": 0, "全新": 0, "靠": 1 };
-  var CNNUM = /^(上百|上千|上万|成百上千|数百|数千|数万|近百|近千|近万)$|^[零〇一二三四五六七八九十百千万亿两半几多数近约超\d.,%]+$/;
-  var UNIT = /^(个|位|名|场|次|年|月|日|号|天|分钟|小时|秒|岁|种|条|份|件|句|步|家|届|项|支|段|人次|人|万人|倍|元|块|亿|万|千|百|多|余|多年|多场|多个|多家|米|公里|度|遍|层|轮|大|部分|环节|专业|页|字|年来|年间|周|周年|季|章|道|把|张|篇|本|台|套|类)$/;
+
+  /* ---------- 判断停连重音要用的小表 ---------- */
+  var FUNC = S("的 地 得 了 着 过 们 吗 呢 吧 啊 呀 啦 嘛 等 等等 是 有 在 从 把 将 对 向 为 给 用 以 由 被 跟 和 与 及 以及 或 或者 而 并 并且 但 但是 就 才 都 也 还 又 再 只 能 会 要 想 可 可以 可能 能够 应该 已经 正在 让 使 请 来 去 到 上 下 里 中 内 外 时 后 前 间 我 你 您 他 她 它 我们 你们 他们 她们 大家 自己 咱们 这 那 这个 那个 这些 那些 这里 那里 这样 那样 各位 各 很多 许多 一些 一下 一样 来说 来讲 而言 之后 之前 以后 以前 时候 起来 下来 出来 过来 所以 因为 如果 虽然 然后 于是 很 太 说 叫 做 没 不 先 谢谢 感谢 欢迎 开始 进行 一起 尊敬 亲爱 先生 女士 教授 老师 同学 朋友 嘉宾 来宾 第 之 所 其 此 该 本 以上 左右 方面 当中 其中 为了 通过 分别 同样 就是 没有 知道 觉得 认为 希望 人 事 事情 东西 地方 样子 方式 时间 日子 一会儿 身上 正 将 来自 比 尽量 尽快 需要 看到 听到 刚才 其实 又 最 更 非常 十分 今天 现在 下面 首先 接下来 最后 发现 表示 成为 变成 作为");
+  var TITLE = /^(先生|女士|教授|老师|博士|院长|主任|总监|总裁|校长|会长|董事长|总经理|经理|主席|书记|局长|部长)$/;
+  var MANNER = S("准时 亲自 亲手 马上 立刻 主动 从来 从未 稳稳 悄悄 默默 深深 紧紧 静静 慢慢 渐渐 终于 居然 竟然 偏偏 恰恰 再次 随时 面对面 一步步 彻底 完全 重新 共同 认真 用心 永远 必须 一定 唯一 真正 绝对 整整 好好 提前 按时 顺利 圆满 成功 始终 如约 毫无保留 全力以赴 携手 并肩 当场 临时 及时 免费 独立 从头");
+  var LIGHT = /^(是|有|在|做|说|叫|让|来|去|到|请|想|要|会|能|把|给|用|看|听|讲|聊|走|等|进入|进行|开始|举行|举办|来到|介绍|觉得|认为|知道|希望|发现|负责|参与|出席|参加|回答|收集|访谈|成为|分为|来自|带来|感受|拥有|完成|需要|负责过|突破|超过)$/;
+  var THINK = S("觉得 认为 以为 发现 希望 相信 表示 知道 看到 意识到 明白 提醒 说明 证明 意味着 感谢 介绍 回答 重视 负责 迎来 许下 见证 感受 来自 就是 只是 而是");
+  var ADV = S("就 才 都 也 还 又 再 只 能 会 将 要 可 可以 可能 能够 应该 必须 一定 已经 已 正在 曾 曾经 仍然 依然 始终 一直 从来 不仅 不只 不再 不用 没有 没 不 共同 此次 一起 分别 专门 总 总是 永远 终于 马上 真正 最 更 正 仍 仍在 主动 准时 主要 刚刚 很 非常 其实");
+  var PREP = S("在 从 把 将 对 对于 关于 向 为 为了 给 用 以 由 被 跟 让 使 使得 随着 通过 按照 根据 围绕 往 朝 比 靠 和 与");
+  var GENERIC = /^(会议|日子|人|事|事情|时候|东西|地方|时刻|一天|问题|现场|路|话|方式|样子|过程|感觉|机会|生活|时间|客人|掌声)$/;
+  var ANT = {}; ("复杂 简单|过去 现在|过去 今天|以前 现在|昨天 今天|今天 明天|开始 结束|轻松 忙|容易 难|简单 难|快 慢|高 低|高 矮|大 小|多 少|远 近|新 旧|新 老|里 外|传统 现代|线上 线下|校园 产业|校园 社会|学生 老师|被动 主动|失败 成功|问题 答案|理论 实践|理想 现实|机器 人|数量 质量|结果 过程|起点 终点|相识 相爱|相遇 相守|陌生 熟悉|紧张 从容|害怕 勇敢|眼泪 笑容|冬天 春天|黑夜 黎明|黑暗 光明|台上 台下|台前 幕后|口才 倾听|加 减|加法 减法|增加 减少|提高 降低|上升 下降|买 卖|成本 收入|投入 产出|输入 输出|个人 团队|自己 别人|国内 国外|城市 乡村|男人 女人|早 晚|冷 热|轻 重|短 长|安静 热闹|孤独 陪伴|平凡 伟大|普通 特别|画面 真实感|梦想 现实|被看见 看见|战争 和平").split("|").forEach(function (x) { var a = x.split(" "); (ANT[a[0]] = ANT[a[0]] || {})[a[1]] = 1; (ANT[a[1]] = ANT[a[1]] || {})[a[0]] = 1; });
+  var EVENT = /^(交流会|发布会|大会|年会|论坛|峰会|盛典|典礼|晚会|晚宴|大赛|音乐会|分享会|座谈会|研讨会|展览|开幕式|闭幕式|颁奖礼|颁奖典礼|婚礼)$/;
 
   /* ---------- 主流程 ---------- */
   var APPLAUSE = /(掌声|鼓掌|有请|欢迎|感谢|谢谢|干杯|正式开始|圆满(结束|成功)|起立)/;
+  var MARKED = /[⌒‖]|[㐀-鿿，。！？；：、”》\*】] *\/{1,2}(?= *[㐀-鿿A-Z\d“《【\*\n]|$)/;
   function annotate(text, opt) {
     opt = opt || {}; var den = opt.density == null ? 1 : opt.density;
-    var raw = String(text || "").replace(/\r/g, "").split("\n"), lines = [], wid = 0;
+    var src = String(text || "").replace(/\r/g, ""), given = MARKED.test(src) && /【[^】]+】|\*\*[^*]+\*\*|[⌒‖]/.test(src);
+    var raw = src.split("\n"), lines = [], wid = 0, body = [];
     raw.forEach(function (ln, li) {
-      var s = ln.trim(); if (!s) { if (lines.length && lines[lines.length - 1].kind !== "gap") lines.push({ kind: "gap", chars: [] }); return; }
-      var kind = /^(【.*】|\[.*\]|（.*）|\(.*\))$/.test(s) ? "stage" : /^#{1,3}\s*/.test(s) ? "head" : "text";
+      var s = ln.trim(), own = null; if (!s) { if (lines.length && lines[lines.length - 1].kind !== "gap") lines.push({ kind: "gap", chars: [] }); return; }
+      var kind = /^(【[^】]*】|\[[^\]]*\]|（[^）]*）|\([^)]*\))$/.test(s) ? "stage" : /^#{1,3}\s*/.test(s) ? "head" : "text";
       if (kind === "head") s = s.replace(/^#{1,3}\s*/, "");
       if (kind === "text" && s.length <= 14 && !/[，。！？：；,.!?:;]$/.test(s) && /^([一二三四五六七八九十]+、|第[一二三四五六七八九十\d]+[部分章节环节页])/.test(s)) kind = "head";
-      var cs = Array.from(s), ps = pinyin(s), ch = [], p = 0;
-      words(s).forEach(function (w) { var a = Array.from(w); wid++; a.forEach(function (c) { ch.push({ c: c, py: ps[p], st: 0, w: wid, m: "", skip: 0 }); p++; }); });
+      if (given && kind !== "stage") { own = readMarks(s); s = own.s; if (!s) return; }
+      var cs = Array.from(s), ps = pinyin(s), ch = [], p = 0, tk = tok(s);
+      tk.forEach(function (w) { wid++; Array.from(w.t).forEach(function (c) { ch.push({ c: c, py: ps[p], st: own && own.st[p] ? 1 : 0, w: wid, m: own && own.m[p] || "", skip: 0 }); p++; }); });
       var dep = 0; ch.forEach(function (x) { if (/[（(【\[]/.test(x.c)) dep++; x.skip = kind === "stage" || dep > 0 ? 1 : 0; if (/[）)】\]]/.test(x.c)) dep = Math.max(0, dep - 1); });
       lines.push({ kind: kind, chars: ch });
-      var nextStage = /^(【|（|\()/.test((raw.slice(li + 1).find(function (x) { return x.trim(); }) || "").trim()) && /掌声|鼓掌|起立|停顿|音乐/.test(raw.slice(li + 1).find(function (x) { return x.trim(); }) || "");
-      var last = !raw.slice(li + 1).some(function (x) { return x.trim() && !/^(【|（|\()/.test(x.trim()); });
-      if (kind === "text") mark(ch, den, nextStage, last);
+      var follow = (raw.slice(li + 1).find(function (x) { return x.trim(); }) || "").trim();
+      if (kind === "text" && !own) body.push({ ch: ch, tk: tk, stage: /^(【|（|\()/.test(follow) && /掌声|鼓掌|起立|停顿|音乐/.test(follow), last: !raw.slice(li + 1).some(function (x) { return x.trim() && !/^(【|（|\()/.test(x.trim()); }) });
     });
+    if (body.length) whole(body, den);
     while (lines.length && lines[lines.length - 1].kind === "gap") lines.pop();
     return { lines: lines };
   }
+  /* 已经标好的稿子（自己标的，或 AI 标好贴回来的）：照着读，不重新判断 */
+  function readMarks(s) {
+    var r = "", st = [], m = [], on = 0;
+    for (var i = 0; i < s.length; i++) {
+      var c = s[i];
+      if (c === "*" && s[i + 1] === "*") { on = on ? 0 : 1; i++; continue; }
+      if (c === "【") { on = 1; continue; } if (c === "】") { on = 0; continue; }
+      if (c === "⌒" || c === "‖" || (c === "/" && !/[A-Za-z\d]/.test(s[i + 1] || "") | /[^A-Za-z\d]/.test(s[i - 1] || ""))) { var k = c; if (c === "/" && s[i + 1] === "/") { k = "//"; i++; } while (/\s$/.test(r)) r = r.slice(0, -1); var at = Array.from(r).length - 1; if (at >= 0) m[at] = k; while (s[i + 1] === " ") i++; continue; }
+      r += c; if (!/[\uDC00-\uDFFF]/.test(c)) st[Array.from(r).length - 1] = on && !/\s/.test(c);
+    }
+    return { s: r, st: st, m: m };
+  }
 
-  function mark(ch, den, nextStage, last) {
-    /* 切成小句 */
-    var n = ch.length, cl = [], s = 0, i;
+  /* 整篇一起看：先切句，记下每个词第一次出现在哪；再逐句定停连和重音 */
+  function whole(body, den) {
+    var first = {}, count = {}, sn = 0, all = [];
+    body.forEach(function (b) {
+      var P = parse(b); b.P = P;
+      P.cl.forEach(function (c) { c.sn = sn; c.T.forEach(function (t) { if (t.t.length > 1 && !FUNC.has(t.t)) { if (first[t.t] == null) first[t.t] = sn; count[t.t] = (count[t.t] || 0) + 1; } }); if (/[。！？!?；;]/.test(c.p)) sn++; }); sn++;
+    });
+    body.forEach(function (b) { punct(b); phrase(b, den); var cur = []; b.P.cl.forEach(function (c) { if (c.T.length) cur.push(c); if (/[。！？!?；;]/.test(c.p)) { if (cur.length) all.push({ b: b, s: cur }); cur = []; } }); if (cur.length) all.push({ b: b, s: cur }); });
+    var mem = { gap: 9 };
+    all.forEach(function (x, i) { stress(x.b, x.s, den, { first: first, count: count, prev: i && all[i - 1].b === x.b ? all[i - 1].s : null, next: all[i + 1] && all[i + 1].s, mem: mem }); });
+  }
+  function parse(b) {
+    var ch = b.ch, n = ch.length, cl = [], s = 0, i, pos = 0, T = [];
+    b.tk.forEach(function (t) { var L = Array.from(t.t).length; T.push({ t: t.t, p: t.p, a: pos, b: pos + L }); pos += L; });
+    var inT = [], dt = 0; for (i = 0; i < n; i++) { if (ch[i].c === "《") dt++; inT[i] = dt > 0; if (ch[i].c === "》") dt = Math.max(0, dt - 1); } if (dt) inT = [];
+    var push = function (a, e, p, at) { cl.push({ a: a, e: e, p: p, at: at, T: T.filter(function (t) { return t.a >= a && t.b <= e && t.p !== "w"; }) }); };
     for (i = 0; i < n; i++) {
-      if (ch[i].skip) { if (s < i) cl.push([s, i, ""]); s = i + 1; continue; }
-      if (STOP.test(ch[i].c) || (ch[i].c === "." && (/\s/.test((ch[i + 1] || { c: " " }).c) || /[^\x00-\x7f]/.test((ch[i - 1] || {}).c || "")))) {
+      if (ch[i].skip) { if (s < i) push(s, i, "", i - 1); s = i + 1; continue; }
+      if (STOP.test(ch[i].c) && !inT[i] && !(/[.,]/.test(ch[i].c) && /\d/.test((ch[i + 1] || {}).c || "")) || (ch[i].c === "." && (/\s/.test((ch[i + 1] || { c: " " }).c) || /[^\x00-\x7f]/.test((ch[i - 1] || {}).c || "")))) {
         var e = i; while (e + 1 < n && /[，。、；：！？,;!?…—”’」』》）)"]/.test(ch[e + 1].c) && !ch[e + 1].skip) e++;
-        var punc = ""; for (var k = i; k <= e; k++) punc += ch[k].c;
-        cl.push([s, i, punc, e]); s = e + 1; i = e;
+        var pu = ""; for (var k = i; k <= e; k++) pu += ch[k].c;
+        push(s, i, pu, e); s = e + 1; i = e;
       }
     }
-    if (s < n) cl.push([s, n, "", n - 1]);
-    cl = cl.filter(function (c) { return c[1] > c[0] || c[2]; });
-    var txt = function (a, b) { var r = ""; for (var k = a; k < b; k++) r += ch[k].c; return r; };
-    var size = function (a, b) { var r = txt(a, b); return (r.match(/[㐀-鿿]/g) || []).length + (r.match(/[A-Za-z]+/g) || []).length * 2 + (r.match(/\d/g) || []).length; };
+    if (s < n) push(s, n, "", n - 1);
+    cl = cl.filter(function (c) { return c.e > c.a || c.p; }).filter(function (c, q) { return !(q === 0 && /^(\d{1,2}|[一二三四五六七八九十])$/.test(str(ch, c.a, c.e)) && /^[.、．]/.test(c.p)); });
+    var inq = [], d = 0; for (i = 0; i < n; i++) { if (/[《“「『]/.test(ch[i].c)) d++; inq[i] = d > 0; if (/[》”」』]/.test(ch[i].c)) d = Math.max(0, d - 1); }
+    return { cl: cl, inq: inq };
+  }
+  function str(ch, a, b) { var r = ""; for (var k = a; k < b; k++) r += ch[k].c; return r; }
+  function size(ch, a, b) { var r = str(ch, a, b); return (r.match(/[㐀-鿿]/g) || []).length + (r.match(/[A-Za-z]+/g) || []).length * 2 + (r.match(/\d/g) || []).length; }
 
-    cl = cl.filter(function (c, q) { return !(q === 0 && /^(\d{1,2}|[一二三四五六七八九十])$/.test(txt(c[0], c[1])) && /^[.、．]/.test(c[2])); });
-    if (!cl.length) return;
-    /* 标点处的停 */
-    var sentStart = 0;
+  /* 标点处的停 */
+  function punct(b) {
+    var ch = b.ch, cl = b.P.cl, from = 0;
     cl.forEach(function (c, q) {
-      var p = c[2], at = c[3] == null ? c[1] - 1 : c[3], nx = cl[q + 1]; if (at < 0 || at >= n) return;
-      var m = "", end = !nx;
-      var sent = txt(cl[sentStart][0], c[1]);
-      if (/[。！？!?.]/.test(p) || (end && !/[，、,]/.test(p))) {
-        m = "//";
-        if (/[！!]/.test(p) && APPLAUSE.test(sent) && !/^(谢谢|感谢)[^，]{0,6}$/.test(sent) && (end || nextStage)) m = "‖";
-        if (end && (nextStage || last)) m = "‖";
+      var p = c.p, at = c.at, nx = cl[q + 1], end = !nx, m = ""; if (at < 0 || at >= ch.length) return;
+      var sent = str(ch, cl[from].a, c.e);
+      if (/[。！？!?.]/.test(p) || (end && !/[，、,：:；;]/.test(p))) {
+        m = "//"; if (/[！!]/.test(p) && APPLAUSE.test(sent) && !/^(谢谢|感谢)[^，]{0,6}$/.test(sent) && (end || b.stage)) m = "‖"; if (end && (b.stage || b.last)) m = "‖";
       } else if (/…/.test(p)) m = "//";
-      else if (/—/.test(p)) m = /(是|却|叫|做|为|有)$/.test(txt(c[0], c[1])) ? "‖" : "/";
+      else if (/—/.test(p)) m = /(是|却|叫|做|为|有)$/.test(str(ch, c.a, c.e)) ? "‖" : "/";
       else if (/[：:]/.test(p)) m = end ? "//" : "/";
       else if (/[；;]/.test(p)) m = "//";
-      else if (/、/.test(p)) m = nx && size(c[0], c[1]) <= 3 + (/^(一|二|三|四|五|六|七|八|九|十)$/.test(txt(c[0], c[1])) ? 9 : 0) && size(nx[0], nx[1]) <= 3 ? "⌒" : "/";
+      else if (/、/.test(p)) m = nx && size(ch, c.a, c.e) <= 3 && !/^[一二三四五六七八九十]$/.test(str(ch, c.a, c.e)) && size(ch, nx.a, nx.e) <= 3 ? "⌒" : "/";
       else if (/[，,]/.test(p)) m = "/";
       ch[at].m = m;
-      if (/[。！？!?.；;]/.test(p)) sentStart = Math.min(q + 1, cl.length - 1);
+      if (/[。！？!?.；;]/.test(p)) from = Math.min(q + 1, cl.length - 1);
     });
+  }
 
-    /* 长句里面的停和连 */
-    var toks = function (a, b) { var r = [], k = a; while (k < b) { var e = k + 1; while (e < b && ch[e].w === ch[k].w) e++; r.push({ a: k, b: e, t: txt(k, e) }); k = e; } return r; };
-    var inq = []; (function () { var d = 0; for (var k = 0; k < n; k++) { if (/[《“「『]/.test(ch[k].c)) d++; inq[k] = d > 0; if (/[》”」』]/.test(ch[k].c)) d = Math.max(0, d - 1); } })();
-    var LIM = [15, 11, 9][den];
-    function split(a, b, depth) {
-      var T = toks(a, b), tot = size(a, b), best = null;
-      if (tot < (TOPIC.has((T[0] || {}).t) ? 6 : LIM) || T.length < 2) return;
+  /* 句子中间的停连：在意思的接缝处（主语和谓语之间、话题后面、长宾语前面），不拆开词组 */
+  function phrase(b, den) {
+    var ch = b.ch, inq = b.P.inq, LIM = [16, 9, 8][den], TH = [2.2, 1.1, .5][den];
+    var isV = function (t) { return /[vg]/.test(t.p) && !ADV.has(t.t); }, isN = function (t) { return /[nNeslMgjt]/.test(t.p) || /^(我们|你们|他们|大家|他|她|这些|两位|各位|这个|这种|自己)$/.test(t.t); };
+    function split(T, dep) {
+      if (T.length < 2) return; var a = T[0].a, e = T[T.length - 1].b, tot = size(ch, a, e), best = null;
+      var lead = T[0].p === "t" || /^(首先|下面|接下来|最后|现在|今天)$/.test(T[0].t);
+      if (tot < (lead && T[0].t !== "今天" && !dep ? 7 : LIM)) return;
       for (var k = 1; k < T.length; k++) {
-        var L = T[k - 1].t, R = T[k].t, at = T[k].a, l = size(a, at), r = size(at, b), sc = 0;
-        if (inq[at] && inq[at - 1]) continue; if (/^(我们|我|你|你们|您|他|他们|她|她们|它|咱们|谁)$/.test(L) && l < 5) continue;
-        if (!han(R[0]) && !/[《“「A-Za-z\d]/.test(R[0])) continue;
-        var topic = k === 1 && TOPIC.has(L) && !(L === "最后" && /^[一两几\d这那的]/.test(R));
-        if ((l < 3 && !topic) || r < 3) continue;
-        if (topic) sc += 5;
-        if (!topic && !/^[《“「]/.test(R) && (NOLEFT.has(L) && !(L === "的" && r >= 5))) continue;
-        if (NORIGHT.has(R) || (CNNUM.test(L) && (UNIT.test(R) || CNNUM.test(R)))) continue;
-        if (L === "的") sc -= 1.2; if (l < 4) sc -= 1; if (T[k + 1] && T[k + 1].t === "的" && VERB.has(R)) sc -= 2; if (/^(是|有)$/.test(R) && r <= 4) continue;
-        if (PREP.has(R)) sc += 2.6; else if (VERB.has(R)) sc += 2.4;
-        if (/^(和|与|及|以及|而|但|并|并且)$/.test(R)) sc += r >= 4 && l >= 4 ? .8 : -2.5;
-        if (L === "了" || L === "过") sc += 1.4;
-        if (/^(来说|来讲|而言|时|后|之后|以后|里|上|中|之间|时候|之前|们|同学|同学们|嘉宾|老师|朋友|心里|现场|学校|一下|两位|各位|大家|平时|当中|期间|以来)$/.test(L)) sc += 1.5;
-        if (HEADV.has(L) && !NOLEFT.has(L)) sc += 1;
-        if (/^(是|有|为|叫)$/.test(R) && l >= 4) sc += .4;
-        if (k > 1 && T[k - 2] && /^(在|从|对|向|把|将|用|以|跟)$/.test(T[k - 2].t) && PREP.has(R) === false && VERB.has(R)) sc += .8;
-        if (T[k - 2] && T[k - 2].t === "的" && !topic) sc -= 1.3;
-        if (/^[《“「]/.test(R)) sc += 3.5;
-        sc -= topic ? 0 : Math.abs(l / tot - .5) * 3.2;
-        if (!best || sc > best.sc) best = { sc: sc, at: at, l: l, r: r, topic: topic };
+        var L = T[k - 1], R = T[k], N = T[k + 1] || { t: "", p: "" }, L2 = T[k - 2] || { t: "", p: "" }, l = size(ch, a, R.a), r = size(ch, R.a, e), sc = null;
+        if (inq[R.a] && inq[R.a - 1] && !/[《“「『]/.test(ch[R.a].c) && !/[《“「『]/.test(ch[R.a - 1].c)) continue;
+        if (L.b < R.a) { if (/[《“「『]/.test(str(ch, L.b, R.a)) && l >= 3) sc = 4; else continue; }
+        if (L.t === "的" && L2.t && /[《]/.test(str(ch, R.a - 1, R.a + 1))) continue;
+        var topic = k === 1 && lead && !(/^[的后之]/.test(R.t));
+        if (sc === null) {
+          if ((l < 3 && !topic) || r < 3) continue;
+          if (/^(的|地|得|了|着|过|们|吗|呢|吧|啊|等|之|里|上|中|下|内|外|时|后|前|间|来说|而言|左右|以上|以下|以来|之间|之后|之前|先生|女士|教授|老师|同学|到|成|给|好|完|见|住|掉)$/.test(R.t) || R.p === "u" || R.p === "y" || R.p === "q" || (R.p === "f" && L.p !== "v")) continue;
+          if (/^(地|得|不|没|很|最|更|太|非常|十分|特别|第|每|各|某|该|本|此|多)$/.test(L.t) || ADV.has(L.t) || PREP.has(L.t) || L.p === "r" && !isN(L) || /[dpcbm]/.test(L.p)) continue;
+          if (/^(我|你|您|他|她|它|我们|你们|他们|大家)$/.test(L.t) && l < 5) continue;
+          if (/[MO]/.test(L.p) && /[nag]/.test(R.p) || /号$/.test(L.t) && R.p === "n") continue;
+          if (L.p === "g" && /[ng]/.test(R.p) && k > 1 && TITLE.test(L2.t)) continue;
+          if (L.p === "O" && !/[dpv]/.test(R.p)) continue;
+          if (L.p === "t" && (R.p === "t" || R.p === "M" && /[天年周月]$/.test(R.t))) continue;
+          if (R.t === "是" && /[《“]/.test(str(ch, R.b, R.b + 1))) continue;
+          if (/^(到|在|给|成|向|于|把|被)$/.test(L.t)) continue;
+          if (topic && (R.p === "O" || size(ch, R.a, R.b) <= 3 && /[nr]/.test(R.p) && (ADV.has(N.t) || N.p === "v" || N.p === "p"))) sc = .4;
+          else if (topic) sc = /^(今天|现在|去年|今年|明年|过去|刚才|后来)$/.test(L.t) ? .6 : 4.5;
+          else if (/^(这里|这儿)$/.test(L.t) && R.p === "v") sc = 1.8;
+          else if (/^(时|后|以后|之后|之前|时候|里|上|中|以来|来说|来讲|而言|当中|期间)$/.test(L.t) || /(后|时)$/.test(L.t) && L.p === "t") sc = N.t === "的" ? 0 : 3;
+          else if (/^(是|就是)$/.test(L.t) && l >= 5 && r >= 6 && (L2.t === "的" || /^(因为|为了|把|让)$/.test(R.t))) sc = 3.2;
+          else if (L.p === "v" && R.p === "M" && l >= 5 && r >= 5 && L2.p !== "d" && !/[达长]$/.test(L.t)) sc = 1.3;
+          else if (isN(L) && (ADV.has(R.t) || R.p === "d")) sc = 2.8;
+          else if (isN(L) && PREP.has(R.t)) sc = /^(和|与)$/.test(R.t) ? (l >= 5 && r >= 6 ? 1.2 : -3) : 2.6;
+          else if (isN(L) && (R.t === "是" || R.t === "有" || R.t === "来自" || R.t === "分为")) sc = 2.4;
+          else if (L.p === "v" && R.t === "是" && l >= 4) sc = 2;
+          else if (TITLE.test(L.t) && /[vg]/.test(R.p)) sc = 2.4;
+          else if (R.p === "N" && /[ng]/.test(L.p) && l >= 4 && k === T.length - 1) sc = 2.6;
+          else if (R.p === "v" && isN(L) && PREP.has(L2.t) && l >= 4) sc = 2;
+          else if (isN(L) && R.p === "v") sc = N.p === "M" && r < 6 && R.t.length > 1 && !/达|长|有/.test(R.t) ? .6 : 1.9;
+          else if (/^(了|过)$/.test(L.t) && L2.p && (R.p === "M" || r >= 5)) sc = R.p === "M" && r >= 7 ? 2 : .9;
+          else if (THINK.has(L.t) && r >= 6) sc = 1.9;
+          else if (L.p === "v" && R.p === "M" && r >= 6) sc = 1.6;
+          else if (isV(L) && isV(R) && l >= 4 && r >= 4) sc = .9;
+          else if (L.t === "的" && l >= 9 && r >= 3) sc = .3;
+          else continue;
+          /* 后面很快出现「的」，说明这里是定语内部，别断开 */
+          var z = k, v = 0; while (T[z] && v < 6 && T[z].t !== "的") { v += size(ch, T[z].a, T[z].b); z++; }
+          if (L2.p === "r" && /^[这那]/.test(L2.t) && isN(L) && /[vd]/.test(R.p)) sc += .6;
+          if (T[z] && T[z].t === "的" && !(T[z + 1] && /^(是|不是)$/.test(T[z + 1].t)) && sc < 3 && !ADV.has(R.t) && R.t !== "是" && R.p !== "M" && !PREP.has(R.t) && L.t !== "了" && L.t !== "过" && !THINK.has(L.t) && !(N.t === "了" || N.t === "过")) sc -= 1.6;
+          if (L2.t === "的" && l < 6) sc -= .3;
+        }
+        if (!topic && sc < 4) sc -= Math.abs(l / tot - .5) * 2.6 + (l < 4 ? .7 : 0) + (r < 4 ? .7 : 0);
+        if (!best || sc > best.sc) best = { sc: sc, k: k, l: l };
       }
-      if (!best || best.sc < [1.6, .8, .1][den]) return;
-      ch[best.at - 1].m = !best.topic && tot >= 19 && !depth ? "/" : "⌒";
-      if (depth < 2) { split(a, best.at, depth + 1); split(best.at, b, depth + 1); }
+      if (!best || best.sc < TH) return;
+      ch[T[best.k - 1].b - 1].m = "⌒";
+      if (dep < 2) { split(T.slice(0, best.k), dep + 1); split(T.slice(best.k), dep + 1); }
     }
-    cl.forEach(function (c) { if (c[1] > c[0]) split(c[0], c[1], 0); });
+    b.P.cl.forEach(function (c) { split(c.T, 0); });
+  }
 
-    /* 到小句末尾（或下一个停连处）不超过 max 个字，就整段一起读重 */
-    function tail(T, x, max) { var e = x; while (T[e + 1] && !ch[T[e].b - 1].m) e++; while (e > x && /^(的|了|呢|吗|吧|啊|呀|来|去|身上|是)$/.test(T[e].t)) e--; return size(T[x].a, T[e].b) <= max ? e : -1; }
-    /* 重音 */
-    var sents = [], cur = [];
-    cl.forEach(function (c) { if (c[1] > c[0]) cur.push(c); if (/[。！？!?；;]/.test(c[2])) { if (cur.length) sents.push(cur); cur = []; } }); if (cur.length) sents.push(cur);
-    sents.forEach(function (st) {
-      var any = 0, gap = 9, all = txt(st[0][0], st[st.length - 1][1]), tot = size(st[0][0], st[st.length - 1][1]);
-      if (tot <= 4 && !/好$/.test(all)) return;
-      st.forEach(function (c, ci) {
-        var T = toks(c[0], c[1]), C = [], k, j, body = txt(c[0], c[1]);
-        var add = function (a, b, v) { var h = /^(已经|还|也|都|就|才|会|能|可以|可能|要|想)(?=..)/.exec(txt(a, b)); if (h && v < 5) a += h[1].length; while (b > a && /^[的了呢吗吧啊呀.,!?;:]$/.test(ch[b - 1].c)) b--; if (b > a) C.push({ a: a, b: b, v: v }); };
-        /* 书名、引号里的话 */
-        for (k = c[0]; k < c[1]; k++) if (/[《“「『]/.test(ch[k].c)) { for (j = k + 1; j < n && !/[》”」』]/.test(ch[j].c); j++); if (j - k <= 24) { add(k, Math.min(j + 1, n), 6); } k = j; }
-        var g = /(早上|上午|中午|下午|晚上|大家|你们|同学们)好$/.exec(body);
-        if (g) add(c[1] - (/(早上|上午|中午|下午|晚上)好$/.test(body) ? 3 : 1), c[1], 5);
-        /* 活动名称整体重读 */
-        var nm0 = /^(我叫|我是|我的名字叫|我的名字是)(.{2,4})$/.exec(body); if (nm0 && !/(来自|主持|负责|一名|一个|学生|老师|[A-Za-z])/.test(nm0[2])) add(c[1] - nm0[2].length, c[1], 5);
-        var sup = /最.*的(是|就是)([^是]{2,7})$/.exec(body); if (sup) add(c[1] - Array.from(sup[2]).length, c[1], 5);
-        var ev = /(交流会|发布会|大会|年会|论坛|峰会|盛典|典礼|晚会|晚宴|大赛|音乐会|分享会|座谈会|研讨会|展览|开幕式|闭幕式|颁奖礼|婚礼)(的现场|现场)?$/.exec(body), c1 = c[1] - (ev && ev[2] ? ev[2].length : 0);
-        if (ev) { var b1 = -1; T.forEach(function (t, x) { if (/^(举行|举办|参加|来到|召开|出席|迎来|走进|欢迎|是|的)$/.test(t.t)) b1 = x + 1; else if (b1 < 0 && /^\d{4}$/.test(t.t)) b1 = x; }); if (b1 >= 0 && T[b1] && size(T[b1].a, c1) >= 3 && size(T[b1].a, c1) <= 22) add(T[b1].a, c1, 5.2); }
-        /* 「……是：」「……分为：」后面的并列项，逐项重读 */
-        var pc = st[ci - 1], li0 = ci; while (li0 > 0 && /、/.test(st[li0 - 1][2])) li0--; var head = st[li0 - 1];
-        if (head && /[：:]/.test(head[2]) && size(c[0], c[1]) <= 10 && !/^(还有|以及|请|我|你|您|他|她|杨|各)/.test(body) && (li0 !== ci || /、/.test(c[2]) || /(是|为|叫|环节)$/.test(txt(head[0], head[1])))) add(c[0], c[1], 4.5);
-        T.forEach(function (t, x) {
-          var nx = T[x + 1], pv = T[x - 1], e;
-          if (inq[t.a]) return;
-          /* 数字 + 量词 + 名词 */
-          if (CNNUM.test(t.t) || /^第[一二三四五六七八九十\d]+/.test(t.t) || /^[一二两三四五六七八九十百千万\d]+多?[个位名场次年天种条件步家届项支段人]$/.test(t.t)) {
-            if (pv && CNNUM.test(pv.t)) return;
-            e = x; while (T[e + 1] && (CNNUM.test(T[e + 1].t) || UNIT.test(T[e + 1].t))) e++;
-            var s1 = txt(t.a, T[e].b), weak = /^(一|一个|一位|一下|一些|一点|一起|一种|一场|一次|一家|一条|一份|两位|几位|多|一年|几|半|一样|万一|十分|千万)$/.test(s1);
-            if (/^\d{4}$/.test(t.t) && nx && /年/.test(nx.t)) weak = true;
-            if (/^第/.test(s1)) { add(t.a, T[e + 1] && size(t.a, T[e + 1].b) <= 5 ? T[e + 1].b : T[e].b, /[，,]/.test(c[2]) ? 1.2 : 2.4); return; }
-            if (pv && pv.t === "每") return; if (/^一[个位名场次段种条份件家步句天]$/.test(s1)) weak = true;
-            if (T[e + 1] && (!T[e + 2] || FUNC.has(T[e + 2].t) || VERB.has(T[e + 2].t)) && /(个|大|种|项|条|位|份|件)$/.test(s1) && T[e + 1].t.length >= 2 && !FUNC.has(T[e + 1].t) && !VERB.has(T[e + 1].t) && !PREP.has(T[e + 1].t) && size(t.a, T[e + 1].b) <= 6) e++;
-            else if (/^一/.test(s1) && T[e + 1] && T[e + 1].t === "的") return;
-            add(t.a, T[e].b, weak ? (/^一个/.test(s1) && e > x ? 2.6 : 1.2) : pv && /^(只有|仅有|只|仅|超过|突破)$/.test(pv.t) ? 5.6 : 4.6);
-          }
-          /* 人名：称谓前面 */
-          if (TITLE.test(t.t) && pv && x >= 1) { var b0 = x; while (b0 > 0 && size(T[b0 - 1].a, t.a) <= 3 && !FUNC.has(T[b0 - 1].t) && !/^(有请|欢迎|感谢|谢谢|各位|是|尊敬)$/.test(T[b0 - 1].t)) b0--; var nm = txt(T[b0].a, t.a), ln = size(T[b0].a, t.a); if (ln >= 2 && ln <= 4 && !/(产业|大学|学院|公司|集团|特邀|知名|优秀)/.test(nm) && (t.t === "先生" || t.t === "女士" || (b0 === 0 && ln <= 3) || /(有请|欢迎)$/.test(T[b0 - 1] ? T[b0 - 1].t : ""))) add(T[b0].a, t.a, 5.5); }
-          if (/^[A-Z][A-Za-z ]+$/.test(t.t)) add(t.a, t.b, 3.6);
-          if (t.t === "主持人" && nx && size(nx.a, c[1]) >= 2 && size(nx.a, c[1]) <= 4) add(nx.a, c[1], 5);
-          /* 最…… */
-          if (/^最/.test(t.t) && t.t !== "最后" && t.t !== "最近") { e = x; while (T[e + 1] && size(t.a, T[e + 1].b) <= 6 && (e === x || T[e].t === "的" || T[e + 1].t === "的")) e++; { var ee = tail(T, x, 8); add(t.a, T[ee > 0 ? ee : e].b, 4.8); } }
-          /* 疑问词 */
-          if (/^(怎么|怎样|如何|为什么|为何|哪些|多少|什么样|什么|谁|哪里)$/.test(t.t) && !/^(这|那|没)$/.test(pv ? pv.t : "")) {
-            if (t.t === "什么" && pv && !FUNC.has(pv.t) && x === T.length - 1) add(pv.a, t.b, 4.3);
-            else if (t.t === "什么" && x === T.length - 1) add(t.a, t.b, 1.5);
-            else if (nx && /^(才能|让|使)$/.test(nx.t)) add(t.a, nx.b, 1.4);
-            else { e = size(t.a, c[1]) <= 9 ? T.length - 1 : tail(T, x, 9); if (e < 0) { e = x; while (T[e + 1] && size(t.a, T[e + 1].b) <= 4) e++; } add(t.a, T[e].b, 4.2); }
-          }
-          /* 强调副词、转折 */
-          if (Object.prototype.hasOwnProperty.call(FOCUS, t.t)) {
-            if (!FOCUS[t.t]) add(t.a, t.b, 3.6);
-            else { e = tail(T, x, 9); if (e > x && !/^(而是|却是|更是|正是|不仅|反而|尤其|特别是|靠)$/.test(t.t)) { add(t.a, T[e].b, 4.7); return; } if (/^(而是|却是|更是|正是|不仅|反而)$/.test(t.t) && e < 0) return; e = x + 1; while (T[e] && (FUNC.has(T[e].t) || T[e].t === "的")) e++; if (T[e]) { var s0 = /^(而是|却是|更是|正是|不仅|反而|尤其|特别是)$/.test(t.t) ? T[e].a : t.a; while (T[e + 1] && size(s0, T[e + 1].b) <= 6 && !PREP.has(T[e + 1].t) && !FUNC.has(T[e + 1].t)) e++; add(s0, T[e].b, 4.7); } else add(t.a, t.b, 3); }
-          }
-        });
-        var m = /^从(.{2,7})到(.{2,8})$/.exec(body); if (m) { add(c[0], c[1], 4.4); }
-        var cmp = /(不是|而不是)(.{1,8})$/.exec(body); if (cmp && size(c[1] - Array.from(cmp[2]).length, c[1]) <= 6) add(c[1] - Array.from(cmp[2]).length, c[1], 3.4);
-        /* 没有特别线索：自然重音落在最后一个实词 */
-        var d = T.length - 1; while (d >= 0 && (FUNC.has(T[d].t) || NORIGHT.has(T[d].t) || inq[T[d].a] || (d > 0 && /^(听|看|用|讲|说|做)$/.test(T[d].t) && /人$/.test(T[d - 1].t)) || !/[㐀-鿿A-Za-z\d]/.test(T[d].t))) d--;
-        if (d >= 0) { var a0 = d; if (d > 0 && size(T[d - 1].a, T[d].b) <= 5 && T[d - 1].t.length > 1 && !FUNC.has(T[d - 1].t) && !PREP.has(T[d - 1].t) && !VERB.has(T[d - 1].t) && !TOPIC.has(T[d - 1].t)) a0 = d - 1; if (T[d].t.length === 1 && d > 0 && T[d - 1].t.length === 1 && !FUNC.has(T[d - 1].t)) a0 = d - 1; add(T[a0].a, T[d].b, 2.2 + (ci === st.length - 1 ? .5 : 0)); }
-        C.sort(function (x, y) { return y.v - x.v || x.a - y.a; });
-        var TH = [4.5, 3.3, 2][den], took = 0, short = size(c[0], c[1]) <= 3 && st.length > 1;
-        C.forEach(function (o) {
-          if (took >= (den === 2 ? 2 : size(c[0], c[1]) > 14 ? 2 : 1)) return;
-          for (var z = o.a; z < o.b; z++) if (ch[z].st || ch[z].skip) return;
-          var lastc = ci === st.length - 1;
-          var need = !any && lastc && den > 0 || (!took && gap >= [9, 2, 1][den] && !short && ci > 0);
-          if (o.v >= TH || (need && !short && !(o.v < 3 && size(c[0], c[1]) < 8 && /^(请|谢谢|感谢|欢迎)/.test(body))) ) { for (z = o.a; z < o.b; z++) ch[z].st = 1; took++; any++; gap = 0; }
-        });
-        if (!took) gap = gap === 9 ? 1 : gap + 1;
-        /* 重音里不放停连 */
-        for (var z = c[0]; z < c[1] - 1; z++) if (ch[z].st && ch[z + 1].st && ch[z].m === "⌒") ch[z].m = "";
+  /* 重音：一句话先问「这句要让人记住什么」，再在候选里挑，少而准。
+     候选来自并列、对比、呼应、递进、转折、强调、数字、疑问、名称；前面说过的旧信息降分，新出现的、起限定作用的词加分。 */
+  function stress(b, cs, den, D) {
+    var ch = b.ch, inq = b.P.inq, n = ch.length, sent = str(ch, cs[0].a, cs[cs.length - 1].e), tot = size(ch, cs[0].a, cs[cs.length - 1].e), any = 0;
+    if (tot <= 4 && !/好$/.test(sent)) return;
+    if (/^(谢谢|感谢)(大家|各位|配合|观看|聆听)/.test(sent) && tot <= 6) return;
+    var old = function (t) { return D.first[t.t] != null && D.first[t.t] < cs[0].sn; };
+    /* 对比：一句之内，或紧挨着的上一句 */
+    var bag = {}, cw = {}; cs.forEach(function (c) { c.T.forEach(function (t) { if (!inq[t.a]) bag[t.t] = 1; }); });
+    Object.keys(bag).forEach(function (w) { if (ANT[w]) Object.keys(ANT[w]).forEach(function (o) { if (bag[o]) { cw[w] = 1; cw[o] = 1; } }); });
+    var picks = cs.map(function (c, ci) {
+      var h, T = c.T, C = [], body = str(ch, c.a, c.e), x, e, len = size(ch, c.a, c.e), pc = cs[ci - 1], nc = cs[ci + 1];
+      var add = function (a, z, v, k) { while (z > a && /[的了呢吗吧啊呀.,!?;:\s]/.test(ch[z - 1].c)) z--; if (z > a) C.push({ a: a, b: z, v: v, k: k || "" }); };
+      var rest = function (x) { var e = T.length - 1; while (e > x && /^(了|呢|吗|吧|啊|呀|的|来|去|身上|呀|才)$/.test(T[e].t)) e--; return e; };
+      /* 从第 x 个词往后，找到真正承载意思的那个词组 */
+      var cutTail = function (h) { [pc, nc].forEach(function (o) { var a = T[T.length - 1], b = o && o.T[o.T.length - 1]; if (h && a && b && a.t === b.t && a.p === "n" && h[1] === a.b && h[0] < a.a) h = [h[0], a.a]; }); return h; };
+      var headFrom = function (x, max) { var i = x, q; if (T[i] && /^(把|将)$/.test(T[i].t)) { for (q = i + 2; q < T.length - 1; q++) if (/^(到|成|为|给|送到|变成|换成|放到|留给|当成|当作)$/.test(T[q].t)) { i = q + 1; break; } } if (T[i] && T[i].t.length === 1 && T[i + 1] && /^(在|到|向|给)$/.test(T[i + 1].t) && T[i + 2]) i += 2; while (T[i] && (/^(一个|一种|一位|一些|一份|一场|两个人)$/.test(T[i].t) || /^(谈|讲|聊|做|想做|当)$/.test(T[i].t) && T[i + 1] && T[i + 1].t !== "的" || FUNC.has(T[i].t) || ADV.has(T[i].t) || /^(靠|不是|只是|就是|还是|而是)$/.test(T[i].t)) && i < T.length - 1) i++; if (!T[i]) return null; var e = rest(i); if (size(ch, T[i].a, T[e].b) <= (max || 6) && !T.slice(i, e).some(function (t) { return /^(我们|我|你|您|他|她|他们|大家|却|会|要|能)$/.test(t.t); })) return [T[i].a, T[e].b]; if (T[i].p === "M" && T[i + 1] && /[ng]/.test(T[i + 1].p)) return [T[i].a, T[i + 1].b]; var j = i; while (T[j + 1] && T[j + 1].t !== "的" && size(ch, T[i].a, T[j + 1].b) <= 5 && /[ngai]/.test(T[j + 1].p) && !FUNC.has(T[j + 1].t) && !ADV.has(T[j + 1].t) && !PREP.has(T[j + 1].t)) j++; return [T[i].a, T[j].b]; };
+      /* 书名、题目、引语 */
+      for (var k = c.a; k < c.e; k++) if (/[《“「『]/.test(ch[k].c)) { for (var j = k + 1; j < n && !/[》”」』]/.test(ch[j].c); j++); if (j - k <= 26) add(k, Math.min(j + 1, n), 6, "title"); k = j; }
+      /* 问候 */
+      var g = /(早上|上午|中午|下午|晚上|新年)好$/.exec(body); if (g) add(c.e - 3, c.e, 5, "greet"); else if (/^.{0,8}[您你师家位]好$/.test(body)) { if (tot < 9) add(c.e - 1, c.e, 2.2, "greet"); return C; }
+      if (/^(尊敬|亲爱|各位|女士们|先生们|朋友们|同学们|老师们|观众朋友|听众朋友|家人们|伙伴们)/.test(body) && len <= 12 && /[，、：]/.test(c.p) && (/^(尊敬|亲爱|各位)/.test(body) && len <= 8 || !T.some(function (t) { return t.p === "v"; }))) return C;
+      if (/地(说|讲|问|喊|告诉.{0,3})$/.test(body)) return C;
+      /* 「是：」「分为：」引出的并列项，一项一项说清楚 */
+      var li0 = ci; while (li0 > 0 && /、/.test(cs[li0 - 1].p)) li0--; var hd = cs[li0 - 1], list = /、/.test(c.p) || li0 !== ci;
+      if (hd && /[：:]/.test(hd.p) && len <= 10 && !/^(第|首先|其次|最后|一是)/.test(body) && !/^(把|从)/.test(body) && !/^(还有|以及|请|我|你|您|他|她|杨|各)/.test(body) && (list || /(是|为|叫|环节|事)$/.test(str(ch, hd.a, hd.e)))) add(c.a, c.e, 4.6, "list");
+      else if (list && len <= 5 && !/(各位|先生|女士|老师|来宾|嘉宾|朋友|领导|主任|总监|董事长|创始人)/.test(body)) { add(T[0] ? T[0].a : c.a, c.e, 3.7, "list"); }
+      else if (list && T.length > 1) { var q1 = li0 === ci ? T[T.length - 1] : T[0]; if (/[ng]/.test(q1.p) && !FUNC.has(q1.t) && !TITLE.test(q1.t) && size(ch, q1.a, q1.b) > 1 && T.some(function (t) { return t.p === "v" || PREP.has(t.t); })) add(q1.a, q1.b, 3.6, "list"); }
+      if (/^[一二三四五六]是/.test(body)) { h = headFrom(T.findIndex(function (t) { return t.a >= c.a + 2; }), 9); if (h) add(h[0], h[1], 4.6, "list"); }
+      if (/^(是|就是|便是)/.test(body) && pc && /的/.test(str(ch, pc.a, pc.e)) && T.length > 1) { h = headFrom(1, 8); if (h) add(h[0], h[1], 5, "answer"); }
+      /* 「从……到……」 */
+      var ft = /^从(.{2,7})到(.{2,8})$/.exec(body);
+      if (ft) { var pa = Array.from(ft[1]).length, i0 = c.a + 1; add(i0, i0 + pa, 4.6, "pair"); add(i0 + pa + 1, c.e, 4.6, "pair"); }
+      /* 「最……的是 X」「影响最大的是 X」：要紧的是 X */
+      x = T.findIndex(function (t, q) { return t.t === "是" && q && T[q - 1].t === "的"; });
+      if (x < 0) { x = T.findIndex(function (t, q) { return /^(就是|是|便是)$/.test(t.t) && q > 2; }); if (x > 0 && !(T.slice(0, x).some(function (t) { return t.t === "的"; }) && T.slice(0, x).some(function (t) { return /^最/.test(t.t); }))) x = -1; }
+      if (x > 0 && T[x + 1] && !(T[x + 2] && /^(什么|谁|哪)/.test(T[x + 1].t))) { var h = headFrom(x + 1, 7); if (h && !/^(把|在|从)$/.test(T[x + 1].t)) add(h[0], h[1], 5.1, "answer"); }
+      T.forEach(function (t, x) {
+        var nx = T[x + 1], pv = T[x - 1], n2 = T[x + 2];
+        if (inq[t.a]) return;
+        if (cw[t.t] && !(t.t.length === 1 && pv && /[nvg]/.test(pv.p) && nx && /[nvg]/.test(nx.p))) add(t.a, nx && /^(下来|起来|一点)$/.test(nx.t) ? nx.b : nx && nx.t === "下" && n2 && n2.t === "来" ? n2.b : t.b, /[tf]/.test(t.p) || /^(以前|过去|现在|今天|昨天|明天|昨日|今日)$/.test(t.t) ? 1 : 5, "pair");
+        /* 名字：第一次出场要说清楚 */
+        if (t.p === "N") add(t.a, t.b, old(t) ? 1.5 : nx && (TITLE.test(nx.t) || 0) || !nx || /^(为|上台)/.test(nx.t) ? 5.5 : 2, "name");
+        if (TITLE.test(t.t) && pv && pv.p === "n" && x === 1 && size(ch, pv.a, pv.b) <= 3 && !FUNC.has(pv.t)) add(pv.a, pv.b, 3, "name");
+        if (t.p === "e" && /^[A-Z]/.test(t.t)) add(t.a, t.b, old(t) ? 1.5 : /(主持人|我叫|我是)$/.test(str(ch, c.a, t.a)) ? 5 : 2.4, "name");
+        if (pv && /^(我叫|主持人)$/.test(pv.t) && !nx && t.p !== "N" && size(ch, t.a, t.b) <= 4) add(t.a, t.b, 5, "name");
+        /* 活动名称，第一次说全 */
+        if (EVENT.test(t.t) && /(举行|举办|来到|参加|迎来|出席|欢迎|召开)/.test(str(ch, c.a, t.a)) && !old(t)) { var s0 = x; while (s0 > 0 && !/^(举行|举办|来到|参加|迎来|出席|召开|欢迎|的|了|过)$/.test(T[s0 - 1].t) && size(ch, T[s0 - 1].a, t.b) <= 20) s0--; if (size(ch, T[s0].a, t.b) >= 5 && (T[s0].p !== "M" || /^\d{4}/.test(T[s0].t))) add(T[s0].a, t.b, 5.2, "title"); }
+        /* 数字：有信息量的才重 */
+        if ((t.p === "M" || isNum(t.t)) && !(x === 0 && /^[一二三四五六]是/.test(body))) {
+          var weak = /^(一|两|几|半)?(个|位|下|些|点|种|场|次|家|条|份|件|段|句|首|年|群|片|对|座|天)$/.test(t.t) || /^(每|两|几)(个|位|年|天|次|场)$/.test(t.t) || /^\d{4}年?$/.test(t.t) || /^(十分|几乎|千万)$/.test(t.t) || /^[零一二两三四五六七八九十]$/.test(t.t) && !/^(是|第|为|得|考|排)$/.test(pv ? pv.t : "") || [pc, nc].some(function (o) { return o && o.T.some(function (q) { return q.t === t.t; }); });
+          if (/^每一/.test(t.t)) add(t.a, nx && /[ng]/.test(nx.p) && size(ch, t.a, nx.b) <= 5 ? nx.b : t.b, 3.8, "all");
+          else if (!weak && !(list && ci > li0 && x)) { e = x; if (/(个|大|种|项|位|份|件)$/.test(t.t) && nx && /^(环节|部分|问题|专业|亿|阶段|方面|方向|步骤|关键词|关键|方案|议程|目标|任务|原因|理由|客户|字|月)$/.test(nx.t)) e++;  add(t.a, T[e].b, 4.6, "num"); }
+          else if (/^[一两]/.test(t.t) && (/^(只|就|只有|仅|唯一)$/.test(pv ? pv.t : "") || /(只|就)(做|说|有|提|讲|问|要|改|花|写|选|卖|招|见|买|记|看)了?$/.test(str(ch, c.a, t.a)))) { e = nx && /[ng]/.test(nx.p) ? x + 1 : x; add(t.a, T[e].b, 4.7, "num"); }
+        }
+        /* 疑问 */
+        if (!(/、/.test(c.p) && x < 4 && T.length - x > 2) && /^(怎么|怎样|如何|为什么|为何|哪些|哪里|哪儿|多少|什么样|什么|谁|怎么样)$/.test(t.t) && !/^(这|那|没|没有)$/.test(pv ? pv.t : "") && !(/^(什么|怎么)$/.test(t.t) && /^(都|也)$/.test(nx ? nx.t : ""))) {
+          e = rest(x); if (t.t === "什么" && e === x && pv && /[vg]/.test(pv.p) && !FUNC.has(pv.t)) add(pv.a, t.b, 4.2, "ask");
+          else if (/^(是什么|是谁)$/.test(str(ch, pv ? pv.a : t.a, t.b)) && e === x) add(t.a, t.b, 2.4, "ask");
+          else { var mx = /^(怎么|怎样|如何)$/.test(t.t) ? 12 : 8; if (size(ch, t.a, T[e].b) > mx) { e = x; while (T[e + 1] && (e === x ? !/^(让|使|才能|能)$/.test(T[e + 1].t) : 0) && /[vgna]/.test(T[e + 1].p) && !FUNC.has(T[e + 1].t) && size(ch, t.a, T[e + 1].b) <= 6) e++; } if (/^为(什么|何)$/.test(t.t) && size(ch, t.a, T[e].b) > 6) e = x; if (e > x && /、/.test(c.p)) e = x; var qa = pv && pv.t === "靠" ? pv.a : t.a; add(qa, T[e].b, e === x && e < rest(x) && /^(怎么|如何)$/.test(t.t) ? 3.1 : 4.2, "ask"); }
+        }
+        if (/^有没有|是不是|能不能|会不会|值不值$/.test(str(ch, t.a, Math.min(c.e, t.a + 3)))) { e = rest(x); add(t.a, size(ch, t.a, T[e].b) <= 7 ? T[e].b : t.a + 3, /^有没有(发现|想过|觉得|注意)/.test(str(ch, t.a, c.e)) ? 2 : 4, "ask"); }
+        /* 不是 A，而是 B */
+        if (/^(而是|却是|更是|正是|反而|尤其|特别是)$/.test(t.t) && nx) { h = cutTail(headFrom(x + 1, 7)); if (h) add(h[0], h[1], 5, "turn"); }
+        if (/^(不是|不只是|不仅是|并不是)$/.test(t.t) && nx && (nc && /^(而是|而|是)/.test(str(ch, nc.a, nc.e)) || /^而/.test(body))) { h = cutTail(headFrom(x + 1, 5)); if (h) add(h[0], h[1], 4, "turn"); }
+        if (t.t === "靠" && nx && !/^(什么|谁)$/.test(nx.t)) add(nx.a, nx.p === "M" && n2 && /[ng]/.test(n2.p) ? n2.b : nx.b, 4.3, "turn");
+        /* 最…… */
+        if (/^最/.test(t.t) && t.p !== "t" && !/^最近/.test(t.t)) { e = t.t === "最" && nx ? x + 1 : x; if (T[e + 1] && T[e + 1].t === "的" && T[e + 2] && !/^(是|不是|就是|还是)$/.test(T[e + 2].t) && size(ch, t.a, T[e + 2].b) <= 8) { e += 2; if (T[e].p === "M" && T[e + 1] && T[e + 1].p === "n" && size(ch, t.a, T[e + 1].b) <= 8) e++; } add(t.a, T[e].b, C.some(function (o) { return o.k === "answer"; }) || /时候?$/.test(T[e].t) || T[e].t === "的" && /^时候?$/.test((T[e + 1] || {}).t) || nx && nx.t === "的" && n2 && n2.t === "时候" || x === 0 && e < rest(x) - 1 || nc && /^(是|就是)/.test(str(ch, nc.a, nc.e)) ? 2.4 : 4.4, "most"); if (t.t === "最" && nx && nx.p === "v") { for (var q4 = x + 2; q4 < T.length && q4 < x + 4; q4++) if (T[q4].t === "的") { add(t.a, T[q4 - 1].b, 4.6, "most"); break; } } }
+        if (t.t === "同一个" && nx && !C.some(function (o) { return o.v > 5; })) add(t.a, /[ng]/.test(nx.p) ? nx.b : t.b, 4.3, "all");
+        if (t.t === "不" && nx && /[a]/.test(nx.p) && nx.t.length > 1 && x + 1 >= rest(x)) add(t.a, nx.b, 3.4, "deg");
+        if (t.t === "所有" && x && size(ch, t.a, T[rest(x)].b) <= 10) add(t.a, T[rest(x)].b, 3.9, "all");
+        if (t.t === "没有" && nx && /^一个?/.test(nx.t) && size(ch, t.a, T[rest(x)].b) <= 8) add(t.a, T[rest(x)].b, 4.7, "all");
+        /* 强调副词、方式状语：怎么做的，比做了什么更要紧 */
+        if (MANNER.has(t.t) && nx && !(PREP.has(nx.t) && /^(真正|始终|必须|一定|共同)$/.test(t.t)) && !(pv && pv.t === "的")) { var w2 = /^(从来|从未|必须|一定|永远|唯一|真正|绝对|整整|始终)$/.test(t.t); e = rest(x); if (t.t === "真正" && n2 && n2.t === "的" && T[x + 3]) add(t.a, size(ch, t.a, T[x + 3].b) <= 9 ? T[x + 3].b : nx.b, 4.4, "how"); else add(t.a, w2 && size(ch, t.a, T[e].b) <= 7 ? T[e].b : t.b, w2 ? (/^(一定|必须)$/.test(t.t) && size(ch, t.a, T[e].b) > 7 ? 2.6 : 4.2) : 3.5, "how"); }
+        if (t.t === "一直" && nx) { e = rest(x); if (nx.t === "在" || /[va]/.test(nx.p)) { var z = nx.t === "在" && n2 ? x + 2 : x + 1; add(t.a, T[z].b, 3.5, "how"); } }
+        if (/^(新|全新|崭新)$/.test(t.t) && nx && nx.t === "的" && n2 && x + 2 >= rest(x)) add(t.a, n2.b, 3.2, "attr");
+        if (t.p === "a" && nx && nx.t === "地" && n2) add(t.a, t.b, 3.3, "how");
+        /* 修饰语：特别的日子、精彩分享 */
+        if (t.t === "特别" && nx && nx.t === "的") add(t.a, t.b, 3.3, "attr");
+        if (t.t === "自己" && nx && nx.t === "的" && n2 && /[ng]/.test(n2.p) && x + 2 >= rest(x)) add(t.a, n2.b, 3.1, "attr");
+        if (/^(是|还是|就是|叫)$/.test(t.t) && pv && rest(x) > x) { var y1 = x + 1; if (T[y1].p === "M") y1++; var ye = rest(x); if (T[y1] && y1 <= ye && size(ch, T[y1].a, T[ye].b) <= 6 && !FUNC.has(T[y1].t) && /[ng]/.test(T[ye].p) && !GENERIC.test(T[ye].t)) add(T[y1].a, T[ye].b, 3.3, "is"); }
+        if (/^(是|都是)$/.test(t.t) && nx && /^(从|在|为了|因为)$/.test(nx.t) && /的$/.test(body)) { h = headFrom(x + 2, 7); if (h) add(h[0], h[1], 3.4, "is"); }
+        if (/^(集团|公司|大学|学院|协会|研究院)$/.test(t.t) && x === rest(x) && !old(t)) { var b2 = x; while (b2 > 0 && /[nglbmN]/.test(T[b2 - 1].p) && !/^(的|了)$/.test(T[b2 - 1].t)) b2--; if (b2 && size(ch, T[b2].a, t.b) >= 4 && /[的了到入在自成]$/.test(str(ch, c.a, T[b2].a))) add(T[b2].a, t.b, 3.6, "title"); }
+        if (/^(来到|走进|参观|加入)$/.test(t.t) && nx && /[ng]/.test(nx.p) && /^(欢迎|我|今天)/.test(body) && size(ch, nx.a, T[rest(x)].b) <= 8 && !/贵公司|现场/.test(nx.t) && T[rest(x)].p === "n") add(nx.a, T[rest(x)].b, 3.4, "title");
+        if (/^(和|与)$/.test(t.t) && pv && nx && /[ngva]/.test(pv.p) && /[ngva]/.test(nx.p) && pv.t.length === nx.t.length && pv.t.length > 1 && !FUNC.has(pv.t) && !FUNC.has(nx.t) && !old(nx) && (!n2 || n2.t === "的")) add(pv.a, nx.b, 3.5, "list");
+        if (/[ail]/.test(t.p) && x === rest(x) && x && t.t.length > 1 && !FUNC.has(t.t)) add(t.a, t.b, 3.1, "deg");
+        if (/[abil]/.test(t.p) && t.t.length > 1 && nx && !FUNC.has(t.t) && !/^(尊敬|亲爱|主要|一般|相关|有关|大家|同样|所有|全部)$/.test(t.t)) {
+          if (nx.t === "的" && n2 && /[ng]/.test(n2.p)) add(t.a, GENERIC.test(n2.t) || size(ch, t.a, n2.b) > 6 ? t.b : n2.b, old(t) ? 2 : 3.2, "attr");
+          else if (/[ng]/.test(nx.p) && x + 1 >= rest(x)) add(t.a, nx.b, 3.1, "attr");
+        }
+        /* 补语：提到前面、做好、做大 */
+        if (t.p === "v" && nx && /^(到|成|在|给|出)$/.test(nx.t) && n2 && x + 2 >= rest(x) && !/^(我|你|您|他|她|我们|你们|他们|大家|这里|这儿)$/.test(n2.t) || /^(提到|来到|走到|放到|变成|转到)$/.test(t.t) && nx && x + 1 >= rest(x)) { e = rest(x); var s1 = /^(到|成|在|给|出)$/.test(nx.t) ? n2 : nx; if (s1 && s1.b <= T[e].b) add(s1.a, T[e].b, 3.2, "comp"); }
+        if (/^(把|将)$/.test(t.t)) { h = headFrom(x, 5); if (h && h[0] > (T[x + 1] || t).a) add(h[0], h[1], 3.6, "comp"); }
+        if (/^(把|将)$/.test(t.t) && T[rest(x)] && rest(x) - x >= 2) { var y = rest(x), Y = T[y]; if (/^(好|大|小|强|透|清楚|明白|干净|完|准|稳|快|慢)$/.test(Y.t) && T[y - 1] && T[y - 1].a > t.b) add(T[y - 1].a, Y.b, 3.7, "comp"); else if (/[va]/.test(Y.p) && Y.t.length > 1) add(Y.a, Y.b, 3.4, "comp"); }
+        if (/^(很|太|非常|十分|特别|真|多么|更|越来越|这么|那么)$/.test(t.t) && nx && /[avil]/.test(nx.p) && !/^(多|少|久)$/.test(nx.t)) add(/^(很|这么|那么)$/.test(t.t) ? nx.a : t.a, nx.b, 3, "deg");
+        if (/^(只|只有|仅|仅仅)$/.test(t.t) && nx) { h = headFrom(x + 1, 6); if (h) add(h[0], h[1], T.slice(x).some(function (q) { return q.p === "M"; }) ? 3 : 3.8, "only"); }
       });
+      /* 递进、排比：和前后小句开头一样的，重在不一样的地方 */
+      var same = function (o) { if (!o || !o.T[0] || !T[0]) return 0; var i = 0; while (T[i] && o.T[i] && T[i].t === o.T[i].t) i++; return i; };
+      var when = /(之前|之后|以前|以后|时候|时|后)$/.test(body), sm = when ? 0 : Math.max(same(pc), same(nc)); if (!sm && pc && T[0] && /^(他|她|我|你|我们|也|还)$/.test(T[0].t) && (T[1] || {}).t === "也") sm = 1;
+      if ((sm && T[sm] && !/^[一二三四五六]是/.test(body) && T[sm].p !== "O" && T[0].p !== "O" && len <= 13 && !/^(请|我们|我|他|在)$/.test(T[0].t)) || (/^也/.test(body) && T[1])) { h = headFrom(sm || 1, 6); if (h) add(h[0], h[1], 3.5, "para"); }
+      /* 说法一样、主角不同：「A 不会…你，会用 A 的人才会…你」，重在主角 */
+      var tailSame = function (o) { var i = 0; while (o && o.T.length - 1 - i >= 0 && T.length - 1 - i >= 0 && T[T.length - 1 - i].t === o.T[o.T.length - 1 - i].t) i++; return i; };
+      var ts = Math.max(tailSame(pc), tailSame(nc));
+      if (ts && T.length - ts > 0 && !when && !/(不是|而是|是|^但|^可)/.test(body) && !T.some(function (t) { return /^最/.test(t.t); }) && size(ch, T[T.length - ts].a, c.e) >= 3 && !/[怎什哪谁吗]/.test(body)) { var de = T.findIndex(function (t) { return t.t === "的"; }), u2 = de > 0 && de < T.length - ts ? de - 1 : 0; if (!u2) while (T[u2 + 1] && u2 + 1 < T.length - ts && /[ngab]/.test(T[u2 + 1].p) && !FUNC.has(T[u2 + 1].t)) u2++; if (size(ch, T[0].a, T[u2].b) <= 8 && !/^(我|你|他|她|我们|你们|他们)$/.test(T[u2].t)) add(T[0].a, T[u2].b, 4.6, "para"); }
+      var ly = T.findIndex(function (t) { return t.t === "也" || t.t === "还"; }); if (ly >= 0 && ly <= 2 && T[ly + 1] && size(ch, T[ly].b, c.e) <= 4 && (nc && /[也还]/.test(str(ch, nc.a, nc.e)) || pc && /[也还]/.test(str(ch, pc.a, pc.e)))) { h = headFrom(ly + 1, 4); if (h) add(h[0], h[1], 3.5, "para"); }
+      /* 没有特别线索：落在最后一个带新信息的实词；后面跟着泛泛的名词，就落在它前面的修饰语 */
+      for (x = T.length - 1; x >= 0; x--) {
+        var t = T[x]; if (inq[t.a] || FUNC.has(t.t) || ADV.has(t.t) || PREP.has(t.t) || /[uypcqfrtwO]/.test(t.p) || x === 0 && /^[一二三四五六]是/.test(body) || (/^(多|大|小|好)$/.test(t.t)) || GENERIC.test(t.t) && !(x && /[ng]/.test(T[x - 1].p) && T[x - 1].t.length > 1 && !FUNC.has(T[x - 1].t)) || LIGHT.test(t.t) && x < T.length - 1) continue;
+        var s2 = x; if (x && /[nabg]/.test(T[x - 1].p) && /[ng]/.test(t.p) && size(ch, T[x - 1].a, t.b) <= 5 && !FUNC.has(T[x - 1].t)) { s2 = x - 1; if (/^(情况|工作|计划|成果|能力|方向|安排|流程)$/.test(t.t) && T[x - 2] && /[ng]/.test(T[x - 2].p) && size(ch, T[x - 2].a, t.b) <= 6) s2 = x - 2; }
+        var turn = /^(但|可是|然而|不过|却|其实|结果|原来|谁知)/.test(body) ? .9 : 0, lastc = ci === cs.length - 1 ? .5 : 0;
+        if (s2 === x && x && T[x - 1].t.length > 1 && T[x - 1].p === "v" && !FUNC.has(T[x - 1].t) && !LIGHT.test(T[x - 1].t) && t.t.length > 1 && (t.p === "v" || x > 1 && /^(了|过|的)$/.test(T[x - 2].t))) s2 = x - 1; add(T[s2].a, t.b, (old(t) ? 1.2 : 2.4) + turn + lastc - (when ? 1.2 : 0), "end"); break;
+      }
+      if (/^(但|可是|然而|不过)/.test(body) && len <= 7 && T.length > 2) { h = headFrom(T.length > 2 ? 2 : 1, 5); if (h) add(h[0], h[1], 4, "turn"); }
+      C.sort(function (p, q) { return q.v - p.v || p.a - q.a; });
+      return C;
+    });
+    var EASE = 2, TH = [4.5, 3.05, 2.3][den], bestOf = Math.max.apply(null, picks.map(function (C) { return C[0] ? C[0].v : 0; }));
+    var lead = -1; picks.forEach(function (C, i) { if (C[0] && (lead < 0 || C[0].v > picks[lead][0].v)) lead = i; });
+    cs.forEach(function (c, ci) {
+      var C = picks[ci], took = 0, len = size(ch, c.a, c.e), body = str(ch, c.a, c.e);
+      if (!C.length) { D.mem.gap++; return; }
+      var dull = len <= 4 && cs.length > 1 && C[0].v < 3.4 || /^(请|让我们|欢迎|感谢|谢谢)/.test(body) && C[0].v < 3;
+      C.forEach(function (o) {
+        var pair = o.k === "pair" || o.k === "list" || o.k === "num" || o.k === "turn" || o.k === "how" && o.v >= 3.5 && took && C[0].k !== "how" && len > 12;
+        if (took >= (pair && (len > 9 || o.k === "pair") ? 2 : 1)) return;
+        for (var z = o.a; z < o.b; z++) if (ch[z].st || ch[z].skip) return;
+        if (took && !pair) return;
+        var only = bestOf < TH && ci === lead && den > 0 && tot > 5 && o.v >= 1.9, ease = den > 0 && D.mem.gap >= EASE && o.v >= 2.4 && bestOf >= TH;
+        if ((o.v >= TH && !(dull && ci < cs.length - 1)) || (only && !took) || (ease && !took && !dull)) { for (z = o.a; z < o.b; z++) ch[z].st = 1; took++; any++; D.mem.gap = 0; }
+      });
+      if (!took) D.mem.gap++;
+      for (var z = c.a; z < c.e - 1; z++) if (ch[z].st && ch[z + 1].st && ch[z].m === "⌒") ch[z].m = "";
     });
   }
 
@@ -367,5 +546,5 @@
   /* 一个字可能的其他读音（给「改拼音」用） */
   var ALT = {}; Object.keys(WORDS).forEach(function (w) { Array.from(w).forEach(function (c, i) { var p = WORDS[w][i]; if (!p || p === "r") return; (ALT[c] = ALT[c] || new Set()).add(p); }); });
   function alts(c, now) { var s = new Set([now]); if (PY[c]) s.add(PY[c]); if (ALT[c]) ALT[c].forEach(function (p) { s.add(p); }); if (c === "一") ["yī", "yí", "yì"].forEach(function (p) { s.add(p); }); if (c === "不") ["bù", "bú"].forEach(function (p) { s.add(p); }); s.delete(""); return Array.from(s); }
-  return { annotate: annotate, pinyin: pinyin, words: words, timing: timing, toText: toText, alts: alts, segmenter: !!seg };
+  return { annotate: annotate, pinyin: pinyin, words: words, timing: timing, toText: toText, alts: alts };
 });

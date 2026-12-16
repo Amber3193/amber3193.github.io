@@ -16,3 +16,10 @@ test("每个汉字都有拼音",()=>{const S="尊敬的领导来宾女士先生�
 test("标得越多，记号越多",()=>{const S="各位老师好，我的研究主要回答两个问题。我们从五座城市走到一起，只为了把写给自己的歌唱给更多人听。很多同学在学校做过赛事实践，也学过数据分析。";const n=d=>C.annotate(S,{density:d}).lines[0].chars.filter(x=>x.st||x.m).length;assert.ok(n(0)<n(1)&&n(1)<=n(2),[n(0),n(1),n(2)].join())});
 test("怪输入不报错，长稿子够快",()=>{for(const s of ["","\n\n","。。。","（","《没有收尾","😀😀","123","a"])C.annotate(s);const t=Date.now();C.annotate("大家好，我是今晚的主持人。".repeat(1500));assert.ok(Date.now()-t<3000)});
 test("时长：越快越短，停顿算进去",()=>{const d=C.annotate("大家好，欢迎来到现场。");assert.ok(C.timing(d,300).sec<C.timing(d,150).sec);assert.ok(C.timing(d,220).sec>10*60/220)});
+const spans=s=>(text(s).match(/【[^】]+】/g)||[]).map(x=>x.slice(1,-1));
+test("分词不靠手机系统：同一句话到哪都一样，词不会粘错",()=>{const T={"这也是我做活动一直在意的事":"一直|在意","最后整场活动准时结束":"活动|准时","主讲人的航班晚点了":"航班|晚点|了","我最擅长的是把复杂的现场变简单":"最|擅长|的|是","开场前二十分钟":"二十分钟","会用人工智能的人才会取代你":"的|人|才|会","我十分感动":"十分|感动"};for(const k in T)assert.ok(("|"+C.words(k).join("|")+"|").includes("|"+T[k]+"|"),C.words(k).join("|"))});
+test("通篇看重音：对比、转折、数字、怎么做的",()=>{const T=[["我最擅长的是把复杂的现场变简单。","复杂 简单"],["去年我负责过一场八百人的发布会，开场前二十分钟，主讲人的航班晚点了。","八百人 二十分钟"],["最后整场活动准时结束。","准时"],["这也是我做活动一直在意的事。","一直在意"],["影响最大的是真实感，而不是画面有多精美。","真实感 画面"],["我想说的不是数字，而是留下来的人。","数字 留下来的人"],["今天的会议分为三个部分。","三个部分"],["从相识到相爱，他们走过了整整七年。","相识 相爱 整整七年"]];for(const [s,w] of T)assert.equal(spans(s).join(" "),w,text(s))});
+test("前面说过的放轻，只重新的",()=>{const r=text("现在客流量很大。\n我们把客流量变成了回头客。");assert.ok(!/【[^】]*客流量/.test(r.split("\n")[1]),r)});
+test("客套称呼不标重音",()=>{for(const s of ["面试官您好，我叫周一然。","尊敬的各位老师，亲爱的同学们，大家下午好！"])assert.ok(!/【[^】]*(您好|老师|同学们|面试官)/.test(text(s)),text(s))});
+test("已经标好的稿子照着显示，标记不丢、原文不变",()=>{const s="我最擅长的是⌒把【复杂】的现场变【简单】。//\n【掌声】\n大家**晚上好**！‖";const d=C.annotate(s);assert.equal(text(s),s.replace(/\*\*(.+?)\*\*/,"【$1】"));assert.equal(d.lines[0].chars.map(x=>x.c).join(""),"我最擅长的是把复杂的现场变简单。");assert.equal(d.lines[1].kind,"stage");const u="详见 amber319.com/cue 和 24/7 服务。";assert.equal(C.annotate(u).lines[0].chars.map(x=>x.c).join(""),u)});
+test("自己标的再贴回来，一模一样",()=>{const s="从校园到产业，我们走了整整十年。\n今天，请大家记住一件事：把产品做好。";assert.equal(text(text(s)),text(s))});

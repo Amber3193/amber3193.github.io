@@ -107,19 +107,22 @@
   <div class="bar"><div class="row"><div class="seg" id="mode"><button data-v="s" data-i18n="t.ms">改重音</button><button data-v="p" data-i18n="t.mp">改停顿</button><button data-v="y" data-i18n="t.my">改拼音</button></div><button class="b u" id="undo" data-i18n="t.undo">撤销</button></div><p id="tip"></p></div>
   <div id="doc" lang="zh-CN"></div>
   <div class="leg"><span><b>/</b><span data-i18n="t.l1">短停，半拍</span></span><span><b>//</b><span data-i18n="t.l2">中停，一拍</span></span><span><b>‖</b><span data-i18n="t.l3">大停，等掌声</span></span><span><b style="color:var(--lk)">⌒</b><span data-i18n="t.l4">连读，不换气</span></span><span><b style="color:var(--st);font-family:var(--serif)" data-i18n="t.l5a">红字</b> <span data-i18n="t.l5">重音，说重说慢</span></span></div>
-  <div class="act"><button class="b k" id="tpo" data-i18n="t.tp">全屏提词</button><button class="b" id="pyt" aria-pressed="true" data-i18n="t.py">显示拼音</button><button class="b" id="fs" data-i18n="t.fs">字大一点</button><button class="b" id="cp" data-i18n="t.copy">复制标注稿</button><button class="b" id="pr" data-i18n="t.print">打印或存 PDF</button></div>
+  <div class="act"><button class="b k" id="tpo" data-i18n="t.tp">全屏提词</button><button class="b" id="pyt" aria-pressed="true" data-i18n="t.py">显示拼音</button><button class="b" id="fs" data-i18n="t.fs">字大一点</button><button class="b" id="cp" data-i18n="t.copy">复制标注稿</button><button class="b" id="pr" data-i18n="t.print">打印或存 PDF</button><button class="b" id="ai" data-i18n="t.ai">复制给 AI 精标</button></div>
+  <p class="note" id="aitip" data-i18n="t.aitip">重要的稿子，可以请 AI 通读全文再标一遍。</p>
 </section>
-<p class="foot" data-i18n-html="t.foot">自动标注是一份初稿：停顿和重音按常见的播音规则来，多音字按上下文判断，难免有标错的，点一下就能改。时长是按语速估算的。<br>稿子只在你这台设备上处理，不会上传。</p>
+<p class="foot" data-i18n-html="t.foot">自动标注是一份初稿：停连和重音按播音主持的常用方法判断，对比、递进、转折、数字和新信息优先，前面说过的就放轻。难免有标错的，点一下就能改。时长是按语速估算的。<br>稿子只在你这台设备上处理，不会上传。</p>
 </main>
 
 <div id="tp" hidden role="dialog" aria-modal="true" data-i18n-attr="aria-label:t.tp" aria-label="全屏提词"><div class="v"><div class="scr" lang="zh-CN"></div></div><div class="ln"></div><div class="pg"></div><div class="cd" hidden></div>
 <div class="ui"><button class="k" id="tpp" data-i18n="p.play">开始</button><span id="tpt"></span><button id="tps-" data-i18n-attr="aria-label:p.slow" aria-label="慢一点" data-i18n="p.slow">慢一点</button><button id="tps+" data-i18n="p.fast">快一点</button><button id="tpf-" data-i18n-attr="aria-label:p.small" aria-label="字小一点">A−</button><button id="tpf+" data-i18n-attr="aria-label:p.big" aria-label="字大一点">A+</button><button id="tpy" aria-pressed="false" data-i18n="p.py">拼音</button><button id="tpm" aria-pressed="false" data-i18n="p.mir">镜像</button><button id="tpr" data-i18n="p.top">从头</button><button id="tpx" data-i18n="p.exit">退出</button></div></div>
 
 <script src="/assets/cue-pinyin.js"></script>
-<script src="/assets/cue-engine.js"></script>
+<script src="/assets/cue-words.js?v=3"></script>
+<script src="/assets/cue-readings.js?v=3"></script>
+<script src="/assets/cue-engine.js?v=3"></script>
 <script src="/assets/tools.js"></script>
 <script>
-I18N.add("en",{"nav.home":"← Home","t.h1":"Cue Sheet","t.lead":"Paste a Chinese speech. Get pauses, stress and pinyin marked for you, plus how long it runs. When you're ready, use it as a teleprompter.","t.ta":"Your script","t.ph":"Paste your Chinese script here","t.clear":"Clear","t.go":"Mark it up","t.try":"No script yet? Try one:","t.x0":"Event opening","t.x1":"Thesis defense","t.x2":"Interview intro","t.pace":"Pace","t.den":"Marks","t.d0":"Few","t.d1":"Medium","t.d2":"More","t.ms":"Stress","t.mp":"Pauses","t.my":"Pinyin","t.undo":"Undo","t.l1":"short pause","t.l2":"full beat","t.l3":"long, for applause","t.l4":"carry on, no breath","t.l5a":"Red","t.l5":"stress: heavier, slower","t.tp":"Open teleprompter","t.py":"Show pinyin","t.fs":"Bigger text","t.copy":"Copy marked script","t.print":"Print or save PDF","t.foot":"This is a first draft: marks follow common broadcast rules and some readings will be wrong. Tap to fix them. Timing is an estimate.<br>Your script stays on this device and is never uploaded.","p.play":"Start","p.slow":"Slower","p.fast":"Faster","p.small":"Smaller text","p.big":"Bigger text","p.py":"Pinyin","p.mir":"Mirror","p.top":"Restart","p.exit":"Exit"});
+I18N.add("en",{"nav.home":"← Home","t.h1":"Cue Sheet","t.lead":"Paste a Chinese speech. Get pauses, stress and pinyin marked for you, plus how long it runs. When you're ready, use it as a teleprompter.","t.ta":"Your script","t.ph":"Paste your Chinese script here","t.clear":"Clear","t.go":"Mark it up","t.try":"No script yet? Try one:","t.x0":"Event opening","t.x1":"Thesis defense","t.x2":"Interview intro","t.pace":"Pace","t.den":"Marks","t.d0":"Few","t.d1":"Medium","t.d2":"More","t.ms":"Stress","t.mp":"Pauses","t.my":"Pinyin","t.undo":"Undo","t.l1":"short pause","t.l2":"full beat","t.l3":"long, for applause","t.l4":"carry on, no breath","t.l5a":"Red","t.l5":"stress: heavier, slower","t.tp":"Open teleprompter","t.py":"Show pinyin","t.fs":"Bigger text","t.copy":"Copy marked script","t.print":"Print or save PDF","t.ai":"Copy for AI markup","t.aitip":"For a speech that matters, ask an AI to read it through and mark it again.","t.foot":"This is a first draft. Contrast, build-up, turns, numbers and new information get the stress; what was already said stays light. Some marks will be wrong: tap to fix them. Timing is an estimate.<br>Your script stays on this device and is never uploaded.","p.play":"Start","p.slow":"Slower","p.fast":"Faster","p.small":"Smaller text","p.big":"Bigger text","p.py":"Pinyin","p.mir":"Mirror","p.top":"Restart","p.exit":"Exit"});
 (function(){
 "use strict";
 var $=function(i){return document.getElementById(i)},P=I18N.pick,K="amber_cue";
@@ -166,6 +169,10 @@ $("undo").onclick=function(){if(!undo.length)return;doc=JSON.parse(undo.pop());c
 $("pyt").onclick=function(){st.py=!st.py;draw();ui();save()};
 $("fs").onclick=function(){st.fs=st.fs>=33?19:st.fs+4;draw();save();Tools.toast(P({zh:"字号 ",en:"Size "})+st.fs)};
 $("cp").onclick=function(){Tools.copy(Cue.toText(doc),P({zh:"已复制，重音在【】里",en:"Copied. Stress is in 【】"}))};
+/* 让 AI 通读全文再标：复制要求和稿子，AI 回的标注稿贴回输入框，会照着显示 */
+$("ai").onclick=function(){var ask="你是资深播音指导。请先通读全文，弄清这篇稿子讲给谁听、想让人记住什么，再标停连和重音。\n\n重音：每句先问「这句要让人记住哪个词」，只标这一两个词，宁少勿多，不要整句标。优先标对比、并列、递进、转折、回答问题的词，以及关键数字、名字和题目。前面说过的旧信息不标，客套话不标。\n停连：在意思的接缝处停，不拆开词组。/ 短停，// 句子之间中停，‖ 全篇结尾或等掌声，⌒ 中间没有标点、但要一口气带过的接缝。\n\n格式：重音用【】括起来，停连符号放在标点后面。原文一个字都不要改，分段不变。只回标好的全文，不要解释。\n例：我最擅长的是⌒把【复杂】的现场变【简单】。//\n\n稿子：\n";
+  Tools.copy(ask+doc.lines.map(function(l){return l.chars.map(function(x){return x.c}).join("")}).join("\n"),P({zh:"已复制",en:"Copied"}));
+  $("aitip").textContent=P({zh:"已复制。去豆包、Claude 或 ChatGPT 粘贴发送，再把它回的全文贴回最上面的框，点「自动标注」。",en:"Copied. Paste it into Claude or ChatGPT, then paste the full reply back into the box at the top and tap Mark it up."})};
 /* 手机（尤其微信里）不能打印：改成画成图片，长按就能存、能转发。电脑上照旧打印或存 PDF */
 var MOB=/Mobi|Android|iPhone|iPad|MicroMessenger/i.test(navigator.userAgent);
 function sheet(){var W=1080,H=1528,M=72,FS=46,LH=st.py?108:78,pages=[],c,g,x,y;

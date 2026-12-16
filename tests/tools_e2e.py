@@ -34,6 +34,8 @@ with sync_playwright() as p:
             g.click('#den [data-v="2"]'); g.click("#cp"); g.wait_for_timeout(150); t=clip(); ok("【" in t and "/" in t,tag+" 复制标注稿")
             g.click("#pyt"); ok(g.evaluate("getComputedStyle(document.querySelector('#doc .c i')).display")=="none",tag+" 隐藏拼音"); g.click("#pyt")
             if lang=="en": ok(not CJK.search(g.evaluate("(()=>{var r=document.body.cloneNode(true);r.querySelectorAll('#doc,script,style,textarea,.scr').forEach(x=>x.remove());return r.textContent})()").replace("中文","").replace("【】","")),tag+" 英文版界面有中文")
+            g.click("#ai"); g.wait_for_timeout(150); t=clip(); ok("停连" in t and "整整七年" in t and "⌒" in t,tag+" 复制给 AI 精标"); keep=g.input_value("#src")
+            g.fill("#src","我最擅长的是⌒把【复杂】的现场变【简单】。//"); g.click("#go"); ok(g.locator("#doc .c.s").count()==4 and "【" not in g.locator("#doc").inner_text(),tag+" 标好的稿子照着显示"); g.fill("#src",keep); g.click("#go")
             # 提词器
             g.click("#tpo"); ok(g.evaluate("[...document.querySelectorAll('#tp .scr .c')].every(c=>c.offsetWidth<parseInt(getComputedStyle(document.getElementById('tp')).getPropertyValue('--tf'))*1.5)"),tag+" 提词器字距正常"); ok(g.is_visible("#tpp"),tag+" 提词器打开"); y=lambda: g.evaluate("new DOMMatrix(getComputedStyle(document.querySelector('#tp .scr')).transform).m42")
             ok(abs(g.evaluate("document.querySelector('#tp .scr .c').getBoundingClientRect().top")-g.evaluate("innerHeight*.36"))<h*.12,tag+" 第一行在标线上")

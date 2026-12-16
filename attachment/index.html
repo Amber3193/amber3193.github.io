@@ -138,6 +138,7 @@ I18N.add("en",{
 });
 I18N.add("zh",{"a.save":"保存完整结果长图","a.saving":"正在生成长图…","a.tipApp":"长按图片 → 保存到相册","a.tipWeb":"长按图片保存，或点下方按钮","a.fail":"生成失败了，可以用手机自带的长截图功能保存","a.file":"恋爱安全感说明书.png","a.noShare":"没能打开保存面板，请长按图片保存","a.blocked":"下载被浏览器拦截了，请长按图片保存"});
 </script>
+<script src="/assets/count.js?v=4dfdc3e9"></script>
 </head>
 <body>
 <img src="https://amber319.com/share/attachment.jpg" alt="" aria-hidden="true" width="300" height="300" style="position:absolute;left:-9999px;top:0;width:300px;height:300px">
@@ -258,7 +259,7 @@ I18N.add("zh",{"a.save":"保存完整结果长图","a.saving":"正在生成长�
     var node = document.getElementById('result');
     var det = node.querySelectorAll('details'), wasOpen = [];
     det.forEach(function (d, i) { wasOpen[i] = d.open; d.open = true; });   // 参考来源一起展开进图里
-    var hideBtns = [document.getElementById('saveBtn'), document.getElementById('retryBtn')];
+    var hideBtns = [document.getElementById('saveBtn'), document.getElementById('retryBtn')].concat([].slice.call(document.querySelectorAll('.who')));
     hideBtns.forEach(function (b) { b.style.display = 'none'; });
     // 坐标图靠 CSS 换色，导出时把实际颜色写进元素本身
     node.querySelectorAll('svg *').forEach(function (el) {
@@ -320,7 +321,7 @@ I18N.add("zh",{"a.save":"保存完整结果长图","a.saving":"正在生成长�
 })();
 </script>
 <script>
-/* 百度统计计数：开始测试 / 看到结果 / 保存长图，不发送任何回答 */
+/* 百度统计计数：开始测试 / 做到第几题 / 看到结果 / 结果是哪一型 / 保存长图，不发送任何回答 */
 (function(){
   function ev(a){try{(window._hmt=window._hmt||[]).push(['_trackEvent','恋爱安全感',a])}catch(e){}}
   var started=false,done=false,startTs=0;
@@ -335,11 +336,18 @@ I18N.add("zh",{"a.save":"保存完整结果长图","a.saving":"正在生成长�
     var b=e.target&&e.target.closest&&e.target.closest('#startBtn,#retryBtn,#saveBtn');
     if(!b)return;
     if(b.id==='saveBtn'){ev('保存长图');return}
-    started=true;done=false;startTs=Date.now();ev('开始答题');
+    started=true;done=false;startTs=Date.now();run={};ev('开始答题');
   },true);
+  var run={},C=window.Count,qc=document.getElementById('qcount');
+  function tot(){var m=/(\d+)\D+(\d+)/.exec(qc?qc.textContent:'');return m?[+m[1],+m[2]]:null}
+  if(C&&qc&&window.MutationObserver)new MutationObserver(function(){var t=tot();if(started&&!done&&t&&t[0]>1)C.step('恋爱安全感',t[0]-1,t[1],run)}).observe(qc,{childList:true,characterData:true,subtree:true});
+  function count(){try{
+    var t=tot(),ty=document.querySelector('#card .mono span'),n=ty&&{'TYPE-01':'稳定港湾型','TYPE-02':'确认雷达型','TYPE-03':'独立星球型','TYPE-04':'靠近又后退型'}[ty.textContent.trim()];
+    if(C){if(t)C.step('恋爱安全感',t[1],t[1],run);C.result('恋爱安全感',n);C.who(document.getElementById('retryBtn'),'恋爱安全感')}
+  }catch(e){}}
   var r=document.getElementById('result');
   if(r&&window.MutationObserver)new MutationObserver(function(){
-    if(started&&!done&&!r.classList.contains('hidden')){done=true;ev('看到结果');rec()}
+    if(started&&!done&&!r.classList.contains('hidden')){done=true;ev('看到结果');rec();count()}
   }).observe(r,{attributes:true,attributeFilter:['class']});
 })();
 </script>

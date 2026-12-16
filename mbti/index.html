@@ -373,6 +373,7 @@ var _hmt = _hmt || [];
   s.parentNode.insertBefore(hm, s);
 })();
 </script>
+<script src="/assets/count.js?v=4dfdc3e9"></script>
 </head>
 <body>
 <img src="https://amber319.com/share/mbti.jpg" alt="" aria-hidden="true" width="300" height="300" style="position:absolute;left:-9999px;top:0;width:300px;height:300px">
@@ -684,7 +685,7 @@ var _hmt = _hmt || [];
 
   <div class="card">
     <button class="btn btn-main" onclick="copyResult()">复制我的结果</button>
-    <button class="btn btn-ghost" onclick="restart()">重新测试</button>
+    <button class="btn btn-ghost" id="againBtn" onclick="restart()">重新测试</button>
     <p class="note">原创题库，非官方 MBTI® 量表，结果仅供自我探索参考。</p>
   </div>
 </section>
@@ -758,10 +759,10 @@ var BAL;
 var AXT;
 // 八个位置（Beebe 的八功能模型），前四个是常用的，后四个是同一批功能换个朝向
 var POS;
-let phase='main',lastCode='',lastFn=false,lastTips=[],lastTs=0,lastFnText='',curF=0;
+let fnTop='',phase='main',lastCode='',lastFn=false,lastTips=[],lastTs=0,lastFnText='',curF=0;
 function fnNext(){if(lastCode){$('fnBtn').textContent=__t('查看我的八维结果');show('result')}else{restart()}}
 function fnGo(){lastFn?show('fnres'):startFn()}
-function startFn(){
+function startFn(){runN={};
  hmEv('开始答题','八维');
  phase='fn';order=[];const seq=[0,5,2,7,4,1,6,3];
  for(let j=0;j<12;j++)seq.forEach(f=>order.push(f*12+j));
@@ -782,7 +783,7 @@ function finishFn(){
  const raw=FKEYS.map(()=>0);
  order.forEach(qi=>{raw[FQ[qi][1]]+=(answers[qi]||0)+2}); // 每题 0–4 分，每个功能满分 48
  const S={};FKEYS.forEach((k,i)=>S[k]=Math.round(raw[i]/48*100));
- const rank=[...FKEYS].sort((a,b)=>S[b]-S[a]);
+ const rank=[...FKEYS].sort((a,b)=>S[b]-S[a]);fnTop=rank[0];
  const M=FKEYS.reduce((v,k)=>v+S[k],0)/8,Mr=Math.round(M),R=S[rank[0]]-S[rank[7]],rel=k=>Math.round(S[k]-M);
  const nm=k=>FN[k][0].split(' · ')[1],avg=ks=>ks.reduce((v,k)=>v+S[k],0)/ks.length;
  const hiK=rank[0],loK=rank[7],tie2=rank.filter(k=>S[k]===S[rank[1]]);
@@ -1354,15 +1355,17 @@ function stageScreen(){
  show('stage');watch($('stage'));
 }
 function goOn(){show('quiz');render()}
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');$('copyNote').style.display=id==='quiz'?'none':'';window.scrollTo(0,0)}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');$('copyNote').style.display=id==='quiz'?'none':'';if(id==='result'&&window.Count)Count.who($('againBtn'),'16型人格');window.scrollTo(0,0)}
 let hmSent={};
 function hmEv(a,l){if(a==='开始答题')hmSent={};else{if(hmSent[a+l])return;hmSent[a+l]=1}try{(window._hmt=window._hmt||[]).push(['_trackEvent','MBTI',a,l||''])}catch(e){}}
-function start(){
+let runN={};
+const cStep=()=>{window.Count&&Count.step(phase==='fn'?'荣格八维':'16型人格',idx+1,order.length,runN)};
+function start(){runN={};
  hmEv('开始答题','16型');
  phase='main';
  order=buildOrder();answers={};idx=0;save();show('quiz');render();
 }
-function resume(){const s=store.get();if(!s)return start();phase='main';order=buildOrder();answers=s.answers;idx=Math.min(s.idx,order.length-1);show('quiz');render()}
+function resume(){const s=store.get();if(!s)return start();phase='main';order=buildOrder();answers=s.answers;idx=Math.min(s.idx,order.length-1);runN={mx:idx};show('quiz');render()}
 function save(){if(phase==='main')store.set({answers,idx})}
 function render(){
  const qi=order[idx];
@@ -1395,8 +1398,8 @@ function pick(v,b){
  $('picked').textContent=b.getAttribute('aria-label');
  try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
  setTimeout(()=>{
-  busy=false;
-  if(idx<order.length-1){idx++;save();if(phase==='main'&&STAGES.includes(idx))stageScreen();else render()}else if(phase==='fn'){hmEv('看到结果','八维');finishFn()}else{store.clear();saveRep();hmEv('看到结果','16型');finish()}
+  busy=false;cStep();
+  if(idx<order.length-1){idx++;save();if(phase==='main'&&STAGES.includes(idx))stageScreen();else render()}else if(phase==='fn'){hmEv('看到结果','八维');finishFn();window.Count&&Count.result('荣格八维',fnTop)}else{store.clear();saveRep();hmEv('看到结果','16型');finish();window.Count&&Count.result('16型人格',lastCode)}
  },240);
 }
 let quitArm=0;

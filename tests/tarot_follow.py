@@ -50,6 +50,16 @@ with sync_playwright() as p:
           const qs = EN ? ["Will I regret it?", "Are we going to break up?", "Will I fail the exam?"] : ["我会不会后悔", "我们会分手吗", "考试会不会挂"];
           const plain = EN ? ["Should I break up with him?", "Will he text me back?"] : ["要不要分手", "他会联系我吗"];
           return { g: qs.map(q => ask(good, q)), h: qs.map(q => ask(hard, q)), pg: plain.map(q => ask(good, q)), ph: plain.map(q => ask(hard, q)) }; }""")
+        # 独立审查找出来的反例：那件事只是背景、说的是别人、或者是在做选择 —— 都不算「担心的事」；真担心的各种问法都要认得
+        notfear = ["分手了还能复合吗", "我们分手后他会回来吗", "分开一段时间会好吗", "失败之后还能东山再起吗", "我能避免失败吗", "他会和她分手吗", "他会后悔吗", "挂掉电话后他会后悔吗", "要不要分手", "换工作还是留下"] if lang == "zh" else ["Will he come back after the breakup?", "Will I get over the breakup?", "Can we avoid a breakup?", "Will I lose the weight?", "Will I stop regretting it?", "Will he break up with her?", "Will he regret leaving me?", "Should I break up with him?", "Will I pass and then get the offer?"]
+        isfear = ["我会不会后悔", "他还是会离开我吗", "我还是会失败吗", "我应该不会后悔吧，对吗", "我会不会考不上", "我会被辞退吗", "我们会离婚吗", "这段感情会不会结束", "会不会亏", "他会不会变心"] if lang == "zh" else ["Will I regret it or not?", "Will she reject me or accept me?", "Will I screw up?", "Will I mess up the interview?", "Am I getting fired?", "Will we divorce?", "Will he leave me?", "Are we going to break up?"]
+        for q in notfear: check(not pg.evaluate("q => isFear(q)", q), f"{lang} “{q}” 不该当成担心的事")
+        for q in isfear: check(pg.evaluate("q => isFear(q)", q), f"{lang} “{q}” 应当成担心的事")
+        # 医疗 / 法律的边界：不该误伤的、不该漏掉的
+        for q in (["我想当律师能成吗", "这是个问题吗"] if lang == "zh" else ["Is he sick of me?", "Is this an issue?", "Will he pursue me?", "Will I get the job at the hospital?", "I'll be fine, right?"]): check(not pg.evaluate("q => F_PRO.test(q)", q), f"{lang} “{q}” 不是医疗/法律问题")
+        for q in (["我是不是抑郁了", "我能怀上吗", "体检结果会好吗", "我会不会死"] if lang == "zh" else ["Am I depressed?", "Will I get sued?", "Will the IVF work?", "Will I win in court?", "Will I end up in the hospital?"]): check(pg.evaluate("q => F_PRO.test(q)", q), f"{lang} “{q}” 是医疗/法律问题")
+        if lang == "en":
+            for q, w in (("What else should I do?", "act"), ("Is there anything else I should watch out for?", "blind"), ("And then will he come back?", "yes")): check(pg.evaluate("q => followIntent(q)", q) == w, f"en “{q}” 应判为 {w}")
         YES, NO = ("牌的倾向是：会。", "眼下不会") if lang == "zh" else ("leans toward yes", "leans toward not for now")
         for h in fear["g"]: check(YES not in h and (("不太会" in h) or ("leans toward no" in h)), f"{lang} 担心的事 + 好牌，不该答「会」：{h[:110]}")
         for h in fear["h"]: check(NO not in h and (("这个风险" in h) or ("this risk" in h)), f"{lang} 担心的事 + 难牌，不该答「不会」：{h[:110]}")

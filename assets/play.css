@@ -118,3 +118,9 @@ p.fn.lg{display:block;min-height:0;line-height:1.7;margin-top:10px}
 .ms b{font-family:var(--serif);font-weight:300;font-size:17px}html[lang="en"] .ms b{font-family:var(--disp);font-size:21px}
 .ms i{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--soft)}
 .ms div p{grid-column:1/-1;font-size:13.5px;line-height:1.7;color:var(--soft)}
+/* 生命牌：年 / 月 / 日三个下拉框 */
+.bsel{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:10px}
+.bsel select{width:100%;min-height:56px;padding:0 12px;border:1px solid var(--line);border-radius:0;background:var(--tile);color:var(--ink);font:inherit;font-size:16px}
+.bgo{width:100%;min-height:56px;margin-top:14px}
+.bmsg{min-height:24px;color:var(--amber)}
+.bmsg:empty{display:none}

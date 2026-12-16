@@ -7,6 +7,8 @@ from PIL import Image
 R = pathlib.Path(__file__).resolve().parent.parent
 ORDER = json.loads(subprocess.check_output(["node", "-e", "console.log(JSON.stringify(require('./assets/play-data.js').ORDER))"], cwd=R))
 ART = json.loads(subprocess.check_output(["node", "-e", "const C=require('./tests/cover-art.js').C;console.log(JSON.stringify(Object.fromEntries(Object.keys(C).map(k=>[k,C[k].what||'']))))"], cwd=R))
+EXTRA = json.loads(subprocess.check_output(["node", "-e", "const C=require('./tests/cover-art.js').C;console.log(JSON.stringify(Object.keys(C).filter(k=>C[k].extra)))"], cwd=R))
+SEQ = list(ORDER); ORDER = ORDER + EXTRA   # 挨着的底色只查小测试的顺序；其余检查所有封面都过
 bad = []; info = {}
 def ground(px):   # 出现最多的颜色 = 底色
     c = {}
@@ -38,7 +40,8 @@ for i, a in enumerate(ks):
     for b in ks[i + 1:]:
         d = sum(dist(p, q) for p, q in zip(info[a]["small"], info[b]["small"])) / 576
         if d < 22: bad.append(f"{a} 和 {b} 的封面太像（差 {d:.0f}）")
-for a, b in zip(ks, ks[1:]):
+sq = [k for k in SEQ if k in info]
+for a, b in zip(sq, sq[1:]):
     if dist(info[a]["g"], info[b]["g"]) < 12 and abs(info[a]["lum"] - info[b]["lum"]) < 12: bad.append(f"{a} 和 {b} 挨在一起，底色一样，换一个")
 dark = sum(1 for k in ks if info[k]["lum"] < 70) / max(1, len(ks))
 if dark > .5: bad.append(f"深色封面太多（{dark:.0%}），整页会压抑")

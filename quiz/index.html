@@ -55,6 +55,7 @@ html[lang="en"] .row b{font-family:var(--disp);font-size:27px;letter-spacing:.01
 .pg em{display:block;margin-top:2px;font-style:normal;font-size:11.5px;line-height:1.4;color:var(--amber)}
 .pg span{display:block;margin-top:8px;font-family:var(--serif);font-weight:300;font-size:13.5px;letter-spacing:.08em;line-height:1.4}
 html[lang="en"] .pg span{font-family:var(--disp);font-size:17px;letter-spacing:.01em;line-height:1.15}
+.pg i{display:block;margin-top:4px;font-style:normal;color:var(--dim);font-size:10px;letter-spacing:.1em}
 .fun{margin-top:26px;color:var(--dim);font-size:12.5px}
 footer{margin-top:64px;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;color:var(--dim);font-size:11.5px}
 @media (min-width:760px){.pg{gap:34px 24px}.pg span{font-size:16px}html[lang="en"] .pg span{font-size:21px}}
@@ -67,9 +68,11 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding-top:14px;display
   <p class="lead" data-i18n="q.lead">免费，不用注册。你的回答只留在自己的设备上。</p>
 
   <div class="sh mono" data-i18n="q.deep">慢慢测</div>
-  <a class="row" href="/mbti/"><b data-i18n="q.mbti">16型人格</b><i class="mono" data-i18n="q.mbti.t">约 10 分钟</i><p data-i18n="q.mbti.d">看看最近的你，像哪一型</p></a>
-  <a class="row" href="/attachment/"><b data-i18n="q.attach">恋爱安全感说明书</b><i class="mono" data-i18n="q.attach.t">约 5 分钟</i><p data-i18n="q.attach.d">你在感情里的依恋方式，和让你安心的东西</p></a>
-  <a class="row" href="/mind/"><b data-i18n="q.mind">心境自评</b><i class="mono" data-i18n="q.mind.t">30 秒起</i><p data-i18n="q.mind.d">看看自己最近的状态。不是诊断。</p></a>
+  <div class="pg">
+    <a href="/mbti/"><img src="/assets/play/mbti.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="q.mbti">16型人格</span><i class="mono" data-i18n="q.mbti.t">约 10 分钟</i></a>
+    <a href="/attachment/"><img src="/assets/play/attachment.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="q.attach">恋爱安全感说明书</span><i class="mono" data-i18n="q.attach.t">约 5 分钟</i></a>
+    <a href="/mind/"><img src="/assets/play/mind.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="q.mind">心境自评</span><i class="mono" data-i18n="q.mind.t">30 秒起</i></a>
+  </div>
 
   <div class="sh mono" data-i18n="q.mid">两三分钟</div>
   <div class="pg">
@@ -79,8 +82,10 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding-top:14px;display
   </div>
 
   <div class="sh mono" data-i18n="q.two">两个人玩</div>
-  <a class="row" href="/play/words/"><b data-i18n="q.words">朋友眼中的我</b><i class="mono" data-i18n="q.words.t">1 分钟</i><p data-i18n="q.words.d">自己选三个词，朋友再选三个，看重合几个</p></a>
-  <a class="row" href="/guess/"><b data-i18n="q.guess">我猜你怎么选</b><i class="mono" data-i18n="q.guess.t">3 分钟</i><p data-i18n="q.guess.d">五个相处场景，互相猜对方会怎么选</p></a>
+  <div class="pg">
+    <a href="/play/words/"><img src="/assets/play/words.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="q.words">朋友眼中的我</span><i class="mono" data-i18n="q.words.t">1 分钟</i></a>
+    <a href="/guess/"><img src="/assets/play/guess.webp" width="480" height="480" alt="" loading="lazy"><span data-i18n="q.guess">我猜你怎么选</span><i class="mono" data-i18n="q.guess.t">3 分钟</i></a>
+  </div>
 
   <div class="sh mono" data-i18n="q.quick">几十秒</div>
   <div class="pg">

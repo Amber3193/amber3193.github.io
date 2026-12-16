@@ -416,7 +416,7 @@ var _hmt = _hmt || [];
 <section class="screen" id="quiz">
   <div class="topbar">
     <button class="back" id="backBtn" onclick="prev()">← 上一题</button>
-    <span class="count" id="count">1 / 80</span>
+    <span class="count" id="count">1 / 40</span>
   </div>
   <div class="steps" id="steps"></div>
   <div class="bar"><i id="prog" style="width:0"></i></div>
@@ -1311,14 +1311,23 @@ document.addEventListener('keydown',e=>{
 })();
 
 
-// 只有一个版本：80 题，分三个阶段。STAGES 是每个阶段结束时的累计题数（13 → 再 30 → 再 37）
-const STAGES=[13,43,80];
+// 题库还是 80 题（20 个侧面各 4 题），但不再让每个人都答满（Amber 2026-12-17：题太多，重复的不要多问，准确率要保住）。
+// 先答 40 题：20 个侧面各一道正向、一道反向。答完看四个维度：哪个还贴着中间（和报告里「接近中间」同一条线），只给那个维度补它剩下的 10 题。
+// 本地模拟（30 万人，假设的作答模型）：平均约 54 题；四个字母和答满 80 题一致约 97%；固定只答 40 题只有约 66%，所以不用固定 40。
+// STAGES 是每个阶段结束时的累计题数。没存 order 的旧进度、旧报告按原来的 80 题三段走。
+const BASE=40;let STAGES=[13,BASE];
 // 出题顺序：每一轮把 20 个侧面各问一题，四轮问完；每轮里正向题、反向题交错
-function buildOrder(){
+function fullOrder(){
  const o=[];
  for(let r=0;r<4;r++)for(let f=0;f<5;f++)for(let d=0;d<4;d++)o.push(d*20+f*4+(r+f+d)%4);
  return o;
 }
+function buildOrder(){return fullOrder().slice(0,BASE)}
+function pctOf(ord){const s=[0,0,0,0],n=[0,0,0,0];ord.forEach(qi=>{const d=Q[qi][1];s[d]+=(answers[qi]||0)*Q[qi][3];n[d]++});return s.map((v,d)=>n[d]?50+v/(3*n[d])*50:50)}
+function unclearDims(){return pctOf(order.slice(0,BASE)).map((p,d)=>Math.abs(p-50)*2<15?d:-1).filter(d=>d>=0)}
+// 旧存档没有 order：按原来的 80 题三段走，不改别人答到一半的东西
+function useOrder(o){if(Array.isArray(o)&&o.length>=BASE&&o.every(q=>Number.isInteger(q)&&q>=0&&q<80)){order=o;STAGES=o.length>BASE?[13,BASE,o.length]:[13,BASE]}else{order=fullOrder();STAGES=[13,43,80]}}
+function legacy(){return STAGES[1]===43}
 // 用已答的题算四个维度的暂时百分比
 function partial(){
  const s=[0,0,0,0],n=[0,0,0,0];
@@ -1338,13 +1347,16 @@ function stageScreen(){
   $('stTop').innerHTML=`${__t(`<div class="eyebrow">第一阶段完成</div><div class="nick">你的初步轮廓</div><div class="dims" style="text-align:left">`)}`
    +DIMS.map((D,d)=>`<div class="dim"><b>${Math.abs(p[d]-50)<12?__t('还看不出'):__t('偏')+(p[d]>50?D.an:D.bn)}</b><span>${D.name}</span></div>`).join('')
    +`${__t(`</div><p class="note">13 道题只够看个方向：每个维度才问了三四题，现在下结论还太早。</p>`)}`;
-  $('stNext').innerHTML=`${__t(`<h2>下一阶段 · 30 题</h2><ul class="list"><li>定出你的四个字母</li><li>看每个字母有多确定，哪个还在摇摆</li></ul>
-   <button class="btn btn-main" style="margin-top:16px" onclick="goOn()">继续 · 再答 30 题</button>
+  const nx=STAGES[1]-STAGES[0];
+  $('stNext').innerHTML=`${__t(`<h2>下一阶段 · `)}${nx}${__t(` 题</h2><ul class="list"><li>定出你的四个字母</li><li>看每个字母有多确定，哪个还在摇摆</li></ul><button class="btn btn-main" style="margin-top:16px" onclick="goOn()">继续 · 再答 `)}${nx}${__t(` 题</button>
    <button class="btn btn-ghost" onclick="restart()">先存着，下次继续</button>`)}`;
  }else{
   const code=DIMS.map((D,d)=>p[d]>50?D.a:D.b).join(''),weak=DIMS.filter((D,d)=>Math.abs(p[d]-50)*2<15).map(D=>D.name);
   $('stTop').innerHTML=`${__t(`<div class="eyebrow">第二阶段完成 · 暂定类型</div><div class="code">`)}${codeHTML(code)}</div><div class="nick">${TYPES[code].n}</div><div class="tag">${TYPES[code].t}</div>`;
-  $('stNext').innerHTML=`${__t(`<h2>目前的四个维度</h2>`)}${axHTML(p)}
+  if(!legacy())$('stNext').innerHTML=`${__t(`<h2>目前的四个维度</h2>`)}${axHTML(p)}
+   <p style="color:var(--ink);font-size:14px;margin-top:16px">${__t(`「`)}${weak.join(__t('」「'))}${__t(`」还贴着中间，只差这一点就能定下来。再答 `)}${left}${__t(` 题，只问这部分；别的维度已经清楚，不再多问。</p><button class="btn btn-main" style="margin-top:14px" onclick="goOn()">继续 · 最后 `)}${left}${__t(` 题</button>
+   <button class="btn btn-ghost" onclick="restart()">先存着，下次继续</button>`)}`;
+  else $('stNext').innerHTML=`${__t(`<h2>目前的四个维度</h2>`)}${axHTML(p)}
    <p style="color:var(--ink);font-size:14px;margin-top:16px">${weak.length?`${__t(`「`)}${weak.join(__t('」「'))}${__t(`」还贴着中间，最后一段题可能会让字母变掉。`)}`:__t('四个维度的方向都比较清楚了，最后一段题主要用来看细节。')}${__t(`</p>
    <div class="fgroup"><h3>最后一阶段 · `)}${left}${__t(` 题，换一份完整报告</h3><ul class="list"><li>二十个侧面：你和同类型的人哪里不一样</li><li>情感分析，和 TA 的相处推演</li><li>职业性格，给合作者的使用说明</li><li>成长建议</li></ul></div>
    <p class="note">你已经答完 `)}${idx}${__t(` 题，超过一半了。现在停下，只能拿到四个字母。</p>
@@ -1360,10 +1372,10 @@ function hmEv(a,l){if(a==='开始答题')hmSent={};else{if(hmSent[a+l])return;hm
 function start(){
  hmEv('开始答题','16型');
  phase='main';
- order=buildOrder();answers={};idx=0;save();show('quiz');render();
+ answers={};idx=0;useOrder(buildOrder());save();show('quiz');render();
 }
-function resume(){const s=store.get();if(!s)return start();phase='main';order=buildOrder();answers=s.answers;idx=Math.min(s.idx,order.length-1);show('quiz');render()}
-function save(){if(phase==='main')store.set({answers,idx})}
+function resume(){const s=store.get();if(!s)return start();phase='main';answers=s.answers;useOrder(s.order);idx=Math.min(s.idx,order.length-1);show('quiz');if(STAGES.includes(idx)&&idx<order.length)stageScreen();else render()}
+function save(){if(phase==='main')store.set({answers,idx,order})}
 function render(){
  const qi=order[idx];
  const isFn=phase==='fn';$('endL').textContent=isFn?__t('否'):__t('不同意');$('endR').textContent=isFn?__t('是'):__t('同意');
@@ -1396,6 +1408,7 @@ function pick(v,b){
  try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
  setTimeout(()=>{
   busy=false;
+  if(phase==='main'&&!legacy()&&idx===order.length-1&&order.length===BASE){const u=unclearDims();if(u.length)useOrder(order.concat(fullOrder().slice(BASE).filter(q=>u.includes(Q[q][1]))))}   // 答完 40 题：只给还贴着中间的维度补题
   if(idx<order.length-1){idx++;save();if(phase==='main'&&STAGES.includes(idx))stageScreen();else render()}else if(phase==='fn'){hmEv('看到结果','八维');finishFn()}else{store.clear();saveRep();hmEv('看到结果','16型');finish()}
  },240);
 }
@@ -1409,8 +1422,8 @@ function prev(){if(idx>0&&!busy){qdir=-1;idx--;save();render()}}
 
 // 做完的报告存在本机，下次可以直接找回
 const rep={get(){try{return JSON.parse(localStorage.getItem('t16r2')||'null')}catch(e){return null}},set(v){try{localStorage.setItem('t16r2',JSON.stringify(v))}catch(e){}}};
-function saveRep(){lastTs=Date.now();rep.set({answers,ts:lastTs})}
-function lastReport(){const s=rep.get();if(!s)return;phase='main';order=buildOrder();answers=s.answers;lastTs=s.ts;finish(true)}
+function saveRep(){lastTs=Date.now();rep.set({answers,ts:lastTs,order})}
+function lastReport(){const s=rep.get();if(!s)return;phase='main';answers=s.answers;useOrder(s.order);lastTs=s.ts;finish(true)}
 function tab(n,keep){
  curTab=n;
  document.querySelectorAll('#tabs button').forEach((b,i)=>{b.classList.toggle('on',i===n);b.setAttribute('aria-selected',i===n)});
@@ -1504,7 +1517,7 @@ function finish(quiet){
  $('rFit').innerHTML=fit;
  // ===== v9 详细报告 =====
  const pad=n=>String(n).padStart(2,'0'),dt=new Date(lastTs),E=X[code];
- $('rMeta').textContent=`${__t(`报告生成于 `)}${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())} ${pad(dt.getHours())}:${pad(dt.getMinutes())}${__t(` · 80 题 · 四部分完整报告`)}`;
+ $('rMeta').textContent=`${__t(`报告生成于 `)}${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())} ${pad(dt.getHours())}:${pad(dt.getMinutes())}${__t(` · `)}${order.length}${__t(` 题 · 四部分完整报告`)}`;
  // 这个类型有多常见
  popRender(0);
  // 最突出的侧面

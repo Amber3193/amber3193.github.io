@@ -27,7 +27,7 @@ const S = { dot: t => [.5 + t * .02, .5], circle: t => [.5 + .25 * Math.cos(t * 
 test("一笔：典型的 8 种线都认得出，而且跟画得快慢（取点疏密）无关", () => { for (const [k, f] of Object.entries(S)) for (const n of [40, 80, 400]) { const g = P.strokeFacts(mk(f, n)); assert.equal(P.strokeType(g), k, `${k} n=${n} ${JSON.stringify(g)}`); } });
 
 test("量表类：每类句数相同、每一项有详细解释、百分比 0–100、中英文齐、把某一类全选「很像我」就得到它、全选中间也有结果、同样回答结果不变", () => {
-  for (const id of P.ORDER.filter(i => P.T[i].items)) { const t = P.T[id], keys = Object.keys(t.r);
+  for (const id of P.ORDER.filter(i => P.T[i].items && P.T[i].kind === "scale")) { const t = P.T[id], keys = Object.keys(t.r);
     const per = t.items.length / keys.length; assert.ok(per >= 3 && Number.isInteger(per), id);
     for (const k of keys) { assert.equal(t.items.filter(i => i[0] === k).length, per, id + k); const m = t.r[k].more; assert.ok(m && m.zh.length === m.en.length && m.zh.length >= 3 && m.zh.every(Boolean) && !zhRe.test(m.en.join("")), id + k + " 详细解释"); }
     const full = P.rank(id, t.items.map(() => 4)), none = P.rank(id, t.items.map(() => 0)); assert.ok(full.every(x => x[2] === 100) && none.every(x => x[2] === 0), id + " 百分比");
@@ -64,3 +64,14 @@ test("朋友眼中的我：24 个词中英文齐且不重复；词表指纹不�
   for (const k of ["n0", "n1", "n2", "n3"]) assert.ok(t.r[k]); });
 test("每个测试都有自己设计的封面（tests/cover-art.js），并写清楚画的是什么", async () => { const { createRequire } = await import("node:module"); const C = createRequire(import.meta.url)("./cover-art.js").C;
   for (const id of P.ORDER) { assert.ok(C[id], id + " 没有设计封面"); assert.ok((C[id].what || "").length >= 6, id + " 没写封面画的是什么"); assert.ok(C[id].bg, id + " 没有底色"); } });
+test("大五人格：五个维度各 6 句、正反各 3 句；全选中间 = 每项 50%；把一个维度答到最高/最低，结果就是它的高/低那一面；反向句子倒着计分；每个维度有四段解释、十个结果中英文齐", () => {
+  const t = P.T.big5, K = Object.keys(t.dims); assert.deepEqual(K, ["E", "A", "C", "S", "O"]); assert.equal(t.items.length, 30); assert.ok(pcts.includes("battery"));
+  for (const k of K) { const it = t.items.filter(i => i[0] === k); assert.equal(it.length, 6); assert.equal(it.filter(i => i[3] === 1).length, 3); assert.equal(it.filter(i => i[3] === -1).length, 3);
+    const m = t.dims[k].more; assert.equal(m.zh.length, 4); assert.equal(m.en.length, 4); assert.ok(m.zh.every(Boolean) && m.en.every(Boolean) && !zhRe.test(m.en.join("") + t.dims[k].en.join(""))); assert.ok(t.r[k + "h"] && t.r[k + "l"]); }
+  assert.equal(Object.keys(t.r).length, 10); for (const it of t.items) assert.ok(it[1] && it[2] && !zhRe.test(it[2]) && (it[3] === 1 || it[3] === -1));
+  assert.deepEqual(P.traitScores("big5", t.items.map(() => 2)), K.map(k => [k, 50])); assert.deepEqual(P.traitScores("big5", []), K.map(k => [k, 50])); assert.equal(P.traitTop("big5", t.items.map(() => 2)), "Eh");
+  assert.deepEqual(P.traitScores("big5", t.items.map(() => 4)), K.map(k => [k, 50]), "全选「很像我」：正反相抵，还是 50%");
+  for (const k of K) { const hi = t.items.map(i => i[0] === k ? (i[3] > 0 ? 4 : 0) : 2), lo = t.items.map(i => i[0] === k ? (i[3] > 0 ? 0 : 4) : 2);
+    assert.equal(P.traitTop("big5", hi), k + "h"); assert.equal(P.traitTop("big5", lo), k + "l"); assert.equal(Object.fromEntries(P.traitScores("big5", hi))[k], 100); assert.equal(Object.fromEntries(P.traitScores("big5", lo))[k], 0); }
+  assert.equal(P.traitBand(60), 1); assert.equal(P.traitBand(59), 3); assert.equal(P.traitBand(40), 3); assert.equal(P.traitBand(39), 2);
+  assert.ok(t.note.zh && t.note.en && !zhRe.test(t.note.en)); });

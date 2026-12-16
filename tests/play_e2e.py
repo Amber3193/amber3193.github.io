@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """小测试 · 真实浏览器回归：每个测试 × 中英文，从打开玩到结果、存图、换语言、断存储。  python3 tests/play_e2e.py [截图目录]"""
-import sys, re, math, threading, http.server, functools, pathlib
+import sys, re, math, json, subprocess, threading, http.server, functools, pathlib
 from playwright.sync_api import sync_playwright
 R = pathlib.Path(__file__).resolve().parent.parent; OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
 H = type("H", (http.server.SimpleHTTPRequestHandler,), {"log_message": lambda *a: None})
@@ -45,7 +45,7 @@ with sync_playwright() as p:
                 pg.locator(".oo button").nth((n * 7 + len(i)) % 4).click(); pg.wait_for_timeout(330)
         pg.wait_for_selector(".ap.on", timeout=6000); pg.wait_for_timeout(1400)
     for lang in ("zh", "en"):
-        c, pg = ctx(lang); pg.goto(B + "/quiz/"); pg.wait_for_function("window.PlayData"); N = pg.evaluate("PlayData.ORDER.length"); DUO = pg.evaluate("PlayData.ORDER.filter(k=>PlayData.T[k].kind==='duo').length"); pg.goto(B + "/play/"); pg.wait_for_url("**/quiz/**"); ck(N >= 14 and pg.locator(".pg a[data-k]").count() == N - DUO and pg.locator("nav a[href='/']").count() == 1, "只有一个列表页：/play/ 转到 /quiz/，有返回键"); nofit(pg, "列表")
+        c, pg = ctx(lang); pg.goto(B + "/quiz/"); pg.wait_for_function("window.PlayData"); N = pg.evaluate("PlayData.ORDER.length"); DUO = pg.evaluate("PlayData.ORDER.filter(k=>PlayData.T[k].kind==='duo').length"); pg.goto(B + "/play/"); pg.wait_for_url("**/quiz/**"); ck(N >= 14 and pg.locator('.pg a[href^="/play/"]').count() == N and pg.locator("nav a[href='/']").count() == 1, "只有一个列表页：/play/ 转到 /quiz/，有返回键"); nofit(pg, "列表")
         ck(pg.evaluate("[...document.querySelectorAll('.pg a')].every(a=>Math.abs(a.getBoundingClientRect().width-document.querySelector('.pg a').getBoundingClientRect().width)<2)"), "列表里不能有哪一格无缘无故比别的大")
         ck(pg.evaluate("(()=>{const c=getComputedStyle(document.body).backgroundColor.match(/[0-9]+/g).map(Number);return c[0]>220&&c[1]>215&&c[2]>205})()"), "列表页是暖白底")
         ids = pg.evaluate("PlayData.ORDER")
@@ -73,6 +73,12 @@ with sync_playwright() as p:
         c, pg = ctx("zh"); pg.goto(B + "/play/crush/"); pg.wait_for_selector(".oo button")
         for n in range(8): pg.locator(".oo button").nth(pg.evaluate("([n,v]) => PlayData.T.crush.q[n].o.findIndex(o => o[0] === v)", [n, v])).click(); pg.wait_for_timeout(330)
         pg.wait_for_selector(".ap.on"); tx = pg.locator(".ap").inner_text(); ck(("÷ 24 = " + want) in tx, f"恋爱脑 {want} 没写出算法: {tx[-120:]}"); ck(pg.locator(".nm").inner_text() == pg.evaluate("v => PlayData.T.crush.r[v ? 'b4' : 'b0'].zh[0]", v), f"恋爱脑 {want} 档位不对"); c.close()
+    # 大五人格：报告里五个维度各一条、都能点开；写了分数怎么来的和依据；不标「仅供娱乐」
+    c, pg = ctx("zh", reduced_motion="reduce"); pg.goto(B + "/play/big5/"); play(pg, "big5"); tx = pg.locator(".ap").inner_text()
+    ck(pg.locator(".rp details").count() == 5 and pg.locator(".rp details[open]").count() == 1, "大五：报告要有五行，最鲜明的一行默认展开"); ck("分数怎么来的" in tx and "IPIP" in tx and "不是诊断" in tx and "仅供娱乐" not in tx, "大五：依据和说明没写全")
+    pg.locator(".rp details:not([open]) summary").first.click(); ck(pg.locator(".rp details[open]").count() == 2, "大五：每一项要能点开"); nofit(pg, "大五报告"); c.close()
+    # 社交电量和恋爱脑共用一套算法，但画面不一样：电量画的是电池
+    ck(json.loads(subprocess.check_output(["node", "-e", "const P=require('./assets/play-data.js');console.log(JSON.stringify([P.T.battery.shape,P.T.crush.shape||null]))"], cwd=R)) == ["bat", None], "社交电量要画成电池")
     # 朋友眼中的我：结果链接谁打开都是同一个结果；换语言不变；坏链接不报错；页面不放统计，事件里也没有词和名字
     c, pg = ctx("zh"); pg.goto(B + "/play/words/#a=%E5%B0%8F%E5%AE%89-khg&b=Bo-kgl"); pg.wait_for_selector(".nm"); tx = pg.locator(".pl").inner_text()
     ck(pg.locator(".nm").inner_text() == "重合 2 个" and "温柔、敢说" in tx and "爱热闹" in tx and "嘴硬心软" in tx and "小安 × Bo" in tx, "结果链接读得不对: " + tx[:200]); ck("{a}" not in tx and "{b}" not in tx, "名字没填进去"); nofit(pg, "words 结果链接")

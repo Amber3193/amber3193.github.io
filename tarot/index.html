@@ -473,6 +473,7 @@ var _hmt = _hmt || [];
   s.parentNode.insertBefore(hm, s);
 })();
 </script>
+<script src="/assets/count.js?v=4dfdc3e9"></script>
 </head>
 <body class="intro">
 <img src="https://amber319.com/share/tarot.jpg" alt="" aria-hidden="true" width="300" height="300" style="position:absolute;left:-9999px;top:0;width:300px;height:300px">
@@ -1763,7 +1764,7 @@ function paintReading(q) {
 function revealReading() {
   paintReading(document.getElementById("question").value.trim());
   const rd = document.getElementById("readingContent");
-  track("complete");
+  track("complete"); countAsk();
   requestAI();
   show("stageReading");
   const step = Math.min(650, 3600 / picked.length);   // 牌多的时候翻快一点，不让人等
@@ -1810,6 +1811,15 @@ function sid() {
     if (!s) { s = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("nocturne_sid", s); }
     return s;
   } catch (e) { return window.__sid || (window.__sid = Math.random().toString(36).slice(2) + "000000"); }
+}
+/* 只数类别和牌阵各有多少次；问题原文不出这台设备。读起来像在求助的问题，连类别都不数 */
+const TP_ZH = { career: "工作 / 学业", love: "感情", money: "物质", self: "自我状态", general: "其他" };
+const SP_ZH = { three: "时间线", one: "单张", choice: "二选一", us: "你和 TA", crush: "暧昧", again: "复合", stay: "去留", chance: "新机会", money: "财路", unstick: "破局", body: "身心灵", week: "未来七天", half: "未来半年", horseshoe: "马蹄铁", celtic: "凯尔特十字" };
+function countAsk() {
+  if (!window.Count) return; const q = document.getElementById("question").value.trim();
+  Count.ev("塔罗", "牌阵", SP_ZH[playKey] || "其他");
+  if (!q) Count.ev("塔罗", "问题类型", "没写问题");
+  else if (followIntent(q) !== "crisis") Count.ev("塔罗", "问题类型", TP_ZH[autoTopic(q, playKey)] || "其他");
 }
 const HM_EV = { start: "开始抽牌", complete: "看到解读", share: "分享", daily_open: "每日一张", followup: "追问", group_click: "点进群" };
 function track(e) {

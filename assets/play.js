@@ -1,6 +1,6 @@
 /*! 小测试 · 页面逻辑（答题 / 十秒 / 天黑 / 一笔，共用一个结果页）
  * 本机只记「每个测试最近一次的结果」，用来在列表里显示「你是……」；存不了就不显示，不影响玩。
- * 统计只发「开始 / 完成 / 保存 / 分享」这几个动作名，不发选了什么、测出什么。 */
+ * 统计只数总数（assets/count.js）：动作名、做到第几题、测出来的结果名；不发每一题选了什么。双人页走隔离的 stat.html。 */
 (function () {
   "use strict";
   var D = window.PlayData, A = window.PlayArt, I = window.I18N, app = document.getElementById("app"), KEY = "amber_play_v1";
@@ -38,12 +38,14 @@
 
   function load() { try { var v = JSON.parse(localStorage.getItem(KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
   function remember(id, r) { try { var v = load(); v[id] = r; localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
-  function ev(id, a) { try { (window._hmt = window._hmt || []).push(["_trackEvent", "play", id + "_" + a]); } catch (e) {} }
+  var DUO = { start: "开始", link: "生成链接", share: "分享", done: "看到结果", save: "保存" };
+  function ev(id, a) { if (D.T[id].kind === "duo") { if (C && DUO[a]) C.ev("小测试动作", D.T[id].zh[0], DUO[a]); return; } try { (window._hmt = window._hmt || []).push(["_trackEvent", "play", id + "_" + a]); } catch (e) {} }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function href(id) { return ONE ? (id ? "#" + id : "#") : id ? "/play/" + id + "/" : "/quiz/"; }   // 列表只有一页：/quiz/
   function toast(s) { var o = document.querySelector(".toast"); if (o) o.remove(); var e = el("div", "toast", s); e.setAttribute("role", "status"); document.body.appendChild(e); setTimeout(function () { e.remove(); }, 2600); }
 
   var id = ONE ? (location.hash || "").slice(1) : (window.PLAY_ID || ""); if (!D.T[id]) id = "";
+  var C = window.Count; function step(T) { if (C) C.step(T.zh[0], S.ans.length, (T.q || T.items).length, S); }
   var S = null, raf = 0;                       // S：这一局的状态；语言切换时原样重画
   function reset() { S = { ans: [], res: null, art: null, fresh: false, step: 0, lo: 0.06, hi: 0.96, running: 0, duo: null };
     if (D.T[id] && D.T[id].kind === "duo") duoInit(); }
@@ -78,7 +80,7 @@
     var w = el("div", "fade"), h = el("h1", "qq", L(q)); h.tabIndex = -1; w.appendChild(h); w.appendChild(o); b.appendChild(w);
     var busy = false;
     q.o.forEach(function (x, j) { var k = el("button", "", en() ? x[2] : x[1]); k.type = "button"; k.onclick = function () { if (busy) return; busy = true; k.className = "on"; if (!i) ev(id, "start");
-      setTimeout(function () { S.ans.push(j); if (S.ans.length === T.q.length) { if (T.kind === "pct") { var p = D.pctOf(id, S.ans); finish(D.pctBand(p), { style: "p", pct: p, num: true, shape: T.shape }); return; } var r = D.score(id, S.ans); finish(r, { e: T.r[r].e, style: T.style }); } else { render(); top(); } }, RM ? 0 : 220); }; o.appendChild(k); });
+      setTimeout(function () { S.ans.push(j); step(T); if (S.ans.length === T.q.length) { if (T.kind === "pct") { var p = D.pctOf(id, S.ans); finish(D.pctBand(p), { style: "p", pct: p, num: true, shape: T.shape }); return; } var r = D.score(id, S.ans); finish(r, { e: T.r[r].e, style: T.style }); } else { render(); top(); } }, RM ? 0 : 220); }; o.appendChild(k); });
     if (i) { n = el("button", "bk", t("back")); n.type = "button"; n.onclick = function () { S.ans.pop(); render(); }; b.appendChild(n); }
     if (i) h.focus({ preventScroll: true });
   }
@@ -114,7 +116,7 @@
     b.appendChild(el("div", "tt", L(T)[0])); bars.setAttribute("aria-hidden", "true"); T.items.forEach(function (_, j) { bars.appendChild(el("i", j <= i ? "on" : "")); }); b.appendChild(bars);
     var w = el("div", "fade"), h = el("h1", "qq", en() ? it[2] : it[1]); h.tabIndex = -1; w.appendChild(h); w.appendChild(o); b.appendChild(w);
     [4, 3, 2, 1, 0].forEach(function (v, j) { var k = el("button", "", t("sc" + j)); k.type = "button"; k.onclick = function () { if (busy) return; busy = true; k.className = "on"; if (!i) ev(id, "start");
-      setTimeout(function () { S.ans.push(v); if (S.ans.length === T.items.length) { if (T.kind === "trait") { var tp = D.traitTop(id, S.ans); finish(tp, traitArt(T, tp)); } else finish(D.rank(id, S.ans)[0][0], scaleArt(T)); } else { render(); top(); } }, RM ? 0 : 180); }; o.appendChild(k); });
+      setTimeout(function () { S.ans.push(v); step(T); if (S.ans.length === T.items.length) { if (T.kind === "trait") { var tp = D.traitTop(id, S.ans); finish(tp, traitArt(T, tp)); } else finish(D.rank(id, S.ans)[0][0], scaleArt(T)); } else { render(); top(); } }, RM ? 0 : 180); }; o.appendChild(k); });
     if (i) { n = el("button", "bk", t("back")); n.type = "button"; n.onclick = function () { S.ans.pop(); render(); }; b.appendChild(n); h.focus({ preventScroll: true }); }
     else b.appendChild(el("p", "fn", L(T.note)));
   }
@@ -169,7 +171,7 @@
     b.appendChild(go); sync();
   }
 
-  function finish(r, art) { S.res = r; S.art = art; S.fresh = true; if (!S.duo) remember(id, r); ev(id, "done"); render(); top(); }
+  function finish(r, art) { S.res = r; S.art = art; S.fresh = true; if (!S.duo) remember(id, r); ev(id, "done"); if (C) C.result(D.T[id].zh[0], D.T[id].r[r].zh[0]); render(); top(); }
 
   function clock(x) { var m = Math.round(17 * 60 + 50 + x * 120);   /* 假设 18:20 日落；每 6° 约半小时 */ return Math.floor(m / 60) + ":" + ("0" + m % 60).slice(-2); }
   function facts() {   // 上手玩的三个：只说量到的；量表类：说排在后面的
@@ -202,7 +204,7 @@
     x = el("div", "ac"); var sv = el("button", "btn pri", t("save")), sh = el("button", "btn", isDuo && S.duo.mine ? td("dBack", nm) : t("share")); sv.type = sh.type = "button"; sv.onclick = function () { save(T, r); }; sh.onclick = function () { share(T, r); }; x.appendChild(sv); x.appendChild(sh); w.appendChild(x);
     var mem = load(), i = D.ORDER.indexOf(id), nx = null; for (var j = 1; j < D.ORDER.length; j++) { var k = D.ORDER[(i + j) % D.ORDER.length]; if (!mem[k]) { nx = k; break; } } if (!nx) nx = D.ORDER[(i + 1) % D.ORDER.length];
     x = el("a", "nx"); x.href = href(nx); x.appendChild(el("span", "", L(D.T[nx])[0])); x.appendChild(el("i", "", "→")); w.appendChild(x);
-    x = el("div", "two"); var ag = el("button", "fn", t("again")), al = el("a", "fn", t("all")); ag.type = "button"; if (isDuo) ag.textContent = t("dMine"); ag.onclick = function () { if (isDuo) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} } reset(); render(); top(); }; al.href = href(""); x.appendChild(ag); x.appendChild(al); w.appendChild(x);
+    x = el("div", "two"); var ag = el("button", "fn", t("again")), al = el("a", "fn", t("all")); ag.type = "button"; if (isDuo) ag.textContent = t("dMine"); ag.onclick = function () { if (isDuo) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} } reset(); render(); top(); }; al.href = href(""); x.appendChild(ag); x.appendChild(al); w.appendChild(x); if (C && (!isDuo || S.duo.mine)) C.who(x, T.zh[0]);
     if (T.note) w.appendChild(el("p", "fn", L(T.note).split(/[。.] ?\d/)[0] + (en() ? "." : "。")));
     if (isDuo) w.appendChild(el("p", "fn lg", t("dBase")));
     if (T.kind !== "trait") w.appendChild(el("p", "fn", t("fun")));   // 大五人格有依据，上面已经写了「不是诊断」

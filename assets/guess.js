@@ -218,7 +218,8 @@
     if (st === "sending") return L("正在把结果传给 " + on + "…", "Sending the result to " + on + "…");
     return "";
   }
-  function paintSend(p) { if (sendNote && S && S.p && S.p.id === p.id) sendNote.textContent = sendText(p); }
+  var shareRefresh = null;
+  function paintSend(p) { if (sendNote && S && S.p && S.p.id === p.id) sendNote.textContent = sendText(p); if (shareRefresh) try { shareRefresh(); } catch (e) {} }
   function sendResult(p) {
     var r = rolesOf(p.id);
     if (!canSend(p) || p.round !== 2 || !r.b || r.a || r.u) return;          // 同一台手机上两个人一起玩：发起人已经在这里，不用传
@@ -339,9 +340,13 @@
     var msg = kind === "a"
       ? L("我刚盲猜了你 5 个相处习惯，敢不敢点开看看我猜对了几道？👉 ", "I just bet on 5 of your relationship habits — let's see how well I actually know you 👀 ")
       : L("我也猜完你了，我们俩的双向总账单出来了，点开看看 👉 ", "I guessed you back — our two-way tally is ready 👀 ");
+    /* 结果已经自动传回去了：发回的话里就不用再带那串很长的链接，对方点开自己发的那条就行 */
+    function sent() { return kind === "b" && (rolesOf(p.id).u ? "ok" : sendState[p.id]) === "ok"; }
+    var shortMsg = L("我也猜完你了！再点开你发给我的那条链接，就能看到我们俩的双向总账单 👀", "I guessed you back! Reopen the link you sent me to see our two-way tally 👀");
     var text = msg + url;
     var box = h("textarea", { class: "sharebox", readonly: true, rows: "5", "aria-label": L("要发出去的文字", "The message to send") });
-    box.value = text;
+    function fill() { text = sent() ? shortMsg : msg + url; box.value = text; box.rows = sent() ? 2 : 5; }
+    fill(); shareRefresh = fill;
     var status = h("p", { class: "status", "aria-live": "polite" });
     function ok() { status.textContent = L("已复制，去微信粘贴给 ta", "Copied — now paste it to them"); ev("copy_" + kind); }
     function manualCopy() {
@@ -356,7 +361,7 @@
       else manualCopy();
     }
     var acts = [h("button", { class: "btn pri big", on: { click: copy } }, [kind === "a" ? L("复制，发给 ta", "Copy & send") : L("复制，发回给 ta", "Copy & send it back")])];
-    if (navigator.share) acts.push(h("button", { class: "btn", on: { click: function () { navigator.share({ text: msg, url: url }).then(function () { ev("share_" + kind); }, function () {}); } } }, [L("用系统分享", "Share via…")]));
+    if (navigator.share) acts.push(h("button", { class: "btn", on: { click: function () { navigator.share(sent() ? { text: shortMsg } : { text: msg, url: url }).then(function () { ev("share_" + kind); }, function () {}); } } }, [L("用系统分享", "Share via…")]));
     return h("div", { class: "shareblk" }, [box, status, h("div", { class: "acts" }, acts),
       h("p", { class: "muted", style: "margin-top:14px" }, [kind === "a"
         ? (canSend(p)

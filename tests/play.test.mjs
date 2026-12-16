@@ -20,3 +20,11 @@ const S = { dot: t => [.5 + t * .02, .5], circle: t => [.5 + .25 * Math.cos(t * 
   zigzag: t => { const k = t * 5, i = Math.floor(k) % 2; return [.1 + .8 * t, i ? .7 - .4 * (k % 1) : .3 + .4 * (k % 1)]; }, knot: t => [.5 + .2 * Math.cos(t * 22), .5 + .2 * Math.sin(t * 21)],
   up: t => [.1 + .7 * t, .9 - .7 * t * t], down: t => [.1 + .7 * t, .1 + .7 * t * t], wave: t => [.1 + .8 * t, .5 + .12 * Math.sin(t * 9)] };
 test("一笔：典型的 8 种线都认得出，而且跟画得快慢（取点疏密）无关", () => { for (const [k, f] of Object.entries(S)) for (const n of [40, 80, 400]) { const g = P.strokeFacts(mk(f, n)); assert.equal(P.strokeType(g), k, `${k} n=${n} ${JSON.stringify(g)}`); } });
+
+test("量表类：每类 3 句、中英文齐、把某一类全选「很像我」就得到它、全选中间也有结果、同样回答结果不变", () => {
+  for (const id of P.ORDER.filter(i => P.T[i].items)) { const t = P.T[id], keys = Object.keys(t.r);
+    for (const k of keys) assert.equal(t.items.filter(i => i[0] === k).length, 3, id + k);
+    for (const it of t.items) { assert.ok(t.r[it[0]] && it[1] && it[2] && !zhRe.test(it[2]), it[1]); }
+    assert.ok(t.note.zh && t.note.en && !zhRe.test(t.note.en));
+    for (const k of keys) { const a = t.items.map(i => i[0] === k ? 4 : 2); assert.equal(P.rank(id, a)[0][0], k); const b = t.items.map(i => i[0] === k ? 0 : 2); assert.equal(P.rank(id, b).at(-1)[0], k); }
+    const mid = t.items.map(() => 2); assert.ok(t.r[P.rank(id, mid)[0][0]]); assert.deepEqual(P.rank(id, mid), P.rank(id, mid)); assert.equal(P.rank(id, mid).length, keys.length); } });

@@ -162,9 +162,9 @@
   T.dusk = {
     kind: "dusk", zh: ["你的天，几点黑", "天黑"], en: ["When does your night begin?", "Nightfall"],
     r: {
-      a: { zh: ["早早点灯的人", "天刚暗一点，你就说是夜了。", "你对“要结束了”特别敏感。一段关系、一场聚会，别人还在兴头上，你已经感觉到它在变凉。"], en: ["First to Light the Lamp", "A little dim, and you called it night.", "You sense endings early. At a party, in a relationship, while others are still enjoying it, you already feel it cooling."] },
+      a: { zh: ["早早点灯的人", "太阳还没落下去，你就说是夜了。", "你对“要结束了”特别敏感。一段关系、一场聚会，别人还在兴头上，你已经感觉到它在变凉。"], en: ["First to Light the Lamp", "The sun was still up, and you called it night.", "You sense endings early. At a party, in a relationship, while others are still enjoying it, you already feel it cooling."] },
       b: { zh: ["喜欢蓝调时刻的人", "最后一点金色没了，你才松口。", "你把夜的开始，放在了颜色换掉的那一刻。你不赶，也不拖，什么时候该翻篇，你心里有数。"], en: ["Blue Hour Person", "You waited for the last gold to go.", "You put the start of night exactly where the colour turns. You don't rush or linger. You know when to turn the page."] },
-      c: { zh: ["舍不得天黑的人", "已经很暗了，你还说“再等等”。", "你总能在快看不见的地方再找出一点光。别人觉得没希望的事，到你这里还能多撑一会儿。"], en: ["Not Ready for Dark", "Nearly black, and you said “wait.”", "You can always find a bit more light where it's almost gone. What others call hopeless lasts a little longer with you."] },
+      c: { zh: ["舍不得天黑的人", "星星都出来了，你还说“再等等”。", "你总能在快看不见的地方再找出一点光。别人觉得没希望的事，到你这里还能多撑一会儿。"], en: ["Not Ready for Dark", "The stars were out, and you said “wait.”", "You can always find a bit more light where it's almost gone. What others call hopeless lasts a little longer with you."] },
       d: { zh: ["眼里一直有傍晚的人", "别人的深夜，是你的黄昏。", "几乎没有光了，你还是没说它是夜。你不是看不见黑，是不肯先认输。"], en: ["Always Dusk in There", "Their midnight is your evening.", "There was almost no light left, and you still wouldn't call it night. You do see the dark. You just won't concede first."] }
     }
   };
@@ -182,7 +182,91 @@
     }
   };
 
-  var ORDER = ["city", "love", "animal", "ten", "ancient", "talent", "dusk", "work", "stroke"];
+  T.ennea = {
+    style: "c", cover: "·", kind: "scale",
+    zh: ["九型人格：你是几号", "九型人格"], en: ["Enneagram: which type are you?", "Enneagram"],
+    note: {"zh": "九型人格是一种认识自己的方式，不是心理诊断。27 题，约 2 分钟。", "en": "The Enneagram is one way of looking at yourself, not a diagnosis. 27 statements, about 2 minutes."},
+    items: [
+      ["t1", "事情没做对，我心里会一直惦记。", "When something isn't done right, it stays on my mind."],
+      ["t5", "我需要很多独处的时间来恢复。", "I need a lot of time alone to recharge."],
+      ["t8", "我不喜欢被人控制。", "I don't like being controlled by anyone."],
+      ["t2", "别人需要我的时候，我觉得自己很重要。", "I feel I matter most when someone needs me."],
+      ["t7", "我总在期待下一件好玩的事。", "I'm always looking forward to the next fun thing."],
+      ["t4", "我常觉得自己和别人不太一样。", "I often feel I'm different from other people."],
+      ["t9", "我不喜欢冲突，能让就让一点。", "I dislike conflict and will give way if I can."],
+      ["t3", "我喜欢有目标，并且把它拿下。", "I like having a goal and reaching it."],
+      ["t6", "做决定前，我会先想可能出什么问题。", "Before deciding, I think about what could go wrong."],
+      ["t6", "我需要确定身边的人靠得住。", "I need to know the people around me can be relied on."],
+      ["t3", "我在意自己在别人眼里是不是优秀。", "I care about whether others see me as capable."],
+      ["t9", "我很容易理解每个人的立场。", "I find it easy to see everyone's point of view."],
+      ["t4", "我的情绪很深，也愿意待在里面。", "My feelings run deep, and I'm willing to stay with them."],
+      ["t1", "看到不合理的地方，我很难装作没看见。", "I find it hard to ignore things that aren't fair or correct."],
+      ["t7", "被限制住的感觉，让我很难受。", "Feeling restricted is very hard for me."],
+      ["t2", "我常常先照顾别人，再想到自己。", "I often take care of others before I think of myself."],
+      ["t8", "有话我会直接说，不怕起冲突。", "I say things directly and I'm not afraid of conflict."],
+      ["t5", "行动之前，我想先把事情弄明白。", "I want to understand something fully before I act."],
+      ["t4", "比起合群，我更想做真实的自己。", "I'd rather be true to myself than fit in."],
+      ["t8", "看到有人被欺负，我会站出来。", "When I see someone being pushed around, I step in."],
+      ["t2", "我很容易察觉身边的人需要什么。", "I quickly sense what the people around me need."],
+      ["t6", "一旦认定一个人或一件事，我会很忠诚。", "Once I commit to a person or a cause, I'm very loyal."],
+      ["t9", "为了气氛和谐，我有时会把自己的想法放一放。", "To keep the peace, I sometimes set my own wishes aside."],
+      ["t1", "我对自己的要求，比别人对我的高。", "I hold myself to a higher standard than others do."],
+      ["t5", "别人靠得太近，我会想退后一步。", "When people get too close, I want to step back."],
+      ["t7", "心情不好时，我会找点开心的事转移。", "When I feel down, I look for something cheerful to do."],
+      ["t3", "闲下来没有产出，我会不踏实。", "I feel uneasy when I'm not getting anything done."],
+    ],
+    r: {
+      t1: {"zh": ["1 号 · 完美者", "想把事情做对。", "你心里有一把尺，对自己尤其严格。你可靠、认真、有原则，身边的人因为你而更安心。一个温柔的提醒：做到八分，也已经很好。"], "en": ["Type 1 · The Reformer", "Wants to get things right.", "You carry a clear sense of right and wrong, and you are hardest on yourself. You're reliable, careful and principled, and people feel safer with you around. A gentle note: eighty percent is already very good."]},
+      t2: {"zh": ["2 号 · 助人者", "想被需要，也想被爱。", "你最先看见别人的需要，给起温暖来毫不费力。被你照顾过的人，都会记得。一个温柔的提醒：你自己的需要，也值得被说出来。"], "en": ["Type 2 · The Helper", "Wants to be needed, and loved.", "You're the first to notice what others need, and warmth comes easily to you. People remember being cared for by you. A gentle note: your own needs deserve to be spoken too."]},
+      t3: {"zh": ["3 号 · 成就者", "想做成事，也想被看见。", "你有目标感，行动快，很会把事情拿下。你身上有一种让人相信“能成”的能量。一个温柔的提醒：什么都不做的时候，你也一样有价值。"], "en": ["Type 3 · The Achiever", "Wants to succeed, and be seen.", "You're driven, quick to act, and good at getting things done. You make people believe it can work. A gentle note: you're just as worthy when you're doing nothing at all."]},
+      t4: {"zh": ["4 号 · 自我者", "想做独一无二的自己。", "你的感受很深，对美和真实特别敏感，能看见别人忽略的细腻。一个温柔的提醒：平凡的日子里，也藏着属于你的那一份。"], "en": ["Type 4 · The Individualist", "Wants to be truly themselves.", "Your feelings run deep, and you're sensitive to beauty and to what is real. You notice the subtle things others miss. A gentle note: ordinary days hold something for you too."]},
+      t5: {"zh": ["5 号 · 观察者", "想先弄明白，再靠近。", "你喜欢安静地观察和思考，脑子里装着一整个世界，见解常常比别人深一层。一个温柔的提醒：不用等到完全准备好，也可以先走出来。"], "en": ["Type 5 · The Observer", "Wants to understand first.", "You like to watch and think quietly, with a whole world in your head, and your insights often go a layer deeper. A gentle note: you can step out before you feel fully ready."]},
+      t6: {"zh": ["6 号 · 忠诚者", "想要安心，和靠得住的人。", "你想得周全，能提前看到风险，对认定的人特别忠诚。有你在，大家心里有底。一个温柔的提醒：你比自己以为的更有力量。"], "en": ["Type 6 · The Loyalist", "Wants safety, and people to trust.", "You think things through, spot risks early, and stay loyal to the people you choose. With you around, everyone feels steadier. A gentle note: you're stronger than you think."]},
+      t7: {"zh": ["7 号 · 活跃者", "想要自由，和下一件好玩的事。", "你点子多、热情高，总能把气氛带起来，让人相信生活可以很有趣。一个温柔的提醒：在一件事里多留一会儿，会尝到更深的甜。"], "en": ["Type 7 · The Enthusiast", "Wants freedom, and the next fun thing.", "You're full of ideas and energy, you lift the mood, and you make life look like fun. A gentle note: staying a little longer with one thing brings a deeper kind of joy."]},
+      t8: {"zh": ["8 号 · 领导者", "想自己做主，也想保护人。", "你直接、有力量，敢说也敢扛。你在意的人，会被你护在身后。一个温柔的提醒：偶尔露出柔软，别人会更靠近你。"], "en": ["Type 8 · The Challenger", "Wants to be in charge, and to protect.", "You're direct and strong, willing to speak up and to carry the weight. The people you care about stand safely behind you. A gentle note: showing your soft side now and then brings people closer."]},
+      t9: {"zh": ["9 号 · 和平者", "想要内外都平静。", "你温和、包容，能让不同的人都觉得舒服。你在的地方，气氛会松下来。一个温柔的提醒：你的想法也很重要，值得被听见。"], "en": ["Type 9 · The Peacemaker", "Wants peace, inside and out.", "You're gentle and accepting, and you make very different people feel at ease. Rooms relax when you're in them. A gentle note: what you think matters, and deserves to be heard."]},
+    }
+  };
+
+  T.chakra = {
+    style: "v", cover: "·", kind: "scale",
+    zh: ["你现在最亮的是哪个脉轮", "脉轮"], en: ["Which chakra shines brightest right now?", "Chakra"],
+    note: {"zh": "脉轮来自印度的古老传统，是一种看自己的方式，不是医学。21 题，约 2 分钟。", "en": "Chakras come from an old Indian tradition. They are a way of looking at yourself, not medicine. 21 statements, about 2 minutes."},
+    items: [
+      ["root", "最近我觉得踏实、有安全感。", "Lately I feel grounded and safe."],
+      ["sacral", "我最近能享受好吃的、好玩的。", "Lately I can enjoy good food and good fun."],
+      ["solar", "我相信自己能把事情做成。", "I trust myself to get things done."],
+      ["heart", "我能自然地表达关心和喜欢。", "I can show care and affection easily."],
+      ["throat", "我能说出自己真实的想法。", "I can say what I really think."],
+      ["eye", "我相信自己的直觉。", "I trust my intuition."],
+      ["crown", "我觉得生活是有意义的。", "I feel my life has meaning."],
+      ["heart", "别人对我的好，我接得住。", "I can receive kindness from others."],
+      ["throat", "别人能明白我想表达的意思。", "People understand what I mean."],
+      ["eye", "我能看清一件事的全貌。", "I can see the whole picture of a situation."],
+      ["crown", "我常对一些事心怀感激。", "I often feel grateful."],
+      ["root", "吃、睡、住这些基本的生活，让我安心。", "The basics of my life, like food, sleep and home, feel secure."],
+      ["sacral", "我有想创作或尝试新东西的冲动。", "I feel an urge to create or try something new."],
+      ["solar", "我能为自己做决定。", "I can make decisions for myself."],
+      ["root", "在自己待的地方，我有归属感。", "I feel I belong where I am."],
+      ["sacral", "我能让情绪自然流动，不压着。", "I let my feelings flow instead of holding them down."],
+      ["solar", "需要的时候，我敢说“不”。", "I can say no when I need to."],
+      ["heart", "对让我难过的人和事，我在慢慢放下。", "I'm slowly letting go of what has hurt me."],
+      ["throat", "该开口的时候，我不会把话咽回去。", "When it's time to speak, I don't swallow my words."],
+      ["eye", "对接下来的方向，我心里有画面。", "I can picture where I'm heading next."],
+      ["crown", "安静下来时，我能感到平和。", "When I'm still, I feel at peace."],
+    ],
+    r: {
+      root: {"zh": ["海底轮", "你现在最稳的，是脚下。", "海底轮在脊柱底部，代表安全感和归属。你最近站得很稳，这是其他一切的地基。"], "en": ["Root Chakra", "Right now, your ground is steady.", "The root chakra sits at the base of the spine and stands for safety and belonging. You've been standing firmly lately, and everything else is built on that."], "tip": {"zh": "光脚踩踩地，好好吃一顿饭，让自己慢慢落地。", "en": "Stand barefoot for a minute, or sit down to a proper meal, and let yourself land."}},
+      sacral: {"zh": ["脐轮", "你现在最亮的，是感受和创造。", "脐轮在小腹，代表愉悦、情绪和创造力。你最近能感受、会享受，也有想做点什么的冲动。"], "en": ["Sacral Chakra", "Right now, feeling and creating shine brightest.", "The sacral chakra sits below the navel and stands for pleasure, emotion and creativity. Lately you can feel, enjoy, and want to make things."], "tip": {"zh": "做一件纯粹因为喜欢的小事：跳舞、画画，或者泡个澡。", "en": "Do one small thing purely because you like it: dance, draw, or take a long bath."}},
+      solar: {"zh": ["太阳轮", "你现在最亮的，是力量。", "太阳轮在胃部，代表自信和行动力。你最近相信自己，也敢为自己做主。"], "en": ["Solar Plexus Chakra", "Right now, your power shines brightest.", "The solar plexus chakra sits in the upper belly and stands for confidence and action. Lately you trust yourself and make your own calls."], "tip": {"zh": "从一个很小的决定开始，自己拿主意。", "en": "Start with one very small decision, and make it yours."}},
+      heart: {"zh": ["心轮", "你现在最亮的，是爱。", "心轮在胸口，代表爱与连接。你最近给得出温柔，也接得住别人的好。"], "en": ["Heart Chakra", "Right now, love shines brightest.", "The heart chakra sits in the chest and stands for love and connection. Lately you can give tenderness and take it in too."], "tip": {"zh": "给在意的人发句话，也对自己说一句“辛苦了”。", "en": "Send a few words to someone you care about, and tell yourself you've done well."}},
+      throat: {"zh": ["喉轮", "你现在最亮的，是表达。", "喉轮在喉咙，代表表达和真实。你最近说得出心里话，别人也听得懂你。"], "en": ["Throat Chakra", "Right now, your voice shines brightest.", "The throat chakra stands for expression and truth. Lately you can speak from the heart, and people hear you."], "tip": {"zh": "把一句憋了很久的话写下来，哪怕先只给自己看。", "en": "Write down one thing you've been holding in, even if only for yourself."}},
+      eye: {"zh": ["眉心轮", "你现在最亮的，是直觉。", "眉心轮在两眉之间，代表直觉和洞察。你最近看事情很清楚，也信得过自己的感觉。"], "en": ["Third Eye Chakra", "Right now, your intuition shines brightest.", "The third eye chakra sits between the brows and stands for intuition and insight. Lately you see clearly and trust what you sense."], "tip": {"zh": "睡前安静三分钟，听听心里的第一反应。", "en": "Sit quietly for three minutes before bed and listen for your first instinct."}},
+      crown: {"zh": ["顶轮", "你现在最亮的，是平和。", "顶轮在头顶，代表意义感和更大的连接。你最近心里安静，对生活有感激。"], "en": ["Crown Chakra", "Right now, peace shines brightest.", "The crown chakra sits at the top of the head and stands for meaning and a wider connection. Lately you feel quiet inside and grateful for life."], "tip": {"zh": "抬头看一会儿天，想一件今天值得感谢的事。", "en": "Look at the sky for a while and think of one thing from today to be thankful for."}},
+    }
+  };
+
+  var ORDER = ["ennea", "chakra", "city", "love", "animal", "ten", "ancient", "talent", "dusk", "work", "stroke"];
 
   /* 计分：选中的选项给它的两个结果各加一分。越靠后的题权重略高一点点，只用来打破平局 */
   var W = [1, 1.01, 1.02, 1.04, 1.08, 1.16];
@@ -200,8 +284,19 @@
     T[id].q.forEach(function (q, i) { if (q.o[answers[i]][0].split(" ").indexOf(res) >= 0) out.push({ q: i, a: answers[i] }); });
     return out;
   }
+  /* 量表类（九型、脉轮）：每句话 0–4 分（4 = 很像我），同一类的分数相加，从高到低排。
+     并列时看谁「很像我」选得多，再并列按出现顺序——同样的回答永远得到同样的结果 */
+  function rank(id, answers) {
+    var t = T[id], keys = Object.keys(t.r), s = {}, top = {};
+    keys.forEach(function (k) { s[k] = 0; top[k] = 0; });
+    t.items.forEach(function (it, i) { var v = answers[i] == null ? 2 : answers[i]; s[it[0]] += v; if (v === 4) top[it[0]]++; });
+    return keys.map(function (k, i) { return [k, s[k], top[k], i]; }).sort(function (a, b) { return b[1] - a[1] || b[2] - a[2] || a[3] - b[3]; }).map(function (x) { return [x[0], x[1]]; });
+  }
   function tenType(sec) { return sec < 7.5 ? "rush" : sec < 9.3 ? "early" : sec <= 10.7 ? "exact" : sec <= 13.5 ? "late" : "slow"; }
-  function duskType(t) { return t < 0.36 ? "a" : t < 0.58 ? "b" : t < 0.8 ? "c" : "d"; }
+  /* 天黑：t 对应太阳高度 6° − 24°·t。分段用的是天文学上真实的分界：
+     日落（0°）、民用昏影结束（−6°）、航海昏影结束（−12°）；再往后是天文昏影，到 −18° 才算全黑 */
+  function duskType(t) { return t < 0.25 ? "a" : t < 0.5 ? "b" : t < 0.75 ? "c" : "d"; }
+  function duskAlt(t) { return 6 - 24 * t; }
   /* 一笔：只看量得出来的东西——长度、首尾距离、转弯、起落 */
   function strokeFacts(p) {
     var n = p.length, len = 0, raw = 0, i, turn = 0, abs = 0, minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9, prev = null, bends = 0, run = 0;
@@ -232,6 +327,6 @@
     return "wave";
   }
 
-  var api = { T: T, ORDER: ORDER, score: score, why: why, tenType: tenType, duskType: duskType, strokeFacts: strokeFacts, strokeType: strokeType };
+  var api = { T: T, ORDER: ORDER, rank: rank, score: score, why: why, tenType: tenType, duskType: duskType, duskAlt: duskAlt, strokeFacts: strokeFacts, strokeType: strokeType };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.PlayData = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -74,3 +74,7 @@ html[lang="en"] .hold .orb{font-family:var(--disp);font-size:27px;letter-spacing
 .toast{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:#1f1c19;color:#f3efe8;padding:11px 18px;font-size:13.5px;border-radius:2px;max-width:88vw;text-align:center}
 /* 手机两列放 9 个：「天黑」那格横过来占一整行，不留落单的空格 */
 @media (max-width:599px){.tiles a:nth-child(7){grid-column:1/-1}.tiles a:nth-child(7) .f{aspect-ratio:2/1}}
+
+/* 量表类：五个回答更紧凑；进度条更细密 */
+.oo.five{gap:8px}.oo.five button{min-height:52px;padding:11px 18px;text-align:center}
+.bars.fine{gap:2px}

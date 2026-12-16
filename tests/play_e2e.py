@@ -23,6 +23,12 @@ with sync_playwright() as p:
         elif i == "stroke":
             q = pg.locator(".pad").bounding_box(); x = lambda t: (q["x"] + q["width"] * (.12 + .76 * t), q["y"] + q["height"] * (.5 + .2 * math.sin(t * 8)))
             pg.mouse.move(*x(0)); pg.mouse.down(); [pg.mouse.move(*x(k / 60)) for k in range(61)]; pg.mouse.up()
+        elif pg.evaluate("i => !!PlayData.T[i].items", i):
+            n = pg.evaluate("i => PlayData.T[i].items.length", i); ck("fn" in pg.locator(".pl").inner_html(), f"{i} 开头要有说明")
+            for k in range(n):
+                ck(pg.locator(".oo button").count() == 5, f"{i} 第 {k} 句选项数"); nofit(pg, f"{i} 第 {k} 句")
+                if OUT and k == 0: pg.screenshot(path=OUT / f"start-{i}-{pg.evaluate('I18N.lang')}.png")
+                pg.locator(".oo button").nth((k * 3 + len(i)) % 5).click(); pg.wait_for_timeout(260)
         else:
             for n in range(6):
                 ck(pg.locator(".oo button").count() == 4, f"{i} Q{n} 选项数"); nofit(pg, f"{i} Q{n}")
@@ -30,7 +36,7 @@ with sync_playwright() as p:
                 pg.locator(".oo button").nth((n * 7 + len(i)) % 4).click(); pg.wait_for_timeout(330)
         pg.wait_for_selector(".ap.on", timeout=6000); pg.wait_for_timeout(1400)
     for lang in ("zh", "en"):
-        c, pg = ctx(lang); pg.goto(B + "/play/"); ck(pg.locator(".tiles a").count() == 9, "列表 9 个"); nofit(pg, "列表")
+        c, pg = ctx(lang); pg.goto(B + "/play/"); ck(pg.locator(".tiles a").count() == 11, "列表 11 个"); nofit(pg, "列表")
         ids = pg.evaluate("PlayData.ORDER")
         for i in ids:
             pg.goto(B + f"/play/{i}/"); pg.wait_for_selector(".pl")
@@ -45,10 +51,10 @@ with sync_playwright() as p:
             pg.keyboard.press("Escape"); ck(pg.locator(".ov").count() == 0, "Esc 关不掉")
             if i == "love":   # 结果页换语言：结果不变、不重新开始
                 n0 = pg.locator(".nm").inner_text(); pg.locator("[data-i18n-switch]").click(); pg.wait_for_timeout(200); n1 = pg.locator(".nm").inner_text(); ck(n0 != n1, "换语言没生效"); pg.locator("[data-i18n-switch]").click(); ck(pg.locator(".nm").inner_text() == n0, "换回来结果变了")
-        pg.goto(B + "/play/"); ck(pg.locator(".tiles i").count() == 9, "列表没记住结果")
+        pg.goto(B + "/play/"); ck(pg.locator(".tiles i").count() == 11, "列表没记住结果")
         if OUT: pg.wait_for_timeout(300); pg.screenshot(path=OUT / f"list-{lang}.png", full_page=True)
-        evs = pg.evaluate("JSON.stringify(window._hmt||[])"); pg.goto(B + "/"); pg.wait_for_timeout(700); ck(pg.locator("#works a.more").count() == 1 and pg.locator("section .work.wide").count() == 5, "首页每区一个 + 更多测试"); pg.goto(B + "/quiz/"); pg.wait_for_timeout(400); ck(pg.locator(".pg a").count() == 9 and pg.locator("a.row").count() == 3, "全部测试页 3 + 9"); pg.goto(B + "/"); pg.wait_for_timeout(500); nofit(pg, "首页")
-        if OUT: pg.locator("#play").screenshot(path=OUT / f"home-{lang}.png"); pg.screenshot(path=OUT / f"homefull-{lang}.png", full_page=True)
+        evs = pg.evaluate("JSON.stringify(window._hmt||[])"); pg.goto(B + "/"); pg.wait_for_timeout(700); ck(pg.locator("#works a.more").count() == 1 and pg.locator("section .work.wide").count() == 5, "首页每区一个 + 更多测试"); pg.goto(B + "/quiz/"); pg.wait_for_timeout(400); ck(pg.locator(".pg a").count() == 12 and pg.locator("a.row").count() == 3, "全部测试页 3 + 3 + 9"); pg.goto(B + "/"); pg.wait_for_timeout(500); nofit(pg, "首页")
+        if OUT: pg.screenshot(path=OUT / f"homefull-{lang}.png", full_page=True)
         c.close()
     # 返回上一题
     c, pg = ctx("zh"); pg.goto(B + "/play/city/"); q1 = pg.locator(".qq").inner_text(); pg.locator(".oo button").first.click(); pg.wait_for_timeout(400); pg.locator(".bk").click(); ck(pg.locator(".qq").inner_text() == q1, "返回上一题")
@@ -64,6 +70,5 @@ with sync_playwright() as p:
         if OUT: pg.screenshot(path=OUT / f"desk-{i}.png")
         c.close()
     c, pg = ctx("zh", 1280, 860); pg.goto(B + "/"); pg.wait_for_timeout(600); 
-    if OUT: pg.locator("#play").screenshot(path=OUT / "desk-home.png")
     b.close()
 print("FAILED %d" % len(bad) if bad else "ALL OK"); sys.exit(bool(bad))

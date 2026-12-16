@@ -508,8 +508,9 @@ var _hmt = _hmt || [];
     <textarea id="question" placeholder="例如：这段感情，接下来会怎样？"></textarea>
     <div class="detected" id="detected"></div>
 
-    <div class="step-label">问题类型</div>
-    <div class="chips" id="topicChips"></div>
+    <!-- 问题类型不再让人选：牌阵分类已经说明了问的是哪方面；类型从问题和牌阵自动判断 -->
+    <div class="step-label" hidden style="display:none">问题类型</div>
+    <div class="chips" id="topicChips" hidden style="display:none"></div>
 
     <div class="step-label">牌阵</div>
     <div class="chips" id="spreadCats"></div>

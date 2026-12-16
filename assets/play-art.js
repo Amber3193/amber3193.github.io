@@ -38,13 +38,22 @@
     var z = (v % 10) / 10 * 2 * Math.PI - Math.PI / 2; g.strokeStyle = GOLD; g.lineWidth = S * 0.005; g.beginPath(); g.moveTo(x + Math.cos(z) * r0 * 0.94, y + Math.sin(z) * r0 * 0.94); g.lineTo(x + Math.cos(z) * r1 * 1.09, y + Math.sin(z) * r1 * 1.09); g.stroke();
   }
 
-  /* 天黑：一片安静的渐变。t 0 = 白天的末尾，1 = 全黑；一小轮金色的太阳慢慢沉到海平线下 */
+  /* 天黑：按真实的日落过程画。t 0 = 太阳在地平线上 6°，0.25 = 日落，0.5 = 民用昏影结束（蓝调时刻），
+     0.75 = 航海昏影结束，1 = 天文昏影结束、全黑。颜色：暖白 → 落日橙 → 蓝调 → 深夜，星星在后半段出现 */
+  var SKY = [[0, [198, 208, 218], [244, 228, 204]], [0.2, [150, 160, 184], [240, 186, 128]], [0.3, [98, 108, 148], [226, 140, 104]], [0.42, [56, 68, 112], [150, 112, 122]],
+    [0.55, [30, 40, 82], [62, 74, 118]], [0.75, [13, 17, 40], [26, 32, 62]], [1, [5, 6, 12], [9, 10, 18]]];
+  var STARS = (function () { var r = rng(7), o = [], i; for (i = 0; i < 60; i++) o.push([r(), r() * 0.92, 0.5 + r() * 1.1, r()]); return o; })();
+  function skyCol(t, k) { var i = 1; while (i < SKY.length - 1 && SKY[i][0] < t) i++; var a = SKY[i - 1], b = SKY[i]; return mix(a[k], b[k], Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0])))); }
   function sky(g, w, h, t, line) {
-    var S = Math.min(w, h), hy = h * 0.7, P = [243, 239, 232], top = mix(P, IV, Math.min(1, t * 1.02)), low = mix(P, IV, Math.max(0, t * 1.02 - 0.16)), gr = g.createLinearGradient(0, 0, 0, hy);
-    gr.addColorStop(0, rgba(top, 1)); gr.addColorStop(1, rgba(low, 1)); g.fillStyle = gr; g.fillRect(0, 0, w, hy);
-    var sy = h * 0.3 + t * h * 0.5; g.save(); g.beginPath(); g.rect(0, 0, w, hy); g.clip(); g.globalAlpha = Math.max(0.25, 1 - t * 0.5); g.fillStyle = GOLD; g.beginPath(); g.arc(w * 0.68, sy, S * 0.07, 0, 7); g.fill(); g.restore();
-    gr = g.createLinearGradient(0, hy, 0, h); gr.addColorStop(0, rgba(mix(low, IV, 0.16), 1)); gr.addColorStop(1, rgba(mix(low, IV, 0.34), 1)); g.fillStyle = gr; g.fillRect(0, hy, w, h - hy);
-    g.fillStyle = line ? GOLD : rgba(IV, 0.5); g.fillRect(0, hy - S * 0.002, w, S * (line ? 0.004 : 0.003));
+    t = Math.max(0, Math.min(1, t)); var S = Math.min(w, h), hy = h * 0.7, top = skyCol(t, 1), hor = skyCol(t, 2), gr = g.createLinearGradient(0, 0, 0, hy), i;
+    gr.addColorStop(0, rgba(top, 1)); gr.addColorStop(1, rgba(hor, 1)); g.fillStyle = gr; g.fillRect(0, 0, w, hy);
+    var sa = Math.max(0, Math.min(1, (t - 0.5) / 0.3)); if (sa > 0) STARS.forEach(function (z) { g.fillStyle = "rgba(255,255,255," + (sa * (0.35 + 0.6 * z[3])).toFixed(3) + ")"; g.beginPath(); g.arc(z[0] * w, z[1] * hy, z[2] * S / 600, 0, 7); g.fill(); });
+    /* 太阳：高度 = 6° − 24°·t，过了 0.25 就沉到地平线下 */
+    var R = S * 0.075, sy = hy - (0.25 - t) / 0.25 * hy * 0.42; if (sy - R < hy) { g.save(); g.beginPath(); g.rect(0, 0, w, hy); g.clip(); var gl = g.createRadialGradient(w * 0.68, sy, R * 0.6, w * 0.68, sy, R * 4.2); gl.addColorStop(0, "rgba(255,214,150,.42)"); gl.addColorStop(1, "rgba(255,214,150,0)"); g.fillStyle = gl; g.fillRect(0, 0, w, hy);
+      g.fillStyle = rgba(mix([246, 214, 150], [238, 150, 96], Math.min(1, t / 0.25)), 1); g.beginPath(); g.arc(w * 0.68, sy, R, 0, 7); g.fill(); g.restore(); }
+    gr = g.createLinearGradient(0, hy, 0, h); gr.addColorStop(0, rgba(mix(hor, top, 0.45), 1)); gr.addColorStop(1, rgba(mix(top, [4, 5, 10], 0.45), 1)); g.fillStyle = gr; g.fillRect(0, hy, w, h - hy);
+    if (sy - R < hy + R * 2 && t < 0.34) { g.fillStyle = "rgba(255,206,150," + (0.22 * (1 - t / 0.34)).toFixed(3) + ")"; for (i = 0; i < 7; i++) g.fillRect(w * 0.68 - R * (1 - i * 0.1), hy + S * 0.012 + i * S * 0.022, R * 2 * (1 - i * 0.1), S * 0.006); }
+    g.fillStyle = line ? "rgba(233,207,134,.7)" : "rgba(255,255,255,.18)"; g.fillRect(0, hy - S * 0.0015, w, S * 0.003);
   }
 
   /* 一笔：你画的那条线变成一束墨线；穿过黑圆的那一段，翻成白 */

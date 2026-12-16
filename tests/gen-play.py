@@ -56,7 +56,7 @@ def page(i, title, desc):
 """
 for i in [""] + D["o"]:
     p = R / "play" / i / "index.html"; p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(page(i, D["t"][i]["zh"][0] if i else "小测试", DESC[""] if not i else "几十秒就能测完，免费，不用注册。测完发给朋友，看看 ta 是什么。"), "utf8")
+    p.write_text(page(i, D["t"][i]["zh"][0] if i else "小测试", DESC[""] if not i else ("两分钟测完，免费，不用注册。仅供娱乐，不是诊断。" if D["t"][i].get("k") == "scale" else "几十秒就能测完，免费，不用注册。测完发给朋友，看看 ta 是什么。")), "utf8")
 print("pages", len(D["o"]) + 1, V)
 if "--covers" in sys.argv:
     import base64
@@ -69,7 +69,7 @@ if "--covers" in sys.argv:
         import math
         ART["stroke"]["pts"] = [[.1 + .75 * t + .12 * math.sin(t * 9), .75 - .5 * t + .16 * math.sin(t * 7 + .5), 0] for t in [k / 140 for k in range(141)]]
         for k in D["o"]:
-            a = ART.get(D["t"][k].get("k")) or {"e": D["t"][k]["e"], "style": D["t"][k]["s"], "gap": 15.5}
+            a = (ART.get(D["t"][k].get("k")) if D["t"][k].get("k") != "scale" else None) or {"e": D["t"][k]["e"], "style": D["t"][k]["s"], "gap": 15.5}
             (R / f"assets/play/{k}.webp").write_bytes(base64.b64decode(pg.evaluate(JS, [a, 480, "image/webp"])))
             (R / f"share/play-{k}.jpg").write_bytes(base64.b64decode(pg.evaluate(JS, [a, 600, "image/jpeg"])))
         (R / "share/play-all.jpg").write_bytes((R / "share/play-animal.jpg").read_bytes()); b.close()

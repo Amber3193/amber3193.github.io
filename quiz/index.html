@@ -74,9 +74,15 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding-top:14px;display
   <h1 data-i18n="q.h">全部测试</h1>
   <p class="lead" data-i18n="q.lead">免费，不用注册。你的回答只留在自己的设备上。</p>
 
-  <div class="chips" aria-label="分区"><a href="#kind" data-i18n="s.kind">性格</a><a href="#love" data-i18n="s.love">感情</a><a href="#tarot" data-i18n="s.tarot">塔罗</a><a href="#mood" data-i18n="s.mood">心情与能量</a><a href="#work" data-i18n="s.work">天赋与职场</a><a href="#two" data-i18n="q.two">两个人玩</a><a href="#fun" data-i18n="s.fun">趣味</a><a href="#play" data-i18n="s.play">动手玩</a></div>
+  <div class="chips" aria-label="分区"><a href="#tarot" data-i18n="s.tarot">塔罗</a><a href="#kind" data-i18n="s.kind">性格</a><a href="#love" data-i18n="s.love">感情</a><a href="#two" data-i18n="q.two">两个人玩</a><a href="#mood" data-i18n="s.mood">心情与能量</a><a href="#fun" data-i18n="s.fun">趣味</a><a href="#work" data-i18n="s.work">天赋与职场</a><a href="#play" data-i18n="s.play">动手玩</a></div>
 
 <!-- 分区按测试类型分（性格 / 感情 / 心情与能量 / 天赋与职场 / 两个人玩 / 趣味 / 动手玩）。加新测试：放进对应类型的分区；都不合适再新开一个分区，并在上面的 chips 里加一项。 -->
+  <div class="sh mono" id="tarot" data-i18n="s.tarot">塔罗</div>
+  <div class="pg">
+    <a href="/tarot/"><img src="/assets/covers/tarot.webp" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.tarot">夜曲塔罗</span><i class="mono" data-i18n="t.m">两三分钟</i></a>
+    <a href="/play/birth/"><img src="/assets/covers/birth.webp" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.birth">生命牌</span><i class="mono" data-i18n="t.s">几十秒</i></a>
+  </div>
+
   <div class="sh mono" id="kind" data-i18n="s.kind">性格</div>
   <div class="pg">
     <a href="/mbti/"><img src="/assets/covers/mbti.webp" width="480" height="540" alt="" loading="lazy"><span data-i18n="q.mbti">16型人格</span><i class="mono" data-i18n="q.mbti.t">约 6 分钟</i></a>
@@ -92,28 +98,16 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding-top:14px;display
     <a href="/play/love/"><img src="/assets/covers/love.webp" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.love">恋爱剧本</span><i class="mono" data-i18n="t.s">几十秒</i></a>
   </div>
 
-  <div class="sh mono" id="tarot" data-i18n="s.tarot">塔罗</div>
+  <div class="sh mono" id="two" data-i18n="q.two">两个人玩</div>
   <div class="pg">
-    <a href="/tarot/"><img src="/assets/covers/tarot.webp" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.tarot">夜曲塔罗</span><i class="mono" data-i18n="t.m">两三分钟</i></a>
-    <a href="/play/birth/"><img src="/assets/covers/birth.webp" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.birth">生命牌</span><i class="mono" data-i18n="t.s">几十秒</i></a>
+    <a href="/guess/"><img src="/assets/covers/guess.webp" width="480" height="540" alt="" loading="lazy"><span data-i18n="q.guess">我猜你怎么选</span><i class="mono" data-i18n="q.guess.t">3 分钟</i></a>
+    <a href="/play/words/"><img src="/assets/covers/words.webp" width="480" height="540" alt="" loading="lazy"><span data-i18n="q.words">朋友眼中的我</span><i class="mono" data-i18n="q.words.t">1 分钟</i></a>
   </div>
 
   <div class="sh mono" id="mood" data-i18n="s.mood">心情与能量</div>
   <div class="pg">
     <a href="/mind/"><img src="/assets/covers/mind.webp" width="480" height="540" alt="" loading="lazy"><span data-i18n="q.mind">心境自评</span><i class="mono" data-i18n="q.mind.t">30 秒起</i></a>
     <a href="/play/chakra/"><img src="/assets/covers/chakra.webp" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.chakra">脉轮</span><i class="mono" data-i18n="t.m">两三分钟</i></a>
-  </div>
-
-  <div class="sh mono" id="work" data-i18n="s.work">天赋与职场</div>
-  <div class="pg">
-    <a href="/play/talent/"><img src="/assets/covers/talent.webp" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.talent">隐藏天赋</span><i class="mono" data-i18n="t.s">几十秒</i></a>
-    <a href="/play/work/"><img src="/assets/covers/work.webp" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.work">打工人</span><i class="mono" data-i18n="t.s">几十秒</i></a>
-  </div>
-
-  <div class="sh mono" id="two" data-i18n="q.two">两个人玩</div>
-  <div class="pg">
-    <a href="/play/words/"><img src="/assets/covers/words.webp" width="480" height="540" alt="" loading="lazy"><span data-i18n="q.words">朋友眼中的我</span><i class="mono" data-i18n="q.words.t">1 分钟</i></a>
-    <a href="/guess/"><img src="/assets/covers/guess.webp" width="480" height="540" alt="" loading="lazy"><span data-i18n="q.guess">我猜你怎么选</span><i class="mono" data-i18n="q.guess.t">3 分钟</i></a>
   </div>
 
   <div class="sh mono" id="fun" data-i18n="s.fun">趣味</div>
@@ -123,6 +117,12 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding-top:14px;display
     <a href="/play/animal/"><img src="/assets/covers/animal.webp" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.animal">深夜动物</span><i class="mono" data-i18n="t.s">几十秒</i></a>
     <a href="/play/ancient/"><img src="/assets/covers/ancient.webp" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.ancient">古代身份</span><i class="mono" data-i18n="t.s">几十秒</i></a>
     <a href="/play/argue/"><img src="/assets/covers/argue.webp" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.argue">吵架流派</span><i class="mono" data-i18n="t.s">几十秒</i></a>
+  </div>
+
+  <div class="sh mono" id="work" data-i18n="s.work">天赋与职场</div>
+  <div class="pg">
+    <a href="/play/talent/"><img src="/assets/covers/talent.webp" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.talent">隐藏天赋</span><i class="mono" data-i18n="t.s">几十秒</i></a>
+    <a href="/play/work/"><img src="/assets/covers/work.webp" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.work">打工人</span><i class="mono" data-i18n="t.s">几十秒</i></a>
   </div>
 
   <div class="sh mono" id="play" data-i18n="s.play">动手玩</div>

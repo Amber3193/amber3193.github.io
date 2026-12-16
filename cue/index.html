@@ -80,7 +80,8 @@
 #tp .ui span{font-variant-numeric:tabular-nums;font-size:15px;min-width:104px;text-align:center;color:#cfc7ba}
 #tp .cd{position:absolute;inset:0;display:grid;place-items:center;font:300 34vmin/1 var(--disp);pointer-events:none;background:rgba(13,12,11,.72)}
 #tp .pg{position:absolute;top:0;left:0;height:3px;background:#d9b27c;width:0}
-@media print{@page{size:A4;margin:15mm}#art,.top,.lead,.in,.ex,.set,.bar,.act,.foot,#toast,#tp,#pop{display:none!important}html,body{background:#fff}main{max-width:none;padding:0}h1{font-size:18pt}.stat{margin-top:6pt;font-size:10pt}.stat b{font-size:13pt}#doc{font-size:15pt}#doc p{break-inside:avoid}.leg{font-size:9pt}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+#shots{position:fixed;inset:0;z-index:70;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#d6d0c5;padding:22px 18px calc(30px + env(safe-area-inset-bottom));text-align:center}#shots p{font-size:16px;margin:0 0 14px}#shots img{display:block;width:100%;max-width:560px;margin:0 auto 16px;box-shadow:0 12px 34px rgba(31,28,25,.2);-webkit-touch-callout:default}#shots .b{min-width:180px;background:var(--bg)}
+@media print{#shots{display:none!important}@page{size:A4;margin:15mm}#art,.top,.lead,.in,.ex,.set,.bar,.act,.foot,#toast,#tp,#pop{display:none!important}html,body{background:#fff}main{max-width:none;padding:0}h1{font-size:18pt}.stat{margin-top:6pt;font-size:10pt}.stat b{font-size:13pt}#doc{font-size:15pt}#doc p{break-inside:avoid}.leg{font-size:9pt}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 <script>var _hmt=_hmt||[];(function(){try{var q=location.search;if(/[?&]me=1(&|$)/.test(q))localStorage.setItem("amber_me","1");if(/[?&]me=0(&|$)/.test(q))localStorage.removeItem("amber_me");if(localStorage.getItem("amber_me")==="1")return}catch(e){}var hm=document.createElement("script");hm.src="https://hm.baidu.com/hm.js?9387b5eb6ae265e030af4c2337022430";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(hm,s)})();</script>
 </head>
@@ -165,7 +166,25 @@ $("undo").onclick=function(){if(!undo.length)return;doc=JSON.parse(undo.pop());c
 $("pyt").onclick=function(){st.py=!st.py;draw();ui();save()};
 $("fs").onclick=function(){st.fs=st.fs>=33?19:st.fs+4;draw();save();Tools.toast(P({zh:"字号 ",en:"Size "})+st.fs)};
 $("cp").onclick=function(){Tools.copy(Cue.toText(doc),P({zh:"已复制，重音在【】里",en:"Copied. Stress is in 【】"}))};
-$("pr").onclick=function(){window.print()};
+/* 手机（尤其微信里）不能打印：改成画成图片，长按就能存、能转发。电脑上照旧打印或存 PDF */
+var MOB=/Mobi|Android|iPhone|iPad|MicroMessenger/i.test(navigator.userAgent);
+function sheet(){var W=1080,H=1528,M=72,FS=46,LH=st.py?108:78,pages=[],c,g,x,y;
+  function page(){c=document.createElement("canvas");c.width=W;c.height=H;g=c.getContext("2d");g.fillStyle="#f8f4ec";g.fillRect(0,0,W,H);g.textBaseline="alphabetic";g.fillStyle="#6d665c";g.font="22px sans-serif";g.fillText(P({zh:"/ 短停   // 中停   ‖ 大停   ⌒ 连读   红字重音",en:"/ short   // beat   ‖ long   ⌒ link   red = stress"}),M,H-44);g.textAlign="right";g.fillText("amber319.com/cue",W-M,H-44);g.textAlign="left";pages.push(c);x=M;y=M+LH*.7}
+  function line(){x=M;y+=LH;if(y>H-100)page()}
+  page();
+  doc.lines.forEach(function(l,li){if(l.kind==="gap"){y+=LH*.4;return}
+    if(li)line();var k=l.kind==="stage"?.74:1,ws=[],id=-1,w=null;
+    l.chars.forEach(function(q){var pun=/[，。、；：！？,.;:!?…—”’」』》）)\]】]/.test(q.c);if(!w||q.w!==id&&!pun){w=[];ws.push(w)}id=q.w;w.push(q)});
+    ws.forEach(function(w){var it=w.map(function(q){g.font=(q.st||l.kind==="head"?"700 ":"400 ")+FS*k+'px "Noto Serif SC","Songti SC","Noto Serif CJK SC",serif';var a=g.measureText(q.c).width,b=0;if(st.py&&q.py){g.font=22*k+"px Arial,sans-serif";b=g.measureText(q.py).width+7}return{q:q,w:Math.max(a,b)+3,a:a,m:q.m?(q.m==="//"?44:34):0}}),sum=it.reduce(function(t,i){return t+i.w},0);
+      if(x+sum>W-M&&x>M)line();
+      it.forEach(function(i){var q=i.q,dim=l.kind==="stage"||q.skip;if(x+i.w>W-M)line();g.fillStyle=q.st?"#b3392b":dim?"#8d867b":l.kind==="head"?"#85612f":"#1f1c19";g.font=(q.st||l.kind==="head"?"700 ":"400 ")+FS*k+'px "Noto Serif SC","Songti SC","Noto Serif CJK SC",serif';g.fillText(q.c,x+(i.w-i.a)/2,y);
+        if(st.py&&q.py){g.font=22*k+"px Arial,sans-serif";g.fillStyle=q.st?"#b3392b":"#8d867b";g.textAlign="center";g.fillText(q.py,x+i.w/2,y-FS*k*1.02);g.textAlign="left"}
+        x+=i.w;if(q.m){g.font="700 "+34*k+"px Arial,sans-serif";g.fillStyle=q.m==="⌒"?"#3f7d5c":"#2f5f9a";g.textAlign="center";g.fillText(q.m,x+i.m/2,y-4);g.textAlign="left";x+=i.m}})})});
+  return pages}
+function shots(){var o=el("div");o.id="shots";o.setAttribute("role","dialog");var h=el("p","",P({zh:"长按图片，保存或转发",en:"Press and hold an image to save or share"})),x=el("button","b",P({zh:"关闭",en:"Close"}));x.onclick=function(){o.remove()};o.appendChild(h);sheet().forEach(function(c){var m=el("img");m.alt="";m.src=c.toDataURL("image/jpeg",.92);o.appendChild(m)});o.appendChild(x);document.body.appendChild(o)}
+function prLabel(){if(MOB)$("pr").textContent=P({zh:"存成图片",en:"Save as image"})}
+prLabel();document.addEventListener("langchange",function(){setTimeout(prLabel,0)});
+$("pr").onclick=function(){if(!MOB){window.print();return}var f=document.fonts&&document.fonts.load?Promise.all([document.fonts.load('400 46px "Noto Serif SC"','稿'),document.fonts.load('700 46px "Noto Serif SC"','稿')]).catch(function(){}):Promise.resolve();Promise.race([f,new Promise(function(r){setTimeout(r,1500)})]).then(shots)};
 var pop=null;function close(){if(pop){var q=pop;pop=null;q.remove()}}
 /* 手写读音：hao3 → hǎo，v → ü */
 function tone(s){return s.replace(/v/g,"ü").replace(/^([a-zü]+)([1-5])$/,function(m,a,n){if(n==="5")return a;var i=a.search(/[ae]/);if(i<0)i=a.indexOf("ou");if(i<0)for(i=a.length-1;i>=0&&!/[iouü]/.test(a[i]);i--);if(i<0)return a;var T={a:"āáǎà",e:"ēéěè",i:"īíǐì",o:"ōóǒò",u:"ūúǔù","ü":"ǖǘǚǜ"};return a.slice(0,i)+T[a[i]][n-1]+a.slice(i+1)})}

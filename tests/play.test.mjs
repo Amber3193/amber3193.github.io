@@ -94,3 +94,6 @@ test("大五人格：五个维度各 6 句、正反各 3 句；全选中间 = �
     assert.equal(P.traitTop("big5", hi), k + "h"); assert.equal(P.traitTop("big5", lo), k + "l"); assert.equal(Object.fromEntries(P.traitScores("big5", hi))[k], 100); assert.equal(Object.fromEntries(P.traitScores("big5", lo))[k], 0); }
   assert.equal(P.traitBand(60), 1); assert.equal(P.traitBand(59), 3); assert.equal(P.traitBand(40), 3); assert.equal(P.traitBand(39), 2);
   assert.ok(t.note.zh && t.note.en && !zhRe.test(t.note.en)); });
+
+test("封面只用全站那六种底色（cover-art.js 的 PAL）", async () => { const { createRequire } = await import("node:module"); const A = createRequire(import.meta.url)("./cover-art.js"), pal = Object.values(A.PAL);
+  assert.equal(pal.length, 6); for (const k of Object.keys(A.C)) assert.ok(pal.includes(A.C[k].bg), k + " 的底色不在 PAL 里"); });

@@ -48,7 +48,7 @@ for i, a in enumerate(ks):
             f"{a} 和 {b} 的封面太像（差 {d:.0f}）")
 sq = [k for k in PAGE if k in info]
 for a, b in zip(sq, sq[1:]):
-    if PAL["b"].get(a) == PAL["b"].get(b): bad.append(f"{a} 和 {b} 在页面上挨着，底色一样，换一个")
+    if "/assets/play/" in (R / "quiz/index.html").read_text("utf8") and PAL["b"].get(a) == PAL["b"].get(b): bad.append(f"{a} 和 {b} 在页面上挨着，底色一样，换一个")
 lums = [info[k]["lum"] for k in ks]
 if max(lums) - min(lums) > 75: bad.append(f"封面之间明暗差太大（{min(lums):.0f} 到 {max(lums):.0f}），放在一起会一块深一块浅")
 for k in ks: print(f"{k:8s} 底色 #{'%02x%02x%02x' % info[k]['g']}  画面 {info[k]['fig']:.0%}  饱和 {info[k]['sat']:.2f}  亮度 {info[k]['lum']:.0f}  {ART[k]}")

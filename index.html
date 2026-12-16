@@ -45,7 +45,7 @@ I18N.add("en",{
  "c.h":"Want an AI team of your own?",
  "c.do":"I help you turn AI into a team and keep your know-how in a knowledge base. I also build portfolios and custom websites.",
  "c.wx":"WeChat","c.wxNote":"Scan to add me. Mention “AI team” or “site”.",
- "m.open": "Menu", "m.close": "Close", "c.os": "Amber OS", "c.os.m": "Console · 6 workbenches", "c.0": "Tests", "c.0.m": "Personality · Love · Tarot", "c.1": "Games", "c.1.m": "Open and play", "c.2": "Music", "c.2.m": "7 tracks · MV", "c.3": "Tools", "c.3.m": "Stage · Words · AI", "m.0": "Tests", "m.1": "Personality", "m.2": "Love", "m.3": "Tarot", "m.4": "Mood & energy", "m.5": "Talent & work", "m.6": "Just for fun", "m.7": "Hands-on", "m.8": "For two", "m.9": "Games", "m.10": "On your own", "m.11": "Round the table", "m.12": "Music", "m.13": "Tools", "m.14": "Cue Sheet", "m.15": "How Do I Say This?", "m.16": "AI Starter Kit", "m.17": "ChatGPT & Claude by gift card", "m.18": "Amber OS", "m.19": "About Amber","home.games":"GAMES","w.games":"Mini games, open and play","home.tools":"TOOLS","w.cue":"Cue Sheet (for Chinese speeches)","w.say":"How Do I Say This?","w.kit":"AI Starter Kit","home.guide":"GUIDE","w.gift":"ChatGPT & Claude by gift card",
+ "m.open": "Menu", "m.close": "Close", "c.os": "Amber OS", "c.os.m": "Console · 6 workbenches", "c.0": "Tests", "c.0.m": "Personality · Love · Tarot", "c.1": "Games", "c.1.m": "Open and play", "c.2": "Music", "c.2.m": "7 tracks · MV", "c.3": "Tools", "c.3.m": "Stage · Words · AI", "m.0": "Tests", "m.1": "Games", "m.2": "Music", "m.3": "Tools", "m.4": "Amber OS", "m.5": "Today", "m.6": "Portrait", "m.7": "About Amber","home.games":"GAMES","w.games":"Mini games, open and play","home.tools":"TOOLS","w.cue":"Cue Sheet (for Chinese speeches)","w.say":"How Do I Say This?","w.kit":"AI Starter Kit","home.guide":"GUIDE","w.gift":"ChatGPT & Claude by gift card",
  "foot.share":"Feel free to share. For commercial use or adaptations, please ask for written permission first."
 });
 </script>
@@ -341,13 +341,13 @@ nav .menu i{width:20px;height:7px;border-top:1px solid;border-bottom:1px solid}
 html[lang="en"] .cat span{font-family:var(--disp);font-size:22px;letter-spacing:.01em}
 .cat i{display:block;font-style:normal;font-size:12px;color:var(--soft);margin-top:2px;letter-spacing:.02em}
 .cat .w{grid-column:1/-1}.cat .w img{aspect-ratio:16/9;object-position:50% 46%}
-#md{border:0;margin:0;width:min(82vw,360px);height:100%;max-height:none;max-width:none;background:var(--bg);color:var(--paper);padding:calc(14px + env(safe-area-inset-top)) 24px calc(30px + env(safe-area-inset-bottom));overflow-y:auto}
+#md{border:0;margin:0;width:min(68vw,320px);height:100%;max-height:none;max-width:none;background:var(--bg);color:var(--paper);padding:calc(14px + env(safe-area-inset-top)) 24px calc(30px + env(safe-area-inset-bottom));overflow-y:auto}
 #md[open]{animation:mi .3s cubic-bezier(.2,.7,.2,1)}@keyframes mi{from{transform:translateX(-30px);opacity:0}}
 #md::backdrop{background:rgba(26,24,22,.42)}
-#md .x{background:none;border:0;color:var(--soft);min-height:44px;cursor:pointer;font-size:12px;margin-bottom:8px}
-.ml .t{display:block;font-family:var(--serif);font-weight:300;font-size:21px;letter-spacing:.12em;padding:13px 0 11px;border-top:1px solid var(--line)}
+#md:focus{outline:0}#md .x{background:none;border:0;color:var(--paper);width:44px;height:44px;margin:0 0 18px -10px;padding:10px;cursor:pointer}
+.ml .t{display:block;font-family:var(--serif);font-weight:300;font-size:26px;letter-spacing:.14em;padding:15px 0}
 html[lang="en"] .ml .t{font-family:var(--disp);font-size:26px;letter-spacing:.01em}
-.ml div{display:flex;flex-wrap:wrap;gap:0 18px;padding-bottom:10px}.ml div a{font-size:14px;color:var(--soft);min-height:38px;display:inline-flex;align-items:center}
+.ml div{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:26px;border-top:1px solid var(--line);padding-top:16px}.ml div a{font-size:14px;color:var(--soft);min-height:38px;display:inline-flex;align-items:center}
 @media (min-width:760px){.cat{grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 24px;padding-top:34px}.cat span{font-size:19px}.cat .w img{aspect-ratio:21/9}}
 @media (prefers-reduced-motion:reduce){#md[open]{animation:none}.cat img{transition:none}}
 </style>
@@ -383,11 +383,11 @@ var _hmt = _hmt || [];
 
   <footer><span>© 2026 Amber</span><span data-i18n="foot.share">欢迎分享；商用或改编请先取得书面授权</span></footer>
 </div>
-<dialog id="md" aria-label="目录"><button class="x mono" data-i18n="m.close">关上</button><div class="ml"><a class="t" href="quiz/" data-i18n="m.0">测试</a><div><a href="quiz/#kind" data-i18n="m.1">性格</a><a href="quiz/#love" data-i18n="m.2">感情</a><a href="quiz/#tarot" data-i18n="m.3">塔罗</a><a href="quiz/#mood" data-i18n="m.4">心情与能量</a><a href="quiz/#work" data-i18n="m.5">天赋与职场</a><a href="quiz/#fun" data-i18n="m.6">趣味</a><a href="quiz/#play" data-i18n="m.7">动手玩</a><a href="quiz/#two" data-i18n="m.8">两个人玩</a></div><a class="t" href="game/" data-i18n="m.9">游戏</a><div><a href="game/#solo" data-i18n="m.10">一个人玩</a><a href="game/#party" data-i18n="m.11">一桌人玩</a></div><a class="t" href="radio/" data-i18n="m.12">音乐</a><a class="t" href="tools/" data-i18n="m.13">工具</a><div><a href="cue/" data-i18n="m.14">上台小助手</a><a href="say/" data-i18n="m.15">这句话怎么说</a><a href="prompts/" data-i18n="m.16">AI 新手包</a><a href="gift-card/" data-i18n="m.17">礼品卡订 ChatGPT 和 Claude</a></div><a class="t" href="amber-os/" data-i18n="m.18">AI 总控台</a><a class="t" href="about/" data-i18n="m.19">关于 Amber</a></div></dialog>
+<dialog id="md" aria-label="目录" tabindex="-1" autofocus><button class="x" aria-label="关上" data-i18n-attr="aria-label:m.close"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="ml"><a class="t" href="quiz/" data-i18n="m.0">测试</a><a class="t" href="game/" data-i18n="m.1">游戏</a><a class="t" href="radio/" data-i18n="m.2">音乐</a><a class="t" href="tools/" data-i18n="m.3">工具</a><a class="t" href="amber-os/" data-i18n="m.4">AI 总控台</a><div><a href="today/" data-i18n="m.5">今天</a><a href="me/" data-i18n="m.6">画像</a><a href="about/" data-i18n="m.7">关于 Amber</a></div></div></dialog>
 <script>
 (function(){var d=document.getElementById("md"),o=document.getElementById("mo");
   function shut(){if(d.close)d.close();else d.removeAttribute("open")}
-  o.onclick=function(){if(d.showModal)d.showModal();else d.setAttribute("open","");d.scrollTop=0};
+  o.onclick=function(){if(d.showModal)d.showModal();else d.setAttribute("open","");d.focus();d.scrollTop=0};
   d.onclick=function(e){if(e.target===d||e.target.closest(".x,a"))shut()};
 })();
 </script>

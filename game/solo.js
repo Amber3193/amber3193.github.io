@@ -199,26 +199,40 @@ G.add({id:'match',sec:'solo',score:()=>score,u:[' 分',''],bg:'#cdbca4',ink:'#1f
 });
 }
 
-/* ───── 贪吃蛇：一笔墨 ───── */
+/* ───── 贪吃蛇：一笔墨（不走格子：头朝手指的方向匀速拐过去，身子沿着走过的线跟上） ───── */
 {
-const N=15;let M,body,dir,q,food,acc,score,S,X0,Y0,st,ph=0,grow,dead;
+const N=15,R=.72,LW=.62;let M,S,X0,Y0,hx,hy,ang,tgt,tr,len,lenT,food,score,st,mvd,ph=0,dead,pop;
 const geo=()=>{S=Math.floor(Math.min((G.W-20)/N,30));M=Math.max(12,Math.min(24,Math.floor((G.H-20)/S)));X0=(G.W-S*N)/2;Y0=(G.H-S*M)/2};
-const put=()=>{let f;do f=[G.rand(N),G.rand(M)];while(body.some(b=>b[0]===f[0]&&b[1]===f[1]));food=f};
-const turn=(x,y)=>{const l=q.length?q[q.length-1]:dir;if((l[0]===-x&&l[1]===-y)||(l[0]===x&&l[1]===y)||q.length>2)return;q.push([x,y]);G.tone(300,.05,.06,'triangle')};
+const dA=(a,b)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
+const put=()=>{let f,k=0;do f=[1+G.rand(1000)/999*(N-2),1+G.rand(1000)/999*(M-2)];while(k++<80&&tr.some(p=>Math.hypot(p[0]-f[0],p[1]-f[1])<1.3));food=f};
+const aim=a=>{if(Math.abs(dA(tgt,a))>.7)G.tone(300,.05,.05,'triangle');tgt=a};
+const die=()=>{dead=true;G.noise(.25,.3,300);G.over(score)};
 G.add({id:'snake',sec:'solo',score:()=>score,u:[' 个',''],bg:'#c5cdbd',ink:'#1f1c19',name:['贪吃蛇','Snake'],line:['一笔墨，越画越长','One ink line, always growing'],
- how:['在屏幕上往哪滑，它就往哪走。吃到果子变长，别撞墙，也别撞到自己。','Swipe to steer. Eat the fruit to grow. Mind the walls and your own tail.'],
+ how:['手指往哪滑，它就朝哪游；点一下，它会朝那里拐。吃到果子变长，别撞墙，也别撞到自己。','Swipe and it swims that way. Tap and it turns toward that spot. Eat the fruit to grow. Mind the walls and your own tail.'],
  cover:svg('#c5cdbd','<path d="M28 166V120q0-14 14-14h60q16 0 16-16V74q0-16-16-16H62q-14 0-14-14V34" fill="none" stroke="#1f1c19" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><circle cx="45" cy="34" r="2" fill="#f3efe8"/><circle cx="52" cy="34" r="2" fill="#f3efe8"/><circle cx="118" cy="150" r="13" fill="#b4553f"/><path d="M118 138q2-8 9-10" stroke="#4d5f48" stroke-width="3" fill="none"/>'),
- init(){geo();const y=M>>1;body=[[6,y],[5,y],[4,y],[3,y]];dir=[1,0];q=[];acc=0;score=0;grow=0;dead=false;put();if(G.state==='play')G.hud('<b>0</b>')},resize(){if(G.state==='ready'){geo();this.init()}else{const m=M;geo();M=m;S=Math.min(S,(G.H-12)/M);X0=(G.W-S*N)/2;Y0=(G.H-S*M)/2}},
- down(x,y){st=[x,y]},move(x,y){if(!st)return;const dx=x-st[0],dy=y-st[1];if(Math.max(Math.abs(dx),Math.abs(dy))>22){Math.abs(dx)>Math.abs(dy)?turn(Math.sign(dx),0):turn(0,Math.sign(dy));st=[x,y]}},up(){st=null},
- key(k){const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[k];if(d)turn(...d);return!!d},
- update(dt){ph+=dt;acc+=dt*(5.4+Math.min(6,score*.14));if(acc<1)return;acc-=1;if(q.length)dir=q.shift();const h=[body[0][0]+dir[0],body[0][1]+dir[1]],eat=h[0]===food[0]&&h[1]===food[1];
-  if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=M||body.slice(0,grow?undefined:-1).some(b=>b[0]===h[0]&&b[1]===h[1])){dead=true;G.noise(.25,.3,300);acc=0;return G.over(score)}
-  body.unshift(h);if(grow)grow--;else body.pop();if(eat){score++;grow+=2;G.note(score%8);G.hud(`<b>${score}</b>`);put()}},
+ init(){geo();hx=6.5;hy=M/2;ang=tgt=0;len=lenT=3.4;tr=[[hx,hy],[hx-len,hy]];score=0;dead=false;pop=null;st=null;put();if(G.state==='play')G.hud('<b>0</b>')},
+ resize(){if(G.state==='ready'){geo();this.init()}else{const m=M;geo();M=m;S=Math.min(S,(G.H-12)/M);X0=(G.W-S*N)/2;Y0=(G.H-S*M)/2}},
+ down(x,y){st=[x,y];mvd=false},
+ move(x,y){if(!st)return;const dx=x-st[0],dy=y-st[1],l=Math.hypot(dx,dy);if(l>14){mvd=true;aim(Math.atan2(dy,dx));st=[x-dx/l*14,y-dy/l*14]}},
+ up(x,y){if(st&&!mvd&&x===x)aim(Math.atan2((y-Y0)/S-hy,(x-X0)/S-hx));st=null},
+ key(k){const d={ArrowUp:-Math.PI/2,ArrowDown:Math.PI/2,ArrowLeft:Math.PI,ArrowRight:0,w:-Math.PI/2,s:Math.PI/2,a:Math.PI,d:0}[k];if(d!==undefined)aim(d);return d!==undefined},
+ update(dt){ph+=dt;if(pop&&(pop.a-=dt*2.6)<=0)pop=null;if(dead)return;
+  const v=5.6+Math.min(5,score*.12),d=dA(ang,tgt),w=v/R*dt;ang+=Math.abs(d)<=w?d:(d<0?-w:w);
+  hx+=Math.cos(ang)*v*dt;hy+=Math.sin(ang)*v*dt;tr.unshift([hx,hy]);if(len<lenT)len=Math.min(lenT,len+v*dt*.8);
+  let a=0,hit=false;for(let i=1;i<tr.length;i++){const p=tr[i-1],q=tr[i],l=Math.hypot(q[0]-p[0],q[1]-p[1]);if(a+l>=len){const t=l?(len-a)/l:0;tr[i]=[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];tr.length=i+1;break}a+=l;if(a>3.2&&Math.hypot(q[0]-hx,q[1]-hy)<LW*.78)hit=true}
+  const m=LW/2-.06;if(hit||hx<m||hy<m||hx>N-m||hy>M-m)return die();
+  if(Math.hypot(hx-food[0],hy-food[1])<.66){score++;lenT+=1.5;pop={x:food[0],y:food[1],a:1};G.note(score%8);G.hud(`<b>${score}</b>`);put()}},
+ idle(dt){ph+=dt;if(pop&&(pop.a-=dt*2.6)<=0)pop=null},
  draw(c){c.fillStyle='#d8dfd1';c.fillRect(X0-4,Y0-4,S*N+8,S*M+8);c.fillStyle='rgba(60,80,55,.16)';for(let y=0;y<M;y++)for(let x=0;x<N;x++){c.beginPath();c.arc(X0+(x+.5)*S,Y0+(y+.5)*S,1.2,0,TAU);c.fill()}
-  const f=1+Math.sin(ph*4)*.06,fx=X0+(food[0]+.5)*S,fy=Y0+(food[1]+.5)*S;c.fillStyle='#b4553f';c.beginPath();c.arc(fx,fy+1,S*.36*f,0,TAU);c.fill();c.strokeStyle='#4d5f48';c.lineWidth=2;c.beginPath();c.moveTo(fx,fy-S*.3);c.quadraticCurveTo(fx+1,fy-S*.55,fx+S*.25,fy-S*.6);c.stroke();
-  const a=dead?0:acc,P=body.map(b=>[X0+(b[0]+.5)*S,Y0+(b[1]+.5)*S]),n=P.length;const lerp=(u,v,t)=>[u[0]+(v[0]-u[0])*t,u[1]+(v[1]-u[1])*t];const head=lerp(P[1],P[0],G.state==='play'?a:1),tail=lerp(P[n-1],P[n-2],grow||G.state!=='play'?0:a);
-  c.strokeStyle='#1f1c19';c.lineCap=c.lineJoin='round';c.lineWidth=S*.68;c.beginPath();c.moveTo(...head);for(let i=1;i<n-1;i++)c.lineTo(...P[i]);c.lineTo(...tail);c.stroke();
-  const d=[body[0][0]-body[1][0],body[0][1]-body[1][1]];c.fillStyle='#f3efe8';for(const s of[-1,1]){c.beginPath();c.arc(head[0]+d[0]*S*.1-d[1]*s*S*.16,head[1]+d[1]*S*.1+d[0]*s*S*.16,S*.085,0,TAU);c.fill()}}
+  const f=1+Math.sin(ph*4)*.06,fx=X0+food[0]*S,fy=Y0+food[1]*S;c.fillStyle='#b4553f';c.beginPath();c.arc(fx,fy+1,S*.36*f,0,TAU);c.fill();c.strokeStyle='#4d5f48';c.lineWidth=2;c.beginPath();c.moveTo(fx,fy-S*.3);c.quadraticCurveTo(fx+1,fy-S*.55,fx+S*.25,fy-S*.6);c.stroke();
+  if(pop){c.strokeStyle=`rgba(180,85,63,${pop.a*.7})`;c.lineWidth=2;c.beginPath();c.arc(X0+pop.x*S,Y0+pop.y*S,S*(.4+(1-pop.a)*.9),0,TAU);c.stroke()}
+  /* 身子：前面一段等粗，尾巴那一段慢慢收细，像一笔收锋 */
+  const P=tr.map(p=>[X0+p[0]*S,Y0+p[1]*S]),n=P.length,tp=Math.min(1.8,len*.45)*S,full=len*S-tp;c.strokeStyle='#1f1c19';c.lineCap=c.lineJoin='round';c.lineWidth=S*LW;c.beginPath();c.moveTo(...P[0]);let a=0,i=1;
+  for(;i<n;i++){a+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(a>full)break;c.lineTo(...P[i])}c.stroke();
+  for(i=Math.max(1,i);i<n;i++){c.lineWidth=S*LW*(.26+.74*Math.sin(Math.max(0,Math.min(1,(len*S-a)/tp))*Math.PI/2));c.beginPath();c.moveTo(...P[i-1]);c.lineTo(...P[i]);c.stroke();if(i+1<n)a+=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1])}
+  const ux=Math.cos(ang),uy=Math.sin(ang),h=P[0];c.fillStyle='#1f1c19';c.beginPath();c.arc(h[0],h[1],S*LW*.56,0,TAU);c.fill();
+  c.fillStyle='#f3efe8';for(const s of[-1,1]){c.beginPath();c.arc(h[0]+ux*S*.1-uy*s*S*.17,h[1]+uy*S*.1+ux*s*S*.17,S*.085,0,TAU);c.fill()}},
+ test:{state:()=>({x:hx,y:hy,ang,tgt,len,score,food,N,M,S,X0,Y0,dead})}
 });
 }
 

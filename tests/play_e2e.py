@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """小测试 · 真实浏览器回归：每个测试 × 中英文，从打开玩到结果、存图、换语言、断存储。  python3 tests/play_e2e.py [截图目录]"""
-import sys, re, math, threading, http.server, functools, pathlib
+import sys, re, math, json, subprocess, threading, http.server, functools, pathlib
 from playwright.sync_api import sync_playwright
 R = pathlib.Path(__file__).resolve().parent.parent; OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
 H = type("H", (http.server.SimpleHTTPRequestHandler,), {"log_message": lambda *a: None})
@@ -56,12 +56,15 @@ with sync_playwright() as p:
                 pg.locator(".oo button").nth((n * 7 + len(i)) % 4).click(); pg.wait_for_timeout(330)
         pg.wait_for_selector(".ap.on", timeout=6000); pg.wait_for_timeout(1400)
     for lang in ("zh", "en"):
-        c, pg = ctx(lang); pg.goto(B + "/play/"); N = pg.evaluate("PlayData.ORDER.length"); DUO = pg.evaluate("PlayData.ORDER.filter(k=>PlayData.T[k].kind==='duo').length"); ck(N >= 14 and pg.locator(".tiles a").count() == N, "列表要列出全部测试"); ck((N + pg.locator(".tiles a.wide").count()) % 2 == 0, "手机两列不能留落单的空格"); nofit(pg, "列表")
+        c, pg = ctx(lang); pg.goto(B + "/quiz/"); pg.wait_for_function("window.PlayData"); N = pg.evaluate("PlayData.ORDER.length"); DUO = pg.evaluate("PlayData.ORDER.filter(k=>PlayData.T[k].kind==='duo').length"); pg.goto(B + "/play/"); pg.wait_for_url("**/quiz/**"); ck(N >= 14 and pg.locator('.pg a[href^="/play/"]').count() == N and pg.locator("nav a[href='/']").count() == 1, "只有一个列表页：/play/ 转到 /quiz/，有返回键"); nofit(pg, "列表")
+        ck(pg.evaluate("[...document.querySelectorAll('.pg a')].every(a=>Math.abs(a.getBoundingClientRect().width-document.querySelector('.pg a').getBoundingClientRect().width)<2)"), "列表里不能有哪一格无缘无故比别的大")
+        ck(pg.evaluate("(()=>{const c=getComputedStyle(document.body).backgroundColor.match(/[0-9]+/g).map(Number);return c[0]>220&&c[1]>215&&c[2]>205})()"), "列表页是暖白底")
         ids = pg.evaluate("PlayData.ORDER")
         for i in ids:
-            pg.goto(B + f"/play/{i}/"); pg.wait_for_selector(".pl")
+            pg.goto(B + f"/play/{i}/"); pg.wait_for_selector(".pl"); ck(pg.locator("nav a[href='/quiz/']").count() == 1, f"{i} 没有返回键")
             if OUT and i in ("ten", "dusk", "stroke"): pg.screenshot(path=OUT / f"start-{i}-{lang}.png")
-            play(pg, i); tx = pg.locator("body").inner_text(); nofit(pg, f"{i} 结果")
+            play(pg, i); tx = pg.locator("body").inner_text(); nofit(pg, f"{i} 结果"); ck("加出来的" not in tx and "added up" not in tx, f"{i} 结果页不解释分数怎么加的")
+            if i == "stroke": ck("明亮" not in tx and "Bright" not in tx, "一笔的结果里混进了脉轮的词"); ck(pg.locator(".ms div").count() == 3, "一笔要有三个量到的读数")
             ck("undefined" not in tx and "NaN" not in tx, f"{i} {lang} 有 undefined/NaN"); 
             if lang == "en": ck(not ZH.search(tx.replace("中文", "")), f"{i} 英文页有中文: {ZH.findall(tx)}")
             if OUT: pg.screenshot(path=OUT / f"res-{i}-{lang}.png", full_page=True)
@@ -71,7 +74,7 @@ with sync_playwright() as p:
             pg.keyboard.press("Escape"); ck(pg.locator(".ov").count() == 0, "Esc 关不掉")
             if i == "love":   # 结果页换语言：结果不变、不重新开始
                 n0 = pg.locator(".nm").inner_text(); pg.locator("[data-i18n-switch]").click(); pg.wait_for_timeout(200); n1 = pg.locator(".nm").inner_text(); ck(n0 != n1, "换语言没生效"); pg.locator("[data-i18n-switch]").click(); ck(pg.locator(".nm").inner_text() == n0, "换回来结果变了")
-        pg.goto(B + "/play/"); ck(pg.locator(".tiles i").count() == N - DUO, "列表没记住结果")
+        pg.goto(B + "/quiz/"); pg.wait_for_timeout(500); ck(pg.locator(".pg em").count() == N - DUO, "列表没记住结果")
         if OUT: pg.wait_for_timeout(300); pg.screenshot(path=OUT / f"list-{lang}.png", full_page=True)
         evs = pg.evaluate("JSON.stringify(window._hmt||[])"); pg.goto(B + "/"); pg.wait_for_timeout(700); ck(pg.locator("#works a.more").count() == 1 and pg.locator("section .work.wide").count() == 5, "首页每区一个 + 更多测试"); pg.goto(B + "/quiz/"); pg.wait_for_timeout(400); ck(pg.locator(".pg a").count() == N + 5 and pg.locator("a.row").count() == 0 and pg.evaluate("[...document.querySelectorAll('.pg img')].every(i=>i.getAttribute('src').endsWith('.webp'))"), "全部测试页：每个测试都是一张图（小测试 + 塔罗 + 16 型、依恋、心境、我猜你怎么选），按分区排"); ck(all(pg.locator(f'a[href="/play/{k}/"]').count() == 1 for k in ids), "全部测试页漏了测试"); nofit(pg, "全部测试页"); pg.goto(B + "/"); pg.wait_for_timeout(500); nofit(pg, "首页")
         if OUT: pg.screenshot(path=OUT / f"homefull-{lang}.png", full_page=True)
@@ -81,6 +84,12 @@ with sync_playwright() as p:
         c, pg = ctx("zh"); pg.goto(B + "/play/crush/"); pg.wait_for_selector(".oo button")
         for n in range(8): pg.locator(".oo button").nth(pg.evaluate("([n,v]) => PlayData.T.crush.q[n].o.findIndex(o => o[0] === v)", [n, v])).click(); pg.wait_for_timeout(330)
         pg.wait_for_selector(".ap.on"); tx = pg.locator(".ap").inner_text(); ck(("÷ 24 = " + want) in tx, f"恋爱脑 {want} 没写出算法: {tx[-120:]}"); ck(pg.locator(".nm").inner_text() == pg.evaluate("v => PlayData.T.crush.r[v ? 'b4' : 'b0'].zh[0]", v), f"恋爱脑 {want} 档位不对"); c.close()
+    # 大五人格：报告里五个维度各一条、都能点开；写了分数怎么来的和依据；不标「仅供娱乐」
+    c, pg = ctx("zh", reduced_motion="reduce"); pg.goto(B + "/play/big5/"); play(pg, "big5"); tx = pg.locator(".ap").inner_text()
+    ck(pg.locator(".rp details").count() == 5 and pg.locator(".rp details[open]").count() == 1, "大五：报告要有五行，最鲜明的一行默认展开"); ck("分数怎么来的" in tx and "IPIP" in tx and "不是诊断" in tx and "仅供娱乐" not in tx, "大五：依据和说明没写全")
+    pg.locator(".rp details:not([open]) summary").first.click(); ck(pg.locator(".rp details[open]").count() == 2, "大五：每一项要能点开"); nofit(pg, "大五报告"); c.close()
+    # 社交电量和恋爱脑共用一套算法，但画面不一样：电量画的是电池
+    ck(json.loads(subprocess.check_output(["node", "-e", "const P=require('./assets/play-data.js');console.log(JSON.stringify([P.T.battery.shape,P.T.crush.shape||null]))"], cwd=R)) == ["bat", None], "社交电量要画成电池")
     # 朋友眼中的我：结果链接谁打开都是同一个结果；换语言不变；坏链接不报错；页面不放统计，事件里也没有词和名字
     c, pg = ctx("zh"); pg.goto(B + "/play/words/#a=%E5%B0%8F%E5%AE%89-khg&b=Bo-kgl"); pg.wait_for_selector(".nm"); tx = pg.locator(".pl").inner_text()
     ck(pg.locator(".nm").inner_text() == "重合 2 个" and "温柔、敢说" in tx and "爱热闹" in tx and "嘴硬心软" in tx and "小安 × Bo" in tx, "结果链接读得不对: " + tx[:200]); ck("{a}" not in tx and "{b}" not in tx, "名字没填进去"); nofit(pg, "words 结果链接")

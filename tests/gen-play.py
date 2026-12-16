@@ -43,7 +43,7 @@ def page(i, title, desc, hmt=HMT):   # 双人测试的页面不放统计：两�
 <body>
 <img src="{img}" alt="" aria-hidden="true" width="300" height="300" style="position:absolute;left:-9999px;top:0;width:300px;height:300px">
 <div class="page">
-  <nav class="mono"><a href="/" style="min-height:44px;display:inline-flex;align-items:center"><b>AMBER</b></a><span class="links"><a href="/play/" data-i18n="home">小测试</a><button class="lang" data-i18n-switch>English</button></span></nav>
+  <nav class="mono"><a href="/quiz/" data-i18n="home" style="min-height:44px;display:inline-flex;align-items:center">← 全部测试</a><span class="links"><button class="lang" data-i18n-switch>English</button></span></nav>
   <main id="app"></main>
   <footer><span>© 2026 Amber</span></footer>
 </div>
@@ -54,11 +54,27 @@ def page(i, title, desc, hmt=HMT):   # 双人测试的页面不放统计：两�
 </body>
 </html>
 """
-for i in [""] + D["o"]:
+# 测试只有一个列表页：/quiz/。/play/ 这个旧地址直接转过去，分享出去的老链接不会断
+(R / "play" / "index.html").write_text("""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全部测试 · Amber</title>
+<link rel="canonical" href="https://amber319.com/quiz/">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0;url=/quiz/">
+<script>location.replace("/quiz/"+location.search)</script>
+<style>body{background:#f3efe8;color:#1f1c19;font-family:-apple-system,"PingFang SC",sans-serif;padding:24px}</style>
+</head>
+<body><a href="/quiz/">全部测试 →</a></body>
+</html>
+""", "utf8")
+for i in D["o"]:
     p = R / "play" / i / "index.html"; p.parent.mkdir(parents=True, exist_ok=True)
     k = D["t"][i].get("k") if i else None
-    p.write_text(page(i, D["t"][i]["zh"][0] if i else "小测试", DESC[""] if not i else D["t"][i].get("d") or ("两分钟测完，免费，不用注册。仅供娱乐，不是诊断。" if k == "scale" else "几十秒就能测完，免费，不用注册。测完发给朋友，看看 ta 是什么。"), "" if k == "duo" else HMT), "utf8")
-print("pages", len(D["o"]) + 1, V)
+    p.write_text(page(i, D["t"][i]["zh"][0] if i else "小测试", DESC[""] if not i else D["t"][i].get("d") or ("两分钟测完，免费，不用注册。仅供娱乐，不是诊断。" if k in ("scale", "trait") else "几十秒就能测完，免费，不用注册。测完发给朋友，看看 ta 是什么。"), "" if k == "duo" else HMT), "utf8")
+print("pages", len(D["o"]), V)
 if "--covers" in sys.argv:
     import base64
     from playwright.sync_api import sync_playwright

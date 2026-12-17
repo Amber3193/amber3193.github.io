@@ -41,7 +41,7 @@ with sync_playwright() as p:
             if s["dead"] or s["score"] >= 2: break
             pg.mouse.click(box["x"] + s["X0"] + s["food"][0] * s["S"], box["y"] + s["Y0"] + s["food"][1] * s["S"]); pg.wait_for_timeout(70)
         s = pg.evaluate(ST); ok(s["score"] >= 2 and not s["dead"], f"点着果子走，吃到了 {s['score']} 个"); pg.wait_for_timeout(600)
-        ok(pg.evaluate(ST)["len"] > L0 + 1, "吃了果子身子变长"); ok(pg.locator("#hud").inner_text().strip() == str(pg.evaluate(ST)["score"]), "上方的数字和吃到的个数一致")
+        ok(pg.evaluate(ST)["len"] > L0 + 1, "吃了果子身子变长"); ok(pg.locator("#hud b").inner_text().strip() == str(pg.evaluate(ST)["score"]), "上方的数字和吃到的个数一致")
         if OUT: pg.screenshot(path=str(OUT / f"snake-play-{lang}.png"))
         # 键盘方向键也能用；一直往左，撞墙结束，出结算
         pg.keyboard.press("ArrowLeft"); pg.wait_for_selector("#again", timeout=8000); ok(pg.evaluate(ST)["dead"], "撞墙以后这一局结束")

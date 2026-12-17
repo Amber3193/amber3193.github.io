@@ -9,7 +9,7 @@ D = json.loads(subprocess.check_output(["node", "-e", "const P=require('./assets
 V = hashlib.sha1(b"".join((R / "assets" / f).read_bytes() for f in ("play.js", "play-data.js", "play-art.js", "play.css", "talent.js"))).hexdigest()[:8]
 DOM = '<script>(function(){var a=["YW1iZXIzMTkuY29t","dXpxaTNsLmtpY3AuZnVu"],h=location.hostname.replace(/^www\\./,"");if(!h||h=="localhost"||h=="127.0.0.1")return;for(var i=0;i<a.length;i++)if(atob(a[i])==h)return;location.replace("https://"+atob(a[0])+location.pathname)})();</script>'
 HMT = [l for l in (R / "today/index.html").read_text("utf8").splitlines() if "hm.baidu.com" in l][0]
-DESC = {"": "几十秒一个的小测试：城市、恋爱、动物、天赋、打工人……免费，不用注册，仅供娱乐。"}
+DESC = {"": "几十秒一个的小测试：城市、恋爱、动物、天赋、打工人……不用注册，仅供娱乐。"}
 CV = hashlib.sha1((R / "assets/count.js").read_bytes()).hexdigest()[:8]
 def page(i, title, desc, hmt=HMT):   # 双人测试的页面自己不装百度脚本：两个人选的词在网址里。次数由隔离的 stat.html 来数
     u = "https://amber319.com/play/" + (i + "/" if i else ""); e = html.escape
@@ -77,7 +77,7 @@ def page(i, title, desc, hmt=HMT):   # 双人测试的页面自己不装百度�
 for i in D["o"]:
     p = R / "play" / i / "index.html"; p.parent.mkdir(parents=True, exist_ok=True)
     k = D["t"][i].get("k") if i else None
-    p.write_text(page(i, D["t"][i]["zh"][0] if i else "小测试", DESC[""] if not i else ("跟着五条线索，找出你的隐藏天赋，最后给你一份天赋说明书。大约两分钟，免费，不用注册。" if i == "talent" else None) or D["t"][i].get("d") or ("两分钟测完，免费，不用注册。仅供娱乐，不是诊断。" if k in ("scale", "trait") else "几十秒就能测完，免费，不用注册。测完发给朋友，看看 ta 是什么。"), "" if k == "duo" else HMT), "utf8")
+    p.write_text(page(i, D["t"][i]["zh"][0] if i else "小测试", DESC[""] if not i else ("跟着五条线索，找出你的隐藏天赋，最后给你一份天赋说明书。大约两分钟，不用注册。" if i == "talent" else None) or D["t"][i].get("d") or ("两分钟测完，不用注册。仅供娱乐，不是诊断。" if k in ("scale", "trait") else "几十秒就能测完，不用注册。测完发给朋友，看看 ta 是什么。"), "" if k == "duo" else HMT), "utf8")
 print("pages", len(D["o"]), V)
 if "--covers" in sys.argv:
     import base64

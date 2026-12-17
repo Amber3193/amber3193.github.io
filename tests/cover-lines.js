@@ -153,6 +153,14 @@ ART['g-gd']=c=>{const TAU=Math.PI*2,inn=(p,f)=>{c.save();c.clip(p);f();c.restore
  inn(e,()=>{for(let i=0;i<13;i++){c.strokeStyle='#cf9f74';c.lineWidth=1.4;c.globalAlpha=.55;c.beginPath();c.ellipse(240,180+i*26,150,34,0,0,Math.PI);c.stroke()}c.globalAlpha=1;
   const gap=new Path2D('M112 332L156 298L198 328L240 292L282 328L324 298L368 332V394L324 426L282 398L240 434L198 398L156 426L112 394Z');c.fillStyle='#1b1c26';c.fill(gap);c.save();c.clip(gap);c.translate(240,366);c.scale(3.5,3.5);c.fillStyle='#bd5238';c.fill(new Path2D('M0 12C-20-3-11-15 0-6 11-15 20-3 0 12Z'));c.restore();c.strokeStyle='#dca850';c.lineWidth=2.4;c.lineJoin='round';c.stroke(gap)});
  c.strokeStyle='#efe5d1';c.lineWidth=2;c.globalAlpha=.9;c.stroke(e);c.globalAlpha=1;for(const[x,y,r]of[[96,120,5],[388,150,7],[420,96,3.5]]){c.fillStyle='#efe5d1';c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}};
+// 一张牌长了腿，沿着跑道往前冲：跑得快
+ART['g-pdk']=c=>{const TAU=Math.PI*2;c.fillStyle='#2d4f54';c.fillRect(0,0,480,540);{const g=c.createRadialGradient(300,250,0,300,250,320);g.addColorStop(0,'rgba(220,168,80,.42)');g.addColorStop(1,'rgba(220,168,80,0)');c.fillStyle=g;c.fillRect(0,0,480,540)}
+ c.fillStyle='#bd5238';c.beginPath();c.ellipse(240,620,420,250,0,0,TAU);c.fill();for(let i=0;i<5;i++){c.strokeStyle='#efe5d1';c.lineWidth=i?1.6:2.6;c.globalAlpha=i?.55:.95;c.beginPath();c.ellipse(240,620+i*34,420-i*8,250,0,Math.PI,TAU);c.stroke()}c.globalAlpha=1;
+ for(const[y,l,a]of[[176,130,.9],[212,84,.6],[250,150,.8],[290,96,.55],[326,120,.7]]){c.strokeStyle=y%3?'#efe5d1':'#dca850';c.lineWidth=3;c.lineCap='round';c.globalAlpha=a;c.beginPath();c.moveTo(150-l,y);c.lineTo(150,y);c.stroke()}c.globalAlpha=1;
+ c.strokeStyle='#1b1c26';c.lineWidth=9;c.lineCap=c.lineJoin='round';c.beginPath();c.moveTo(250,352);c.lineTo(214,404);c.lineTo(166,398);c.moveTo(290,350);c.lineTo(332,392);c.lineTo(322,446);c.stroke();
+ c.save();c.translate(282,236);c.rotate(.3);const p=new Path2D();p.roundRect(-82,-118,164,236,16);c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=26;c.shadowOffsetY=10;c.fillStyle='#efe5d1';c.fill(p);c.shadowColor='transparent';c.shadowOffsetY=0;c.strokeStyle='#cf9f74';c.lineWidth=2;c.stroke(p);
+ c.fillStyle='#1b1c26';c.save();c.translate(0,6);c.scale(5.2,5.2);c.fill(new Path2D('M0-12C5-5 12-1 11 5 10 10 4 10 1.5 7L4 13H-4L-1.5 7C-4 10-10 10-11 5-12-1-5-5 0-12Z'));c.restore();for(const[x,y]of[[-56,-90],[56,90]]){c.save();c.translate(x,y);c.scale(1.5,1.5);c.fill(new Path2D('M0-12C5-5 12-1 11 5 10 10 4 10 1.5 7L4 13H-4L-1.5 7C-4 10-10 10-11 5-12-1-5-5 0-12Z'));c.restore()}c.restore();
+ for(const[x,y,r]of[[404,92,6],[438,140,3.5],[70,96,4]]){c.fillStyle='#efe5d1';c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}};
 /* 第二批游戏封面 */
 Object.assign(ART,(()=>{
 const ln=(c,k,w,a,...p)=>{c.strokeStyle=k;c.lineWidth=w;c.globalAlpha=a;c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.stroke()};

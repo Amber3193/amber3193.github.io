@@ -1,7 +1,7 @@
 /* 小游戏 · 掼蛋：和三个电脑打，对面是队友。规则在 gd-rules.js，牌面和声音用牌桌那一套 */
 (function(){
 "use strict";
-const G=Game,T=G.T,{gd,nat,power,wild,fit,kinds,team,mate}=GD,{face,back,label,av,esc,hm,buzz,deal,slap,fin}=G.pk;
+const G=Game,T=G.T,{gd,nat,power,wild,fit,kinds,team,mate}=GD,{face,back,label,av,esc,hm,buzz,deal,slap,fin,talk,bubble,pace}=G.pk;
 const LV=n=>({11:'J',12:'Q',13:'K',14:'A'}[n]||n);
 const BOT=()=>T('我 小满 阿拾 阿柚','Me Mo Fern Yuzu').split(' '),PL=[{n:''},{bot:1},{bot:1},{bot:1}];
 const who=i=>BOT()[i];
@@ -19,7 +19,7 @@ function draw(el){const s=S.s,ui=S.ui,v=gd.view(s,0),lv=s.lv,W=Math.min(el.clien
  for(const c of[...ui.sel])if(!hand.includes(c))ui.sel.delete(c);
  const place=i=>{const k=s.out.indexOf(i);return k<0?'':`<u>${PLACE()[k]}</u>`};
  const say=(i,w,room)=>{const x=s.say[i];if(over&&i&&s.h[i].length)return fan(s.h[i],w*.8,lv,{st:Math.min(w*.3,(room-w*.8)/Math.max(1,s.h[i].length-1)),cls:'rest'});if(x==='pass')return`<em>${T('不出','Pass')}</em>`;if(x){const nw=s.last&&s.last.i===i,kn=nw&&KN(s.last.k);return fan(x,w,lv,{st:Math.min(w*.5,(room-w)/Math.max(1,x.length-1)),cls:nw?'in':''})+(kn?`<small class="kn">${kn}</small>`:'')}return s.turn===i&&i?'<em class="dots">…</em>':''};
- const opp=(i,c,room)=>`<div class="opp ${c} ${s.turn===i?'now':''}"><div class="who">${av(PL[i],i)}<div><b>${who(i)}</b><small>${i===2?T('队友','Partner'):i===1?T('下家','After you'):T('上家','Before you')}</small></div>${place(i)||`<span class="num ${v.n[i]<6?'few':''}">${v.n[i]}<small>${T('张','left')}</small></span>`}</div><div class="say">${say(i,38,room)}</div></div>`;
+ const opp=(i,c,room)=>`<div class="opp ${c} ${s.turn===i?'now':''}"><div class="who">${av(PL[i],i)}${bubble(ui,i)}<div><b>${who(i)}</b><small>${i===2?T('队友','Partner'):i===1?T('下家','After you'):T('上家','Before you')}</small></div>${place(i)||`<span class="num ${v.n[i]<6?'few':''}">${v.n[i]}<small>${T('张','left')}</small></span>`}</div><div class="say">${say(i,38,room)}</div></div>`;
  const rows=n>18?3:n>9?2:1,per=Math.ceil(n/rows),cw=Math.min(58,W/6.3),st=Math.min(cw*.74,(W-cw)/Math.max(1,per-1)),ch=cw*1.4,rowY=ch*.56;
  const r=s.res,won=r&&r.team===0,names=o=>o.map((i,k)=>`${PLACE()[k]} ${who(i)}`).join(' · ');
  const note=ui.msg||(mineBack?T(`${who(mineBack.from)}进贡了${label(mineBack.c%54)}给你。选一张 10 或更小的还回去`,`${who(mineBack.from)} gave you the ${label(mineBack.c%54)}. Pick a 10 or lower to give back`):my?(none?'':last?T('轮到你','Your turn'):s.wind===0?T('队友走完了，你来接风','Your partner is out. You lead'):T('你先出，随便出','You lead. Play anything')):ui.note||'');
@@ -41,7 +41,7 @@ function draw(el){const s=S.s,ui=S.ui,v=gd.view(s,0),lv=s.lv,W=Math.min(el.clien
  on('#pl',()=>{const a=[...ui.sel];if(!fit(a,lv,last))return bad(kinds(a,lv).length?'low':'kind');act('play',a)});
  on('#bk',()=>{const c=[...ui.sel][0];try{gd.back(s,0,c)}catch(e){return bad(e.e)}ui.sel.clear();ui.msg='';ui.note=tribNote(s);G.noise(.07,.2,2100);draw(el);think(el)});
  on('#ag',()=>{next();deal();draw(el);think(el)});on('#qt',()=>{clearTimeout(tm);G.games.gd.dom(el,1)});
- function act(a,x){try{a==='pass'?gd.pass(s,0):gd.play(s,0,x)}catch(e){return bad(e.e)}ui.sel.clear();ui.msg='';ui.note='';a==='pass'?G.tone(240,.08,.08,'triangle'):slap(s.last&&s.last.k.z?{t:'bomb'}:null);after(el)}}
+ function act(a,x){try{a==='pass'?gd.pass(s,0):gd.play(s,0,x)}catch(e){return bad(e.e)}ui.sel.clear();ui.msg='';ui.note='';if(a==='pass')G.tone(240,.08,.08,'triangle');else{const z=s.last&&s.last.i===0&&s.last.k.z;slap(z?{t:'bomb'}:null);if(s.st!=='over'){if(z)Math.random()<.5&&s.h[2].length?talk(ui,2,'mate',.9):talk(ui,s.h[1].length?1:3,'wow',.8);else if(!s.h[0].length&&s.h[2].length)talk(ui,2,'mate',.9)}}after(el)}}
 
 /* 进贡、还贡说一句，让人知道牌是怎么换的 */
 function tribNote(s){const t=s.trib;if(!t)return'';if(t.anti)return T('对面拿到两张大王，抗贡，不用进贡','Both big jokers on the losing side. No tribute');
@@ -49,9 +49,9 @@ function tribNote(s){const t=s.trib;if(!t)return'';if(t.anti)return T('对面拿
 function start(){const m=load();S={id:(S?S.id:0)+1,s:gd.fresh(m.lvs,m.prev),ui:{sel:new Set(),msg:'',note:'',hs:[],hi:-1}};const s=S.s;
  if(s.st==='back')for(const g of s.trib.g)if(g.to!==0&&g.back===null)gd.auto(s,g.to);S.ui.note=tribNote(s)}
 function next(){const s=S.s;if(s.res.win)G.store.set('gd_m','null');start()}
-function after(el){const s=S.s;if(s.st==='over'){const r=s.res;G.store.set('gd_m',JSON.stringify(r.win?null:{lvs:s.lvs,prev:{order:r.order}}));setTimeout(()=>fin(r.team===0),260);hm(r.win?'gd_match':'gd_end')}draw(el);think(el)}
+function after(el){const s=S.s;if(s.st==='over'){const r=s.res;G.store.set('gd_m',JSON.stringify(r.win?null:{lvs:s.lvs,prev:{order:r.order}}));setTimeout(()=>fin(r.team===0),260);hm(r.win?'gd_match':'gd_end');r.team===0?talk(S.ui,2,'mate',.9):talk(S.ui,r.order[0],'win',.9)}draw(el);think(el)}
 function think(el){clearTimeout(tm);const s=S.s,me=S;if(s.st!=='play'||s.turn===0)return;
- tm=setTimeout(()=>{if(S!==me||!el.isConnected)return;const i=s.turn,b=s.h[i].length;gd.auto(s,i);if(s.h[i].length<b)slap(s.last&&s.last.i===i&&s.last.k.z?{t:'bomb'}:null);else G.tone(240,.06,.05,'triangle');S.ui.note='';after(el)},s.h[0].length?800+G.rand(450):380)}
+ tm=setTimeout(()=>{if(S!==me||!el.isConnected)return;const i=s.turn,b=s.h[i].length;gd.auto(s,i);if(s.h[i].length<b){const z=s.last&&s.last.i===i&&s.last.k.z;slap(z?{t:'bomb'}:null);if(s.st!=='over'){if(z)talk(S.ui,i,'bomb',.85);else if(s.h[i].length&&s.h[i].length<4)talk(S.ui,i,'few',.5)}}else{G.tone(240,.06,.05,'triangle');talk(S.ui,i,'pass',.08)}S.ui.note='';after(el)},pace({quick:!s.h[0].length,hard:!s.last&&s.h[s.turn].length>15}))}
 
 const P2=(a,b)=>`<p>${T(a,b)}</p>`;
 G.add({id:'gd',sec:'table',bg:'#3a2f45',ink:'#f3ead8',name:['掼蛋','Guandan'],line:['两副牌，和队友一起升级','Two decks. Level up with your partner'],how:['四个人两副牌，对面是队友。两个人都早点出完，就能升级，先打过 A 的一队赢。','Four players, two decks, and your partner sits opposite. Get both of you out early to level up. First team past the ace wins.'],cover:'',

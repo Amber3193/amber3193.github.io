@@ -74,3 +74,6 @@
 @media(prefers-reduced-motion:reduce){.bag,.bh.up{animation:none}}
 /* 认棋子 */
 .lgd{display:grid;gap:12px;margin:6px 0 10px;text-align:left}.lgd>div{display:flex;gap:14px;align-items:center}#stage .lgd canvas{position:static;flex:none;width:104px;height:104px;border-radius:8px;touch-action:auto}.lgd p{margin:0!important;line-height:1.5}.lgd b{font-size:18px}.lgn{font-size:14px;opacity:.9}.bdt .opp .who .ul+.ul{margin-left:14px}
+/* 象棋：第一次下，上面一条带着走 */
+.cch{display:flex;align-items:center;gap:10px;min-height:52px;padding:2px 0}.cch p{flex:1;margin:0;font-size:16px;line-height:1.45;color:#f6dfb0}.cch .ul{flex:none}
+@media(max-height:700px){.cch{min-height:44px}.cch p{font-size:15px;line-height:1.35}}

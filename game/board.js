@@ -37,6 +37,21 @@ function sample(q,g,p){const c=q.getContext('2d'),u=24,at=i=>(i+2.5)*u,[go,eat=[
 const legend=g=>`<div class="lgd">${Object.keys(MAN[g]).sort((a,b)=>['7','6','5','4','3','2','1'].indexOf(a)-['7','6','5','4','3','2','1'].indexOf(b)).map(p=>{const m=MAN[g][p];return`<div><canvas width="240" height="240" data-man="${p}" aria-hidden="true"></canvas><p><b>${T(m[0],m[1])}</b><br>${T(m[2],m[3])}</p></div>`}).join('')}</div><p class="lgn">${T('绿点是能走到的地方，红圈是只有吃子才能去的地方。','Green dots are where it can move. Red rings are for captures only.')}</p>`;
 /* 国际象棋的棋子边上标一个字，不用背形状；会认了可以关掉 */
 const named=()=>G.store.get('chess_nm','1')==='1',mark=(c,p,x,y,u,a=1)=>{const w=p>0,r=u*.185,X=x+u*.29,Y=y+u*.29;c.save();c.globalAlpha=a;c.fillStyle=w?'#fffaf0':'#26232c';c.strokeStyle=w?'#6b4a2e':'#f0e2c8';c.lineWidth=1;c.beginPath();c.arc(X,Y,r,0,TAU);c.fill();c.stroke();c.fillStyle=w?'#3a2210':'#fbf1dc';c.font=`600 ${u*.265}px -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif`;c.textAlign='center';c.textBaseline='alphabetic';const m=MAN.chess[Math.abs(p)];c.fillText(T(m[0],m[4]),X,Y+u*.095);c.restore()};
+/* ───── 象棋：第一次下，带着走三步；之后没主意可以点「提示」 ───── */
+const COACH=[{f:70,q:67,p:5,t:['把对面的「將」困住就赢。先点一下亮着的炮','Trap the black general 將 to win. Tap the glowing cannon 炮 first'],u:['绿点都能走，红圈能吃子。试试走到中间','Green dots are moves, red rings are captures. Try the middle']},
+{f:88,q:69,p:4,t:['炮占住中间了，真好看。再点这颗傌，就是马','Nice, the cannon holds the middle. Now tap 傌, the horse'],u:['马走「日」字。跳到亮圈这里','Horses move in an L. Jump to the glowing ring']},
+{f:89,q:88,p:6,t:['马让开了路。点这颗俥，就是车，它最厉害','The way is clear. Tap 俥, the chariot, your strongest piece'],u:['车走直线，多远都行。先走到亮圈这里','Chariots go any distance in a line. Step to the glowing ring']}];
+const CEND=['炮、马、车都出来了，开局就是这样。接下来随你走，没主意就点「提示」','Cannon, horse and chariot are all out. The rest is yours. Stuck? Tap Hint'],HINTS=3;
+const after1=(s,m)=>{const x={...s,b:s.b.slice(),h:[],seen:s.seen.slice(),cks:(s.cks||[]).slice()};BD.xq.play(x,m);return x},hits=(s,i)=>BD.xq.legal({...s,t:-s.t,w:0}).some(m=>m.q===i);
+/* 走过去会不会白白被吃：对面吃得到，我又吃不回来 */
+const loose=(s,m)=>{const x=after1(s,m);if(x.w)return false;return BD.xq.legal(x).some(o=>{if(o.q!==m.q)return false;const y=after1(x,o);return y.w||!BD.xq.legal(y).some(k=>k.q===m.q)})};
+const xnm=p=>T({1:'兵',2:'士',3:'象',4:'马',5:'炮',6:'车',7:'帅'}[p],MAN.xiangqi[p][1].toLowerCase());
+/* 为什么走这一步：只说棋盘上看得见的理由 */
+function why(s,m){const p=Math.abs(s.b[m.f]),c=Math.abs(s.b[m.q]),x=after1(s,m),n=xnm(p);
+ if(x.w===s.t)return T('这一步就赢了','This wins the game');if(s.chk)return T('正被将军，这样能解开','You’re in check. This gets you out');
+ if(c)return T(`可以吃掉对面的${xnm(c)}`,`You can take their ${xnm(c)}`);if(hits(s,m.f))return T(`${n}被盯上了，挪一下`,`Your ${n} is under attack. Move it`);if(x.chk)return T('走这里能将军','This gives check');
+ return T({1:'兵往前走一格，给后面让路',2:'把帅护好',3:'把帅护好',4:'马跳出来，能管的地方更多',5:'炮换条线，等隔着棋子打过去',6:'车换个位置，一条直线都归它管',7:'帅挪一下'}[p],{1:'Step the soldier up and open the way',2:'Guard your general',3:'Guard your general',4:'Out here the horse reaches more squares',5:'A new line for the cannon to jump from',6:'Shift the chariot. It rules its whole line',7:'Shift the general'}[p])}
+
 const DEF={
 gomoku:{name:['五子棋','Five in a row'],line:['先连成五颗的赢','First to five in a row'],how:['黑先白后，横、竖、斜，谁先把五颗连成一线谁赢。按住棋盘能对准，松手才落子。','Black goes first. Get five in a row in any direction. Hold to aim, lift to place.'],bg:'#5a3d2b',cols:['黑','白'],col:['Black','White'],
  R:BD.gmk,fresh:()=>BD.gmk.fresh(),grid:()=>[15,15],pt:1,turn:s=>s.t,first:1,
@@ -56,7 +71,7 @@ reversi:{name:['黑白棋','Reversi'],line:['夹住就翻过来','Trap and flip'
 };
 let S=null,tm=0,raf=0;
 const key=k=>'bd_'+k,D=()=>DEF[S.g],live=()=>S&&!S.s.w&&!S.s.end,mine=()=>live()&&(S.two||D().turn(S.s)===S.me);
-const save=()=>{if(!S)return;const s=S.s;G.store.set(key(S.g),live()&&s.h.length?JSON.stringify({s,o:S.o,me:S.me,two:S.two?1:0,t:Date.now()}):'null')};
+const save=()=>{if(!S)return;const s=S.s;G.store.set(key(S.g),live()&&s.h.length?JSON.stringify({s,o:S.o,me:S.me,two:S.two?1:0,hn:S.hn,co:S.co,t:Date.now()}):'null')};
 const load=g=>{try{const o=JSON.parse(G.store.get(key(g),'null'));return o&&o.s&&Array.isArray(o.s.b)&&Date.now()-o.t<864e5*7?o:null}catch(e){return null}};
 
 /* ───── 画棋盘 ───── */
@@ -86,6 +101,9 @@ function paint(){const cv=document.querySelector('#bd');if(!cv||!S)return;const 
  if(s.line){const a=xy(s.line[0],L),b=xy(s.line[s.line.length-1],L);c.strokeStyle='#d4553c';c.lineWidth=u*.16;c.lineCap='round';const f=S.lnT?Math.min(1,(now-S.lnT)/450):1;c.beginPath();c.moveTo(...a);c.lineTo(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f);c.stroke();if(f<1)kick()}
  if(own)for(let i=0;i<own.own.length;i++){const o=own.own[i];if(!o||s.b[i]&&!own.dead.includes(i))continue;const[x,y]=xy(i,L),z=u*.15;c.fillStyle=o===1?'#1c1d22':'#fffaf0';c.strokeStyle='rgba(60,36,16,.5)';c.lineWidth=.8;c.fillRect(x-z,y-z,z*2,z*2);c.strokeRect(x-z,y-z,z*2,z*2)}
  if(S.dots&&mine()&&t>=1)for(const i of S.dots){const[x,y]=xy(i,L);if(s.b[i]){c.strokeStyle='rgba(200,70,44,.9)';c.lineWidth=u*.075;c.beginPath();c.arc(x,y,u*.46,0,TAU);c.stroke()}else{c.fillStyle=g==='reversi'?(s.t===1?'rgba(20,22,26,.34)':'rgba(255,252,242,.5)'):'rgba(84,130,66,.85)';c.beginPath();c.arc(x,y,u*(g==='reversi'?.13:.15),0,TAU);c.fill()}}
+ if(S.tip&&mine()&&t>=1){const still=matchMedia('(prefers-reduced-motion:reduce)').matches,z=still?.5:.5+.5*Math.sin(now/260),a=xy(S.tip.f,L),b=xy(S.tip.q,L),l=Math.hypot(b[0]-a[0],b[1]-a[1]),X=(b[0]-a[0])/l,Y=(b[1]-a[1])/l,glow=(q,w)=>{c.lineWidth=u*.2;c.strokeStyle=`rgba(255,246,214,${.35+.5*z})`;c.beginPath();c.arc(q[0],q[1],w+u*.03*z,0,TAU);c.stroke();c.lineWidth=u*.085;c.strokeStyle='#3f7a3a';c.beginPath();c.arc(q[0],q[1],w+u*.03*z,0,TAU);c.stroke()};
+  if(l>u*1.1){c.lineCap='round';c.setLineDash([u*.02,u*.2]);c.lineWidth=u*.1;c.strokeStyle='#3f7a3a';c.beginPath();c.moveTo(a[0]+X*u*.62,a[1]+Y*u*.62);c.lineTo(b[0]-X*u*.45,b[1]-Y*u*.45);c.stroke();c.setLineDash([])}
+  if(S.sel!==S.tip.f)glow(a,u*.5);glow(b,s.b[S.tip.q]?u*.5:u*.34);if(!still)kick()}
  if(S.aim>=0){const[x,y]=xy(S.aim,L);c.strokeStyle='rgba(212,85,60,.85)';c.lineWidth=1.4;c.beginPath();c.moveTo(x,L.oy*.4);c.lineTo(x,L.h-L.oy*.4);c.moveTo(L.ox*.4,y);c.lineTo(L.w-L.ox*.4,y);c.stroke();if(S.aimOk)piece(c,g,s.t,x,y,u,.72)}
  if(an&&t<1)kick();else if(an){S.an=null;const f=an.done;kick();f&&f()}}
 const kick=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(paint)};
@@ -97,16 +115,30 @@ function draw(){const el=S.el,s=S.s,g=S.g,d=D(),ov=!live(),tn=ov?0:d.turn(s),oth
   w=S.res?S.res.w:0,small=k=>g==='reversi'?T(`${cnt[k-1]} 颗`,`${cnt[k-1]}`):g==='go'?T(`提了 ${cnt[k-1]} 颗`,`${cnt[k-1]} captured`):'';
  const chip=k=>`<i class="cc k${g==='xiangqi'?(k===1?'r':'b'):g==='chess'?(k===1?'w':'b'):k===1?'b':'w'}"></i>`;
  el.innerHTML=`<div class="tb bdt"><div class="opp ${tn===other?'now':''}"><div class="who">${Pl.seat(S.ui,1,id,{t:!S.two&&tn===other,w:S.two?0:-w})}<div><b>${chip(other)}${S.two?side(other):Pl.name(id)}</b><small>${S.two?small(other)||T('对面的朋友','Your friend'):(small(other)?small(other)+' · ':'')+Pl.tag(Pl.W.get(id))}</small></div>${g==='chess'?`<button class="ul" id="nm" aria-pressed="${named()}">${named()?T('不标名字','Hide names'):T('标上名字','Show names')}</button>`:''}<button class="ul" id="qt">${T('离开','Leave')}</button></div></div>
+ ${S.co!==undefined&&!ov?`<div class="cch"><p id="ct" aria-live="polite"></p><button class="ul" id="cx">${T('我会了','Skip')}</button></div>`:''}
  <div class="bwrap"><canvas id="bd" role="img" aria-label="${T(...d.name)}"></canvas></div>
  ${Pl.meBar(S.ui,{i:0,n:Pl.W.get('me'),t:tn===S.me,w:S.two?0:w,tag:chip(S.me),msg:''}).replace(/<button class="bb[\s\S]*?<\/button>/,m=>S.two?`<small>${small(S.me)}</small>`:(small(S.me)?`<small class="ext">${small(S.me)}</small> `:'')+m)}
- <div class="acts">${ov?(S.res?`<button class="btn lit" id="ag">${T('再来一盘','Again')}</button>`:''):`<button class="btn" id="un">${T('悔一步','Undo')}</button>${g==='go'?`<button class="btn" id="pa">${T('停一手','Pass')}</button>`:''}<button class="btn" id="gi">${T('认输','Resign')}</button>`}</div></div>`;
+ <div class="acts">${ov?(S.res?`<button class="btn lit" id="ag">${T('再来一盘','Again')}</button>`:''):`<button class="btn" id="un">${T('悔一步','Undo')}</button>${g==='xiangqi'&&!S.two?`<button class="btn" id="hi">${T('提示','Hint')} ${S.hn}</button>`:''}${g==='go'?`<button class="btn" id="pa">${T('停一手','Pass')}</button>`:''}<button class="btn" id="gi">${T('认输','Resign')}</button>`}</div></div>`;
  const cv=G.$('#bd'),wr=cv.parentElement,H=Math.max(200,wr.clientHeight||W),L=S.L=layout(W,Math.max(H,W*.7)),dp=Math.min(2,devicePixelRatio||1);cv.width=L.w*dp;cv.height=L.h*dp;cv.style.width=L.w+'px';cv.style.height=L.h+'px';cv.onpointerdown=down;cv.onpointermove=move;cv.onpointerup=up;cv.onpointercancel=()=>{S.aim=-1;kick()};
- const on=(q,f)=>{const b=G.$(q);if(b)b.onclick=f};on('#nm',()=>{G.store.set('chess_nm',named()?'0':'1');draw()});on('#qt',()=>{save();leave();G.games[g].dom(el,1)});on('#ag',()=>start(g,S.o,S.two,{n:s.n,sw:1}));on('#un',undo);on('#pa',()=>{if(mine()&&!S.busy)doMove({pass:1})});on('#gi',()=>{if(!live())return;if(!S.sure){S.sure=1;G.$('#gi').textContent=T('真的认输？','Sure?');setTimeout(()=>{if(S)S.sure=0;const b=G.$('#gi');if(b)b.textContent=T('认输','Resign')},2600);return}finish(S.two?3-d.turn(s):3-S.me,'resign')});
- Pl.bind(el,S.ui,{i:0,t:!S.two&&mine(),live:S.two?null:()=>[1]});if(S.two)G.$('#sy').style.visibility='hidden';msg();paint()}
+ const on=(q,f)=>{const b=G.$(q);if(b)b.onclick=f};on('#nm',()=>{G.store.set('chess_nm',named()?'0':'1');draw()});on('#qt',()=>{save();leave();G.games[g].dom(el,1)});on('#ag',()=>start(g,S.o,S.two,{n:s.n,sw:1}));on('#un',undo);on('#hi',hint);on('#cx',()=>{unco();draw();turnIf()});on('#pa',()=>{if(mine()&&!S.busy)doMove({pass:1})});on('#gi',()=>{if(!live())return;if(!S.sure){S.sure=1;G.$('#gi').textContent=T('真的认输？','Sure?');setTimeout(()=>{if(S)S.sure=0;const b=G.$('#gi');if(b)b.textContent=T('认输','Resign')},2600);return}finish(S.two?3-d.turn(s):3-S.me,'resign')});
+ Pl.bind(el,S.ui,{i:0,t:!S.two&&mine(),live:S.two?null:()=>[1]});if(S.two)G.$('#sy').style.visibility='hidden';msg();paint();say1()}
 function msg(t){const m=S&&S.el.querySelector('.msg');if(!m)return;const s=S.s,d=D();if(t){m.textContent=t;return}
  if(S.res){m.textContent=S.res.t;m.classList.add('fin');return}m.classList.remove('fin');
+ if(S.tip&&!S.tip.k&&S.co===undefined&&mine()){m.textContent=S.tip.t;return}
  const me=mine(),sk=s.skip?T(`${side(s.skip)}没地方下，跳过`,`${side(s.skip)} has no move`):'',ps=s.ps===1?T(`${side(3-d.turn(s))}停了一手`,`${side(3-d.turn(s))} passed`):'';
  m.textContent=[sk||ps,s.chk?T('将军','Check'):'',S.two?T(`轮到${side(d.turn(s))}`,`${side(d.turn(s))} to move`):me?T('轮到你','Your move'):T('想一想…','Thinking…')].filter(Boolean).join(T('，',' · '))}
+
+/* ───── 教学和提示 ───── */
+const say1=()=>{const p=S&&S.el.querySelector('#ct');if(!p)return;const k=S.tip;p.textContent=!mine()&&!S.an?T('看看对面怎么走…','Let’s see their move…'):k?(k.u&&S.sel===k.f?k.u:k.t):S.co>2?([[89,6],[88,4],[70,5]].some(([i,q])=>S.s.b[i]===q)?T('开局差不多了。接下来随你走，没主意就点「提示」','That’s the opening. The rest is yours. Stuck? Tap Hint'):T(...CEND)):p.textContent||T('看看对面怎么走…','Let’s see their move…')};
+const unco=()=>{G.store.set('xq_co','1');S.co=undefined;S.tip=null};
+/* 让会下的那位帮忙想一步；想的时候要是已经走了，就不说了 */
+const ask=f=>{const me=S,s=S.s,n=s.h.length;think('xiangqi',s,2,m=>{if(S!==me||S.s!==s||s.h.length!==n||!mine()||m==null||m.err)return;f(m)})};
+function guide(){const s=S.s;S.tip=null;if(S.co===undefined)return;if(s.h.length>15)S.co=3;
+ const bad=s.chk||S.lost;if(!bad)while(S.co<3){const k=COACH[S.co];if(s.b[k.f]===k.p&&S.all.some(m=>m.f===k.f&&m.q===k.q)&&!loose(s,k)){S.tip={f:k.f,q:k.q,t:T(...k.t),u:T(...k.u),k:1};break}S.co++}
+ if(bad&&S.co<3){const L=S.lost;ask(m=>{S.tip={...m,t:(s.chk||!L?'':T(`${xnm(L)}被吃了，没关系。`,`Your ${xnm(L)} was taken. It’s fine. `))+why(s,m)+T('，看亮着的这颗','. See the glowing piece')};say1();kick()});const p=S.el.querySelector('#ct');if(p)p.textContent=T('我看看…','Let me look…');return}
+ say1()}
+function hint(){if(S.busy||S.an||!mine())return msg(T('等对面走完','Wait for their move'));if(S.tip)return S.co===undefined?msg():say1();if(S.asking)return;if(S.hn<1)return msg(T('这一盘的提示用完了','No hints left this game'));
+ S.asking=1;msg(T('我看看…','Let me look…'));ask(m=>{S.asking=0;S.hn--;S.sel=-1;S.dots=null;S.tip={...m,t:why(S.s,m)};const b=G.$('#hi');if(b)b.textContent=`${T('提示','Hint')} ${S.hn}`;if(S.co!==undefined)say1();msg();save();kick()})}
 
 /* ───── 走棋 ───── */
 const at=e=>{const r=S.el.querySelector('#bd').getBoundingClientRect(),L=S.L;let x=Math.round((e.clientX-r.left-L.ox)/L.c),y=Math.round((e.clientY-r.top-L.oy)/L.c);if(x<-.5||y<-.5||x>L.gx-.5||y>L.gy-.5){x=Math.max(0,Math.min(L.gx-1,x));y=Math.max(0,Math.min(L.gy-1,y))}if(flip()&&D().man){x=L.gx-1-x;y=L.gy-1-y}return y*L.gx+x};
@@ -115,32 +147,32 @@ function down(e){e.preventDefault();G.audio();if(!mine()||S.busy||S.an){if(live(
 function move(e){if(!S||!S.hold)return;const i=at(e);if(i!==S.aim){S.aim=i;S.aimOk=canPut(i);G.tone(900,.02,.02,'triangle');kick()}}
 function up(e){if(!S||!S.hold)return;S.hold=0;const i=S.aim;S.aim=-1;if(!S.aimOk){if(i>=0&&!S.s.b[i])msg(S.g==='go'?(i===S.s.ko?T('刚被提的这颗，要先在别处下一手','That’s ko. Play elsewhere first'):T('这里没有气，不能下','No liberties there')):S.g==='reversi'?T('这里夹不到对方的棋','That doesn’t trap anything'):T('这里不能下','Not there'));else if(i>=0)msg(T('这里已经有棋了','Already taken'));G.tone(170,.1,.08,'triangle');return kick()}doMove(i)}
 function tapMan(i){const s=S.s,p=s.b[i]*s.t;if(S.sel>=0&&S.dots&&S.dots.includes(i)){const f=S.sel;S.sel=-1;S.dots=null;if(S.g==='chess'&&s.b[f]*s.t===1&&(i<8||i>55))return promo(f,i);return doMove({f,q:i})}
- if(p>0){S.sel=i;S.dots=S.all.filter(m=>m.f===i).map(m=>m.q);G.tone(620,.04,.05,'triangle');const me=says(S.g,s.b[i]);if(!S.dots.length)msg(s.chk?T('正被将军，这颗救不了','You’re in check. This one can’t help'):T('这颗现在走不了','This one can’t move now'));else msg(me)}else{if(S.sel>=0&&s.b[i]===0)msg(T('那里走不到','It can’t reach there'));S.sel=-1;S.dots=null}kick()}
+ if(p>0){S.sel=i;S.dots=S.all.filter(m=>m.f===i).map(m=>m.q);G.tone(620,.04,.05,'triangle');const me=says(S.g,s.b[i]);if(!S.dots.length)msg(s.chk?T('正被将军，这颗救不了','You’re in check. This one can’t help'):T('这颗现在走不了','This one can’t move now'));else msg(S.co!==undefined&&S.tip&&S.tip.k&&S.tip.f===i?'':me);say1()}else{if(S.sel>=0&&s.b[i]===0)msg(T('那里走不到','It can’t reach there'));S.sel=-1;S.dots=null;say1()}kick()}
 /* 兵走到底，挑一个变 */
 function promo(f,q){const t=S.s.t,d=document.createElement('div');d.className='pmo';d.innerHTML=`<p>${T('变成哪一个','Promote to')}</p><div>${[5,4,3,2].map(p=>`<button data-p="${p}" aria-label="${T(...{5:['后','Queen'],4:['车','Rook'],3:['象','Bishop'],2:['马','Knight']}[p])}"><canvas width="96" height="96"></canvas></button>`).join('')}</div>`;S.el.querySelector('.bwrap').append(d);d.querySelectorAll('button').forEach(b=>{const c=b.querySelector('canvas').getContext('2d');c.scale(2,2);cman(c,+b.dataset.p*t,24,24,44);b.onclick=()=>{d.remove();doMove({f,q,p:+b.dataset.p})}})}
 const VAL={xiangqi:[0,0,1,1,2,2,3],chess:[0,0,2,2,3,4]};
-function doMove(m){const s=S.s,g=S.g,d=D(),who=d.turn(s),ui=S.ui,bot=!S.two&&who!==S.me;S.ui.nag=0;S.sel=-1;S.dots=null;let an={t:performance.now(),d:190};
+function doMove(m){const s=S.s,g=S.g,d=D(),who=d.turn(s),ui=S.ui,bot=!S.two&&who!==S.me;S.ui.nag=0;S.sel=-1;S.dots=null;S.asking=0;if(!bot&&S.co!==undefined){if(S.co>2)unco();else if(S.tip&&S.tip.k)S.co++}S.tip=null;S.lost=0;let an={t:performance.now(),d:190};
  if(m.pass){BD.go.pass(s);G.tone(300,.16,.08,'triangle');if(bot)talk(ui,1,'pass',.8)}
  else if(g==='gomoku'||g==='reversi'){d.R.play(s,m);an.q=m;if(g==='reversi'){an.F=s.h[s.h.length-1].F;an.d=300;an.F.forEach((_,i)=>i<6&&G.noise(.04,.1,1800+i*150,.05+i*.045));if(an.F.length>6)bot?talk(ui,1,'cap',.6):S.two||talk(ui,1,'wow',.5)}if(s.line)S.lnT=performance.now()+190}
  else if(g==='go'){const b=s.b.slice();BD.go.play(s,m);an.q=m;if(s.got){an.gone=b.map((x,i)=>x&&!s.b[i]?i:-1).filter(i=>i>=0);an.gc=3-who;an.d=340;G.noise(.14,.16,2300,.06);if(s.got>1)bot?talk(ui,1,'cap',.7):S.two||talk(ui,1,'wow',.6)}}
- else{const cap=s.b[m.q];d.R.play(s,m);an.f=m.f;an.q=m.q;an.cap=cap;an.d=230;const v=VAL[g][Math.abs(cap)]||0;if(cap)G.noise(.1,.24,1100,.12);if(s.chk&&!s.w){G.tone(523,.14,.11,'triangle',.16);G.tone(784,.24,.11,'triangle',.26);if(bot)talk(ui,1,'chk',.85)}else if(v>1)bot?talk(ui,1,'cap',.6):S.two||talk(ui,1,'wow',.6)}
+ else{const cap=s.b[m.q];d.R.play(s,m);an.f=m.f;an.q=m.q;an.cap=cap;an.d=230;const v=VAL[g][Math.abs(cap)]||0;if(bot)S.lost=Math.abs(cap);if(cap)G.noise(.1,.24,1100,.12);if(s.chk&&!s.w){G.tone(523,.14,.11,'triangle',.16);G.tone(784,.24,.11,'triangle',.26);if(bot)talk(ui,1,'chk',.85)}else if(v>1)bot?talk(ui,1,'cap',.6):S.two||talk(ui,1,'wow',.6)}
  if(!m.pass){G.noise(.05,.26,1500,.02);G.tone(g==='xiangqi'||g==='chess'?170:230,.07,.14,'triangle',.02)}
  an.done=()=>after();S.an=m.pass?null:an;S.busy=1;draw();if(m.pass)after()}
 function after(){if(!S)return;S.busy=0;const s=S.s,g=S.g;save();
  if(s.end){msg(T('数一数…','Counting…'));setTimeout(()=>{if(!S||S.s!==s)return;S.cnt=BD.go.count(s);const c=S.cnt;finish(c.d>0?1:2,'count',Math.abs(c.d))},60);return}
  if(s.w){const w=s.w===3?3:s.w===-1?2:s.w;return setTimeout(()=>{if(S&&S.s===s)finish(w,s.why||(g==='reversi'?'rev':'five'))},g==='gomoku'?560:160)}
  turn()}
-function turn(){clearTimeout(tm);const s=S.s,g=S.g,me=S;S.all=D().man?D().R.legal(s):null;if(g==='reversi'&&mine())S.dots=BD.rev.moves(s.b,s.t);msg();kick();if(S.two||mine()||!live())return;
+function turn(){clearTimeout(tm);const s=S.s,g=S.g,me=S;S.all=D().man?D().R.legal(s):null;if(g==='reversi'&&mine())S.dots=BD.rev.moves(s.b,s.t);if(S.co!==undefined&&mine())guide();msg();kick();if(S.two||mine()||!live())return;
  const t0=Date.now(),lv=WHO[S.o][1],want=lv===1?500+G.rand(500):800+G.rand(1100);S.busy=1;if(G.rand(12)===0)setTimeout(()=>{if(S===me&&S.busy&&S.el.isConnected){talk(S.ui,1,'hmm');Pl.fresh(S.ui,1)}},400);
  think(g,s,lv,m=>{tm=setTimeout(()=>{if(S!==me||S.s!==s||!S.el.isConnected)return;S.busy=0;if(m==null||m.err)return finish(S.me,'resign')/* 第 0 格（左上角）也是一步棋，不能当成没有 */;if(m.resign)return finish(S.me,'botresign');doMove(m.pass?{pass:1}:g==='go'?m.p:m)},Math.max(0,want-(Date.now()-t0)))})}
-function undo(){if(S.an)return;halt();clearTimeout(tm);S.busy=0;const s=S.s,R=D().R,n=S.two||!mine()?1:2;if(!s.h.length||!S.two&&s.h.length<(S.me===1?n:n+(mine()?1:0)))return msg(T('没有可以悔的','Nothing to undo')),turnIf();for(let i=0;i<n&&s.h.length;i++)R.undo(s);while(!S.two&&s.h.length&&D().turn(s)!==S.me)R.undo(s);S.sel=-1;S.dots=null;S.cnt=null;G.tone(330,.1,.1,'triangle');save();draw();turn()}
+function undo(){if(S.an)return;halt();clearTimeout(tm);S.busy=0;const s=S.s,R=D().R,n=S.two||!mine()?1:2;if(!s.h.length||!S.two&&s.h.length<(S.me===1?n:n+(mine()?1:0)))return msg(T('没有可以悔的','Nothing to undo')),turnIf();for(let i=0;i<n&&s.h.length;i++)R.undo(s);while(!S.two&&s.h.length&&D().turn(s)!==S.me)R.undo(s);S.sel=-1;S.dots=null;S.cnt=null;S.tip=null;S.asking=0;S.lost=0;if(S.co)S.co--;G.tone(330,.1,.1,'triangle');save();draw();turn()}
 const turnIf=()=>{if(!mine())turn()};
-function finish(w,why,n){clearTimeout(tm);halt();const s=S.s,g=S.g;if(!s.w)s.w=w===2&&D().man?-1:w;S.busy=0;S.sel=-1;S.dots=null;const me=w===3?0:w===S.me?1:-1,sd=w===3?'':side(w),c=g==='reversi'?BD.rev.count(s.b):null;
+function finish(w,why,n){clearTimeout(tm);halt();const s=S.s,g=S.g;if(!s.w)s.w=w===2&&D().man?-1:w;S.busy=0;S.sel=-1;S.dots=null;S.tip=null;const me=w===3?0:w===S.me?1:-1,sd=w===3?'':side(w),c=g==='reversi'?BD.rev.count(s.b):null;
  const Y={mate:['将死','checkmate'],stuck:['无路可走','no moves left'],perp:['一直将军，算输','perpetual check'],resign:['认输','resigned'],botresign:['认输','resigned'],count:[`多 ${n} 颗`,`by ${n}`],five:['五颗连上了','five in a row'],rev:c?[`${c[0]} 比 ${c[1]}`,`${c[0]} to ${c[1]}`]:['','']}[why],dr={stale:['没路走，和棋','Stalemate'],rep:['同一个局面三次，和棋','Same position three times: a draw'],fifty:['太久没吃子，和棋','Too long without a capture: a draw'],few:['棋子太少，和棋','Not enough pieces: a draw'],rev:['一样多，平局','A tie'],five:['下满了，平局','Board full: a tie']}[why];
  let gain='';if(!S.two&&w!==3){const k=WHO[S.o][0],r=Pl.W.pay(['me',k],[me*WHO[S.o][2],-me*WHO[S.o][2]]);gain=T(`，豆子 ${r[0]>=0?'+':'−'}${Math.abs(r[0])}`,`, ${r[0]>=0?'+':'−'}${Math.abs(r[0])} beans`);S.fly=r}
  S.res={w:me,t:w===3?T(...dr):(S.two?T(`${sd}赢了`,`${sd} wins`):me>0?T('你赢了','You win'):T(`${Pl.name(WHO[S.o][0])}赢了`,`${Pl.name(WHO[S.o][0])} wins`))+T('，',', ')+(me>0&&!S.two&&/resign/.test(why)?T(`${Pl.name(WHO[S.o][0])}认输了`,`${Pl.name(WHO[S.o][0])} resigned`):T(...Y))+gain};
  if(!S.two){me>0?talk(S.ui,1,'lose',.95):me<0&&talk(S.ui,1,'win',.95);const k='bdw_'+g+S.o;if(me>0){G.store.set(k,+G.store.get(k,0)+1);Pl.did('win')}}G.ev(g+'_end');(w===3?[0]:me>0||S.two?[0,4,7,12]:[7,3,0]).forEach((x,i)=>G.tone((me>0||S.two?392:262)*2**(x/12),.4,.11,'triangle',i*.1));G.store.set(key(g),'null');draw();if(S.fly){Pl.fly(S.fly);S.fly=null}}
-function start(g,o,two,q={}){clearTimeout(tm);halt();const sw=q.sw&&S&&S.g===g?3-S.me:1,el=S?S.el:document.querySelector('#dom');S={g,o,two,el,s:DEF[g].fresh(q.n),me:two?1:sw,ui:{who:['',two?'':WHO[o][0]],board:1},sel:-1,aim:-1,dots:null};
+function start(g,o,two,q={}){clearTimeout(tm);halt();const sw=q.sw&&S&&S.g===g?3-S.me:1,el=S?S.el:document.querySelector('#dom');S={g,o,two,el,s:DEF[g].fresh(q.n),me:two?1:sw,ui:{who:['',two?'':WHO[o][0]],board:1},sel:-1,aim:-1,dots:null,hn:HINTS};if(g==='xiangqi'&&!two&&sw===1&&(q.co||G.store.get('xq_co','')!=='1'))S.co=0;
  if(!two){Pl.W.fill([WHO[o][0]]);talk(S.ui,1,'hi',.9)}G.ev(g+'_'+(two?'two':WHO[o][0]));G.noise(.06,.2,1400);draw();turn()}
 const leave=()=>{clearTimeout(tm);halt();cancelAnimationFrame(raf);Pl.quiet();S=null};
 
@@ -150,12 +182,13 @@ function menu(el,g){const d=DEF[g],sv=load(g);let n=+G.store.get('go_n','9');if(
  ${d.sizes?`<div class="szs" role="group" aria-label="${T('棋盘大小','Board size')}">${d.sizes.map(z=>`<button data-n="${z}" aria-pressed="${z===n}">${T(`${z} 路`,`${z}×${z}`)}</button>`).join('')}</div>`:''}
  ${sv?`<div class="row"><button class="btn lit" id="pcgo">${T(sv.two?'接着下这一盘':`接着和${Pl.name(WHO[sv.o][0])}下`,sv.two?'Carry on':`Carry on with ${Pl.name(WHO[sv.o][0])}`)}</button></div>`:''}
  <div class="vs3">${WHO.map(([k,l,b],i)=>{const w=+G.store.get('bdw_'+g+i,0);return`<button data-o="${i}"><span class="av fc">${Pl.face(k)}</span><b>${Pl.name(k)}</b><small>${PT(i)}</small><small class="bt2">${Pl.tag(b)}${w?T(` · 赢过 ${w} 次`,` · won ${w}`):''}</small></button>`}).join('')}</div>
+ ${g==='xiangqi'?`<div class="row" style="margin-top:8px"><button class="ul" id="coa">${T('第一次下？带你走三步','First time? Three guided moves')}</button></div>`:''}
  <div class="row" style="margin-top:12px"><button class="btn" id="two">${T('和身边的人轮流下','Play someone next to you')}</button></div><div class="row" style="margin-top:12px">${Pl.pill()}</div>
  <details><summary>${T('怎么玩','How to play')}</summary>${d.rules().map(r=>r.map===1?legend(g):`<p><b>${T(r[0],r[1])}</b><br>${T(r[2],r[3])}</p>`).join('')}<p><b>${T('豆子','Beans')}</b><br>${T('赢了拿走对方的豆子，输了给对方；手里没有就不用给。和身边的人下不算豆子。','Win and you take their beans, lose and they take yours, if you have any. No beans when you play someone next to you.')}</p></details></div>`;
  Pl.wire();el.querySelectorAll('[data-man]').forEach(q=>sample(q,g,+q.dataset.man));const cv=G.$('#pv'),c=cv.getContext('2d'),u=30,w=u*8.600,h=u*(g==='xiangqi'?6.4:6.2);cv.width=w*2;cv.height=h*2;cv.style.cssText=`width:${w}px;height:${h}px;position:static;border-radius:10px`;c.scale(2,2);const old=S;S={g,s:d.fresh(9),me:1,two:1};const L={...layout(1e4,1e4)};S=old;const full={c:u,gx:L.gx,gy:L.gy};const pad=d.pt?.62:.3;full.ox=full.oy=u*(pad+(d.pt?0:.5));full.w=u*(L.gx-(d.pt?1:0)+pad*2);full.h=u*(L.gy-(d.pt?1:0)+pad*2);const off=g==='gomoku'?[-u*1.2,-u*1.2]:g==='xiangqi'?[0,-u*.2]:[0,-u*.9];c.save();c.beginPath();c.roundRect(0,0,w,h,10);c.clip();c.translate(...off);board(c,full,g,d.fresh(9));d.show.forEach(([x,y,p])=>piece(c,g,p,full.ox+x*u,full.oy+y*u,u,1));c.restore();
  el.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{n=+b.dataset.n;G.store.set('go_n',n);el.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
  el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{G.audio();S=null;start(g,+b.dataset.o,false,{n})});G.$('#two').onclick=()=>{G.audio();S=null;start(g,0,true,{n})};
- const p=G.$('#pcgo');if(p)p.onclick=()=>{G.audio();S={g,o:sv.o,two:!!sv.two,el,s:sv.s,me:sv.me,ui:{who:['',sv.two?'':WHO[sv.o][0]],board:1},sel:-1,aim:-1,dots:null};draw();turn()}}
-for(const g of['gomoku','xiangqi','go','chess','reversi']){const d=DEF[g];G.add({id:g,sec:'board',bg:d.bg,ink:'#f3ead8',name:d.name,line:d.line,how:d.how,cover:'',dom(el,top){if(S)leave();menu(el,g)},stop(){if(S)save();leave()},test:{state:()=>S&&{g:S.g,s:S.s,me:S.me,busy:!!(S.busy||S.an),res:S.res,L:S.L,xy:i=>xy(i,S.L),mine:mine(),all:S.all,cnt:S.cnt},put:s=>{S.s=s;draw();turn()},BD}})}
+ const q=G.$('#coa');if(q)q.onclick=()=>{G.audio();S=null;start(g,0,false,{co:1})};const p=G.$('#pcgo');if(p)p.onclick=()=>{G.audio();S={g,o:sv.o,two:!!sv.two,el,s:sv.s,me:sv.me,ui:{who:['',sv.two?'':WHO[sv.o][0]],board:1},sel:-1,aim:-1,dots:null,hn:sv.hn??HINTS,co:sv.co};draw();turn()}}
+for(const g of['gomoku','xiangqi','go','chess','reversi']){const d=DEF[g];G.add({id:g,sec:'board',bg:d.bg,ink:'#f3ead8',name:d.name,line:d.line,how:d.how,cover:'',dom(el,top){if(S)leave();menu(el,g)},stop(){if(S)save();leave()},test:{state:()=>S&&{g:S.g,s:S.s,me:S.me,busy:!!(S.busy||S.an),res:S.res,L:S.L,xy:i=>xy(i,S.L),mine:mine(),all:S.all,cnt:S.cnt,co:S.co,tip:S.tip,hn:S.hn},put:s=>{S.s=s;draw();turn()},BD}})}
 addEventListener('resize',()=>{if(S&&S.el.isConnected&&!S.an)draw()});
 })();

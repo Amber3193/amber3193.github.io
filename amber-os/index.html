@@ -27,7 +27,10 @@ I18N.add("en",{
  "o.1t":"A song of their own","o.1":"Tell me your story. I turn it into a song.","o.1a":"Hear one I made →",
  "o.2t":"A letter that reads them","o.2":"Their test results, written as a letter meant only for them.","o.2a":"See the kind of test →",
  "o.3t":"A game about the two of you","o.3":"Your inside jokes become a little game. Send the link and play.","o.3a":"Play a sample →",
- "o.ai":"I make these together with AI. The letters are for fun, not a diagnosis.",
+ "v.h":"Films, <i>made and edited.</i>",
+ "v.1t":"A custom film","v.1":"You bring an idea or a story. I take it to a finished film.","v.1a":"Watch a music video I made →",
+ "v.2t":"Editing","v.2":"You have footage. I cut it and add music and captions.",
+ "v.cap":"One Day · 144 years of the Sagrada Família in 67 seconds. Every stone is modelled on a computer.",
  "b.1t":"An AI team","b.1":"One AI works, another checks. You only make the calls.","b.1a":"Watch mine at work ↑",
  "b.2t":"A knowledge base","b.2":"Your experience goes in. Ask a question, get it back.",
  "b.3t":"A portfolio or website","b.3":"Your work, all in one link.","b.3a":"This site is the sample →",
@@ -327,8 +330,11 @@ a:focus-visible{outline-color:#9a673a}
 html[lang="en"] #work h4{font-family:var(--disp);font-size:21px;line-height:1.2;letter-spacing:0}
 #work .one p,#work .rows p{margin-top:5px;font-size:13.5px;line-height:1.65;color:var(--soft)}
 #work .one div a,#work .rows a{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;font-size:13.5px;color:#83552d}
-#work .ai{margin-top:12px;font-size:12px;line-height:1.6;color:var(--dim)}
 #work .biz{margin-top:56px}
+#work .film{margin-top:20px}#work .film[hidden]{display:none}
+#work .film video{width:100%;display:block;aspect-ratio:16/9;border-radius:12px;background:#070708;box-shadow:0 18px 48px rgba(31,26,20,.18)}
+#work .film figcaption{margin-top:10px;font-size:12.5px;line-height:1.6;color:var(--dim)}
+@media (min-width:760px){#work .rows.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #work .rows{margin-top:18px;border-top:1px solid var(--line)}
 #work .rows li{list-style:none;padding:16px 0 6px;border-bottom:1px solid var(--line);display:flex;flex-direction:column}
 #work .rows li.na{padding-bottom:18px}
@@ -394,7 +400,18 @@ html[lang="en"] #work h4{font-family:var(--disp);font-size:21px;line-height:1.2;
         <article class="one"><img src="/assets/covers/g-know.webp?v=5" width="720" height="810" alt="" loading="lazy" decoding="async"><div>
           <h4 data-i18n="o.3t">只属于你们的小游戏</h4><p data-i18n="o.3">把你们的事放进游戏里，链接发过去就能玩。</p><a href="/know/" data-k="定制小游戏"><span data-i18n="o.3a">先玩一个样品 →</span></a></div></article>
       </div>
-      <p class="ai" data-i18n="o.ai">这些由我和 AI 一起完成。解读只是陪你看看自己，不是诊断。</p>
+
+      <div class="biz">
+        <h3 data-i18n-html="v.h">做视频，<i>也做剪辑</i></h3>
+        <figure class="film" id="film" hidden>
+          <video controls playsinline preload="none" poster="/assets/film/one-day.jpg" src="/assets/film/one-day.mp4"></video>
+          <figcaption data-i18n="v.cap">《一天》· 圣家堂的 144 年，67 秒讲完。每一块石头都是在电脑里搭出来的。</figcaption>
+        </figure>
+        <ul class="rows two">
+          <li><h4 data-i18n="v.1t">定制视频</h4><p data-i18n="v.1">你有想法或故事，我把它做成完整的片子。</p><a href="/radio/?t=14" data-k="定制视频"><span data-i18n="v.1a">看一支我做的 MV →</span></a></li>
+          <li class="na"><h4 data-i18n="v.2t">剪辑</h4><p data-i18n="v.2">你有素材，我来剪，配乐和字幕一起做好。</p></li>
+        </ul>
+      </div>
 
       <div class="biz">
         <h3 data-i18n="c.h">想要一支自己的 AI 团队？</h3>
@@ -408,7 +425,7 @@ html[lang="en"] #work h4{font-family:var(--disp);font-size:21px;line-height:1.2;
       <div class="ctb">
         <div class="tx"><h4 data-i18n="ct.h">跟我说说你想做什么</h4><p class="do" data-i18n="ct.p">做给谁、想说什么，一句话就行。</p></div>
         <div class="qr">
-          <div class="wx"><p class="wxl"><span class="lb mono">微信</span><button type="button" class="wxid" data-copy="Amber3193" data-k="复制微信">Amber3193</button></p><p class="wxn">点一下复制。加我时可以备注「歌」「解读」「游戏」「AI 团队」或「网站」。</p></div>
+          <div class="wx"><p class="wxl"><span class="lb mono">微信</span><button type="button" class="wxid" data-copy="Amber3193" data-k="复制微信">Amber3193</button></p><p class="wxn">点一下复制。加我时可以备注「歌」「解读」「游戏」「视频」「AI 团队」或「网站」。</p></div>
           <div class="mail-zh"><span class="lb mono">邮箱</span><a href="mailto:amberai319@qq.com" data-k="邮箱">amberai319@qq.com</a></div>
           <div class="mail"><span class="lb mono" data-i18n="c.mail">邮箱</span><a href="mailto:ambersely319@gmail.com" data-k="邮箱">ambersely319@gmail.com</a></div>
           <div class="ig"><p class="igl"><span class="mono">Instagram</span><a href="https://www.instagram.com/amber_ambivert/" target="_blank" rel="noopener" data-k="Instagram">@amber_ambivert ↗</a></p></div>
@@ -423,6 +440,7 @@ html[lang="en"] #work h4{font-family:var(--disp);font-size:21px;line-height:1.2;
 <script>
 /* 只数点了哪一件，不记是谁 */
 document.querySelectorAll("#work [data-k]").forEach(function(e){e.addEventListener("click",function(){window.Count&&Count.ev("合作","点击",e.getAttribute("data-k"))})});
+(function(){var v=document.querySelector("#film video"),n=0;v&&v.addEventListener("play",function(){if(!n++)window.Count&&Count.ev("合作","播放","圣家堂")})})();
 (function(){var b=document.querySelector("#work .wxid");if(!b)return;var t0=b.textContent;
 b.addEventListener("click",function(){var v=b.getAttribute("data-copy");function done(){b.textContent="已复制 "+v;setTimeout(function(){b.textContent=t0},1800)}
  function fb(){var x=document.createElement("textarea");x.value=v;x.setAttribute("readonly","");x.style.position="fixed";x.style.opacity="0";document.body.appendChild(x);x.select();try{document.execCommand("copy");done()}catch(e){}document.body.removeChild(x)}

@@ -133,3 +133,17 @@ p.fn.lg{display:block;min-height:0;line-height:1.7;margin-top:10px}
 .gm{margin-top:34px;border-top:1px solid var(--line);padding-top:20px}.gm h2{font-family:var(--serif);font-weight:300;font-size:20px;letter-spacing:.06em;margin-bottom:10px}html[lang="en"] .gm h2{font-family:var(--disp);font-size:26px;letter-spacing:0}
 .gm div{padding:14px 0;border-bottom:1px solid var(--line)}.gm b{font-weight:400;font-size:13px;color:var(--amber)}.gm p{font-size:17px;line-height:1.6;margin-top:3px}.gm i{display:block;font-style:normal;font-size:13.5px;line-height:1.65;color:var(--soft);margin-top:2px}
 .rp+.gp{margin-top:36px}
+
+/* 谁更可能：两个并排的大按钮 */
+.oo.duel{grid-template-columns:1fr 1fr}.oo.duel button{min-height:96px;text-align:center;font-family:var(--serif);font-weight:300;font-size:20px;overflow-wrap:anywhere}html[lang="en"] .oo.duel button{font-family:var(--disp);font-size:26px}
+.fade .dp+.qq{margin-top:22px}
+.vt i{color:var(--amber)}.vt .no b,.vt .no i{color:var(--soft)}html:not([lang="en"]) .vt i{font-family:var(--sans);font-size:13px}
+/* 精神年龄：8 个地方各几岁 */
+.ag{margin-top:26px;border-top:1px solid var(--line);padding-top:20px}.ag h2{font-family:var(--serif);font-weight:300;font-size:20px;letter-spacing:.06em;margin-bottom:6px}html[lang="en"] .ag h2{font-family:var(--disp);font-size:26px;letter-spacing:0}
+.ag div{display:grid;grid-template-columns:4.2em 1fr 3.4em;gap:4px 12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}html[lang="en"] .ag div{grid-template-columns:8.6em 1fr 2em}
+.ag b{font-weight:400;font-size:14.5px}.ag .bar{height:3px;background:var(--line);display:block}.ag .bar i{display:block;height:100%;background:var(--ink)}.ag em{font-style:normal;font-size:13.5px;text-align:right;color:var(--soft)}.ag p{grid-column:1/-1;font-size:13.5px;line-height:1.6;color:var(--soft)}
+.ag .on b,.ag .on em{color:var(--amber)}.ag .on .bar i{background:var(--amber)}
+/* 职业兴趣：霍兰德代码 */
+.gp b.code{font-family:var(--disp);font-size:46px;line-height:1.1;letter-spacing:.14em}.gp p.am{color:var(--amber);font-family:var(--serif);font-weight:300;font-size:17px}html[lang="en"] .gp p.am{font-family:var(--disp);font-size:22px}.gp p.sm{font-size:13px;color:var(--soft)}
+.gp+.rp{margin-top:36px}
+html[lang="en"] .gp b.code{font-size:50px;line-height:1.05}html[lang="en"] .rp.hx summary{grid-template-columns:6.8em 1fr auto auto}

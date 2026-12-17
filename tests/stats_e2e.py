@@ -68,6 +68,13 @@ with sync_playwright() as p:
     al = json.dumps(e, ensure_ascii=False) + fr.evaluate("document.referrer+location.href"); ck(not re.search("小安|khg|#a=", al), "词、名字、网址里的内容没有出去")
     fr.evaluate("window.n0=_hmt.length"); g.evaluate("document.querySelector('iframe').contentWindow.postMessage({t:'amber-count',a:'测试结果',b:'朋友眼中的我',c:'小安 温柔'},'*')"); g.wait_for_timeout(100); ck(fr.evaluate("_hmt.length===window.n0"), "不在白名单里的内容会被丢掉"); c.close()
     c, g, hits = ctx(); g.goto(B + "/play/words/?me=1"); g.wait_for_selector(".chips"); g.wait_for_timeout(300); ck(not hits and g.locator("iframe").count() == 0, "自己的设备不统计"); g.locator(".chips button").first.click(); c.close()
+    # ---- 谁更可能：做到第几题、对上的档位数到了；名字、票、网址都没出去 ----
+    c, g, hits = ctx(); g.goto(B + "/play/likely/"); g.wait_for_selector(".oo button"); g.wait_for_timeout(500); fr = next((f for f in g.frames if f.url.endswith("/play/likely/stat.html")), None); ck(fr is not None and len(hits) == 1 and g.evaluate("![...document.scripts].some(s=>/hm\\.baidu/.test(s.src))"), "谁更可能装了隔离的统计，自己不装百度脚本")
+    for k in (0, 1, 1, 0, 1, 0, 0, 1): g.locator(".oo button").nth(k).click(); g.wait_for_timeout(40)
+    g.locator(".nmi").fill("小安"); g.locator(".btn.go").click(); g.wait_for_selector(".lk"); url = g.evaluate("decodeURIComponent(document.querySelector('.lk').textContent)"); g.wait_for_timeout(200); e = fr.evaluate(EV); ck([x[2] for x in e if x[0] == "做到第几题"] == [f"第{i:02d}题" for i in range(1, 9)] and ["小测试动作", "谁更可能……", "生成链接"] in e, f"谁更可能：{e}")
+    g.evaluate("h=>{location.hash=h}", "#" + url.split("#")[1]); g.wait_for_timeout(300)
+    for k in (1, 1, 0, 1, 0, 1, 0, 0): g.locator(".oo button").nth(k).click(); g.wait_for_timeout(40)
+    g.locator(".btn.go").click(); g.wait_for_selector(".nm"); g.wait_for_timeout(300); e = fr.evaluate(EV); ck(["测试结果", "谁更可能……", "大体一致"] in e, f"谁更可能结果：{e[-3:]}"); ck(not re.search("小安|-mt|-hg|#a=", json.dumps(e, ensure_ascii=False) + fr.evaluate("document.referrer+location.href")), "谁更可能：名字、票、网址没有出去"); c.close()
     # ---- 我猜你怎么选：步骤数到了，名字没出去 ----
     c, g, hits = ctx(); g.goto(B + "/guess/"); g.wait_for_timeout(700); fr = next(f for f in g.frames if f.url.endswith("/guess/stat.html")); g.locator("input").first.fill("小安"); g.locator("button.big").first.click(); g.wait_for_timeout(300); e = fr.evaluate(EV); ck(e == [["guess", "start", "zh"]] and len(hits) == 1, f"我猜你怎么选：{e}"); c.close()
     # ---- 公开页面都装了统计（/os 是交上去的作业，不动）----

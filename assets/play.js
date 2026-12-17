@@ -22,6 +22,9 @@
     dName: "你的名字（可不填）", dGo: "生成链接", dGoB: "看结果", dMore: "再选 {n} 个", dMax: "最多三个。想换的话，先点掉一个。", dSendH: "发给朋友。", dSendP: "朋友打开就能选。选完 TA 会看到结果，也可以把结果发回给你。", dCopy: "复制，发给朋友", dRedo: "重选",
     dMsgA: "我选了三个最像自己的词。你觉得我是哪三个？", dMsgR: "「朋友眼中的我」：{a} 和 {b} 重合 {n} 个。", dBack: "把结果发给 {a}", dMine: "我也来选三个词", dG0: "两个人都选了", dG1: "{b} 看见、{a} 没选的", dG2: "{a} 选了、{b} 没选的",
     dBad: "这条链接不完整。可以从这里重新开始。",
+    agU: "{n} 岁", agT: "你身上各处，分别几岁", agF: "最小的是你的{a}，{x} 岁。最老的是你的{b}，{y} 岁。", agS: "我 {p} 岁（{n}），你呢？",
+    hT: "六种兴趣，你各有多少", hm0: "它喜欢什么", hm1: "舒服的工作方式", hm2: "常见的方向", hm3: "分数低，意思是", hCode: "你的霍兰德代码", hTip: "查职业资料时，可以用这三个字母去搜。前面的字母分量更重。", hG1: "在六边形上，这两样挨着：喜欢其中一样的人，常常也喜欢另一样。", hG2: "在六边形上，这两样隔着一格：有相通的地方，也各有各的脾气。", hG3: "在六边形上，这两样正对面，差别最大。不用非得选一样：一样放在工作里，一样放在业余，也很好。",
+    vMe: "我", vYou: "TA", vLeadA: "想着一个人来投。8 票投完，把链接发给 TA，看两份口供对得上几条。", vLeadB: "{a} 已经投完了。你也投 8 票，看两份口供对得上几条。", vDoneA: "8 票投完了。", vDoneB: "8 票投完了，看看对得上几条。", vDoneAp: "写上名字，TA 一眼就知道是谁发的。", vDoneBp: "写上名字，结果里会用到。", vMsgA: "我投了 8 票，全是咱俩的事。你也来投，看看口供对得上几条？", vMsgR: "「谁更可能」：{a} 和 {b} 的口供，8 条里对上了 {n} 条。", vMine: "我也来投 8 票", vT: "逐条对一对", vKey: "图里的金点是投到了一起；空圈是 {a} 投的，黑点是 {b} 投的。", vW: "都投 {n}", vS: "都说是自己", vO: "都说是对方", vSum: "8 条里对上了 {n} 条。都认的事：{a} 占 {x} 件，{b} 占 {y} 件。",
     gMax: "最多选 {n} 个，选最像的", gFull: "最多 {n} 个。想换的话，先点掉一个。", gNext: "下一题", gNone: "都不像，跳过", gFree: "大约两分钟。这是一种看自己的方式，不是诊断。", gDuel: "哪一句更像你？",
     gWhy: "因为你说过", gThin: "你选得不多，这是目前最像的一个。", gPair: "你的组合", gMap: "你的天赋地图", gZ0: "正在发光", gY0: "做得好，做完还想再来。多用。", gZ1: "还藏着", gY1: "做完很有劲，但你平时没怎么提起它。值得给它一点时间。", gZ2: "会做，但会累", gY2: "别人会夸你，你自己做完只想休息。有需要再用。", gZ3: "可以交给别人", gY3: "不擅长也不喜欢，很正常。找个喜欢做的人搭把手。",
     gBook: "你的天赋说明书", gM0: "这是什么能力", gM1: "那个“毛病”的另一面", gM2: "用过头的时候", gM3: "放在哪里会发光", gM4: "这周可以试一件小事", gMore: "想再挖深一点", gMoreP: "把你刚才的答案带走，发给你常用的 AI，让它接着问你。", gCopy: "复制这段话",
@@ -42,6 +45,9 @@
     dName: "Your name (optional)", dGo: "Make the link", dGoB: "See the result", dMore: "Pick {n} more", dMax: "Three at most. Tap one off to swap.", dSendH: "Send it to a friend.", dSendP: "They open it and pick. They'll see the result and can send it back to you.", dCopy: "Copy & send", dRedo: "Pick again",
     dMsgA: "I picked the three words most like me. Which three would you pick for me?", dMsgR: "As Friends See Me: {a} and {b} have {n} in common.", dBack: "Send the result to {a}", dMine: "Pick my own three", dG0: "Both picked", dG1: "{b} sees it, {a} didn't pick it", dG2: "{a} picked it, {b} didn't",
     dBad: "This link is incomplete. You can start fresh here.",
+    agU: "{n}", agT: "How old each part of you is", agF: "Youngest: your {a}, aged {x}. Oldest: your {b}, aged {y}.", agS: "I'm {p} on the inside ({n}). You?",
+    hT: "How much of each interest is in you", hm0: "What it enjoys", hm1: "A comfortable way to work", hm2: "Where you often find it", hm3: "What a low score means", hCode: "Your Holland code", hTip: "You can search career sites with these three letters. The first one carries the most weight.", hG1: "On the hexagon these two are neighbours: people who enjoy one often enjoy the other.", hG2: "On the hexagon these two sit one step apart: some common ground, and each with its own temper.", hG3: "On the hexagon these two face each other, as different as it gets. You don't have to choose: one can live in your work and the other in your free time.",
+    vMe: "Me", vYou: "Them", vLeadA: "Think of one person. Cast eight votes, send them the link, and see how many of your stories match.", vLeadB: "{a} has voted. Cast your eight and see how many of your stories match.", vDoneA: "All eight votes are in.", vDoneB: "All eight are in. Let's compare.", vDoneAp: "Add your name so they know who sent it.", vDoneBp: "Add your name for the result.", vMsgA: "I cast eight votes about the two of us. Cast yours and see if our stories match:", vMsgR: "Who's More Likely: {a} and {b} agree on {n} out of 8.", vMine: "Cast my own eight votes", vT: "Point by point", vKey: "In the picture, gold dots are votes that match. Open circles are {a}'s votes, black dots are {b}'s.", vW: "Both say {n}", vS: "Both say “me”", vO: "Both say “you”", vSum: "You agree on {n} out of 8. Settled so far: {x} for {a}, {y} for {b}.",
     gMax: "Pick up to {n}, the ones most like you", gFull: "{n} at most. Tap one off to swap.", gNext: "Next", gNone: "None of these", gFree: "About two minutes. One way of looking at yourself, not a diagnosis.", gDuel: "Which one sounds more like you?",
     gWhy: "Because you said", gThin: "You picked only a few, so this is the closest match for now.", gPair: "Your combination", gMap: "Your talent map", gZ0: "Already shining", gY0: "You do it well and want to do it again. Use it more.", gZ1: "Still hidden", gY1: "It leaves you energised, yet you hardly mentioned it. Worth giving it some time.", gZ2: "Can do, but it drains you", gY2: "People praise you for it, and afterwards you just want to rest. Save it for when it's needed.", gZ3: "Fine to hand over", gY3: "Not your thing, and that's normal. Find someone who loves it.",
     gBook: "Your talent handbook", gM0: "What this ability is", gM1: "The other side of that “flaw”", gM2: "When it goes too far", gM3: "Where it shines", gM4: "One small thing to try this week", gMore: "Want to go deeper?", gMoreP: "Take your answers with you, paste them into the AI you use, and let it keep asking.", gCopy: "Copy this",
@@ -50,8 +56,9 @@
 
   function load() { try { var v = JSON.parse(localStorage.getItem(KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
   function remember(id, r) { try { var v = load(); v[id] = r; localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
+  function two(T) { return !!T && (T.kind === "duo" || !!T.two); }   // 两个人玩的：答案在链接里
   var DUO = { start: "开始", link: "生成链接", share: "分享", done: "看到结果", save: "保存" };
-  function ev(id, a) { if (D.T[id].kind === "duo") { if (C && DUO[a]) C.ev("小测试动作", D.T[id].zh[0], DUO[a]); return; } try { (window._hmt = window._hmt || []).push(["_trackEvent", "play", id + "_" + a]); } catch (e) {} }
+  function ev(id, a) { if (two(D.T[id])) { if (C && DUO[a]) C.ev("小测试动作", D.T[id].zh[0], DUO[a]); return; } try { (window._hmt = window._hmt || []).push(["_trackEvent", "play", id + "_" + a]); } catch (e) {} }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function href(id) { return ONE ? (id ? "#" + id : "#") : id ? "/play/" + id + "/" : "/quiz/"; }   // 列表只有一页：/quiz/
   function toast(s) { var o = document.querySelector(".toast"); if (o) o.remove(); var e = el("div", "toast", s); e.setAttribute("role", "status"); document.body.appendChild(e); setTimeout(function () { e.remove(); }, 2600); }
@@ -60,16 +67,17 @@
   var C = window.Count; function step(T) { if (C) C.step(T.zh[0], S.ans.length, (T.q || T.items).length, S); }
   var S = null, raf = 0;                       // S：这一局的状态；语言切换时原样重画
   function reset() { S = { ans: [], res: null, art: null, fresh: false, dig: null, step: 0, lo: 0.06, hi: 0.96, running: 0, duo: null };
-    if (D.T[id] && D.T[id].kind === "duo") duoInit(); }
+    if (two(D.T[id])) duoInit(); }
   /* 双人：两个人选的词都在网址 # 后面（名字-三个字母）。有 a 没 b = 朋友来选；a、b 都有 = 直接看结果 */
-  function duoInit() { var q = null, raw = ONE ? "" : (location.hash || "").slice(1); try { q = new URLSearchParams(raw); } catch (e) {} var a = q && D.duoRead(q.get("a")), b = a && D.duoRead(q.get("b"));
+  function duoInit() { var q = null, raw = ONE ? "" : (location.hash || "").slice(1); try { q = new URLSearchParams(raw); } catch (e) {} var vt = D.T[id].kind === "vote", rd = vt ? D.voteRead : D.duoRead, a = q && rd(q.get("a")), b = a && rd(q.get("b"));
     S.duo = { a: a || null, b: b || null, picks: [], name: "", sent: false, mine: false, bad: !!raw && /(^|&)a=/.test(raw) && !a };
-    if (a && b) { var n = D.duoCompare(a.picks, b.picks).both.length; S.res = "n" + n; S.art = { kind: "venn", n: n }; } }
+    if (a && b && vt) voteDone(); else if (a && b) { var n = D.duoCompare(a.picks, b.picks).both.length; S.res = "n" + n; S.art = { kind: "venn", n: n }; } }
+  function voteDone() { var c = D.voteCompare(S.duo.a.picks, S.duo.b.picks); S.res = D.voteBand(c.n); S.art = { style: "y", a: S.duo.a.picks, b: S.duo.b.picks, n: c.n, num: true }; }
   /* 中文句子里，中文名字两边不留空格（「阿波看小安看得很准」）；英文名字保留 */
   function tight(s) { if (en() || !S.duo) return s; var nm = duoNames(); [nm.a, nm.b].forEach(function (n) { if (/[^\x00-\x7f]/.test(n)) s = s.split(" " + n + " ").join(n).split(n + " ").join(n).split(" " + n).join(n); }); return s; }
   function td(k, v) { return tight(t(k, v)); }
   function duoNames() { var d = S.duo; return { a: (d.a && d.a.name) || t("dA"), b: (d.b && d.b.name) || t("dB") }; }
-  function duoUrl(both) { var d = S.duo; return "https://amber319.com/play/" + id + "/" + (en() ? "?lang=en" : "") + "#a=" + encodeURIComponent(D.duoPack(d.a.name, d.a.picks)) + (both ? "&b=" + encodeURIComponent(D.duoPack(d.b.name, d.b.picks)) : ""); }
+  function duoUrl(both) { var d = S.duo, pk = D.T[id].kind === "vote" ? D.votePack : D.duoPack; return "https://amber319.com/play/" + id + "/" + (en() ? "?lang=en" : "") + "#a=" + encodeURIComponent(pk(d.a.name, d.a.picks)) + (both ? "&b=" + encodeURIComponent(pk(d.b.name, d.b.picks)) : ""); }
   function copy(s, url) { function old() { var a = el("textarea"); a.value = s; a.readOnly = true; a.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px"; document.body.appendChild(a); a.focus(); a.select(); try { a.setSelectionRange(0, s.length); } catch (e) {} var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove(); toast(ok ? t("copied") : t("copyfail") + url); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(function () { toast(t("copied")); }, old); else old(); }
   /* 一律先复制（和「我猜你怎么选」同一套）：微信里弹系统分享发不出去 */
@@ -93,7 +101,7 @@
     var w = el("div", "fade"), h = el("h1", "qq", L(q)); h.tabIndex = -1; w.appendChild(h); w.appendChild(o); b.appendChild(w);
     var busy = false;
     q.o.forEach(function (x, j) { var k = el("button", "", en() ? x[2] : x[1]); k.type = "button"; k.onclick = function () { if (busy) return; busy = true; k.className = "on"; if (!i) ev(id, "start");
-      setTimeout(function () { S.ans.push(j); step(T); if (S.ans.length === T.q.length) { if (T.kind === "pct") { var p = D.pctOf(id, S.ans); finish(D.pctBand(p), { style: "p", pct: p, num: true, shape: T.shape }); return; } var r = D.score(id, S.ans); finish(r, { e: T.r[r].e, style: T.style }); } else { render(); top(); } }, RM ? 0 : 220); }; o.appendChild(k); });
+      setTimeout(function () { S.ans.push(j); step(T); if (S.ans.length === T.q.length) { if (T.kind === "pct") { var p = D.pctOf(id, S.ans); finish(D.pctBand(p), { style: "p", pct: p, num: true, shape: T.shape }); return; } if (T.kind === "age") { var ag = D.ageOf(S.ans); finish(D.ageBand(ag), { style: "a", age: ag, num: true }); return; } var r = D.score(id, S.ans); finish(r, { e: T.r[r].e, style: T.style }); } else { render(); top(); } }, RM ? 0 : 220); }; o.appendChild(k); });
     if (i) { n = el("button", "bk", t("back")); n.type = "button"; n.onclick = function () { S.ans.pop(); render(); }; b.appendChild(n); }
     if (i) h.focus({ preventScroll: true });
   }
@@ -107,6 +115,23 @@
       [["tWhat", m[0]], ["tYou", m[band]]].forEach(function (z) { var r = el("p"); r.appendChild(el("span", "", t(z[0]))); r.appendChild(document.createTextNode(z[1])); body.appendChild(r); }); d.appendChild(body); box.appendChild(d); });
     w.appendChild(box);
   }
+  /* 职业兴趣：六边形的图 + 霍兰德代码和前两名的组合 + 六种各一条 */
+  function holArt(T, top) { var v = {}; D.holScores(S.ans).forEach(function (x) { v[x[0]] = x[1]; }); return { e: top, style: T.style, v: v, lab: true }; }
+  function holNames(T) { return D.HEX.map(function (k) { return T.r[k].s[en() ? 1 : 0]; }); }
+  function holReport(T, w) {
+    var rk = D.holRank(S.ans), top = S.res === "mid" ? "" : S.res, pc = {}, box, nm = function (k) { return L(T.r[k])[0]; }; rk.forEach(function (x) { pc[x[0]] = x[1]; });
+    if (top) { var pr = D.holPair(rk[0][0], rk[1][0]); box = el("div", "gp"); box.appendChild(el("span", "", t("hCode"))); box.appendChild(el("b", "code", rk[0][0] + rk[1][0] + rk[2][0])); box.appendChild(el("p", "am", nm(rk[0][0]) + " × " + nm(rk[1][0]))); box.appendChild(el("p", "", pr.tx[en() ? 1 : 0])); box.appendChild(el("p", "", t("hG" + pr.gap))); box.appendChild(el("p", "sm", t("hTip"))); w.appendChild(box); }
+    box = el("div", "rp hx"); box.appendChild(el("h2", "", t("hT"))); box.appendChild(el("p", "fn", t("rpH")));
+    D.HEX.forEach(function (k, j) { var m = L(T.r[k].more), d = el("details", k === top ? "on" : ""), sm = el("summary"), bar = el("span", "bar"), f = el("i"), bd = el("div", "bd"); if (k === (top || "R")) d.open = true; f.style.width = Math.max(2, pc[k]) + "%"; bar.appendChild(f);
+      sm.appendChild(el("b", "", nm(k))); sm.appendChild(bar); sm.appendChild(el("em", "", pc[k] + "%")); d.appendChild(sm); (pc[k] < 40 ? [3, 0, 1, 2] : [0, 1, 2]).forEach(function (i) { var p = el("p"); p.appendChild(el("span", "", t("hm" + i))); p.appendChild(document.createTextNode(m[i])); bd.appendChild(p); }); d.appendChild(bd); box.appendChild(d); });
+    w.appendChild(box);
+  }
+  /* 精神年龄：8 个地方各几岁，从小到大排，下面写着是选了什么 */
+  function ageList(T, w) {
+    var box = el("div", "ag"), P = D.ageParts(S.ans); box.appendChild(el("h2", "", t("agT")));
+    P.forEach(function (x, j) { var q = T.q[x[0]], d = el("div", j === 0 || j === P.length - 1 ? "on" : ""), bar = el("span", "bar"), f = el("i"); f.style.width = Math.round(x[2] / 80 * 100) + "%"; bar.appendChild(f); d.appendChild(el("b", "", cap(q.part[en() ? 1 : 0]))); d.appendChild(bar); d.appendChild(el("em", "", t("agU", { n: x[2] }))); d.appendChild(el("p", "", q.o[x[1]][en() ? 2 : 1])); box.appendChild(d); }); w.appendChild(box);
+  }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function scaleArt(T) { var k = D.rank(id, S.ans), v = {}; k.forEach(function (x) { v[x[0]] = x[2]; }); return { e: k[0][0], style: T.style, v: v }; }
   /* 量表类的报告：每一项的比例画成条，点开是这一项的解释 */
   function report(T, w) {
@@ -127,9 +152,9 @@
   function scale(T) {
     var i = S.ans.length, it = T.items[i], b = head(T), bars = el("div", "bars fine"), o = el("div", "oo five"), n, busy = false;
     b.appendChild(el("div", "tt", L(T)[0])); bars.setAttribute("aria-hidden", "true"); T.items.forEach(function (_, j) { bars.appendChild(el("i", j <= i ? "on" : "")); }); b.appendChild(bars);
-    var w = el("div", "fade"), h = el("h1", "qq", en() ? it[2] : it[1]); h.tabIndex = -1; w.appendChild(h); w.appendChild(o); b.appendChild(w);
-    [4, 3, 2, 1, 0].forEach(function (v, j) { var k = el("button", "", t("sc" + j)); k.type = "button"; k.onclick = function () { if (busy) return; busy = true; k.className = "on"; if (!i) ev(id, "start");
-      setTimeout(function () { S.ans.push(v); step(T); if (S.ans.length === T.items.length) { if (T.kind === "trait") { var tp = D.traitTop(id, S.ans); finish(tp, traitArt(T, tp)); } else finish(D.rank(id, S.ans)[0][0], scaleArt(T)); } else { render(); top(); } }, RM ? 0 : 180); }; o.appendChild(k); });
+    var w = el("div", "fade"), h = el("h1", "qq", en() ? it[2] : it[1]); h.tabIndex = -1; if (T.ask) w.appendChild(el("p", "dp", L(T.ask))); w.appendChild(h); w.appendChild(o); b.appendChild(w);
+    [4, 3, 2, 1, 0].forEach(function (v, j) { var k = el("button", "", T.sc ? L(T.sc)[j] : t("sc" + j)); k.type = "button"; k.onclick = function () { if (busy) return; busy = true; k.className = "on"; if (!i) ev(id, "start");
+      setTimeout(function () { S.ans.push(v); step(T); if (S.ans.length === T.items.length) { if (T.kind === "hol") { var ht = D.holTop(S.ans); finish(ht, holArt(T, ht)); } else if (T.kind === "trait") { var tp = D.traitTop(id, S.ans); finish(tp, traitArt(T, tp)); } else finish(D.rank(id, S.ans)[0][0], scaleArt(T)); } else { render(); top(); } }, RM ? 0 : 180); }; o.appendChild(k); });
     if (i) { n = el("button", "bk", t("back")); n.type = "button"; n.onclick = function () { S.ans.pop(); render(); }; b.appendChild(n); h.focus({ preventScroll: true }); }
     else b.appendChild(el("p", "fn", L(T.note)));
   }
@@ -202,7 +227,7 @@
       x = el("h1", "qq", t("dSendH")); x.style.marginTop = "clamp(26px,6vh,54px)"; x.style.marginBottom = "12px"; b.appendChild(x); b.appendChild(el("p", "dp", t("dSendP")));
       var shown = duoUrl(false).replace("https://", ""); try { shown = decodeURIComponent(shown); } catch (e) {} x = el("div", "lk", shown); b.appendChild(x);
       var ac = el("div", "ac"), cp = el("button", "btn pri", t("dCopy")), re = el("button", "btn", t("dRedo")); cp.type = re.type = "button";
-      cp.onclick = function () { ev(id, "share"); send(t("dMsgA"), duoUrl(false)); }; re.onclick = function () { d.picks = d.a.picks.slice(); d.name = d.a.name; d.a = null; d.sent = false; render(); top(); };
+      cp.onclick = function () { ev(id, "share"); send(t(T.kind === "vote" ? "vMsgA" : "dMsgA"), duoUrl(false)); }; re.onclick = function () { d.picks = T.kind === "vote" ? [] : d.a.picks.slice(); d.name = d.a.name; d.a = null; d.sent = false; render(); top(); };
       ac.appendChild(cp); ac.appendChild(re); b.appendChild(ac); return; }
     var friend = !!d.a, h = el("h1", "qq", friend ? td("dQB", nm) : t("dQA")), g = el("div", "chips"), inp = el("input", "nmi"), go = el("button", "btn pri go"), bs = [];
     h.style.marginTop = "clamp(22px,5vh,44px)"; h.style.marginBottom = "10px"; b.appendChild(h); b.appendChild(el("p", "dp", friend ? td("dPB", nm) : t("dPA"))); if (d.bad) b.appendChild(el("p", "dp", t("dBad")));
@@ -214,6 +239,29 @@
       d.b = me; d.mine = true; var n = D.duoCompare(d.a.picks, d.b.picks).both.length; try { history.replaceState(null, "", location.pathname + location.search + "#" + duoUrl(true).split("#")[1]); } catch (e) {} finish("n" + n, { kind: "venn", n: n }); };
     b.appendChild(go); sync();
   }
+
+  /* 双人 · 谁更可能：一屏一题，两个按钮，投「我」还是投对方。投完写名字（可不填），生成链接；朋友从链接进来投完，当场对口供 */
+  function vote(T) {
+    var d = S.duo, i = d.picks.length, n = T.v.length, friend = !!d.a && !d.sent, me = friend ? 1 : 0, nm = duoNames(), b, x, busy = false;
+    if (d.sent) { duo(T); return; }
+    b = head(T); b.appendChild(el("div", "tt", L(T)[0])); var bars = el("div", "bars"); bars.setAttribute("aria-hidden", "true"); T.v.forEach(function (_, j) { bars.appendChild(el("i", j <= i ? "on" : "")); }); b.appendChild(bars);
+    var w = el("div", "fade"), h, o; b.appendChild(w);
+    if (i < n) {
+      if (!i) { w.appendChild(el("p", "dp", friend ? td("vLeadB", nm) : t("vLeadA"))); if (d.bad) w.appendChild(el("p", "dp", t("dBad"))); }
+      h = el("h1", "qq", L(T.v[i])); h.tabIndex = -1; w.appendChild(h); o = el("div", "oo duel");
+      [me, 1 - me].forEach(function (v) { var k = el("button", "", v === me ? t("vMe") : friend ? nm.a : t("vYou")); k.type = "button"; k.onclick = function () { if (busy) return; busy = true; k.className = "on"; if (!i) ev(id, "start"); setTimeout(function () { d.picks.push(v); if (C) C.step(T.zh[0], d.picks.length, n, S); render(); top(); }, RM ? 0 : 220); }; o.appendChild(k); }); w.appendChild(o);
+    } else {
+      h = el("h1", "qq", t(friend ? "vDoneB" : "vDoneA")); h.tabIndex = -1; h.style.marginBottom = "10px"; w.appendChild(h); w.appendChild(el("p", "dp", t(friend ? "vDoneBp" : "vDoneAp"))); var inp = el("input", "nmi"), go = el("button", "btn pri go", t(friend ? "dGoB" : "dGo")); inp.type = "text"; inp.maxLength = 12; inp.placeholder = t("dName"); inp.setAttribute("aria-label", t("dName")); inp.autocomplete = "off"; inp.value = d.name; inp.style.marginTop = "18px"; inp.oninput = function () { d.name = inp.value; }; w.appendChild(inp);
+      go.type = "button"; go.onclick = function () { var p = { name: D.duoName(d.name), picks: d.picks.slice() }; if (!friend) { d.a = p; d.sent = true; ev(id, "link"); render(); top(); return; }
+        d.b = p; d.mine = true; try { history.replaceState(null, "", location.pathname + location.search + "#" + duoUrl(true).split("#")[1]); } catch (e) {} voteDone(); finish(S.res, S.art); }; w.appendChild(go);
+    }
+    if (i) { x = el("button", "bk", t("back")); x.type = "button"; x.onclick = function () { d.picks.pop(); render(); }; b.appendChild(x); h.focus({ preventScroll: true }); }
+  }
+  function voteList(T, w) {
+    var nm = duoNames(), c = D.voteCompare(S.duo.a.picks, S.duo.b.picks), box = el("div", "ms vt"); box.appendChild(el("span", "", t("vT")));
+    c.rows.forEach(function (z, i) { var d = el("div", z[0] === "same" ? "" : "no"); d.appendChild(el("b", "", T.v[i].s[en() ? 1 : 0])); d.appendChild(el("i", "", z[0] === "same" ? td("vW", { n: z[1] ? nm.b : nm.a }) : t(z[0] === "self" ? "vS" : "vO"))); box.appendChild(d); }); if (c.n < 8) box.appendChild(el("p", "fn", td("vKey", nm))); w.appendChild(box);
+  }
+  function voteSum() { var nm = duoNames(), c = D.voteCompare(S.duo.a.picks, S.duo.b.picks); return td("vSum", { n: c.n, a: nm.a, b: nm.b, x: c.w[0], y: c.w[1] }); }
 
   /* 生命牌：只问一个生日。三个下拉框（手机上是系统自带的滚轮，不用打字）；生日只留在这一局的内存里，不写进本机存储 */
   function birth(T) {
@@ -240,7 +288,7 @@
 
   function clock(x) { var m = Math.round(17 * 60 + 50 + x * 120);   /* 假设 18:20 日落；每 6° 约半小时 */ return Math.floor(m / 60) + ":" + ("0" + m % 60).slice(-2); }
   function facts() {   // 上手玩的三个：只说量到的；量表类：说排在后面的
-    var T = D.T[id]; if (T.kind === "pct") return t("pF", { n: T.q.length, p: S.art.pct }); if (T.kind === "trait") return D.traitScores(id, S.ans).map(function (x) { return L(T.dims[x[0]])[1] + " " + x[1]; }).join(" · "); if (T.items) { var k = D.rank(id, S.ans), nm = function (x) { return L(T.r[x[0]])[0]; }, lo = T.r[k[k.length - 1][0]];
+    var T = D.T[id]; if (T.kind === "pct") return t("pF", { n: T.q.length, p: S.art.pct }); if (T.kind === "age") { var ap = D.ageParts(S.ans), ay = ap[0], ao = ap[ap.length - 1]; return t("agF", { a: T.q[ay[0]].part[en() ? 1 : 0], x: ay[2], b: T.q[ao[0]].part[en() ? 1 : 0], y: ao[2] }); } if (T.kind === "hol") { var hn = holNames(T); return D.holScores(S.ans).map(function (x, i) { return hn[i] + " " + x[1]; }).join(" · "); } if (T.kind === "trait") return D.traitScores(id, S.ans).map(function (x) { return L(T.dims[x[0]])[1] + " " + x[1]; }).join(" · "); if (T.items) { var k = D.rank(id, S.ans), nm = function (x) { return L(T.r[x[0]])[0]; }, lo = T.r[k[k.length - 1][0]];
       return lo.tip ? t("low", { n: nm(k[k.length - 1]), t: L(lo.tip) }) : t("near", { a: nm(k[1]), b: nm(k[2]) }); }
     if (S.art.style === "t") return birthSum();
     if (S.art.kind === "ten") return t("tenF", { h: (240 / S.sec).toFixed(1) });
@@ -255,29 +303,31 @@
       var d = el("div"); d.appendChild(el("b", "", t(r[0]) + (en() ? ": " : "：") + t(r[1]))); d.appendChild(el("i", "", r[2])); if (t(r[3])) d.appendChild(el("p", "", t(r[3]))); box.appendChild(d); });
     box.appendChild(el("p", "fn", t("mS"))); w.appendChild(box);
   }
+  /* 画面上要写的字（跟着语言变）：岁数的单位、六边形各角的名字、两个人的名字 */
+  function artText(T) { if (T.kind === "age") S.art.u = t("agU", { n: "{n}" }); if (T.kind === "hol") S.art.names = holNames(T); if (T.kind === "vote") { var nm = duoNames(); S.art.na = nm.a; S.art.nb = nm.b; } }
   function result(T) {
-    var R = T.r[S.res], isDuo = T.kind === "duo", nm = isDuo ? duoNames() : null, r = L(R).map(function (s) { return isDuo ? tight(s.replace(/\{a\}/g, nm.a).replace(/\{b\}/g, nm.b)) : s; }), b = head(T), st = el("div", "stage"), c = A.mk(900, 800), g = c.getContext("2d"), w = el("div", "ap"), x; st.appendChild(c); b.appendChild(st); b.appendChild(w); c.setAttribute("role", "img"); c.setAttribute("aria-label", r[0]);
+    var R = T.r[S.res], isDuo = two(T), nm = isDuo ? duoNames() : null, r = L(R).map(function (s) { return isDuo ? tight(s.replace(/\{a\}/g, nm.a).replace(/\{b\}/g, nm.b)) : s; }), b = head(T), st = el("div", "stage"), c = A.mk(900, 800), g = c.getContext("2d"), w = el("div", "ap"), x; st.appendChild(c); b.appendChild(st); b.appendChild(w); c.setAttribute("role", "img"); c.setAttribute("aria-label", r[0]);
     function num() { if (S.art.kind === "ten") A.plate(g, 900, 800, S.art, S.sec.toFixed(2), t("sec"), en()); else if (S.art.kind === "dusk") A.plate(g, 900, 800, S.art, clock(S.t), t("duskU"), en()); }
-    var t0 = performance.now(), go = S.fresh && !RM; S.fresh = false;
+    artText(T); var t0 = performance.now(), go = S.fresh && !RM; S.fresh = false;
     function dr(now) { var k = go ? Math.min(1, (now - t0) / 1900) : 1, e = 1 - Math.pow(1 - k, 3); A.art(g, 900, 800, S.art, e, 0); if (k > 0.75) num(); if (k > 0.55) w.className = "ap on"; if (k < 1) raf = requestAnimationFrame(dr); } dr(t0);
     w.appendChild(el("div", "tt", L(T)[0] + (isDuo ? " · " + nm.a + " × " + nm.b : ""))); w.appendChild(el("h1", "nm", r[0])); w.appendChild(el("p", "ln", r[1])); w.appendChild(el("p", "de", r[2]));
-    x = el("div", "wy"); if (isDuo) { x.className = "wy dg"; var cmp = D.duoCompare(S.duo.a.picks, S.duo.b.picks); [["dG0", cmp.both], ["dG1", cmp.friend], ["dG2", cmp.self]].forEach(function (z) { x.appendChild(el("span", "", td(z[0], nm))); x.appendChild(el("div", "", duoWords(T, z[1]))); }); }
+    x = el("div", "wy"); if (T.kind === "vote") x.textContent = voteSum(); else if (T.kind === "age") x.textContent = facts(); else if (isDuo) { x.className = "wy dg"; var cmp = D.duoCompare(S.duo.a.picks, S.duo.b.picks); [["dG0", cmp.both], ["dG1", cmp.friend], ["dG2", cmp.self]].forEach(function (z) { x.appendChild(el("span", "", td(z[0], nm))); x.appendChild(el("div", "", duoWords(T, z[1]))); }); }
     else if (T.q) { x.appendChild(el("span", "", t("why"))); (T.kind === "pct" ? D.pctWhy(id, S.ans) : D.why(id, S.ans, S.res)).forEach(function (z) { var o = T.q[z.q].o[z.a]; x.appendChild(el("div", "", en() ? o[2] : o[1])); }); } else if (T.kind === "birth") { x.appendChild(el("span", "", t("bWhy"))); x.appendChild(el("div", "", birthSum(true))); birthCards().forEach(function (z) { x.appendChild(el("div", "", z)); }); } else if (T.kind === "dig") { x.className = "wy gw"; x.appendChild(el("span", "", t("gWhy"))); digWhy(S.res).forEach(function (z) { var d = el("div"); d.appendChild(el("i", "", z[0][en() ? 1 : 0])); d.appendChild(document.createTextNode(z[1])); x.appendChild(d); }); if (x.childNodes.length < 2) x.textContent = t("gThin"); } else x.textContent = facts(); w.appendChild(x);
     if (T.kind === "dig") digReport(T, w);
     if (S.art.kind === "stroke") measured(w);
-    if (T.kind === "trait") reportTrait(T, w); else if (T.items) report(T, w);
+    if (T.kind === "age") ageList(T, w); if (T.kind === "vote") voteList(T, w); if (T.kind === "hol") holReport(T, w); else if (T.kind === "trait") reportTrait(T, w); else if (T.items) report(T, w);
     if (R.good) { x = el("div", "pr"); [["good", R.good], ["bad", R.bad]].forEach(function (z) { var d = el("div"); d.appendChild(el("span", "", t(z[0]))); d.appendChild(el("b", "", L(T.r[z[1]])[0])); x.appendChild(d); }); w.appendChild(x); }
     x = el("div", "ac"); var sv = el("button", "btn pri", t("save")), sh = el("button", "btn", isDuo && S.duo.mine ? td("dBack", nm) : t("share")); sv.type = sh.type = "button"; sv.onclick = function () { save(T, r); }; sh.onclick = function () { share(T, r); }; x.appendChild(sv); x.appendChild(sh); w.appendChild(x);
     var mem = load(), i = D.ORDER.indexOf(id), nx = null; for (var j = 1; j < D.ORDER.length; j++) { var k = D.ORDER[(i + j) % D.ORDER.length]; if (!mem[k]) { nx = k; break; } } if (!nx) nx = D.ORDER[(i + 1) % D.ORDER.length];
     x = el("a", "nx"); x.href = href(nx); x.appendChild(el("span", "", L(D.T[nx])[0])); x.appendChild(el("i", "", "→")); w.appendChild(x);
-    x = el("div", "two"); var ag = el("button", "fn", t("again")), al = el("a", "fn", t("all")); ag.type = "button"; if (isDuo) ag.textContent = t("dMine"); ag.onclick = function () { if (isDuo) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} } reset(); render(); top(); }; al.href = href(""); x.appendChild(ag); x.appendChild(al); w.appendChild(x); if (C && (!isDuo || S.duo.mine)) C.who(x, T.zh[0]);
+    x = el("div", "two"); var ag = el("button", "fn", t("again")), al = el("a", "fn", t("all")); ag.type = "button"; if (isDuo) ag.textContent = t(T.kind === "vote" ? "vMine" : "dMine"); ag.onclick = function () { if (isDuo) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} } reset(); render(); top(); }; al.href = href(""); x.appendChild(ag); x.appendChild(al); w.appendChild(x); if (C && (!isDuo || S.duo.mine)) C.who(x, T.zh[0]);
     if (T.note) w.appendChild(el("p", "fn", L(T.note).split(/[。.] ?\d/)[0] + (en() ? "." : "。")));
-    if (T.kind !== "trait" && T.kind !== "dig") w.appendChild(el("p", "fn", t("fun")));   // 大五人格有依据，上面已经写了「不是诊断」
+    if (T.kind !== "trait" && T.kind !== "dig" && T.kind !== "hol") w.appendChild(el("p", "fn", t("fun")));   // 大五人格有依据，上面已经写了「不是诊断」
   }
   function duoWords(T, a) { return a.length ? a.map(function (i) { return T.w[i][en() ? 1 : 0]; }).join(en() ? ", " : "、") : "—"; }
 
   function save(T, r) {
-    ev(id, "save"); var R = T.r[S.res], o = { en: en(), title: L(T)[0], name: r[0], line: r[1], art: S.art, sub: S.duo ? duoSub(T) : R.good ? t("good") + (en() ? ": " : "：") + L(T.r[R.good])[0] + (en() ? "   ·   " : "　") + t("bad") + (en() ? ": " : "：") + L(T.r[R.bad])[0] : facts() };
+    ev(id, "save"); artText(T); var R = T.r[S.res], o = { en: en(), title: L(T)[0], name: r[0], line: r[1], art: S.art, fun: !/^(trait|dig|hol)$/.test(T.kind || ""), sub: T.kind === "vote" ? voteSum() : S.duo ? duoSub(T) : R.good ? t("good") + (en() ? ": " : "：") + L(T.r[R.good])[0] + (en() ? "   ·   " : "　") + t("bad") + (en() ? ": " : "：") + L(T.r[R.bad])[0] : facts() };
     if (S.art.kind === "ten") { o.num = S.sec.toFixed(2); o.unit = t("sec"); } if (S.art.kind === "dusk") { o.num = clock(S.t); o.unit = t("duskU"); }
     var url; try { url = A.card(o).toDataURL("image/jpeg", 0.93); } catch (e) { toast(t("artErr")); return; }
     var v = el("div", "ov"), im = el("img"), p = el("p", "", t("hold")), w = el("div", "row2"), d = el("a", "btn pri", t("dl")), x = el("button", "btn", t("close")), was = document.activeElement; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-label", t("save"));
@@ -286,13 +336,13 @@
   }
   function duoSub(T) { var nm = duoNames(), c = D.duoCompare(S.duo.a.picks, S.duo.b.picks); return nm.a + " × " + nm.b + (c.both.length ? (en() ? "  ·  " : "　") + t("dG0") + (en() ? ": " : "：") + duoWords(T, c.both) : ""); }
   function share(T, r) {
-    ev(id, "share"); if (S.duo) { var nm = duoNames(); send(td("dMsgR", { a: nm.a, b: nm.b, n: S.art.n }), duoUrl(true)); return; }
-    var url = "https://amber319.com/play/" + id + "/" + (en() ? "?lang=en" : ""), txt = L(T)[0] + (en() ? " " : "？").replace("？", /[？?]$/.test(L(T)[0]) ? "" : "？") + (S.art.pct != null ? t("shP", { p: S.art.pct, n: r[0] }) : t("sh", { n: r[0] }));
+    ev(id, "share"); if (S.duo) { var nm = duoNames(); send(td(T.kind === "vote" ? "vMsgR" : "dMsgR", { a: nm.a, b: nm.b, n: S.art.n }), duoUrl(true)); return; }
+    var url = "https://amber319.com/play/" + id + "/" + (en() ? "?lang=en" : ""), txt = L(T)[0] + (en() ? " " : "？").replace("？", /[？?]$/.test(L(T)[0]) ? "" : "？") + (T.kind === "age" ? t("agS", { p: S.art.age, n: r[0] }) : S.art.pct != null ? t("shP", { p: S.art.pct, n: r[0] }) : t("sh", { n: r[0] }));
     send(txt, url);
   }
 
-  function render() { var T = D.T[id]; if (!T) { list(); return; } clear(); if (S.res) result(T); else if (T.q) quiz(T); else if (T.items) scale(T); else ({ ten: ten, dusk: dusk, stroke: stroke, duo: duo, birth: birth, dig: dig })[T.kind](T); }
-  if (!ONE) window.addEventListener("hashchange", function () { if (D.T[id] && D.T[id].kind === "duo") { reset(); render(); top(); } });   // 同一个页面里又粘贴了一条新链接
+  function render() { var T = D.T[id]; if (!T) { list(); return; } clear(); if (S.res) result(T); else if (T.q) quiz(T); else if (T.items) scale(T); else ({ ten: ten, dusk: dusk, stroke: stroke, duo: duo, vote: vote, birth: birth, dig: dig })[T.kind](T); }
+  if (!ONE) window.addEventListener("hashchange", function () { if (two(D.T[id])) { reset(); render(); top(); } });   // 同一个页面里又粘贴了一条新链接
   window.addEventListener("pageshow", function (e) { if (e.persisted && !id) list(); });   // 从测试退回列表时，刷新「你：……」
   if (ONE) window.addEventListener("hashchange", function () { id = location.hash.slice(1); if (!D.T[id]) id = ""; reset(); render(); top(); });
   document.addEventListener("langchange", function (e) { if (!(e.detail && e.detail.initial)) render(); });

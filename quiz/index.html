@@ -23,7 +23,7 @@ I18N.add("en",{
  "q.attach":"Your Love Security Guide","q.attach.d":"Your attachment style, and what helps you feel safe","q.attach.t":"About 5 min",
  "q.mind":"Mood Check-in","q.mind.d":"A look at how you've been. Not a diagnosis.","q.mind.t":"30 sec and up",
  "q.two":"For two","s.kind":"Personality","s.love":"Love","s.tarot":"Tarot","s.mood":"Mood & energy","s.work":"Talent & work","s.fun":"Just for fun","s.play":"Hands-on","t.s":"Under a minute","t.m":"2–3 min","q.words":"As Friends See Me","q.words.t":"1 min","q.words.d":"Pick three words for yourself, and let a friend pick three for you","q.guess":"Guess Me","q.guess.t":"3 min","q.guess.d":"Guess each other's choices in five everyday scenes",
- "p.big5":"Big Five","p.battery":"Social Battery","p.argue":"Arguing Style","p.birth":"Birth Card","p.tea":"Bubble Tea","p.crush":"Crush Meter","p.city":"Soul City","p.love":"Love Script","p.animal":"Night Animal","p.ten":"Ten Seconds","p.ancient":"Past Role","p.talent":"Hidden Talent","p.dusk":"Nightfall","p.work":"Office Type","p.stroke":"One Line",
+ "p.big5":"Big Five","p.battery":"Social Battery","p.argue":"Arguing Style","p.birth":"Birth Card","p.tea":"Bubble Tea","p.crush":"Crush Meter","p.city":"Soul City","p.love":"Love Script","p.animal":"Night Animal","p.ten":"Ten Seconds","p.ancient":"Past Role","p.talent":"Hidden Talent","p.age":"Inner Age","p.holland":"Career Interests","p.likely":"Who's More Likely","p.dusk":"Nightfall","p.work":"Office Type","p.stroke":"One Line",
  "foot.share":"Feel free to share. For commercial use or adaptations, please ask for written permission first."
 });
 </script>
@@ -102,6 +102,7 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding-top:14px;display
   <div class="pg">
     <a href="/guess/"><img src="/assets/covers/guess.webp?v=5" width="480" height="540" alt="" loading="lazy"><span data-i18n="q.guess">我猜你怎么选</span><i class="mono" data-i18n="q.guess.t">3 分钟</i></a>
     <a href="/play/words/"><img src="/assets/covers/words.webp?v=5" width="480" height="540" alt="" loading="lazy"><span data-i18n="q.words">朋友眼中的我</span><i class="mono" data-i18n="q.words.t">1 分钟</i></a>
+    <a href="/play/likely/"><img src="/assets/covers/likely.webp?v=5" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.likely">谁更可能</span><i class="mono" data-i18n="q.words.t">1 分钟</i></a>
   </div>
 
   <div class="sh mono" id="mood" data-i18n="s.mood">心情与能量</div>
@@ -117,12 +118,14 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding-top:14px;display
     <a href="/play/animal/"><img src="/assets/covers/animal.webp?v=5" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.animal">深夜动物</span><i class="mono" data-i18n="t.s">几十秒</i></a>
     <a href="/play/ancient/"><img src="/assets/covers/ancient.webp?v=5" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.ancient">古代身份</span><i class="mono" data-i18n="t.s">几十秒</i></a>
     <a href="/play/argue/"><img src="/assets/covers/argue.webp?v=5" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.argue">吵架流派</span><i class="mono" data-i18n="t.s">几十秒</i></a>
+    <a href="/play/age/"><img src="/assets/covers/age.webp?v=5" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.age">精神年龄</span><i class="mono" data-i18n="t.s">几十秒</i></a>
   </div>
 
   <div class="sh mono" id="work" data-i18n="s.work">天赋与职场</div>
   <div class="pg">
     <a href="/play/talent/"><img src="/assets/covers/talent.webp?v=5" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.talent">隐藏天赋</span><i class="mono" data-i18n="t.m">两三分钟</i></a>
     <a href="/play/work/"><img src="/assets/covers/work.webp?v=5" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.work">打工人</span><i class="mono" data-i18n="t.s">几十秒</i></a>
+    <a href="/play/holland/"><img src="/assets/covers/holland.webp?v=5" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.holland">职业兴趣</span><i class="mono" data-i18n="t.m">两三分钟</i></a>
   </div>
 
   <div class="sh mono" id="play" data-i18n="s.play">动手玩</div>

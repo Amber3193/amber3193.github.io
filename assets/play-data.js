@@ -530,7 +530,150 @@
   function traitTop(id, answers) { var best = null; traitScores(id, answers).forEach(function (x) { if (!best || Math.abs(x[1] - 50) > Math.abs(best[1] - 50)) best = x; }); return traitBand(best[1]) === 3 ? "mid" : best[0] + (best[1] >= 50 ? "h" : "l"); }
   function traitBand(p) { return p >= 60 ? 1 : p < 40 ? 2 : 3; }   /* 对应 more 里的第 1（偏高）/ 2（偏低）/ 3（中间）句 */
 
-  var ORDER = ["battery", "argue", "big5", "tea", "crush", "words", "ennea", "chakra", "birth", "city", "love", "animal", "ten", "ancient", "talent", "dusk", "work", "stroke"];
+  /* ---------- 2026-12-18 新增：精神年龄 / 职业兴趣 / 谁更可能 ---------- */
+  /* 精神年龄：8 题，每题问一个地方（胃、作息……），每个选项就是一个岁数；8 个岁数的平均数是结果。
+     选项写法：[岁数, 中文, 英文]；part 是这一题问的地方。 */
+  T.age = {
+    kind: "age", style: "a", zh: ["你的精神年龄是几岁", "精神年龄"], en: ["How old are you on the inside?", "Inner Age"],
+    desc: { zh: "胃几岁，脾气几岁，作息又是几岁？8 道题，看看你心里住着几个年纪的人。不用注册，仅供娱乐。", en: "Eight quick questions to find out how old your stomach, temper and bedtime really are." },
+    r: {
+      a0: { zh: ["还没放学", "书包一扔，先玩再说。", "你身上大部分地方还在课间十分钟：想要就说想要，高兴就跑起来。大人那一套你不是不会，是觉得不急。"], en: ["Still at Recess", "Bag down. Play first.", "Most of you is still on a ten-minute break: you say what you want and run when you're happy. You know how to be a grown-up. You just don't see the hurry."] },
+      a1: { zh: ["正是爱玩的时候", "累是累，但叫我我还是会去。", "你心里的那个人刚搬出来住，什么都想试一下。会熬夜，会上头，也会第二天后悔，然后下次还去。"], en: ["Out Past Midnight", "Tired, yes. Still coming if you call.", "The person inside you has just moved out and wants to try everything. They stay up, get carried away, regret it in the morning, and go again."] },
+      a2: { zh: ["白天大人，晚上小孩", "该负责的负责，该耍赖的耍赖。", "你心里住着好几个年纪的人，轮流值班。大多数人也是这样：开会的时候来一个稳的，关上门换一个爱玩的。"], en: ["Adult by Day", "Responsible till six. Then all bets are off.", "Several ages live in you and take shifts. Most people are like this: a steady one goes to the meeting, and a playful one takes over once the door is shut."] },
+      a3: { zh: ["能玩，但要先坐下", "热闹可以看，位子要先占好。", "你还是爱玩的，只是学会了挑：挑人，挑时间，挑椅子。几个年纪的你商量过了，决定舒服最重要。"], en: ["Fun, but Seated", "Happy to join. Where do I sit?", "You still like fun. You've simply learned to choose: the people, the hour, the chair. All your inner ages had a meeting and voted for comfort."] },
+      a4: { zh: ["提前想开的人", "别人还在急，你已经把茶泡上了。", "很多事到你这里，火就小了一半。你不是没脾气，是算过了，不划算。朋友遇到事，会先想到问你一句。"], en: ["Calm Ahead of Schedule", "They're still rushing. Your tea is ready.", "By the time trouble reaches you, half the heat is gone. You do have a temper. You did the sums and it wasn't worth it. Friends think of asking you first."] },
+      a5: { zh: ["活明白了", "急什么，先把饭吃了。", "你心里坐着一位见过世面的长辈，手边有热水，抽屉里什么都有。年轻人的热闹你爱看，看完准时回家。"], en: ["Seen It All", "What's the rush? Eat first.", "A well-travelled elder sits inside you, with hot water at hand and a drawer that has everything. You enjoy watching the young ones make noise, and then you go home on time."] }
+    },
+    q: [
+      { part: ["胃", "stomach"], zh: "今天的晚饭，你说了算。", en: "Dinner tonight is entirely up to you.", o: [[21, "火锅，能叫几个人叫几个人", "Hotpot, and invite everyone I can"], [6, "薯条和冰淇淋，先吃甜的", "Chips and ice cream. Ice cream first"], [66, "喝点粥，晚上不吃太多", "A little soup. Nothing heavy at night"], [38, "都行，但得有个青菜", "Anything, as long as there's a green vegetable"]] },
+      { part: ["作息", "bedtime"], zh: "周五晚上十一点，你在？", en: "Friday, 11 p.m. Where are you?", o: [[41, "看剧，看到一半睡着了", "Asleep halfway through an episode"], [69, "已经睡醒一觉了", "Already woken up from my first sleep"], [20, "刚出门", "Just leaving the house"], [8, "假装睡了，其实在被窝里看东西", "Pretending to sleep, reading under the covers"]] },
+      { part: ["钱包", "wallet"], zh: "看到一个没什么用、但很可爱的小东西。", en: "You spot something useless but very cute.", o: [[7, "要！要两个！", "Want it! Want two!"], [37, "放进购物车，等它降价", "Put it in the cart and wait for a sale"], [24, "买了，理由是“今天辛苦了”", "Bought. Reason: “I've had a long day”"], [72, "家里有个差不多的，还能用", "There's one like it at home. Still works"]] },
+      { part: ["耳朵", "ears"], zh: "朋友把音乐开得很大声。", en: "Your friend turns the music up loud.", o: [[65, "“这唱的是什么呀？”", "“What are they even singing?”"], [19, "“再大一点！”", "“Louder!”"], [43, "悄悄调低两格", "Quietly turn it down two notches"], [9, "跟着唱，歌词全是错的", "Sing along. Every word is wrong"]] },
+      { part: ["脾气", "temper"], zh: "有人插队，站到了你前面。", en: "Someone cuts in line right in front of you.", o: [[26, "在心里吵了一架，吵赢了", "Have the argument in my head. I win"], [70, "算了，也不差这一个人", "Let it go. One person won't matter"], [10, "大声告诉旁边的人：“TA 插队！”", "Tell everyone nearby: “They cut in!”"], [45, "“不好意思，队尾在那边。”", "“Excuse me, the line ends over there.”"]] },
+      { part: ["好奇心", "curiosity"], zh: "抽屉里翻出一个来历不明的遥控器。", en: "You find a mystery remote control in a drawer.", o: [[40, "翻到背面，找找型号", "Turn it over and look for a model number"], [5, "先按最红的那个键", "Press the reddest button first"], [64, "放回去，总有一天用得上", "Put it back. It'll come in handy one day"], [23, "拍照发群里：“谁知道这是什么？”", "Post a photo: “Anyone know what this is?”"]] },
+      { part: ["社交", "small talk"], zh: "路上迎面走来一个半熟不熟的人。", en: "Someone you half know is walking towards you.", o: [[67, "站着聊了二十分钟", "We stood there chatting for twenty minutes"], [22, "低头看手机，等 TA 先走过去", "Look at my phone until they've passed"], [8, "老远就喊 TA 的名字", "Shout their name from far away"], [39, "“最近怎么样？”脚步没停", "“How've you been?” without slowing down"]] },
+      { part: ["仪式感", "sense of occasion"], zh: "明天是你的生日。", en: "Tomorrow is your birthday.", o: [[12, "已经倒数两个星期了", "I've been counting down for two weeks"], [44, "差点忘了，吃顿好的就行", "Nearly forgot. A nice meal will do"], [25, "等着零点，看谁第一个发消息", "Waiting for midnight to see who texts first"], [71, "煮碗面，给家里打个电话", "Cook something simple and phone home"]] }
+    ]
+  };
+  function ageOf(answers) { var q = T.age.q, s = 0; q.forEach(function (x, i) { s += x.o[answers[i]][0]; }); return Math.round(s / q.length); }
+  function ageBand(n) { return n <= 17 ? "a0" : n <= 26 ? "a1" : n <= 34 ? "a2" : n <= 42 ? "a3" : n <= 53 ? "a4" : "a5"; }
+  /* 8 个地方各几岁，从小到大：[题号, 选项, 岁数] */
+  function ageParts(answers) { return T.age.q.map(function (q, i) { return [i, answers[i], q.o[answers[i]][0]]; }).sort(function (a, b) { return a[2] - b[2] || a[0] - b[0]; }); }
+
+  /* 职业兴趣：六种兴趣（R I A S E C），每种 5 件事，只问想不想做。0–4 分，每种满分 20。
+     六种的高低差不到 20 个百分点，就是「六样都沾一点」，不硬说哪一种最突出。 */
+  T.holland = {
+    kind: "hol", style: "6", zh: ["霍兰德职业兴趣：什么事会让你起劲", "职业兴趣"], en: ["Holland Code: what kind of work pulls you in?", "Career Interests"],
+    desc: { zh: "30 件事，只问你想不想做。两分钟看清六种职业兴趣各占多少，拿到你的霍兰德代码。不用注册。", en: "Thirty activities, one question: would you like to do it? See your six career interests and your Holland code." },
+    note: { zh: "问的是想不想做，不是会不会做。它帮你多看见一个方向，不替你做决定。30 题，约 2 分钟。", en: "This asks what you'd like to do, not what you're good at. It offers directions, not decisions. 30 activities, about 2 minutes." },
+    ask: { zh: "不管会不会、赚不赚钱，你想做吗？", en: "Never mind skill or money. Would you like to do this?" },
+    sc: { zh: ["很想做", "有点想", "无所谓", "不太想", "不想做"], en: ["Love to", "Quite like to", "Don't mind", "Rather not", "No thanks"] },
+    items: [
+      ["A", "给一首喜欢的歌设计封面。", "Design the cover for a song you love."],
+      ["C", "把一团乱的文件，整理到一找就有。", "Sort a messy pile of files until everything is easy to find."],
+      ["S", "教一个零基础的人学会一样东西。", "Teach a complete beginner how to do something."],
+      ["R", "把坏掉的台灯拆开，自己修好。", "Take a broken lamp apart and fix it yourself."],
+      ["I", "为了弄懂一个问题，连查三天资料。", "Spend three days reading up on one question."],
+      ["E", "说服一屋子人支持你的主意。", "Win a whole room over to your idea."],
+      ["S", "听朋友讲心事，陪 TA 慢慢理清楚。", "Listen to a friend's troubles and help them untangle it."],
+      ["R", "在户外干一整天的活。", "Spend a whole day working outdoors."],
+      ["A", "写一篇只有自己会看的小说。", "Write a story that only you will read."],
+      ["C", "做一张表，把每月花销记得清清楚楚。", "Make a spreadsheet that tracks every month's spending."],
+      ["E", "从零开一家小店。", "Open a small shop from nothing."],
+      ["I", "用显微镜看一滴池塘里的水。", "Look at a drop of pond water under a microscope."],
+      ["R", "照着图纸，做一个小木柜。", "Build a small wooden cabinet from a plan."],
+      ["S", "带一群小朋友玩一下午。", "Run an afternoon of activities for a group of kids."],
+      ["I", "从一堆数字里，找出问题出在哪。", "Dig through a pile of numbers to find what went wrong."],
+      ["A", "布置一个房间，从墙的颜色想起。", "Design a room, starting with the colour of the walls."],
+      ["E", "和对方谈价格，谈到两边都点头。", "Negotiate a price until both sides are happy."],
+      ["C", "核对一份名单，一个错字都不放过。", "Check a long list of names and catch every typo."],
+      ["I", "设计一个小实验，看看自己猜得对不对。", "Set up a small experiment to test a hunch."],
+      ["E", "带一个小组，一起把目标拿下来。", "Lead a small team to reach a goal."],
+      ["R", "学会开一台大机器，比如挖掘机。", "Learn to drive a big machine, like a digger."],
+      ["C", "给一次旅行排好时间、车票和预算。", "Plan a trip's timings, tickets and budget."],
+      ["A", "在舞台上，演一个和自己完全不同的人。", "Play someone completely unlike you on stage."],
+      ["S", "教老人用手机和家人视频。", "Show an older person how to video-call their family."],
+      ["E", "上台介绍一个新产品。", "Present a new product on stage."],
+      ["A", "拍一组照片，讲一个没有台词的故事。", "Take a set of photos that tells a story without words."],
+      ["R", "种一小块地，从翻土到收菜。", "Grow a small plot, from digging to harvest."],
+      ["I", "读一篇讲大脑怎么工作的长文章。", "Read a long article on how the brain works."],
+      ["C", "定一套大家都能照着做的流程。", "Write a step-by-step process anyone can follow."],
+      ["S", "让两个闹别扭的人坐下来好好说话。", "Get two people who've fallen out to sit down and talk."]
+    ],
+    r: {
+      R: { zh: ["现实型", "东西拿在手里，心里才踏实。", "六种兴趣里，你最想做的是动手的事。比起讨论一个方案，你更想看它立在那里、转起来、长出来。"], en: ["Realistic", "Better when it's in your hands.", "Of the six, hands-on work pulls you most. You'd rather see a thing standing, running or growing than sit through a talk about it."], s: ["现实", "Realistic"],
+        more: { zh: ["和东西打交道：工具、机器、植物、动物。", "能动手，能走动，做完看得见成果。少一点会议，多一点现场。", "木工与修复、工程施工、园艺与农业、机械维修、户外与运动。", "你对修修补补的兴趣不大。找个会修的朋友，也很好。"], en: ["Working with things: tools, machines, plants, animals.", "Using your hands, moving around, and seeing a finished result. Fewer meetings, more time on site.", "Carpentry and restoration, construction, gardening and farming, mechanics, outdoor and sports work.", "Fixing things doesn't excite you much. A friend who can is just as good."] } },
+      I: { zh: ["研究型", "别人问怎么办，你先问为什么。", "六种兴趣里，你最想做的是弄明白。一个问题没想通，会在你脑子里转好几天，而你还挺享受。"], en: ["Investigative", "They ask how. You ask why.", "Of the six, figuring things out pulls you most. An unsolved question can circle your head for days, and you rather enjoy it."], s: ["研究", "Investigative"],
+        more: { zh: ["和问题打交道：观察、分析、找原因。", "有整块的安静时间，允许你往深处想，不催你马上给答案。", "科学研究、数据分析、编程、医学、用户研究。", "你更想直接用起来，不太关心里面是怎么转的。"], en: ["Working with questions: observing, analysing, finding causes.", "Long quiet stretches, room to go deep, and nobody demanding an answer by noon.", "Science, data analysis, programming, medicine, user research.", "You'd rather just use it than know how it works inside."] } },
+      A: { zh: ["艺术型", "有标准答案的事，你总想改两笔。", "六种兴趣里，你最想做的是创造。照着做会让你犯困，留一块空白给你，你就醒了。"], en: ["Artistic", "Given a right answer, you'd still change it a little.", "Of the six, making things up pulls you most. Following instructions makes you sleepy. A blank space wakes you up."], s: ["艺术", "Artistic"],
+        more: { zh: ["和表达打交道：文字、图像、声音、表演。", "有发挥的余地，时间灵活，结果不止一种。", "设计、写作、摄影与影像、音乐、表演、空间布置。", "你更喜欢有章法的事。留白太多，反而不知道从哪开始。"], en: ["Working with expression: words, images, sound, performance.", "Room to play, flexible hours, and more than one right result.", "Design, writing, photography and film, music, acting, interiors.", "You prefer things with a clear method. Too much blank space makes it hard to start."] } },
+      S: { zh: ["社会型", "看到别人变好，你比 TA 还高兴。", "六种兴趣里，你最想做的是帮到人。事情办完了你会松口气，人笑了你才会开心。"], en: ["Social", "Their good news makes your day.", "Of the six, helping people pulls you most. Finishing the task is a relief. Seeing someone smile is the reward."], s: ["社会", "Social"],
+        more: { zh: ["和人打交道：教、陪伴、照顾、调解。", "身边有人，能合作，看得到自己帮上了谁。", "教育、护理与康复、心理咨询、社区服务、人员培训。", "整天和人打交道会让你累。能安静做自己的事，你更自在。"], en: ["Working with people: teaching, supporting, caring, mediating.", "Having people around, working together, and seeing who you've helped.", "Education, nursing and rehabilitation, counselling, community work, training.", "Dealing with people all day tires you. You're more at ease getting on with your own thing."] } },
+      E: { zh: ["企业型", "“这事能成，跟我来。”", "六种兴趣里，你最想做的是把一件事推起来。有目标、有人、有点难度，你的眼睛就亮了。"], en: ["Enterprising", "“We can do this. Come on.”", "Of the six, getting something off the ground pulls you most. Give you a goal, a few people and a bit of a challenge, and your eyes light up."], s: ["企业", "Enterprising"],
+        more: { zh: ["和目标打交道：说服、谈判、带队、做生意。", "能拿主意，有清楚的目标，做成了看得到结果。", "创业、销售与商务、市场、项目管理、法律。", "你不太想站到最前面。事情做好就行，谁来讲都可以。"], en: ["Working with goals: persuading, negotiating, leading, trading.", "Having a say, a clear target, and results you can point to.", "Starting a business, sales, marketing, project management, law.", "You don't need to stand at the front. If it's done well, anyone can present it."] } },
+      C: { zh: ["常规型", "你一来，乱的东西就有了位置。", "六种兴趣里，你最想做的是把事情理顺。别人看着头疼的一堆，你看到的是可以分成四类。"], en: ["Conventional", "You arrive, and everything finds its place.", "Of the six, putting things in order pulls you most. Others see a headache. You see four neat categories."], s: ["常规", "Conventional"],
+        more: { zh: ["和信息打交道：整理、记录、核对、排计划。", "规则清楚，节奏稳定，做一件完成一件。", "财务与会计、行政、档案与图书、数据管理、质量检查。", "表格和流程留不住你。要用的时候，借一个模板就好。"], en: ["Working with information: sorting, recording, checking, scheduling.", "Clear rules, a steady rhythm, one thing finished after another.", "Accounting, administration, archives and libraries, data management, quality checks.", "Forms and procedures don't hold you. When you need one, borrow a template."] } },
+      mid: { zh: ["六样都沾一点", "问你想做什么，你说：“都行。”", "六种兴趣的分数挨得很近，没有哪一样特别跳出来。这很常见，尤其是还没都试过的时候。挑一样你没做过的，先试一个下午，再回来看有没有变化。"], en: ["A Bit of All Six", "What would you like to do? “Any of it, really.”", "Your six interests sit close together, and none stands out. That's common, especially before you've tried them all. Pick one you've never done, give it an afternoon, then come back and see if anything moved."], s: ["", ""] }
+    },
+    /* 前两名的组合：六种里任取两种，15 对，每对一段 */
+    pair: {
+      RI: ["你想弄懂一样东西，最好还能亲手拆开看。既要动手又要动脑的事最留得住你，比如修复老物件、做测试、做第一个样品。", "You want to understand a thing, ideally by taking it apart. Work that needs both hands and head keeps you longest: restoration, testing, building the first prototype."],
+      RA: ["想法要落到手里，对你才算数。木工、陶艺、布景、改装，这些做得出来的美，比说得出来的更吸引你。", "An idea only counts once it's in your hands. Woodwork, ceramics, set building, customising: beauty you can make draws you more than beauty you can describe."],
+      RS: ["你喜欢的帮忙很实在：少讲道理，直接把东西修好、把人教会。教练、手艺老师、户外领队，都是这一路。", "The help you like to give is practical: less advice, more fixing things and showing how. Coaching, teaching a craft and leading trips outdoors all fit."],
+      RE: ["你想把事情推起来，也愿意自己先上手。待在现场、能拍板、看得见东西一天天成形，会让你很有劲。", "You want to get things moving and don't mind going first. Being on site, making the call and watching something take shape each day gives you energy."],
+      RC: ["你喜欢看得见、数得清的活。东西放在对的地方，步骤走在对的顺序，收工的那一刻最舒服。", "You like work you can see and count. Things in the right place, steps in the right order, and that good feeling when the day's work is done."],
+      IA: ["你想弄明白，也想玩出新花样。没有现成答案的题目最吸引你，比如做研究、写东西、设计一种没人试过的体验。", "You want to understand, and you want to invent. Questions without ready answers attract you most: research, writing, designing something nobody has tried."],
+      IS: ["你关心人，也好奇人为什么会这样。听完一个故事，你会接着想它背后的道理。心理、教育、健康这些方向，会和你聊得来。", "You care about people and wonder why they are the way they are. After a story, you keep thinking about what's behind it. Psychology, education and health may suit your curiosity."],
+      IE: ["你想往深处挖，也想往前推。把复杂的东西弄懂，再讲给别人听、让它用起来，这件事能同时喂饱你的两边。", "You want to dig deep and to push forward. Understanding something complicated, then explaining it and putting it to use, feeds both sides."],
+      IC: ["你爱刨根问底，也愿意一行一行地核对。数据、档案、检测这类需要耐心的事，会越做越有意思。", "You like getting to the bottom of things and don't mind checking line by line. Data, archives and testing get more interesting to you the longer you stay."],
+      AS: ["你想表达，也想让人被打动。带人画画、做一档节目、写一封给某个人的信，都会让你忘了时间。", "You want to express something and to move someone. Teaching art, making a show or writing a letter to one person can make you lose track of time."],
+      AE: ["你有点子，也想让很多人看见它。做品牌、策划活动、办一场展，从第一个念头到开门那天，你都想在场。", "You have ideas and want plenty of people to see them. Building a brand, planning an event, putting on a show: you want to be there from first thought to opening day."],
+      AC: ["你爱天马行空，也爱整整齐齐。编辑、排版、策展、做一本手账，正好让想象力住进格子里。", "You love wild ideas and tidy rows. Editing, layout, curating or keeping a beautiful journal gives your imagination a grid to live in."],
+      SE: ["你喜欢和人在一起，也喜欢带着大家往前走。组织活动、带团队、做培训，人一多你就来劲。", "You like being with people and moving them forward. Organising events, leading a team, running a workshop: the more people, the more energy you have."],
+      SC: ["你照顾人的方式，是把事情安排妥当。记得每个人要什么，再一样一样落实，这会让你很满足。", "You look after people by arranging things well. Remembering what each person needs and seeing to it, one by one, leaves you satisfied."],
+      EC: ["你想把事做成，也愿意把每一步写清楚。定目标、排进度、算清账，从头盯到尾，都对你的胃口。", "You want it done, and you're happy to write down every step. Setting the target, planning the schedule, balancing the books: all of it appeals to you."]
+    }
+  };
+  var HEX = ["R", "I", "A", "S", "E", "C"];   // 六边形上的顺序，挨着的更像，正对面的最不像
+  function holScores(answers) { var s = {}; HEX.forEach(function (k) { s[k] = 0; }); T.holland.items.forEach(function (it, i) { s[it[0]] += answers[i] == null ? 2 : answers[i]; }); return HEX.map(function (k) { return [k, s[k] * 5]; }); }
+  /* 从高到低；一样高时，看谁的「很想做」多，再一样按六边形的顺序 */
+  function holRank(answers) { var top = {}; T.holland.items.forEach(function (it, i) { if (answers[i] === 4) top[it[0]] = (top[it[0]] || 0) + 1; }); return holScores(answers).sort(function (a, b) { return b[1] - a[1] || (top[b[0]] || 0) - (top[a[0]] || 0) || HEX.indexOf(a[0]) - HEX.indexOf(b[0]); }); }
+  function holTop(answers) { var r = holRank(answers); return r[0][1] - r[5][1] < 20 ? "mid" : r[0][0]; }
+  function holPair(a, b) { var i = HEX.indexOf(a), j = HEX.indexOf(b), d = Math.abs(i - j); return { tx: T.holland.pair[i < j ? a + b : b + a], gap: Math.min(d, 6 - d) }; }
+
+  /* 谁更可能：两个人各投 8 票，看两份口供对得上几条。每一票只有两种：投第一个人（0）或投第二个人（1）。
+     规则：题目的顺序和意思发出去以后不能改，只能另开一版——旧链接里只有两个字母。
+     链接：/play/likely/#a=名字-两个字母（第二个人投完再加 &b=名字-两个字母）。 */
+  T.likely = {
+    kind: "vote", two: true, style: "y", zh: ["谁更可能……", "谁更可能"], en: ["Who's more likely to…?", "Who's More Likely"],
+    desc: { zh: "谁更可能迟到？谁更可能先开口？两个人各投 8 票，看看两份口供对得上几条。不用注册。", en: "Who runs late? Who makes up first? Cast eight votes each and see how many of your stories match." },
+    v: [
+      { zh: "约好七点见面，谁更可能七点才出门？", en: "You're meeting at seven. Who leaves home at seven?", s: ["七点才出门", "Leaves home at seven"] },
+      { zh: "闹了别扭，谁更可能先开口？", en: "After a falling-out, who speaks first?", s: ["闹别扭先开口", "Speaks first after a row"] },
+      { zh: "半夜十二点，谁更可能说“要不点个外卖”？", en: "It's midnight. Who says “Shall we order something?”", s: ["半夜点外卖", "Orders food at midnight"] },
+      { zh: "一起看电影，谁更可能先睡着？", en: "Watching a film together, who falls asleep first?", s: ["看电影先睡着", "Falls asleep in films"] },
+      { zh: "手机只剩 3% 的电，谁更可能一点不慌？", en: "Phone at 3%. Who stays perfectly calm?", s: ["3% 的电也不慌", "Calm at 3% battery"] },
+      { zh: "谁更可能说“我不饿”，然后吃掉对方一半薯条？", en: "Who says “I'm not hungry,” then eats half the other's chips?", s: ["“我不饿”", "“I'm not hungry”"] },
+      { zh: "出去旅行，谁更可能把行程排到每半小时？", en: "On a trip, who plans every half hour?", s: ["行程排到半小时", "Plans every half hour"] },
+      { zh: "路边有只猫，谁更可能蹲下来聊五分钟？", en: "There's a cat by the road. Who stops to chat with it for five minutes?", s: ["蹲下来和猫聊天", "Stops to chat with cats"] }
+    ],
+    r: {
+      s0: { zh: ["各说各的", "两份口供，像两个故事。", "{a} 和 {b} 投的大多对不上。这不代表不熟，只是各自记住的片段不一样。挑一条问问对方：“你是想起了哪一次？”"], en: ["Two Different Stories", "Two statements. Two plots.", "Most of the votes from {a} and {b} don't match. It doesn't mean you aren't close. You simply remember different scenes. Pick one and ask: “Which time were you thinking of?”"] },
+      s1: { zh: ["对上一半", "一半是共识，一半是悬案。", "{a} 和 {b} 有一半左右说到一块去了。剩下的那几条，大概要翻聊天记录才说得清。"], en: ["About Half", "Half agreed. Half unsolved.", "{a} and {b} told the same story about half the time. The rest may need a look through the chat history."] },
+      s2: { zh: ["大体一致", "平时没少观察对方。", "{a} 和 {b} 的口供大部分对得上，只有两三条各执一词。那两三条，才是今晚的话题。"], en: ["Mostly Consistent", "Somebody's been paying attention.", "{a} and {b} agree on most of it, with two or three points in dispute. Those two or three are tonight's conversation."] },
+      s3: { zh: ["只差一条", "八件事，七件没有争议。", "{a} 和 {b} 只有一条没对上。找出来看看，说不定是有人不好意思承认。"], en: ["One Loose End", "Eight questions. Seven closed.", "{a} and {b} differ on just one. Go and find it. Somebody may be too shy to admit it."] },
+      s4: { zh: ["口供完全一致", "八条全对上，是不是提前商量过？", "{a} 和 {b} 投得一模一样。谁会迟到，谁会先开口，你们心里都有数，而且都认。"], en: ["Stories Match Exactly", "Eight for eight. Did you rehearse this?", "{a} and {b} voted exactly alike. Who's late, who speaks first: you both know, and you both admit it."] }
+    }
+  };
+  var VOTE_ABC = "kqcwhzmxetayfgnb";   // 4 票一个字母
+  function votePack(name, v) { var n = [0, 0]; v.forEach(function (x, i) { if (x) n[i >> 2] |= 1 << (i & 3); }); return duoName(name) + "-" + VOTE_ABC.charAt(n[0]) + VOTE_ABC.charAt(n[1]); }
+  function voteRead(s) { var m = /^([^\-]{0,12})-([a-z]{2})$/.exec(String(s == null ? "" : s)), n, v = [], i; if (!m) return null; n = [VOTE_ABC.indexOf(m[2].charAt(0)), VOTE_ABC.indexOf(m[2].charAt(1))]; if (n[0] < 0 || n[1] < 0) return null;
+    for (i = 0; i < 8; i++) v.push(n[i >> 2] >> (i & 3) & 1); return { name: duoName(m[1]), picks: v }; }
+  /* same：两个人投了同一个人；self：都说是自己；other：都说是对方 */
+  function voteCompare(a, b) { var o = { n: 0, w: [0, 0], self: 0, other: 0, rows: [] }; a.forEach(function (x, i) { var k = x === b[i] ? "same" : x === 0 ? "self" : "other"; if (k === "same") { o.n++; o.w[x]++; } else o[k]++; o.rows.push([k, x]); }); return o; }
+  function voteBand(n) { return n <= 2 ? "s0" : n <= 4 ? "s1" : n <= 6 ? "s2" : n === 7 ? "s3" : "s4"; }
+
+  var ORDER = ["battery", "argue", "big5", "tea", "crush", "words", "ennea", "chakra", "birth", "city", "love", "animal", "ten", "ancient", "talent", "dusk", "work", "stroke", "likely", "age", "holland"];
 
   /* 计分：选中的选项给它的两个结果各加一分。越靠后的题权重略高一点点，只用来打破平局 */
   var W = [1, 1.01, 1.02, 1.04, 1.08, 1.16];
@@ -605,5 +748,7 @@
   var api = { T: T, ORDER: ORDER, rank: rank, score: score, why: why, tenType: tenType, duskType: duskType, duskAlt: duskAlt, strokeFacts: strokeFacts, strokeType: strokeType, strokeTraits: strokeTraits,
     pctOf: pctOf, pctBand: pctBand, pctWhy: pctWhy, duoName: duoName, duoPack: duoPack, duoRead: duoRead, duoCompare: duoCompare, traitScores: traitScores, traitTop: traitTop, traitBand: traitBand };
   api.birthCalc = birthCalc; api.birthValid = birthValid; api.MAJ = MAJ;
+  api.ageOf = ageOf; api.ageBand = ageBand; api.ageParts = ageParts; api.holScores = holScores; api.holRank = holRank; api.holTop = holTop; api.holPair = holPair; api.HEX = HEX;
+  api.votePack = votePack; api.voteRead = voteRead; api.voteCompare = voteCompare; api.voteBand = voteBand;
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.PlayData = api;
 })(typeof window !== "undefined" ? window : globalThis);

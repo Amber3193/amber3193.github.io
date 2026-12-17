@@ -24,7 +24,7 @@ with sync_playwright() as pw:
         step = lambda n: p.evaluate(f"{X}.step({n})")
         p.goto(url); p.wait_for_selector("#sgG", timeout=60000); p.wait_for_timeout(600); p.evaluate(X + ".pause(true)"); step(60); shot("t")
         ok(tag + " 开头的按钮在屏幕里", p.evaluate("[...document.querySelectorAll('.sg-t button')].filter(b=>b.textContent).every(b=>{const r=b.getBoundingClientRect();return r.bottom<=innerHeight&&r.width<=innerWidth})"))
-        p.click("#sgG"); n = p.evaluate(X + ".STEP.length"); step(200); ok(tag + " 从 1882 年的空地开始", S(p, "at") == 0 and p.evaluate(f"{X}.s.tops.every(t=>t===0)")); out, words, prev = [], [], None
+        p.click("#sgG"); n = p.evaluate(X + ".STEP.length"); step(200); ok(tag + " 从 1882 年的空地开始", S(p, "at") == 0 and p.evaluate(f"{X}.s.tops.slice(0,29).every(t=>t===0)")); out, words, prev = [], [], None
         for i in range(n):
             if S(p, "at") != i: out.append(f"第{i}步没接上，停在{S(p, 'at')}"); break
             step(200); p.evaluate(X + ".draw()"); guard = 0
@@ -47,13 +47,14 @@ with sync_playwright() as pw:
                 step(60)
         ok(tag + " 一束一束点到 2026 年 " + "；".join(out)[:300], not out and S(p, "at") == n)
         full = p.evaluate(f"{X}.s.tops.map((t,i)=>t>={X}.full(i)-.01).every(Boolean)"); ok(tag + " 每一部分都长到了头", full); ok(tag + " 每一步的字都不一样", len(set(words)) == n)
-        step(480); ok(tag + " 建完以后可以随便看", p.locator(".sg-tools button:visible").count() == 4); shot("end")
+        step(480); ok(tag + " 建完以后可以随便看", p.locator(".sg-tools button:visible").count() == 5); shot("end")
         ok(tag + " 四个按钮都在屏幕里", p.evaluate("[...document.querySelectorAll('.sg-tools button')].every(b=>{const r=b.getBoundingClientRect();return r.bottom<=innerHeight&&r.right<=innerWidth&&r.height>=44})"))
         names = []
         for j in (13, 8):
             x, y, _ = p.evaluate(f"()=>{{const X={X};X.draw();return X.proj({[[0, 13.5, 0] if j == 13 else [0, 10, -2.35]][0]})}}"); tap(x, y); step(5); names.append(p.inner_text(".sg-c"))
         ok(tag + " 点塔会说出名字 " + "/".join(names), re.search("耶稣塔|Jesus", names[0]) and re.search("圣母塔|Mary", names[1]))
         a0 = S(p, "off[0]"); p.mouse.move(vp[0] / 2, 260); p.mouse.down(); p.mouse.move(vp[0] / 2 + 90, 270, steps=6); p.mouse.up(); ok(tag + " 拖动能环顾", abs(S(p, "off[0]") - a0) > .2)
+        p.click("#sgI"); step(240); ok(tag + " 能走进去", S(p, "in") == 1); shot("in"); p.mouse.move(vp[0] / 2, 300); p.mouse.down(); p.mouse.move(vp[0] / 2 + 60, 380, steps=5); p.mouse.up(); step(900); shot("in2"); p.click("#sgI"); step(240); ok(tag + " 也能出来", S(p, "in") == 0)
         p.click("#sgH"); step(200); shot("hour"); p.click("#sgP"); p.wait_for_selector(".ov img"); p.wait_for_timeout(300); z = p.evaluate("document.querySelector('.ov img').src.length"); ok(tag + " 能存成图", z > 40000)
         if SHOTS:
             import base64; open(f"{SHOTS}/{lang}{vp[0]}-card.jpg", "wb").write(base64.b64decode(p.evaluate("document.querySelector('.ov img').src").split(",")[1]))

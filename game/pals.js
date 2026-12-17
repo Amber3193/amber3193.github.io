@@ -62,15 +62,19 @@ y:{hi:[['等你半天啦！','Finally!'],['今天我要赢','I’m winning today
  hmm:[['等等等等','Wait wait wait'],['好纠结啊','Ugh, choices'],['要不要炸呢','To bomb or not to bomb']],slow:[['在吗在吗','Hello? Still there?'],['我瓜子都嗑完一包了','I’ve finished a whole bag of seeds']],gift:[['喏，1000 颗，别跟我客气','Here, 1000. Don’t be shy']],
  r:[[['催我？你自己也慢','Me? You’re slow too'],['哎呀在想嘛','I’m thinking!']],[['那当然','Obviously'],['再夸两句','Go on, say more']],[['嘿嘿，那我不客气了','Hehe, then I won’t hold back'],['我信你个鬼','I don’t believe you']],[['你是不是有炸弹','You’ve got a bomb, don’t you'],['别笑！有诈','Stop laughing! Suspicious']],[['不留！','No mercy!'],['叫声好听的','Ask nicely']],[['来！谁怕谁','Bring it on'],['今晚不睡了','No sleep tonight']]]}
 };
+Q.m.chk=[['将军啦，小心','Check! Careful'],['嘿，抓到你了','Hey, got you there']];Q.s.chk=[['将军','Check'],['看一下你的王','Mind your king']];Q.y.chk=[['将！军！','Check!!'],['往哪跑！','Where will you run?']];
+Q.m.cap=[['谢谢款待','Thanks for the treat'],['那我就收下啦','I’ll take that']];Q.s.cap=[['这个归我','Mine'],['等它很久了','Been eyeing that']];Q.y.cap=[['吃！','Gotcha!'],['好吃好吃','Yum yum']];
 Q.k=Q.s;
 /* 自己能说的六句，对面会接话 */
 const SAY=[['快点呀','Hurry up'],['打得漂亮','Nice play'],['我这牌好难','Tough hand'],['哈哈哈','Hahaha'],['手下留情','Go easy on me'],['再来一局','One more']];
-const MOOD={bomb:'smug',few:'happy',wow:'wow',pass:'idle',cant:'sad',win:'happy',lose:'sad',mate:'happy',down:'sad',hmm:'think',slow:'idle',hi:'happy',gift:'happy'},SM=['idle','happy','sad','happy','sad','happy'],RM=[['think','idle','smug'],['happy','idle','smug'],['sad','idle','smug'],['happy','idle','wow'],['smug','idle','smug'],['happy','happy','happy']];
+const line=(ui,j)=>ui.board&&j===2?['这步好难','Tough move']:ui.board&&j===1?['这步漂亮','Nice move']:SAY[j];
+const MOOD={bomb:'smug',few:'happy',wow:'wow',chk:'smug',cap:'happy',pass:'idle',cant:'sad',win:'happy',lose:'sad',mate:'happy',down:'sad',hmm:'think',slow:'idle',hi:'happy',gift:'happy'},SM=['idle','happy','sad','happy','sad','happy'],RM=[['think','idle','smug'],['happy','idle','smug'],['sad','idle','smug'],['happy','idle','wow'],['smug','idle','smug'],['happy','happy','happy']];
 
 const last={},put=(ui,i,t,md,ms=2800)=>{ui.talk={...(ui.talk||{})};ui.talk[i]={t,md,u:Date.now()+ms}};
 const pick=(k,a)=>{let j=G.rand(a.length);if(a.length>1&&last[k]===j)j=(j+1)%a.length;last[k]=j;return a[j]};
 /* 第 i 个座位说一句（w 是什么场合），p 是会开口的机会；不开口也会有表情 */
-const talk=(ui,i,w,p=1)=>{const k=ui.who&&ui.who[i];if(!k)return;if(Math.random()<p)put(ui,i,T(...pick(k+w,Q[k][w])),MOOD[w]);else if(MOOD[w]!=='idle')(ui.md=ui.md||{})[i]={md:MOOD[w],u:Date.now()+1800}};
+const fit=(ui,a)=>{if(!ui.board)return a;const b=a.filter(x=>!/牌|炸|豆/.test(x[0]));return b.length?b:[['嗯','Mm']]};
+const talk=(ui,i,w,p=1)=>{const k=ui.who&&ui.who[i];if(!k)return;if(Math.random()<p)put(ui,i,T(...pick(k+w,fit(ui,Q[k][w]))),MOOD[w]);else if(MOOD[w]!=='idle')(ui.md=ui.md||{})[i]={md:MOOD[w],u:Date.now()+1800}};
 const now=(ui,i)=>{const k=ui.talk&&ui.talk[i];return k&&k.u-Date.now()>300?k:null};
 /* 头像：p={bot,f,n}；o.k 是电脑的名字代号；o.t 轮到他；o.w 1 赢 -1 输 */
 const seat=(ui,i,id,o={})=>{const k=now(ui,i),m=ui.md&&ui.md[i],md=k?k.md:o.w?(o.w>0?'happy':'sad'):m&&m.u>Date.now()?m.md:o.t?'think':'idle';return`<span class="av fc" data-pl="${i}" data-o="${id}|${o.t?1:0}|${o.w||0}">${face(id,md)}</span>${k?`<q class="tk" data-q="${i}" style="animation-duration:${k.u-Date.now()}ms">${esc(k.t)}</q>`:''}`};
@@ -97,8 +101,8 @@ const myFace=()=>{const n=+G.store.get('face','0');return n>=0&&n<6?n:0};
 const meBar=(ui,o)=>`<div class="me1 ${o.t?'now':''}"><button class="mf" id="mf" aria-label="${T('换一个头像','Change your avatar')}">${seat(ui,o.i||0,myFace(),{w:o.w})}</button><div class="mn"><b>${o.tag||''}${T('我','Me')}</b>${tag(o.n)}</div><p class="msg" aria-live="polite">${o.msg||''}</p><button class="sy" id="sy" aria-label="${T('说句话','Say something')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11h-8.500L7 20v-4H4Z"/><path d="M8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01" stroke-width="2.200" stroke-linecap="round"/></svg></button></div>`;
 /* live()：现在还能接话的电脑座位；o.send：联机时把话发出去；o.face：联机时把新头像发出去 */
 const bind=(el,ui,o)=>{const me=o.i||0,bar=el.querySelector('.me1'),close=()=>{ui.pop='';const p=el.querySelector('.pop');if(p)p.remove()},open=(cls,h)=>{const had=el.querySelector('.pop.'+cls);close();if(had)return null;ui.pop=cls;const d=document.createElement('div');d.className='pop '+cls;d.innerHTML=h;bar.append(d);return d};
- el.querySelector('#sy').onclick=()=>{G.audio();const d=open('ws',SAY.map((x,j)=>`<button data-y="${j}">${T(...x)}</button>`).join(''));if(d)d.querySelectorAll('button').forEach(b=>b.onclick=()=>{const j=+b.dataset.y;close();if(Date.now()-(ui.sat||0)<1200)return;ui.sat=Date.now();put(ui,me,T(...SAY[j]),SM[j]);fresh(ui,me);G.tone(620,.07,.07,'triangle');G.tone(820,.09,.06,'triangle',.07);if(o.send)return o.send(j);
-  const L=o.live?o.live():[];if(!L.length)return;const i=L[G.rand(L.length)],k=ui.who[i];setTimeout(()=>{if(!el.isConnected)return;put(ui,i,T(...pick(k+'r'+j,Q[k].r[j])),RM[j]['msy'.indexOf(k)]||'idle');fresh(ui,i);G.tone(520,.07,.05,'triangle')},900+G.rand(900))})};
+ el.querySelector('#sy').onclick=()=>{G.audio();const d=open('ws',SAY.map((x,j)=>`<button data-y="${j}">${T(...line(ui,j))}</button>`).join(''));if(d)d.querySelectorAll('button').forEach(b=>b.onclick=()=>{const j=+b.dataset.y;close();if(Date.now()-(ui.sat||0)<1200)return;ui.sat=Date.now();put(ui,me,T(...line(ui,j)),SM[j]);fresh(ui,me);G.tone(620,.07,.07,'triangle');G.tone(820,.09,.06,'triangle',.07);if(o.send)return o.send(j);
+  const L=o.live?o.live():[];if(!L.length)return;const i=L[G.rand(L.length)],k=ui.who[i];setTimeout(()=>{if(!el.isConnected)return;put(ui,i,T(...pick(k+'r'+j,fit(ui,Q[k].r[j]))),RM[j]['msy'.indexOf(k)]||'idle');fresh(ui,i);G.tone(520,.07,.05,'triangle')},900+G.rand(900))})};
  el.querySelector('#mf').onclick=()=>{G.audio();const d=open('fcs',[0,1,2,3,4,5].map(j=>`<button data-f="${j}" class="${j===myFace()?'on':''}" aria-label="${T('头像','Avatar')} ${j+1}">${face(j)}</button>`).join(''));if(d)d.querySelectorAll('button').forEach(b=>b.onclick=()=>{G.store.set('face',b.dataset.f);close();const a=el.querySelector(`[data-pl="${me}"]`);if(a){a.dataset.o=b.dataset.f+a.dataset.o.slice(1);ui.md={...(ui.md||{}),[me]:{md:'happy',u:Date.now()+1500}};fresh(ui,me)}G.tone(700,.06,.06,'triangle');o.face&&o.face(+b.dataset.f)})};
  /* 牌友出牌会重画桌面，打开着的小窗接着开 */const was=ui.pop;if(was){ui.pop='';el.querySelector(was==='ws'?'#sy':'#mf').click()}
  /* 想太久了，会有人搭一句 */

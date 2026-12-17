@@ -77,7 +77,7 @@ function route(){leave();const h=parse(),g=games[h.id];duel=g&&h.v!==undefined&&
   cv.onpointermove=e=>{state==='play'&&g.move&&e.buttons&&g.move(...p(e),e.pointerId)};
   cv.onpointerup=cv.onpointercancel=e=>{state==='play'&&g.up&&g.up(...p(e),e.pointerId)};
   ro=new ResizeObserver(size);size();G.ready();ro.observe(cv);last=performance.now();raf=requestAnimationFrame(loop)}}
-function home(){document.querySelectorAll('[data-sec]').forEach(el=>{el.innerHTML=order.filter(i=>games[i].sec===el.dataset.sec).map(i=>{const g=games[i];return`<button data-id="${i}"><img src="/assets/covers/g-${i}.webp?v=5" width="480" height="540" alt="" loading="lazy"><b>${T(...g.name)}</b><span>${T(...g.line)}</span></button>`}).join('')});
+function home(){document.querySelectorAll('[data-sec]').forEach(el=>{el.innerHTML=order.filter(i=>games[i].sec===el.dataset.sec).map(i=>{const g=games[i];return`<button data-id="${i}"><img src="/assets/covers/g-${i}.webp?v=6" width="480" height="540" alt="" loading="lazy"><b>${T(...g.name)}</b><span>${T(...g.line)}</span></button>`}).join('')});
  document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const u=games[b.dataset.id].href;if(u){location.href=u;return}audio();location.hash=b.dataset.id})}
 function words(){document.documentElement.lang=lang==='en'?'en':'zh-CN';document.title=T('Amber 小游戏','Amber mini games');document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=T(e.dataset.zh,e.dataset.en));document.querySelectorAll('.lang').forEach(e=>e.textContent=lang==='en'?'中文':'English');const b=$('#snd');b.setAttribute('aria-label',snd?T('关掉声音','Mute'):T('打开声音','Unmute'));b.innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/>${snd?'<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`}
 G.boot=()=>{Rank.lang=()=>lang;Rank.ev=ev;document.querySelectorAll('.lang').forEach(b=>b.onclick=()=>{lang=lang==='en'?'zh':'en';try{localStorage.setItem('amber_lang',lang)}catch(e){}words();route()});
@@ -85,7 +85,7 @@ G.boot=()=>{Rank.lang=()=>lang;Rank.ev=ev;document.querySelectorAll('.lang').for
  $('#back').onclick=()=>{location.hash=''};
  /* 手指抬起算一次正式操作：声音被系统打断后，从这里接上 */
  ['touchend','click'].forEach(t=>addEventListener(t,()=>{if(snd&&(!ac||ac.state!=='running'))audio();if(snd&&sil&&sil.paused)unmute()},{passive:true}));
- const sec=()=>{const e=/^#(solo|table|party)$/.test(location.hash)&&$(location.hash);e&&e.scrollIntoView()};addEventListener('hashchange',()=>{scrollTo(0,0);route();sec()});setTimeout(sec,60);
+ const sec=()=>{const e=/^#(solo|table|board|party)$/.test(location.hash)&&$(location.hash);e&&e.scrollIntoView()};addEventListener('hashchange',()=>{scrollTo(0,0);route();sec()});setTimeout(sec,60);
  addEventListener('keydown',e=>{if(state==='play'&&cur){if(cur.key&&cur.key(e.key))e.preventDefault();else if(e.key===' '&&cur.down&&!cur.dom&&e.target.tagName!=='BUTTON'){e.preventDefault();cur.down(W/2,H/2)}}});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(cur&&cur.hide)cur.hide();if(sil)sil.pause();/* 切走再回来，iPhone 上旧的声音通道常常变哑：关掉，下次点屏幕时重新开 */if(ac){try{ac.close()}catch(e){}ac=null}}});
  words();route()};

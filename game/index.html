@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Amber 小游戏</title>
-<meta name="claude:search" content="A bilingual Chinese and English collection of mobile mini games that open and play straight away. Landlord (dou dizhu), Guandan, Run fast (pao de kuai) and twenty-one are played against the computer. Ten are for one person: a six-place side-scrolling adventure carrying a lantern, water sorting, an arrow escape puzzle, a stained glass block puzzle, drawing one perfect circle, a rhythm game that paints a picture, hook fishing for the moon, match three, snake and block stacking. Friends can rank on a shared board by link. One is a how-well-do-you-know-me quiz for friends, and one is draw and guess, where the drawing travels inside a link. Four are party drinking games: dice cup for liar's dice, Kings cards, minefield and number bomb, each also playable online with a phone per player via a shared link. Warm paper background with illustrated covers.">
-<meta name="description" content="打开就玩的手机小游戏：提灯夜行、花窗、一笔画圆、踩点、捞月亮、消消乐、贪吃蛇、叠高、倒水分类、箭头解谜，斗地主、掼蛋、跑得快、21 点，还有谁最懂我、你画我猜、摇骰子、小姐牌、踩雷、数字炸弹，可以各用各的手机联机玩。不用注册。">
+<meta name="claude:search" content="A bilingual Chinese and English collection of mobile mini games that open and play straight away. Landlord (dou dizhu), Guandan, Run fast (pao de kuai) and twenty-one are played against the computer with play beans. Five board games, five in a row, Go, Chinese chess, chess and reversi, have three computer opponents of rising strength or two people sharing one phone. Ten are for one person: a six-place side-scrolling adventure carrying a lantern, water sorting, an arrow escape puzzle, a stained glass block puzzle, drawing one perfect circle, a rhythm game that paints a picture, hook fishing for the moon, match three, a snake that travels through five places and block stacking. Friends can rank on a shared board by link. One is a how-well-do-you-know-me quiz for friends, and one is draw and guess, where the drawing travels inside a link. Four are party drinking games: dice cup for liar's dice, Kings cards, minefield and number bomb, each also playable online with a phone per player via a shared link. Warm paper background with illustrated covers.">
+<meta name="description" content="打开就玩的手机小游戏：提灯夜行、花窗、一笔画圆、踩点、捞月亮、消消乐、贪吃蛇、叠高、倒水分类、箭头解谜，斗地主、掼蛋、跑得快、21 点，五子棋、围棋、象棋、国际象棋、黑白棋，还有谁最懂我、你画我猜、摇骰子、小姐牌、踩雷、数字炸弹，可以各用各的手机联机玩。不用注册。">
 <link rel="canonical" href="https://amber319.com/game/">
 <link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f3efe8">
@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+SC:wght@300;500&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="game.css?v=11c702f4">
-<link rel="stylesheet" href="table.css?v=be17b252">
+<link rel="stylesheet" href="table.css?v=6ae623aa">
 <link rel="stylesheet" href="/assets/rank.css?v=p3f6a1e4">
 </head>
 <body>
@@ -26,11 +26,13 @@
 <main>
 <h1 data-zh="小游戏" data-en="Mini games">小游戏</h1>
 <p class="lead" data-zh="打开就玩。" data-en="Open and play.">打开就玩。</p>
-<div class="chips"><a href="#solo" data-zh="一个人玩" data-en="On your own">一个人玩</a><a href="#table" data-zh="打牌" data-en="Cards">打牌</a><a href="#party" data-zh="一桌人玩" data-en="Round the table">一桌人玩</a><a href="#t" data-zh="联机开桌" data-en="Online table">联机开桌</a></div>
+<div class="chips"><a href="#solo" data-zh="一个人玩" data-en="On your own">一个人玩</a><a href="#table" data-zh="打牌" data-en="Cards">打牌</a><a href="#board" data-zh="下棋" data-en="Board games">下棋</a><a href="#party" data-zh="一桌人玩" data-en="Round the table">一桌人玩</a><a href="#t" data-zh="联机开桌" data-en="Online table">联机开桌</a></div>
 <h2 id="solo" data-zh="一个人玩" data-en="On your own">一个人玩</h2>
 <div class="grid" data-sec="solo"></div>
 <h2 id="table" data-zh="打牌" data-en="Cards">打牌</h2>
 <div class="grid" data-sec="table"></div>
+<h2 id="board" data-zh="下棋" data-en="Board games">下棋</h2>
+<div class="grid" data-sec="board"></div>
 <h2 id="party" data-zh="一桌人玩" data-en="Round the table">一桌人玩</h2>
 <a class="tbl" href="#t"><b data-zh="联机开桌" data-en="Open an online table">联机开桌</b><span data-zh="各用各的手机，暗牌只有自己看得到。发个链接，朋友点开就坐下。" data-en="A phone each, secret cards stay secret. Send a link and friends sit down.">各用各的手机，暗牌只有自己看得到。发个链接，朋友点开就坐下。</span></a>
 <div class="grid" data-sec="party"></div>
@@ -45,7 +47,7 @@
 <script src="beat/charts.js?v=13e010ca"></script>
 <script src="paint.js?v=e4097f60"></script>
 <script src="/assets/rank.js?v=p3f6a1e4"></script>
-<script src="core.js?v=095cd301"></script>
+<script src="core.js?v=6ba108ef"></script>
 <script src="trek-world.js?v=903451cb"></script>
 <script src="trek-coins.js?v=ea2838e5"></script>
 <script src="trek.js?v=8ecef530"></script>
@@ -56,12 +58,14 @@
 <script src="puzzle.js?v=8a083a58"></script>
 <script src="rules.js?v=5b553318"></script>
 <script src="beans.js?v=bbda1c66"></script>
-<script src="pals.js?v=1046a415"></script>
+<script src="pals.js?v=a118c47b"></script>
 <script src="poker.js?v=bfa1e8c0"></script>
 <script src="gd-rules.js?v=daea926c"></script>
 <script src="gd.js?v=8745796a"></script>
 <script src="pdk-rules.js?v=dfbd94b6"></script>
 <script src="pdk.js?v=035f29d6"></script>
+<script src="board-rules.js?v=1b5b07b8"></script>
+<script src="board.js?v=0a531288"></script>
 <script src="draw.js?v=ed960079"></script>
 <script src="party.js?v=90644249"></script>
 <script src="table.js?v=4e502257"></script>

@@ -24,7 +24,7 @@ with sync_playwright() as p:
     br = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     for lang, size in (("zh", (390, 664)), ("en", (360, 640))):
         tag = f"{lang}{size[1]}"; print(tag); pg = br.new_context(viewport={"width": size[0], "height": size[1]}, device_scale_factor=2).new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.add_init_script(f"try{{localStorage.setItem('amber_lang','{lang}')}}catch(e){{}}"); pg.goto(B + "/game/", wait_until="load"); pg.click("[data-id=chess]"); pg.click("[data-o='0']"); s = wait(pg, "s.pr===0&&s.mine")
+        pg.add_init_script(f"try{{localStorage.setItem('amber_lang','{lang}')}}catch(e){{}}"); pg.goto(B + "/game/", wait_until="load"); pg.click("[data-id=chess]"); pg.click("[data-o='1']"); s = wait(pg, "s.pr===0&&s.mine")
         for k in range(6):
             s = wait(pg, f"s.pr==={k}&&!s.busy&&s.mine&&!s.pok"); f = next(i for i, v in enumerate(s["b"]) if v == [4, 3, 5, 2, 1, 6][k]); got = {m["q"] for m in s["all"] if m["f"] == f and s["b"][m["q"]]}
             ok(got == RIGHT[k], f"第 {k+1} 课：吃得到的正好是那几颗 {got}"); t0 = pg.inner_text("#ct"); tap(pg, f); ok(pg.inner_text("#ct") != t0, "点了棋子，说怎么吃")

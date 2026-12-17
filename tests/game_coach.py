@@ -21,7 +21,7 @@ with sync_playwright() as p:
     for lang, size in (("zh", (390, 664)), ("zh", (390, 844)), ("en", (360, 640))):
         tag = f"{lang}{size[1]}"; print(tag); pg = br.new_context(viewport={"width": size[0], "height": size[1]}, device_scale_factor=2).new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.add_init_script(f"try{{localStorage.setItem('amber_lang','{lang}')}}catch(e){{}}"); pg.goto(B + "/game/", wait_until="load"); pg.click("[data-id=xiangqi]"); pg.wait_for_selector("#coa"); shot(pg, "menu-" + tag)
-        pg.click("[data-o='0']"); s = wait(pg, "s.mine&&s.tip"); ok(s["co"] == 0 and s["tip"]["f"] == 70 and s["tip"]["q"] == 67, "第一次下：自动带着走，先指炮"); shot(pg, "1-" + tag)
+        pg.click("[data-o='1']"); s = wait(pg, "s.mine&&s.tip"); ok(s["co"] == 0 and s["tip"]["f"] == 70 and s["tip"]["q"] == 67, "第一次下：自动带着走，先指炮"); shot(pg, "1-" + tag)
         q = pg.locator("#bd").bounding_box(); a = pg.locator(".acts").bounding_box(); c = pg.locator(".cch").bounding_box()
         ok(q["width"] > size[0] * .72 and a["y"] + a["height"] <= size[1] + 1 and c["y"] + c["height"] <= q["y"] + 1 and pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), f"棋盘 {q['width']:.0f} 宽，教学文字不挡棋盘，按钮都在屏幕里")
         t0 = pg.inner_text("#ct"); tap(pg, 70); ok(pg.inner_text("#ct") != t0, "点了炮，换成怎么走"); shot(pg, "2-" + tag); tap(pg, 67); s = wait(pg, "s.mine&&!s.busy&&s.tip"); ok(s["n"] == 2, "走完，对面也走了"); shot(pg, "3-" + tag)

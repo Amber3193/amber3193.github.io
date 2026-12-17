@@ -84,7 +84,7 @@ const chess={
  legal:s=>s.w?[]:new Chess(s).legal().map(mv),
  play(s,o){const g=new Chess(s);s.h.push(JSON.stringify({...s,h:0}));s.seen.push(g.key());if(!g.make(un(o))){s.h.pop();s.seen.pop();throw new Error('illegal')}dumpC(g,s);s.last=o;s.chk=g.check();const k=g.key(),L=g.legal();if(!L.length){s.w=s.chk?-s.t:3;s.why=s.chk?'mate':'stale'}else if(s.seen.filter(x=>x===k).length>1){s.w=3;s.why='rep'}else if(s.half>=100){s.w=3;s.why='fifty'}else{const P=s.b.filter(x=>x&&Math.abs(x)<6).map(Math.abs);if(!P.length||P.length===1&&(P[0]===2||P[0]===3)){s.w=3;s.why='few'}}},
  undo(s){const o=JSON.parse(s.h.pop()),h=s.h;for(const k in s)delete s[k];Object.assign(s,o,{h})},
- ai:(s,lv)=>mv(search(new Chess(s),[{depth:1,noise:170,ms:800},{depth:2,noise:34,ms:1500},{depth:12,ms:1500}][lv]))
+ ai:(s,lv)=>mv(search(new Chess(s),[{depth:1,noise:170,ms:800},{depth:2,noise:34,ms:1500},{depth:12,ms:1500},{depth:12,ms:700}][lv]))
 };
 
 /* ═════ 象棋 ═════ 13×14 的格子，1 兵 2 仕 3 相 4 马 5 炮 6 车 7 帅；红正黑负；红在下面，先走 */
@@ -115,7 +115,7 @@ const xq={
  play(s,o){const g=new Xq(s);s.h.push(JSON.stringify({...s,h:0}));s.seen.push(g.key());const cap=s.b[o.q]!==0;if(!g.make(xu(o))){s.h.pop();s.seen.pop();throw new Error('illegal')}for(let i=0;i<90;i++)s.b[i]=g.b[xi(i/9|0,i%9)];s.t=g.t;s.last=o;s.quiet=cap?0:s.quiet+1;s.chk=g.check();const L=g.legal(),k=g.key();(s.cks=s.cks||[]).push(s.chk?1:0);
   if(!L.length){s.w=-s.t;s.why=s.chk?'mate':'stuck'}else if(s.seen.filter(x=>x===k).length>1){/* 同一个局面第三次：一直在将军的那一方要变着，不变就输；否则和棋 */const n=s.cks.length,al=q=>{let c=0;for(let i=n-1-q;i>=0&&i>n-9;i-=2){if(!s.cks[i])return false;c++}return c>2};if(al(0)&&!al(1)){s.w=s.t;s.why='perp'}else if(al(1)&&!al(0)){s.w=-s.t;s.why='perp'}else{s.w=3;s.why='rep'}}else if(s.quiet>=120){s.w=3;s.why='fifty'}},
  undo(s){const o=JSON.parse(s.h.pop()),h=s.h;for(const k in s)delete s[k];Object.assign(s,o,{h})},
- ai:(s,lv)=>xm(search(new Xq(s),[{depth:1,noise:190,ms:800},{depth:2,noise:34,ms:1500},{depth:12,ms:1500}][lv]))
+ ai:(s,lv)=>xm(search(new Xq(s),[{depth:1,noise:190,ms:800},{depth:2,noise:34,ms:1500},{depth:12,ms:1500},{depth:12,ms:700}][lv]))
 };
 
 /* ═════ 围棋 ═════ 中国规则数子，黑贴 7.5（13 路、19 路也一样）。1 黑 2 白 */

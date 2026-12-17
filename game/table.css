@@ -77,4 +77,4 @@
 /* 象棋：第一次下，上面一条带着走 */
 .cch{display:flex;align-items:center;gap:10px;min-height:52px;padding:2px 0}.cch p{flex:1;margin:0;font-size:16px;line-height:1.45;color:#f6dfb0}.cch .ul{flex:none}
 @media(max-height:700px){.cch{min-height:44px}.cch p{font-size:15px;line-height:1.35}}
-.acts.q4{gap:6px}.acts.q4 .btn{padding:6px 2px;font-size:15px;min-width:0;flex:1 1 auto}#ea[aria-pressed=true]{background:#f3ead8;color:#1f1c19}
+.acts.q4{gap:6px}.acts.q4 .btn{padding:6px 2px;font-size:15px;min-width:0;flex:1 1 auto}#ea[aria-pressed=true],#hi[aria-pressed=true]{background:#f3ead8;color:#1f1c19}

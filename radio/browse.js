@@ -1,7 +1,8 @@
 /* Amber Radio: optional persistent listening session. One existing audio element, no autoplay. */
 (function(){
   "use strict";
-  if(window.top!==window.self)return;
+  /* 逛着逛着又走回听歌台：交给外面那一台，不要套出第二个播放器（Amber 2026-12-17：边听边逛的按钮不见了） */
+  if(window.top!==window.self){try{if(window.top.AmberRadio)window.top.AmberRadio.back()}catch(e){}return}
   var doc=document, frame=null, active=false, visited=false, childDoc=null, error=false, dragging=false, collapsed=false;
   var style=doc.createElement("style");
   style.textContent=
@@ -159,6 +160,12 @@
     }
     visited=true;active=true;doc.documentElement.classList.add("amber-browse-root");doc.body.classList.add("amber-browsing");frame.hidden=false;mini.hidden=false;render();fold.focus({preventScroll:true});
   }
+  /* 里面那一页自己跳到了听歌台：回到外面这一台，里面换回首页，下次接着逛 */
+  window.AmberRadio={back:function(){
+    if(!frame)return;
+    if(gone){gone=false;doc.documentElement.style.removeProperty("--amber-bar-height");frame.style.height="";try{history.replaceState(null,"","/radio/")}catch(e){}}
+    showRadio();visited=false;frame.remove();frame=null;childDoc=null;render();
+  }};
   entry.addEventListener("click",function(){open()});
   /* 页头「← Amber 的网站」和页尾「回到 Amber 的网站」也走边听边逛：去网站，音乐不停（Amber 2026-12-03） */
   doc.addEventListener("click",function(e){

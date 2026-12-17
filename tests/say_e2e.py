@@ -31,5 +31,23 @@ with sync_playwright() as p:
             hm=g.evaluate("JSON.stringify(window._hmt||[])");ok("火锅" not in hm and "miss you" not in hm and "五千" not in hm,tag+" 统计里没有原话");ok("怎么回" in hm,tag+" 统计装好了")
             ok(not any("火锅" in str(v) or "五千" in str(v) for v in g.evaluate("Object.values(localStorage)")),tag+" 不存原话")
             t0=g.inner_text("#ans h2");g.click("[data-i18n-switch]");ok(g.inner_text("#ans h2")!=t0,tag+" 切语言跟着变");ok(not err,tag+" 报错 "+str(err[:2]));cx.close()
+    # —— AI 在的时候：读得到就用 AI，读不到就用本机，危险的话不发出去
+    import json
+    AI="https://say.test/api/say";G={"type":"invite","danger":"","name":"对方约你出来","read":"可能想见你","maybe":["也许只是顺口"],"s":[{"t":"AI温柔一","tr":""},{"t":"AI温柔二","tr":""}],"d":[{"t":"AI直接","tr":""}],"h":[],"tip":"可以先问时间","next":[{"c":"如果 TA 定了时间","a":{"t":"好呀","tr":""}}]}
+    for w in(390,1280):
+        cx=b.new_context(viewport={"width":w,"height":844},locale="zh-CN",permissions=["clipboard-read","clipboard-write"]);st={"m":"ok","n":[]};err=[]
+        cx.route(re.compile("hm.baidu"),lambda r:r.fulfill(body=""));src=open(ROOT+"/say/index.html",encoding="utf8").read();ok('name="say-ai"' in src,"有 AI 开关")
+        cx.route(re.compile(r"/say/(\?.*)?$"),lambda r:r.fulfill(body=re.sub(r'(name="say-ai" content=")[^"]*',r"\g<1>"+AI,src),content_type="text/html; charset=utf-8"))
+        def api(r):
+            if r.request.method=="OPTIONS":return r.fulfill(status=204,headers={"access-control-allow-origin":"*","access-control-allow-headers":"content-type"})
+            st["n"].append(json.loads(r.request.post_data))
+            if st["m"]=="dead":return r.abort()
+            r.fulfill(status=200 if st["m"]!="full" else 429,headers={"access-control-allow-origin":"*"},content_type="application/json",body=json.dumps({**G,"danger":"crisis"} if st["m"]=="danger" else G))
+        cx.route(AI,api);g=cx.new_page();g.on("pageerror",lambda e:err.append(str(e)));g.goto(B+"/say/?lang=zh");ok(g.is_visible("#aion"),"说明会交给 AI")
+        def ask(t):g.fill("#they",t);g.click("#how");g.wait_for_function("!document.querySelector('#ans').classList.contains('wait')")
+        ask("周六出来走走呗");ok("AI温柔一" in g.inner_text("#acards") and "对方约你出来"==g.inner_text("#ans h2"),"用 AI 的回法");g.locator("#acards .card button").first.click();ok("AI温柔二" in g.inner_text("#acards"),"AI 换一句")
+        g.locator("#goal button").nth(2).click();g.wait_for_timeout(150);ok(st["n"][-1]["goal"]=="n","选了目的会重新问 "+str(st["n"][-1]));ok(g.evaluate("document.documentElement.scrollWidth-innerWidth")<=0,"AI 页不溢出")
+        for m in("dead","full"):st["m"]=m;ask("周六一起吃火锅吗");ok("周六" in g.inner_text("#acards") and "AI" not in g.inner_text("#acards"),"AI 断了用本机 "+m)
+        st["m"]="ok";k=len(st["n"]);ask("我不想活了");ok(len(st["n"])==k and g.is_visible("#amind"),"危险的话不发出去，直接给支持");st["m"]="danger";ask("今天天气真好");ok(g.is_visible("#amind"),"AI 认出危险，也转到支持");ok(not err,"AI 报错 "+str(err[:2]));cx.close()
     b.close()
 print(f"{n-len(bad)}/{n} 通过");raise SystemExit(bool(bad))

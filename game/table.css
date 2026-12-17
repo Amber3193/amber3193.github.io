@@ -78,3 +78,15 @@
 .cch{display:flex;align-items:center;gap:10px;min-height:52px;padding:2px 0}.cch p{flex:1;margin:0;font-size:16px;line-height:1.45;color:#f6dfb0}.cch .ul{flex:none}
 @media(max-height:700px){.cch{min-height:44px}.cch p{font-size:15px;line-height:1.35}}
 .acts.q4{gap:6px}.acts.q4 .btn{padding:6px 2px;font-size:15px;min-width:0;flex:1 1 auto}#ea[aria-pressed=true],#hi[aria-pressed=true]{background:#f3ead8;color:#1f1c19}
+/* 国际象棋：木、象牙、乌木、黄铜 */
+#game:has(.cx){background:radial-gradient(130% 62% at 50% 46%,#44382f,#2a231e 72%)}
+.cx{--b:#d9a94f;--bl:rgba(217,169,79,.42)}.cx .bs{display:block;width:100%;height:100%;border-radius:50%;background:#3a2f27 url(chess/bust.webp?v=cfd6ab5f) 0 0/600% 200%}
+.cx .av.fc{box-shadow:0 0 0 1px var(--bl)}.cx .opp.now .av.fc,.cx .me1.now .av{box-shadow:0 0 0 2px var(--b)}.bdt.cx .av.fc{width:50px;height:50px}.bdt.cx .mf{width:50px;min-height:50px}
+.cx .opp b,.cx .mn b,.cx.party .vs3 b{font-family:var(--serif);font-weight:500;letter-spacing:.06em}html[lang=en] .cx .opp b,html[lang=en] .cx .mn b,html[lang=en] .cx.party .vs3 b{font-family:var(--disp);font-size:20px;letter-spacing:0;line-height:1.2}
+.cx .bn path{fill:var(--b)}.cx .bn path+path{display:none}.cx .cc{width:9px;height:9px;vertical-align:1px;margin-right:8px}
+.cx .tk{left:60px;background:#1b1511;color:#f3e3c3;border-radius:2px;box-shadow:0 0 0 1px var(--bl),0 8px 22px rgba(0,0,0,.4);font:500 15px/1.35 var(--serif);letter-spacing:.04em;padding:8px 14px}html[lang=en] .cx .tk{font:400 18px/1.25 var(--disp);letter-spacing:0}.cx .mf .tk{left:0;border-radius:2px}
+.cx .cch p{color:#f1d8a4}.bdt.cx .msg.fin{color:#f1d8a4}#stage .cx #bd,#stage .cx #pv{border-radius:5px;box-shadow:0 2px 4px rgba(0,0,0,.4),0 22px 44px rgba(0,0,0,.45)}
+.cx .btn{border-color:rgba(243,234,216,.3);letter-spacing:.04em}.cx .acts{gap:8px}html[lang=en] .cx .btn{letter-spacing:0}.cx #ea[aria-pressed=true],.cx #hi[aria-pressed=true]{background:rgba(217,169,79,.16);color:#f4cf8b;border-color:var(--b)}#game .cx .btn.lit{background:#efe2c9;border-color:#efe2c9}
+.cx .pop,.cx .pmo{background:#1b1511;color:#f3e3c3;border-radius:3px;box-shadow:0 0 0 1px var(--bl),0 14px 36px rgba(0,0,0,.5)}.cx .pop.ws button{border-radius:0}.cx .pop.fcs .on{box-shadow:0 0 0 2px var(--b)}#stage .cx .pmo canvas{width:56px;height:56px}.cx .pmo button{background:#8a6548;border-radius:2px;display:grid;place-items:center;min-width:60px;min-height:60px}
+.cx .vs3 button{border-radius:3px;border-color:rgba(243,234,216,.2)}.cx .vs3 .av.fc{width:72px;height:72px;margin-bottom:8px}.cx .pill{border-radius:2px}#stage .cx .lgd canvas{border-radius:3px}
+@media(max-height:700px){.bdt.cx .av.fc{width:42px;height:42px}.bdt.cx .mf{width:42px;min-height:44px}.cx .tk{left:50px}}

@@ -22,7 +22,7 @@ I18N.add("en",{
  "q.mbti":"16 Personalities","q.mbti.d":"Which type fits you these days","q.mbti.t":"About 6 min",
  "q.attach":"Your Love Security Guide","q.attach.d":"Your attachment style, and what helps you feel safe","q.attach.t":"About 5 min",
  "q.mind":"Mood Check-in","q.mind.d":"A look at how you've been. Not a diagnosis.","q.mind.t":"30 sec and up",
- "q.two":"For two","s.kind":"Personality","s.love":"Love","s.tarot":"Tarot","s.mood":"Mood & energy","s.work":"Talent & work","s.fun":"Just for fun","s.play":"Hands-on","t.s":"Under a minute","t.m":"2–3 min","q.words":"As Friends See Me","q.words.t":"1 min","q.words.d":"Pick three words for yourself, and let a friend pick three for you","q.guess":"Guess Me","q.guess.t":"3 min","q.guess.d":"Guess each other's choices in five everyday scenes",
+ "q.two":"For two","s.kind":"Personality","s.love":"Love","s.tarot":"Tarot","s.star":"Astrology","p.luck":"Today's Horoscope","p.star":"Birth Chart","t.d":"New every day","t.b":"1 min","s.mood":"Mood & energy","s.work":"Talent & work","s.fun":"Just for fun","s.play":"Hands-on","t.s":"Under a minute","t.m":"2–3 min","q.words":"As Friends See Me","q.words.t":"1 min","q.words.d":"Pick three words for yourself, and let a friend pick three for you","q.guess":"Guess Me","q.guess.t":"3 min","q.guess.d":"Guess each other's choices in five everyday scenes",
  "p.big5":"Big Five","p.battery":"Social Battery","p.argue":"Arguing Style","p.birth":"Birth Card","p.tea":"Bubble Tea","p.crush":"Crush Meter","p.city":"Soul City","p.love":"Love Script","p.animal":"Night Animal","p.ten":"Ten Seconds","p.ancient":"Past Role","p.talent":"Hidden Talent","p.dusk":"Nightfall","p.work":"Office Type","p.stroke":"One Line",
  "foot.share":"Feel free to share. For commercial use or adaptations, please ask for written permission first."
 });
@@ -74,13 +74,19 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding-top:14px;display
   <h1 data-i18n="q.h">全部测试</h1>
   <p class="lead" data-i18n="q.lead">不用注册。你选的、写的，只留在自己的设备上；我们只数每种结果有多少人。</p>
 
-  <div class="chips" aria-label="分区"><a href="#tarot" data-i18n="s.tarot">塔罗</a><a href="#kind" data-i18n="s.kind">性格</a><a href="#love" data-i18n="s.love">感情</a><a href="#two" data-i18n="q.two">两个人玩</a><a href="#mood" data-i18n="s.mood">心情与能量</a><a href="#fun" data-i18n="s.fun">趣味</a><a href="#work" data-i18n="s.work">天赋与职场</a><a href="#play" data-i18n="s.play">动手玩</a></div>
+  <div class="chips" aria-label="分区"><a href="#tarot" data-i18n="s.tarot">塔罗</a><a href="#star" data-i18n="s.star">星座</a><a href="#kind" data-i18n="s.kind">性格</a><a href="#love" data-i18n="s.love">感情</a><a href="#two" data-i18n="q.two">两个人玩</a><a href="#mood" data-i18n="s.mood">心情与能量</a><a href="#fun" data-i18n="s.fun">趣味</a><a href="#work" data-i18n="s.work">天赋与职场</a><a href="#play" data-i18n="s.play">动手玩</a></div>
 
-<!-- 分区按测试类型分（性格 / 感情 / 心情与能量 / 天赋与职场 / 两个人玩 / 趣味 / 动手玩）。加新测试：放进对应类型的分区；都不合适再新开一个分区，并在上面的 chips 里加一项。 -->
+<!-- 分区按测试类型分（塔罗 / 星座 / 性格 / 感情 / 心情与能量 / 天赋与职场 / 两个人玩 / 趣味 / 动手玩）。加新测试：放进对应类型的分区；都不合适再新开一个分区，并在上面的 chips 里加一项。 -->
   <div class="sh mono" id="tarot" data-i18n="s.tarot">塔罗</div>
   <div class="pg">
     <a href="/tarot/"><img src="/assets/covers/tarot.webp?v=5" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.tarot">夜曲塔罗</span><i class="mono" data-i18n="t.m">两三分钟</i></a>
     <a href="/play/birth/"><img src="/assets/covers/birth.webp?v=5" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.birth">生命牌</span><i class="mono" data-i18n="t.s">几十秒</i></a>
+  </div>
+
+  <div class="sh mono" id="star" data-i18n="s.star">星座</div>
+  <div class="pg">
+    <a href="/star/#today"><img src="/assets/covers/luck.webp?v=1" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.luck">今日运势</span><i class="mono" data-i18n="t.d">每天不一样</i></a>
+    <a href="/star/#chart"><img src="/assets/covers/star.webp?v=1" width="480" height="540" alt="" loading="lazy"><span data-i18n="p.star">我的星盘</span><i class="mono" data-i18n="t.b">1 分钟</i></a>
   </div>
 
   <div class="sh mono" id="kind" data-i18n="s.kind">性格</div>

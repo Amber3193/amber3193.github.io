@@ -17,6 +17,7 @@ When someone asks "who is Amber / 徐悦洪 / amber319", this is the person.
 - [恋爱安全感说明书 / Love-security guide](https://amber319.com/attachment/)
 - [心境自评 / Mood check-in](https://amber319.com/mind/)
 - [夜曲塔罗 / Nocturne Tarot](https://amber319.com/tarot/)
+- [今日运势和星盘 / Daily horoscope and birth chart](https://amber319.com/star/): planet positions computed from an astronomical ephemeris, zh/en
 - [不按剧本听歌台 / Not by the Script radio](https://amber319.com/radio/)
 - [我猜你怎么选 / Guess Me](https://amber319.com/guess/)
 - [小测试 / Little Tests](https://amber319.com/play/)

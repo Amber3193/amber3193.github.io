@@ -32,3 +32,4 @@
 .sheet .stk{color:#a4472f;font-size:15.5px}.sheet .inf{font-size:15px;margin-top:8px}.sheet .inf .ul{color:var(--ink)}#stage .gift canvas{width:90px;height:150px;margin:10px auto 0;position:static;display:block;touch-action:auto}
 .shf{justify-content:flex-start;overflow-y:auto;background:#efe7d9}.shf h2{font-size:27px;margin-top:20px}.shf>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:18px 8px;width:100%;max-width:620px}.shf figure{margin:0;text-align:center}.shf canvas{width:90px;height:150px}.shf .no canvas{filter:grayscale(1) opacity(.16)}.shf figcaption{font-size:13.5px;color:var(--soft)}.shf .btn{margin:8px 0 20px}
 @media(max-width:350px){.hd{display:none}.tl{gap:0}.tl button{padding:0 6px}}
+#stage .tp{position:static;display:block;width:260px;height:130px;margin:0 auto 8px;touch-action:auto;background:#e6dac6;border-radius:10px}#stage .tp.dk{background:#23333d}

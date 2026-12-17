@@ -53,10 +53,12 @@ function step(h){
 function blub(f0,f1,v,at=0,d=.16){if(!G.snd)return;const a=G.audio();if(!a)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain(),l=a.createBiquadFilter();l.type='lowpass';l.frequency.value=2800;o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(l).connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}
 /* 水滴：一个清亮的主音，带一点点泛音，后面跟一声很轻的回响 */
 function drip(f,v,at=0,d=.6){for(const[w,e]of[[0,1],[.13,.28]]){blub(f*.97,f,v*e,at+w,d);blub(f*2,f*2,v*.26*e,at+w,d*.45);blub(f*3,f*3,v*.07*e,at+w,d*.2)}}
-/* 放下和落定：和合成同一种音色、同一个调，小的音高、大的音低；松手一个音，落定低五度接住 */
-const PLACE=[1109,988,880,740,659,554,494,440,440,440,440],touch=(k,v,low,at=0)=>{const f=PLACE[k]*(low?2/3:1);blub(f,f,v,at,.55);blub(f*2,f*2,v*.16,at,.22);blub(f,f,v*.26,at+.15,.5);blub(f,f,v*.09,at+.30,.45)};
+/* 玻璃轻碰：脆 = 亮，而且收得快。不到二十毫秒落到一成多，只留一点点空气；几个音不成整数倍才像玻璃 */
+function clink(f,v,at=0){if(!G.snd)return;const a=G.audio();if(!a)return;const t=a.currentTime+at;for(const[q,g,tail]of[[1,1,.24],[1.71,.42,.12],[.58,.3,.10],[2.63,.2,.06]]){const o=a.createOscillator(),n=a.createGain(),V=v*g;o.type='sine';o.frequency.value=f*q*(1+(R()-.5)*.012);n.gain.setValueAtTime(0,t);n.gain.linearRampToValueAtTime(V,t+.0012);n.gain.exponentialRampToValueAtTime(V*.13,t+.017);n.gain.exponentialRampToValueAtTime(.00005,t+.017+tail);o.connect(n).connect(a.destination);o.start(t);o.stop(t+.06+tail)}G.noise(.006,v*.5,3400,at)}
+/* 小的亮、大的沉一点 */
+const ring=b=>1250+9200/(b.r+1.2);
 let thud=0;
-function bump(b,v){b.sv+=Math.min(3.2,v*.02);if(!b.hit){b.hit=1;if(!calm){{if(clock-thud>.07){thud=clock;touch(b.k,Math.min(.06,.022+v*.0004),1)}}}}}
+function bump(b,v){b.sv+=Math.min(3.2,v*.02);const first=!b.hit;b.hit=1;if(calm||clock-thud<.06||!first&&(v<46||clock-(b.snd||0)<.18))return;thud=b.snd=clock;clink(ring(b)*(.96+R()*.08),Math.min(.24,.08+v*.0014)*(first?1:.6))}
 /* 两只变一只 */
 function merge([a,b]){B=B.filter(q=>q!==a&&q!==b);const k=a.k,x=(a.x+b.x)/2,y=(a.y+b.y)/2;run++;let gain=PTS(k+1);
  if(k===LAST){gain=200;if(!calm){pops.push({x,y,a:2.4,t:T('两只狮鬃回大海了 +200','Back to the open sea +200')});for(let i=0;i<40;i++)bubble(x,y,KIND[k].r)}}
@@ -65,7 +67,7 @@ function merge([a,b]){B=B.filter(q=>q!==a&&q!==b);const k=a.k,x=(a.x+b.x)/2,y=(a
  if(run>1)gain+=PTS(k)*(run-1);score+=gain;if(calm)return;
  fx.push({x,y,r:KIND[Math.min(LAST,k+1)].r,k:Math.min(LAST,k+1),a:1});for(let i=0;i<5+k*2;i++)bubble(x,y,KIND[k].r);if(run>1||k>3)pops.push({x,y,a:1.25,t:'+'+gain+(run>1?'  ×'+run:'')});
  /* 越大的声音越低越厚，连着合就一路往上走 */
- const P=[0,2,4,7,9,12,14],f=440*2**(P[Math.min(6,run-1+(LAST-k)%4)]/12);blub(f*.75,f*1.5,.09,0,.08);drip(f,.12,.04,.55+k*.04);drip(f*1.5,.06,.12,.5+k*.04);if(k>4)blub(220,196,.10,.02,.5);
+ const P=[0,2,4,7,9,12,14],f=440*2**(P[Math.min(6,run-1+(LAST-k)%4)]/12);clink(1500+R()*260,.2,0);blub(f*.9,f*1.9,.15,0,.045);drip(f,.12,.04,.55+k*.04);drip(f*1.5,.06,.12,.5+k*.04);if(k>4)blub(220,196,.10,.02,.5);
  try{navigator.vibrate&&navigator.vibrate(k>5?[18,30,28]:12)}catch(e){}
  if(tut===2){tut=0;G.store.set('jelly_tut','1')}hud()}
 const bubble=(x,y,r)=>{if(bub.length<90){const a=R()*TAU,d=r*(.4+R()*.7);bub.push({x:x+Math.cos(a)*d,y:y+Math.sin(a)*d,r:.4+R()*1.3,v:9+R()*22,p:R()*6,a:.6+R()*.7})}};
@@ -73,7 +75,7 @@ const bubble=(x,y,r)=>{if(bub.length<90){const a=R()*TAU,d=r*(.4+R()*.7);bub.pus
 const face=(k,z,on=1)=>`<i style="display:inline-block;width:${z};aspect-ratio:1;border-radius:50%;flex:none;${on?`background:url(${SRC}${k}.webp${VER}) center/94% no-repeat,radial-gradient(circle at 50% 35%,#3b9aac,#14506a);box-shadow:inset 0 0 5px rgba(225,250,252,.75)`:'background:#dcd6cb'}" role="img" aria-label="${on?nm(k):''}"></i>`;
 function hud(){if(calm)return;G.hud(`<b>${score}</b><span style="display:inline-flex;align-items:center;align-self:center"><small style="margin:0 8px 0 0">${T('下一只','Next')}</small>${face(next,'34px')}</span>`)}
 const inr=x=>{const r=KIND[cur].r;return Math.max(r,Math.min(WW-r,x))};
-function drop(){if(ended||cur<0)return;if(cool>0){queue=true;return}queue=false;const b=body(cur,inr(aim)+(R()-.5)*.02,-TOP+13);b.vy=20;B.push(b);run=0;cur=next;next=pick();cool=.5;if(tut===1)tut=2;if(!calm){touch(B[B.length-1].k,.04);hud()}}
+function drop(){if(ended||cur<0)return;if(cool>0){queue=true;return}queue=false;const b=body(cur,inr(aim)+(R()-.5)*.02,-TOP+13);b.vy=20;B.push(b);run=0;cur=next;next=pick();cool=.5;if(tut===1)tut=2;if(!calm){clink(2900,.06);hud()}}
 /* 堆过瓶口：停在线上两秒多才算，路过不算 */
 function watch(dt){let over=false;for(const b of B){b.up=b.age>.9&&b.y-b.r<0;if(b.up)over=true}
  if(over){warn+=dt;if(!calm&&warn>.35&&(tick-=dt)<=0){tick=.42;blub(392,370,.09,0,.16)}}else{warn=Math.max(0,warn-dt*2);tick=0}

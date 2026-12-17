@@ -30,6 +30,7 @@ I18N.add("en",{
  "v.h":"Films, <i>made and edited.</i>",
  "v.1t":"A custom film","v.1":"You bring an idea or a story. I take it to a finished film.","v.1a":"Watch a music video I made →",
  "v.2t":"Editing","v.2":"You have footage. I cut it and add music and captions.",
+ "v.still":"Stills from One Day · 144 years of the Sagrada Família, from dawn to nightfall. Every stone is modelled on a computer.",
  "v.cap":"One Day · 144 years of the Sagrada Família in 67 seconds. Every stone is modelled on a computer.",
  "b.1t":"An AI team","b.1":"One AI works, another checks. You only make the calls.","b.1a":"Watch mine at work ↑",
  "b.2t":"A knowledge base","b.2":"Your experience goes in. Ask a question, get it back.",
@@ -333,6 +334,8 @@ html[lang="en"] #work h4{font-family:var(--disp);font-size:21px;line-height:1.2;
 #work .biz{margin-top:56px}
 #work .film{margin-top:20px}#work .film[hidden]{display:none}
 #work .film video{width:100%;display:block;aspect-ratio:16/9;border-radius:12px;background:#070708;box-shadow:0 18px 48px rgba(31,26,20,.18)}
+#film:not([hidden])~#film-still{display:none}
+#work .still{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#work .still img{width:100%;height:auto;display:block;border-radius:6px}#work .still .big,#work .still figcaption{grid-column:1/-1}#work .still .big{border-radius:12px}
 #work .film figcaption{margin-top:10px;font-size:12.5px;line-height:1.6;color:var(--dim)}
 @media (min-width:760px){#work .rows.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #work .rows{margin-top:18px;border-top:1px solid var(--line)}
@@ -406,6 +409,12 @@ html[lang="en"] #work h4{font-family:var(--disp);font-size:21px;line-height:1.2;
         <figure class="film" id="film" hidden>
           <video controls playsinline preload="none" poster="/assets/film/one-day.jpg" src="/assets/film/one-day.mp4"></video>
           <figcaption data-i18n="v.cap">《一天》· 圣家堂的 144 年，67 秒讲完。每一块石头都是在电脑里搭出来的。</figcaption>
+        </figure>
+        <!-- 高清原片放好、上面的 hidden 去掉以后，这组剧照会自动收起 -->
+        <figure class="film still" id="film-still">
+          <img class="big" src="/assets/film/one-day.jpg" width="720" height="405" alt="圣家堂夜景，主塔亮着十字架" loading="lazy" decoding="async">
+          <img src="/assets/film/s1.jpg" width="720" height="405" alt="1896 年的圣家堂工地" loading="lazy" decoding="async"><img src="/assets/film/s2.jpg" width="720" height="405" alt="1977 年的圣家堂" loading="lazy" decoding="async"><img src="/assets/film/s3.jpg" width="720" height="405" alt="2018 年日落时的圣家堂" loading="lazy" decoding="async">
+          <figcaption data-i18n="v.still">《一天》剧照 · 圣家堂的 144 年，从清晨建到入夜。每一块石头都是在电脑里搭出来的。</figcaption>
         </figure>
         <ul class="rows two">
           <li><h4 data-i18n="v.1t">定制视频</h4><p data-i18n="v.1">你有想法或故事，我把它做成完整的片子。</p><a href="/radio/?t=14" data-k="定制视频"><span data-i18n="v.1a">看一支我做的 MV →</span></a></li>

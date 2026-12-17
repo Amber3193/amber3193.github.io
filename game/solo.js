@@ -1,4 +1,4 @@
-/* 小游戏 · 一个人玩：踩点、捞月亮、消消乐、叠高 */
+/* 小游戏 · 一个人玩：踩点、捞月亮、叠高 */
 (function(){
 "use strict";
 const G=Game,T=G.T,TAU=Math.PI*2,R=Math.random,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -157,45 +157,6 @@ G.add({id:'moon',sec:'solo',score:()=>score,u:[' 分',''],bg:'#1d2c3c',ink:'#f1e
   c.textAlign='center';pop.forEach(p=>{c.fillStyle=p.bad?'#ffb195':'#f6e6b8';c.font=(p.t.length>9?24:34)+'px "Cormorant Garamond","Noto Serif SC",serif';c.globalAlpha=Math.min(1,p.a);c.fillText(p.t,W/2,t+84-(1-p.a)*22);c.globalAlpha=1})}
 ,
  test:{get raw(){return{items,ang,dir,len,mode,held,bx:bx(),top:top(),KIND,big,stun,shark,level,score,goal,time,wait,boom}},get s(){return{level,score,goal,time,boom,mode,wait,items:items.map(i=>i.k),held:held&&held.k,shark:!!shark}},set(o){if(o.level){level=o.level;next();if(o.bare){pull=1;more=big=0;dbl=lucky=glove=chain=bet=false}}if(o.time)time=o.time;if(o.score)score=o.score;if(o.only)items=items.filter(i=>i.k===o.only);if(o.aim){const i=items.find(i=>i.k===o.aim);if(i){ang=Math.atan2(i.x-bx(),i.y-top());mode='down';return true}}}}
-});
-}
-
-/* ───── 消消乐 ───── */
-{
-const C=7,RW=8,COL=['#b4553f','#d3a24c','#5d7a6c','#50678a','#8d5a70','#e9dfcd'];let g,sel,score,moves,busy,combo,S,X0,Y0,drag,pops;
-const cell=(r,c)=>r>=0&&r<RW&&c>=0&&c<C?g[r][c]:null,mk=k=>({k,x:0,y:0,s:1});
-const geo=()=>{S=Math.min((G.W-24)/C,(G.H-24)/RW,74);X0=(G.W-S*C)/2;Y0=(G.H-S*RW)/2};
-function match(){const m=new Set();for(let r=0;r<RW;r++)for(let c=0;c<C;c++){const k=g[r][c]&&g[r][c].k;if(k===null||k===undefined)continue;for(const[dr,dc]of[[0,1],[1,0]]){let n=1;while(cell(r+dr*n,c+dc*n)&&cell(r+dr*n,c+dc*n).k===k)n++;if(n>2)for(let i=0;i<n;i++)m.add((r+dr*i)*C+c+dc*i)}}return m}
-const sw=(a,b)=>{const t=g[a[0]][a[1]];g[a[0]][a[1]]=g[b[0]][b[1]];g[b[0]][b[1]]=t};
-function can(){for(let r=0;r<RW;r++)for(let c=0;c<C;c++)for(const[dr,dc]of[[0,1],[1,0]])if(cell(r+dr,c+dc)){sw([r,c],[r+dr,c+dc]);const ok=match().size;sw([r,c],[r+dr,c+dc]);if(ok)return true}return false}
-function fill(){do{g=[];for(let r=0;r<RW;r++){g.push([]);for(let c=0;c<C;c++){let k;do k=Math.floor(R()*6);while((c>1&&g[r][c-1].k===k&&g[r][c-2].k===k)||(r>1&&g[r-1][c].k===k&&g[r-2][c].k===k));g[r].push(mk(k))}}}while(!can())}
-const hud=()=>G.hud(`<span><b>${score}</b><small>${T('分','pts')}</small></span><span><b>${moves}</b><small>${T('步','moves')}</small></span>`);
-const still=()=>g.every(r=>r.every(a=>Math.abs(a.x)+Math.abs(a.y)<.02));
-function go(a,b){if(busy||!cell(...b)||!cell(...a))return;sel=null;drag=null;sw(a,b);const A=g[a[0]][a[1]],B=g[b[0]][b[1]],dr=b[0]-a[0],dc=b[1]-a[1];A.x=dc;A.y=dr;B.x=-dc;B.y=-dr;combo=0;busy={t:'swap',a,b};G.tone(420,.08,.07)}
-function step(){if(busy.t==='swap'||busy.t==='fall'){const m=match();if(m.size){if(busy.t==='swap')moves--;combo++;score+=m.size*10*combo;G.note(combo+1);m.forEach(i=>{const a=g[i/C|0][i%C];a.die=1;pops.push({x:X0+(i%C+.5)*S,y:Y0+((i/C|0)+.5)*S,k:a.k,a:1})});busy={t:'die',w:.2};hud()}else if(busy.t==='swap'){const{a,b}=busy;sw(a,b);const A=g[a[0]][a[1]],B=g[b[0]][b[1]],dr=b[0]-a[0],dc=b[1]-a[1];A.x=dc;A.y=dr;B.x=-dc;B.y=-dr;busy={t:'back'}}else end()}
- else if(busy.t==='back')busy=null;
- else if(busy.t==='die'){for(let c=0;c<C;c++){const keep=[];for(let r=RW-1;r>=0;r--)if(!g[r][c].die)keep.push([g[r][c],r]);let n=0;for(let r=RW-1;r>=0;r--){const e=keep[RW-1-r];if(e){g[r][c]=e[0];e[0].y=e[1]-r}else{n++;g[r][c]=mk(Math.floor(R()*6))}}for(let r=0;r<n;r++)g[r][c].y=-n-.2}busy={t:'fall'}}}
-function end(){busy=null;if(moves<=0)return G.over(score);if(!can()){fill();g.forEach((r,i)=>r.forEach(a=>a.y=-RW+i*.2));busy={t:'fall'}}}
-function gem(c,k,x,y,s,al=1){const r=s*.37;c.save();c.globalAlpha=al;c.translate(x,y);c.fillStyle=COL[k];c.beginPath();
- if(k===0){c.moveTo(0,r*.95);c.bezierCurveTo(-r*1.7,-r*.1,-r*.8,-r*1.25,0,-r*.45);c.bezierCurveTo(r*.8,-r*1.25,r*1.7,-r*.1,0,r*.95)}
- else if(k===1)c.arc(0,0,r*.95,0,TAU);
- else if(k===2){c.moveTo(-r*.85,r*.85);c.quadraticCurveTo(-r*1,-r*.8,r*.9,-r*.9);c.quadraticCurveTo(r*.9,r*.9,-r*.85,r*.85)}
- else if(k===3){c.moveTo(0,-r*1.12);c.bezierCurveTo(r*.5,-r*.4,r*.85,0,r*.8,r*.35);c.arc(0,r*.28,r*.8,0,Math.PI);c.bezierCurveTo(-r*.85,0,-r*.5,-r*.4,0,-r*1.12)}
- else if(k===4){for(let i=0;i<5;i++){const a=i*TAU/5-Math.PI/2;c.moveTo(0,0);c.arc(Math.cos(a)*r*.56,Math.sin(a)*r*.56,r*.46,0,TAU)}}
- else{c.moveTo(0,-r*1.1);c.quadraticCurveTo(r*.18,-r*.18,r*1.1,0);c.quadraticCurveTo(r*.18,r*.18,0,r*1.1);c.quadraticCurveTo(-r*.18,r*.18,-r*1.1,0);c.quadraticCurveTo(-r*.18,-r*.18,0,-r*1.1)}
- c.fill();if(k===5){c.strokeStyle='#8c7c62';c.lineWidth=1.4;c.stroke()}c.fillStyle='rgba(255,255,255,.28)';if(k===1){c.beginPath();c.arc(-r*.3,-r*.32,r*.26,0,TAU);c.fill()}if(k===2){c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.6;c.beginPath();c.moveTo(-r*.7,r*.7);c.quadraticCurveTo(-r*.1,0,r*.6,-r*.6);c.stroke()}if(k===3){c.beginPath();c.ellipse(-r*.32,r*.3,r*.14,r*.3,.3,0,TAU);c.fill()}if(k===4){c.fillStyle='#e8c98b';c.beginPath();c.arc(0,0,r*.25,0,TAU);c.fill()}if(k===0){c.beginPath();c.ellipse(-r*.45,-r*.35,r*.2,r*.13,-.6,0,TAU);c.fill()}c.restore()}
-const at=(x,y)=>{const c=Math.floor((x-X0)/S),r=Math.floor((y-Y0)/S);return cell(r,c)?[r,c]:null};
-G.add({id:'match',sec:'solo',score:()=>score,u:[' 分',''],bg:'#cdbca4',ink:'#1f1c19',name:['消消乐','Match three'],line:['三个连一起就消掉，30 步','Line up three, 30 moves'],
- how:['往旁边滑一下，交换两个。三个一样的连成一线就消掉。一共 30 步，连着消分更高。','Swipe to swap two neighbours. Three alike in a line will clear. You have 30 moves, and chains score more.'],
- cover:(()=>{const s=(x,y,k)=>`<g transform="translate(${x} ${y})">${['<path d="M0 17C-30-2-14-22 0-8 14-22 30-2 0 17" fill="#b4553f"/>','<circle r="17" fill="#d3a24c"/>','<path d="M-15 15Q-18-14 16-16 16 16-15 15" fill="#5d7a6c"/>','<path d="M0-20C9-7 15 0 14 6A14 14 0 0 1-14 6C-15 0-9-7 0-20" fill="#50678a"/>'][k]}</g>`;let o='';[[1,0,3],[2,1,0],[1,1,1],[3,2,0]].forEach((r,i)=>r.forEach((k,j)=>o+=s(32+j*48,32+i*46,k)));return svg('#e6dac6',o)})(),
- init(){geo();fill();sel=drag=null;score=0;moves=30;busy=null;combo=0;pops=[];if(G.state==='play')hud()},resize:geo,
- down(x,y){if(busy)return;const a=at(x,y);if(!a){sel=null;return}if(sel&&Math.abs(sel[0]-a[0])+Math.abs(sel[1]-a[1])===1)return go(sel,a);sel=a;drag={a,x,y}},
- move(x,y){if(!drag||busy)return;const dx=x-drag.x,dy=y-drag.y;if(Math.max(Math.abs(dx),Math.abs(dy))>S*.35){const a=drag.a;go(a,Math.abs(dx)>Math.abs(dy)?[a[0],a[1]+Math.sign(dx)]:[a[0]+Math.sign(dy),a[1]]);drag=null}},up(){drag=null},
- update(dt){pops=pops.filter(p=>(p.a-=dt*3)>0);const v=dt*(busy&&busy.t==='fall'?13:8);g.forEach(r=>r.forEach(a=>{a.x=Math.abs(a.x)<v?0:a.x-Math.sign(a.x)*v;a.y=Math.abs(a.y)<v?0:a.y-Math.sign(a.y)*v;if(a.die)a.s=Math.max(0,a.s-dt*6)}));if(busy){if(busy.t==='die'){if((busy.w-=dt)<=0)step()}else if(still())step()}},
- draw(c,W,H){c.fillStyle='#e6dac6';c.fillRect(X0-8,Y0-8,S*C+16,S*RW+16);c.save();c.beginPath();c.rect(X0-8,Y0-8,S*C+16,S*RW+16);c.clip();for(let r=0;r<RW;r++)for(let q=0;q<C;q++)if((r+q)%2){c.fillStyle='rgba(140,110,70,.09)';c.fillRect(X0+q*S,Y0+r*S,S,S)}
-  if(sel){c.strokeStyle='#1f1c19';c.lineWidth=2;c.strokeRect(X0+sel[1]*S+3,Y0+sel[0]*S+3,S-6,S-6)}
-  g.forEach((row,r)=>row.forEach((a,q)=>a.s>0&&gem(c,a.k,X0+(q+.5+a.x)*S,Y0+(r+.5+a.y)*S,S*a.s)));pops.forEach(p=>{c.globalAlpha=p.a;c.strokeStyle=COL[p.k];c.lineWidth=2;c.beginPath();c.arc(p.x,p.y,S*(.3+(1-p.a)*.45),0,TAU);c.stroke();c.globalAlpha=1});c.restore()},
- test:{state:()=>({g:g.map(r=>r.map(a=>a.k)),S,X0,Y0,busy:!!busy,moves,score}),hint(){for(let r=0;r<RW;r++)for(let c=0;c<C;c++)for(const[dr,dc]of[[0,1],[1,0]])if(cell(r+dr,c+dc)){sw([r,c],[r+dr,c+dc]);const ok=match().size;sw([r,c],[r+dr,c+dc]);if(ok)return[r,c,r+dr,c+dc]}}}
 });
 }
 

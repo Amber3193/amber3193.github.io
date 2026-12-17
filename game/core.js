@@ -73,9 +73,9 @@ function route(){leave();const h=parse(),g=games[h.id];duel=g&&h.v!==undefined&&
  if(g.dom){$('#stage').innerHTML='<div id="dom"></div>';state='play';g.id==='t'||ev(g.id+'_start');g.dom($('#dom'),h.c)}
  else{$('#stage').innerHTML='<canvas></canvas><div id="vs" hidden></div>';cv=$('#stage canvas');cx=cv.getContext('2d');
   const p=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-  cv.onpointerdown=e=>{e.preventDefault();if(state==='play'){try{cv.setPointerCapture(e.pointerId)}catch(_){}g.down&&g.down(...p(e))}};
-  cv.onpointermove=e=>{state==='play'&&g.move&&e.buttons&&g.move(...p(e))};
-  cv.onpointerup=cv.onpointercancel=e=>{state==='play'&&g.up&&g.up(...p(e))};
+  cv.onpointerdown=e=>{e.preventDefault();if(state==='play'){try{cv.setPointerCapture(e.pointerId)}catch(_){}g.down&&g.down(...p(e),e.pointerId)}};
+  cv.onpointermove=e=>{state==='play'&&g.move&&e.buttons&&g.move(...p(e),e.pointerId)};
+  cv.onpointerup=cv.onpointercancel=e=>{state==='play'&&g.up&&g.up(...p(e),e.pointerId)};
   ro=new ResizeObserver(size);size();G.ready();ro.observe(cv);last=performance.now();raf=requestAnimationFrame(loop)}}
 function home(){document.querySelectorAll('[data-sec]').forEach(el=>{el.innerHTML=order.filter(i=>games[i].sec===el.dataset.sec).map(i=>{const g=games[i];return`<button data-id="${i}"><img src="/assets/covers/g-${i}.webp?v=5" width="480" height="540" alt="" loading="lazy"><b>${T(...g.name)}</b><span>${T(...g.line)}</span></button>`}).join('')});
  document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const u=games[b.dataset.id].href;if(u){location.href=u;return}audio();location.hash=b.dataset.id})}

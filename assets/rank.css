@@ -10,7 +10,7 @@ html[lang=en] .rkh b{font-family:var(--disp);font-size:22px;letter-spacing:0}
 .rk .row{margin-top:14px}
 .rkm{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:4px}.rkt{min-height:44px;font-size:14px;color:var(--soft);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .rkf{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:12px}.rkf input{min-height:52px;width:100%;padding:0 14px;font:16px/1.2 inherit;font-size:16px;color:inherit;background:rgba(255,255,255,.6);border:1px solid rgba(31,28,25,.3);border-radius:2px;outline-offset:2px;-webkit-user-select:auto;user-select:auto}.rkf .btn{padding:8px 20px}.rkf small{grid-column:1/-1;font-size:13px;line-height:1.5;color:var(--soft)}
-.rkc{width:100%;min-height:84px;margin-top:8px;padding:10px;font:14px/1.5 inherit;border:1px solid rgba(31,28,25,.3);background:rgba(255,255,255,.6);color:inherit;-webkit-user-select:auto;user-select:auto}
+.rkc{display:block;grid-column:1/-1;width:100%;min-height:84px;margin-top:8px;padding:10px;font:14px/1.5 inherit;border:1px solid rgba(31,28,25,.3);background:rgba(255,255,255,.6);color:inherit;-webkit-user-select:auto;user-select:auto}
 .rkr{display:flex;gap:8px;overflow-x:auto;margin-top:8px;scrollbar-width:none}.rkr::-webkit-scrollbar{display:none}.rkr button{flex:none;min-height:44px;font-size:14px;color:var(--soft);padding:0 2px;margin-right:8px}.rkr .on{color:inherit;border-bottom:1.5px solid currentColor}
 /* 小屏手机：给上面的画留一点位置，榜往下滑着看 */
 #game .sheet{max-height:calc(100% - 92px);overflow-y:auto;-webkit-overflow-scrolling:touch}

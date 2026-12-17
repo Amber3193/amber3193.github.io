@@ -36,7 +36,7 @@ with sync_playwright() as pw:
                 if not (6 < x < vp[0] - 6 and 64 < y < vp[1] - 20): out.append(f"{S(p, 'step.y')} 的光在屏幕外 {x:.0f},{y:.0f}")
                 k = S(p, "left"); tap(x, y); step(130)
                 if S(p, "left") != k - 1: out.append(f"{S(p, 'step.y')} 点了光没反应")
-                if i in (3, 10) and guard == 1: shot(f"{i}a")
+                if i in (0, 1, 3, 10) and guard == 1: shot(f"{i}a")
             t = p.inner_text(".sg-c").strip(); words.append(t)
             if not t: out.append(f"第{i}步没有字")
             over = p.evaluate("()=>{const r=document.querySelector('.sg-c').getBoundingClientRect(),y=document.querySelector('.sg-y').getBoundingClientRect();return r.bottom>innerHeight||y.top<innerHeight*.4&&innerHeight>700}")
@@ -51,7 +51,7 @@ with sync_playwright() as pw:
         ok(tag + " 四个按钮都在屏幕里", p.evaluate("[...document.querySelectorAll('.sg-tools button')].every(b=>{const r=b.getBoundingClientRect();return r.bottom<=innerHeight&&r.right<=innerWidth&&r.height>=44})"))
         names = []
         for j in (13, 8):
-            x, y, _ = p.evaluate(f"()=>{{const X={X};X.draw();return X.proj({[[0, 13.5, 0] if j == 13 else [0, 10, -2.55]][0]})}}"); tap(x, y); step(5); names.append(p.inner_text(".sg-c"))
+            x, y, _ = p.evaluate(f"()=>{{const X={X};X.draw();return X.proj({[[0, 13.5, 0] if j == 13 else [0, 10, -2.35]][0]})}}"); tap(x, y); step(5); names.append(p.inner_text(".sg-c"))
         ok(tag + " 点塔会说出名字 " + "/".join(names), re.search("耶稣塔|Jesus", names[0]) and re.search("圣母塔|Mary", names[1]))
         a0 = S(p, "off[0]"); p.mouse.move(vp[0] / 2, 260); p.mouse.down(); p.mouse.move(vp[0] / 2 + 90, 270, steps=6); p.mouse.up(); ok(tag + " 拖动能环顾", abs(S(p, "off[0]") - a0) > .2)
         p.click("#sgH"); step(200); shot("hour"); p.click("#sgP"); p.wait_for_selector(".ov img"); p.wait_for_timeout(300); z = p.evaluate("document.querySelector('.ov img').src.length"); ok(tag + " 能存成图", z > 40000)

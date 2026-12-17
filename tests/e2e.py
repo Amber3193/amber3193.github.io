@@ -33,6 +33,14 @@ async def run():
             await pg.goto(B + path); await pg.wait_for_timeout(700)
         check(not errs, "首页与各测试页无脚本错误 " + (str(errs[:3]) if errs else ""))
 
+        print("右上角的语言按钮不压住别的字")
+        OVER = """(sel)=>{const f=document.querySelector('.i18n-fab').getBoundingClientRect();return [...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length&&e.textContent.trim()).filter(e=>{const r=document.createRange();r.selectNodeContents(e);return [...r.getClientRects()].some(b=>b.right>f.left-2&&b.left<f.right&&b.bottom>f.top&&b.top<f.bottom)}).map(e=>e.textContent)}"""
+        for lg in ("zh", "en"):
+            pq = await ctx.new_page(); watch(pq); await pq.set_viewport_size({"width": 390, "height": 844}); await pq.goto(B + "/attachment/?lang=" + lg); await pq.wait_for_timeout(300)
+            await pq.click("#startBtn"); await pq.wait_for_timeout(300); await pq.evaluate("document.getElementById('qcount').textContent='22 / 22'"); hit = await pq.evaluate(OVER, ".brand span"); check(not hit, f"恋爱安全感/{lg}：语言按钮没压住题号 {hit}")
+            await pq.goto(B + "/mbti/?lang=" + lg); await pq.wait_for_timeout(300)
+            br = await pq.evaluate("()=>{const r=document.getElementById('result');r.classList.add('on');const o=[...document.querySelectorAll('#tabs button')].filter(b=>{const t=b.textContent.trim();if(/\\s/.test(t)||!/^[a-z]+$/i.test(t))return false;const g=document.createRange();g.selectNodeContents(b);return new Set([...g.getClientRects()].map(x=>Math.round(x.top))).size>1||b.scrollWidth>b.clientWidth}).map(b=>b.textContent);r.classList.remove('on');return o}"); check(not br, f"16 型/{lg}：页签里的单词没有被拆成两行 {br}"); await pq.close()
+
         print("从 v1 迁移")
         await pg.evaluate("""()=>{localStorage.clear();localStorage.setItem('amber_portrait_v1',JSON.stringify({v:1,since:1796117194034,events:[
           {k:'mbti',t:1796117199538,d:{code:'INFP',pct:[50,50,50,50],ts:1796117199538}},

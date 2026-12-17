@@ -243,7 +243,7 @@ h1{font-family:var(--serif);font-size:34px;font-weight:900;letter-spacing:0;line
 
 .tabs button{transition:background .25s,color .25s,transform .15s}
 .tabs button:active{transform:scale(.96)}
-html[lang="en"] .tabs button{font-size:12.5px;padding:10px 2px;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+html[lang="en"] .tabs button{flex:1 1 auto;font-size:12.5px;padding:10px 4px;line-height:1.25;min-width:0}@media (max-width:360px){html[lang="en"] .tabs{gap:4px}html[lang="en"] .tabs button{font-size:11px;padding:10px 2px}}
 .pick button,.tri button{transition:background .2s,color .2s,border-color .2s,transform .15s}
 .pick button:active,.tri button:active{transform:scale(.95)}
 .pick button.me{border-color:var(--accent);color:var(--accent)}

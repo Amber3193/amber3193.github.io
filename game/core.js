@@ -85,7 +85,7 @@ G.boot=()=>{Rank.lang=()=>lang;Rank.ev=ev;document.querySelectorAll('.lang').for
  $('#back').onclick=()=>{location.hash=''};
  /* 手指抬起算一次正式操作：声音被系统打断后，从这里接上 */
  ['touchend','click'].forEach(t=>addEventListener(t,()=>{if(snd&&(!ac||ac.state!=='running'))audio();if(snd&&sil&&sil.paused)unmute()},{passive:true}));
- const sec=()=>{const e=/^#(solo|party)$/.test(location.hash)&&$(location.hash);e&&e.scrollIntoView()};addEventListener('hashchange',()=>{scrollTo(0,0);route();sec()});setTimeout(sec,60);
+ const sec=()=>{const e=/^#(solo|table|party)$/.test(location.hash)&&$(location.hash);e&&e.scrollIntoView()};addEventListener('hashchange',()=>{scrollTo(0,0);route();sec()});setTimeout(sec,60);
  addEventListener('keydown',e=>{if(state==='play'&&cur){if(cur.key&&cur.key(e.key))e.preventDefault();else if(e.key===' '&&cur.down&&!cur.dom&&e.target.tagName!=='BUTTON'){e.preventDefault();cur.down(W/2,H/2)}}});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(cur&&cur.hide)cur.hide();if(sil)sil.pause();/* 切走再回来，iPhone 上旧的声音通道常常变哑：关掉，下次点屏幕时重新开 */if(ac){try{ac.close()}catch(e){}ac=null}}});
  words();route()};

@@ -50,5 +50,12 @@ with sync_playwright() as p:
                 elif s["turn"] == 0: mine(pg)
                 pg.wait_for_timeout(35)
             ok(bool(seen), "电脑会说话：" + seen); ok(not errs, "页面没有报错 " + "; ".join(errs[:2]))
+    # 豆子、头像、说句话
+    pg = br.new_context(viewport={"width": 390, "height": 844}).new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.add_init_script("""try{localStorage.setItem('amber_lang','zh');localStorage.getItem('amber_game_beans')||localStorage.setItem('amber_game_beans','{"me":30,"m":50}')}catch(e){}""")
+    pg.goto(B + "/game/#gd", wait_until="load"); pg.click("#pcgo"); pg.wait_for_selector("#mf")
+    ok(pg.evaluate("Game.pals.W.get('me')") == 1030 and pg.evaluate("Game.pals.W.get('m')") == 1050, "豆子见底会补 1000")
+    pg.click("#mf"); pg.click("[data-f='5']"); ok(pg.locator(".mf [data-pl]").get_attribute("data-o").startswith("5|"), "头像能换")
+    pg.click("#sy"); pg.click("[data-y='3']"); pg.wait_for_timeout(200); ok("哈哈" in pg.locator(".mf .tk").inner_text(), "自己能说话"); pg.wait_for_timeout(1800); ok(pg.locator(".opp .tk").count() > 0, "牌友会接话"); ok(not errs, "页面没有报错 " + "; ".join(errs[:2]))
     br.close()
 srv.shutdown(); print("\n电脑对手：" + ("全部通过" if not bad else f"{len(bad)} 项没过")); sys.exit(1 if bad else 0)

@@ -11,6 +11,7 @@
 <meta property="og:description" content="把对方的话贴进来，温柔、直接、幽默三种回法，点一下复制。">
 <meta property="og:image" content="https://amber319.com/share/home.jpg">
 <meta property="og:url" content="https://amber319.com/say/">
+<meta name="say-ai" content="">
 <meta name="theme-color" content="#f3efe8">
 <link rel="icon" href="/favicon.ico">
 <script src="/assets/i18n.js"></script>
@@ -19,7 +20,7 @@
 .ask{margin-top:26px;border:1px solid var(--paper);border-radius:2px;background:var(--card)}
 .ask textarea{display:block;width:100%;min-height:92px;padding:16px;border:0;background:none;color:var(--paper);font-family:var(--serif);font-size:19px;line-height:1.6;resize:vertical;outline-offset:-2px}
 .ask .b{display:block;width:calc(100% - 20px);margin:0 10px 10px;min-height:52px;font-size:17px}
-#ans{margin-top:30px;scroll-margin-top:12px}#ans h2{font-size:26px;font-weight:400}#ans .why,#ans .mind{margin-top:8px;font-size:15px;line-height:1.8;color:var(--soft)}#alt{margin-top:14px}
+#ans{margin-top:30px;scroll-margin-top:12px}#ans h2{font-size:26px;font-weight:400}#ans .why,#ans .mind{margin-top:8px;font-size:15px;line-height:1.8;color:var(--soft)}#alt{margin-top:14px}.q{margin:22px 0 9px;font-size:14px;color:var(--dim)}#rel,#goal{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -22px;padding:2px 22px}#rel::-webkit-scrollbar,#goal::-webkit-scrollbar{display:none}#rel .chip,#goal .chip{flex:none;padding:0 13px}#set{display:grid;gap:0}#alt .q{margin:0;align-self:center}#alt:not(.low){margin-top:14px}#alt.low{margin-top:20px}.sig{margin-top:12px;padding-left:12px;border-left:2px solid var(--gold);font-size:15px;line-height:1.75}#aion{margin-top:10px}#ans.wait #acards,#ans.wait #set{opacity:.45}.sig+.sig{margin-top:8px}.card .tr{margin:-4px 0 12px;font:14px/1.7 -apple-system,"PingFang SC",sans-serif;color:var(--soft);min-height:0}#ans h4{margin-top:34px;font:400 20px/1.5 var(--serif)}.nx{margin-top:12px;padding:14px 16px;border:1px solid var(--line);background:var(--card);border-radius:2px}.nx span{display:block;font-size:14px;color:var(--dim)}.nx p{margin:6px 0 10px;font:18px/1.7 var(--serif)}#ai{margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}#ai p{margin-bottom:12px;font-size:15px;line-height:1.8;color:var(--soft)}#ai .b{width:100%}.bk{margin-top:18px;font-size:13px;line-height:1.8;color:var(--dim)}@media(min-width:700px){#acards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}}
 .or{margin-top:44px;padding-top:26px;border-top:1px solid var(--line);font-family:var(--serif);font-size:20px}
 #gs{display:flex;margin-top:16px;border:1px solid var(--paper);border-radius:2px}
 #gs button{flex:1;min-height:48px;border:0;background:none;font:inherit;font-size:16px;color:var(--paper);cursor:pointer}
@@ -44,20 +45,25 @@ html[lang="en"] .card p{font-size:18px;line-height:1.65}
 <main>
 <nav class="top"><a href="/" data-i18n="nav.home">← 首页</a><button data-i18n-switch>English</button></nav>
 <h1 data-i18n="s.h1">这句话怎么说</h1>
-<p class="lead" data-i18n="s.lead">把对方的话贴进来，给你三种回法：温柔、直接、幽默。</p>
-<div class="ask"><textarea id="they" rows="2" maxlength="500" data-i18n-attr="aria-label:s.they;placeholder:s.they" aria-label="对方说了什么？" placeholder="对方说了什么？"></textarea><button class="b k" id="how" type="button" data-i18n="s.how">怎么回</button></div>
-<section id="ans" aria-live="polite" hidden><h2></h2><p class="why"></p><div id="alt" class="chips"></div><div id="acards"></div><p class="mind"></p></section>
+<p class="lead" data-i18n="s.lead">把对方的话贴进来，先帮你看懂，再给你温柔、直接、幽默三种回法。</p>
+<div class="ask"><textarea id="they" rows="2" maxlength="3000" data-i18n-attr="aria-label:s.they;placeholder:s.they" aria-label="对方说了什么？一句话或一段聊天都可以" placeholder="对方说了什么？一句话或一段聊天都可以"></textarea><button class="b k" id="how" type="button" data-i18n="s.how">怎么回</button></div>
+<p class="note" id="aion" hidden data-i18n="s.aion">这段话会交给 AI 读一遍再回你。我们不保存，号码和链接会先遮住。</p>
+<section id="ans" aria-live="polite" hidden><h2></h2><p class="why"></p><div id="sig"></div><div id="alt" class="chips"></div><div id="set"><p class="q" data-i18n="s.who">TA 是你的</p><div id="rel" class="chips"></div><p class="q" data-i18n="s.want">你想</p><div id="goal" class="chips"></div></div><div id="acards"></div><p class="mind" id="amind"></p><p class="why" id="no"></p><div id="next"></div><p class="bk"></p><div id="ai"><p data-i18n="s.ai">想要更贴合你们的情况？把这句话和背景一起复制，发给豆包、ChatGPT 或 Claude。</p><button class="b" id="aib" type="button" data-i18n="s.aib">复制给 AI，让它帮我想</button></div></section>
 <p class="or" data-i18n="s.or">想主动开口，选一个场景</p>
 <div id="gs" role="tablist"></div>
 <div id="ss" class="chips"></div>
 <section id="res" aria-live="polite"><h2></h2><p class="why"></p><div id="cards"></div><p class="mind"></p></section>
 <p class="foot" data-i18n-html="s.foot">这些句子是参考，改成你平时说话的样子会更自然。</p>
 </main>
-<script src="/assets/say-data.js"></script>
-<script src="/assets/say-reply.js"></script>
+<script src="/assets/say-data.js?v=7425ac08"></script>
+<script src="/assets/say-reply.js?v=9972e6c4"></script>
+<script src="/assets/say-more.js?v=6db03685"></script>
+<script src="/assets/say-like.js?v=38f709a5"></script>
+<script src="/assets/say-engine.js?v=5e6b3eed"></script>
+<script src="/assets/count.js?v=4dfdc3e9"></script>
 <script src="/assets/tools.js"></script>
 <script>
-I18N.add("en",{"nav.home":"← Home","s.h1":"How Do I Say This?","s.they":"What did they say?","s.how":"How to reply","s.or":"Starting the conversation? Pick a situation","s.lead":"Paste what they said and get three ways to reply: gentle, direct or funny.","s.foot":"Use these as a starting point and make them sound like you."});
+I18N.add("en",{"nav.home":"← Home","s.h1":"How Do I Say This?","s.they":"What did they say? One line or a whole chat","s.aion":"AI reads this text to write your replies. We don't keep it, and numbers and links are hidden first.","s.who":"They are your","s.want":"You want to","s.ai":"Want something closer to your situation? Copy this with the context and paste it into ChatGPT, Claude or Gemini.","s.aib":"Copy for AI","s.how":"How to reply","s.or":"Starting the conversation? Pick a situation","s.lead":"Paste what they said. See what it may mean, then pick a gentle, direct or funny reply.","s.foot":"Use these as a starting point and make them sound like you."});
 (function(){
 "use strict";
 var $=function(i){return document.getElementById(i)},P=I18N.pick,K="amber_say",TONE=[["s",{zh:"温柔",en:"Gentle"}],["d",{zh:"直接",en:"Direct"}],["h",{zh:"幽默",en:"Funny"}]],cur=SAY.scenes[0],idx={s:0,d:0,h:0};
@@ -74,19 +80,48 @@ function draw(){
 function cards(box,cur,idx){box.textContent="";TONE.forEach(function(t){if(!cur[t[0]])return;var a=document.createElement("article"),h=document.createElement("h3"),p=document.createElement("p"),d=document.createElement("div");a.className="card";d.className="r";h.textContent=P(t[1]);p.textContent=P(cur[t[0]][idx[t[0]]]);
     if(cur[t[0]].length>1)d.appendChild(btn("b",P({zh:"换一句",en:"Another"}),function(){idx[t[0]]=(idx[t[0]]+1)%cur[t[0]].length;p.textContent=P(cur[t[0]][idx[t[0]]])}));d.appendChild(btn("b k",P({zh:"复制",en:"Copy"}),function(){Tools.copy(p.textContent)}));
     a.appendChild(h);a.appendChild(p);a.appendChild(d);box.appendChild(a)})}
-/* 对方说的话只在这个页面里用，不保存、不上传 */
-var said=null;
+/* 对方说的话只在这个页面里用，不保存、不上传；统计只数「用了一次」「认没认准」「复制了一次」 */
+var RELS=[["l","恋人","Partner"],["c","暧昧对象","Crush"],["f","朋友","Friend"],["e","长辈","Elder"],["w","同事","Colleague"],["b","领导、客户","Boss or client"]],GOALS={y:["答应、靠近","Say yes"],n:["拒绝","Say no"],q:["问清楚","Ask more"],p:["安抚","Reassure"],e:["收住话题","Wrap it up"]};
+var AI=document.querySelector('meta[name="say-ai"]').content,A=null,seq=0,said=null,X=null,rel="",goal="",more=false,ev=function(a){try{Count.ev("怎么回",a,"这句话怎么说")}catch(e){}};
+function tx(b,q,t){var e=document.createElement(b);if(q)e.className=q;e.textContent=t;return e}
 function reply(x,go){var t=$("they").value.trim();if(!t){$("they").focus();Tools.toast(P({zh:"先贴一句对方的话",en:"Paste what they said first"}));return}
-  var m=SAYR.match(t);said=x||m[0]||null;var r=$("ans"),q=m.filter(function(y){return y!==said}).slice(0,3),none=!said;r.hidden=false;
-  r.querySelector("h2").textContent=said?P(said.n):P({zh:"这句我没认准",en:"I'm not sure about this one"});r.querySelector(".why").textContent=said?P(said.why):P({zh:"对方更像是哪一种？点一下就给你回法。",en:"Which is closest? Tap one for replies."});
-  var al=$("alt");al.textContent="";if(said&&said.id==="r-crisis")q=[];
-  (none?SAYR.filter(function(y){return y.id!=="r-crisis"}):q).forEach(function(y){al.appendChild(btn("chip",P(y.n),function(){reply(y)}))});
-  if(said&&said.id!=="r-crisis")al.appendChild(btn("chip",P({zh:"都不是",en:"None of these"}),function(){al.textContent="";SAYR.forEach(function(y){if(y!==said&&y.id!=="r-crisis")al.appendChild(btn("chip",P(y.n),function(){reply(y)}))})}));
-  if(said)cards($("acards"),said,{s:0,d:0,h:0});else $("acards").textContent="";var md=r.querySelector(".mind");md.hidden=!(said&&said.mind);md.textContent=said&&said.mind?P(said.mind):"";
+  if(!x){X=SAYX.read(t);said=X.sure?X.hits[0].r:null;more=false;ev(said?"认准了":"让用户选")}else said=x;
+  if(said&&!x||x&&!rel)rel=X.rel||said&&said.rel||"";goal=said&&said.g||"";A=null;seq++;
+  if(!x&&AI&&!(X.hits[0]&&/^r-(crisis|threat|scam)$/.test(X.hits[0].r.id)&&X.sure)){rel=X.rel;goal="";askAI(go);return}show(go)}
+function askAI(go){var n=++seq,r=$("ans"),c=new AbortController(),tm=setTimeout(function(){c.abort()},15000);r.hidden=false;r.classList.add("wait");if(!A){["sig","alt","acards","next"].forEach(function(i){$(i).textContent=""});["no","amind"].forEach(function(i){$(i).textContent=""});$("amind").hidden=$("set").hidden=$("ai").hidden=true;r.querySelector(".bk").textContent=""}
+  r.querySelector("h2").textContent=P({zh:"正在读这句话…",en:"Reading it…"});if(!A)r.querySelector(".why").textContent="";if(go)r.scrollIntoView({block:"start"});
+  fetch(AI,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:$("they").value.trim().slice(-1500),ui:I18N.lang==="en"?"en":"zh",rel:rel,goal:goal,mine:X.hits[0]&&X.hits[0].r.id==="r-wait"}),signal:c.signal}).then(function(q){if(!q.ok)throw q.status;return q.json()}).then(function(j){if(n!==seq)return;r.classList.remove("wait");if(j.danger&&SAYX.by[j.danger]){said=SAYX.by[j.danger];A=null;show();return}A=j;A.ui=I18N.lang;ev("AI 读的");showAI()}).catch(function(){if(n!==seq)return;r.classList.remove("wait");ev("AI 没接上，用本机的");A=null;if(goal&&said&&SAYX.goals(said,rel).indexOf(goal)<0)goal="";show()}).then(function(){clearTimeout(tm)})}
+function showAI(){var r=$("ans"),j=A;r.querySelector("h2").textContent=j.name;r.querySelector(".why").textContent=j.read;var g=$("sig");g.textContent="";j.maybe.forEach(function(t){g.appendChild(tx("p","sig",P({zh:"也可能：",en:"Or: "})+t))});$("alt").textContent="";$("set").hidden=false;$("ai").hidden=true;$("amind").hidden=true;r.querySelector(".bk").textContent="";
+  chipset(["y","q","n","p","e"],function(){askAI()});$("acards").textContent="";TONE.forEach(function(t){if(j[t[0]].length)$("acards").appendChild(card(P(t[1]),j[t[0]]))});$("no").textContent=j.tip?P({zh:"小提醒：",en:"A small note: "})+j.tip:"";
+  var nx=$("next");nx.textContent="";if(j.next.length){nx.appendChild(tx("h4","",P({zh:"TA 再回你，可以这样接",en:"If they write back"})));j.next.forEach(function(n){var v=tx("div","nx","");v.appendChild(tx("span","",n.c));v.appendChild(tx("p","",n.a.t));if(n.a.tr)v.appendChild(tx("span","",n.a.tr));v.appendChild(btn("b",P({zh:"复制",en:"Copy"}),function(){Tools.copy(n.a.t);ev("复制了")}));nx.appendChild(v)})}}
+function card(name,L){var i=0,a=tx("article","card",""),p=tx("p","",""),q=tx("p","tr",""),d=tx("div","r","");function put(){p.textContent=L[i].t;q.textContent=L[i].tr;q.hidden=!L[i].tr}put();if(L.length>1)d.appendChild(btn("b",P({zh:"换一句",en:"Another"}),function(){i=(i+1)%L.length;put()}));d.appendChild(btn("b k",P({zh:"复制",en:"Copy"}),function(){Tools.copy(L[i].t);ev("复制了")}));a.appendChild(tx("h3","",name));a.appendChild(p);a.appendChild(q);a.appendChild(d);return a}
+function chipset(gs,f){var rb=$("rel"),gb=$("goal");rb.textContent=gb.textContent="";gb.hidden=gb.previousElementSibling.hidden=!gs.length;RELS.forEach(function(z){var b=btn("chip",P({zh:z[1],en:z[2]}),function(){rel=rel===z[0]?"":z[0];f()});b.setAttribute("aria-pressed",rel===z[0]);rb.appendChild(b)});gs.forEach(function(k){var b=btn("chip",P({zh:GOALS[k][0],en:GOALS[k][1]}),function(){goal=goal===k?"":k;f()});b.setAttribute("aria-pressed",goal===k);gb.appendChild(b)})}
+function show(go){var r=$("ans"),id=said&&said.id,hard=/^r-(crisis|threat|scam)$/.test(id||""),pk=function(b){return function(){reply(b)}};r.hidden=false;
+  r.querySelector("h2").textContent=said?P(said.n):P({zh:"这句我拿不准",en:"I'm not sure about this one"});r.querySelector(".why").textContent=said?P(said.why):P({zh:"更像哪一种？点一下，就给你回法。",en:"Which is closest? Tap one for replies."});
+  var g=$("sig");g.textContent="";if(said&&!hard&&id!=="r-loss")X.sig.forEach(function(z){var zh=I18N.lang!=="en";g.appendChild(tx("p","sig",(zh?"「"+z.k+"」":"“"+z.k+"” ")+P(z)))});
+  var al=$("alt");if(said)$("no").after(al);else $("sig").after(al);al.className="chips"+(said?" low":"");var list=X.hits.map(function(h){return h.r}).filter(function(y){return y!==said});al.textContent="";
+  if(more)list=SAYR.filter(function(y){return y!==said});else list=list.slice(0,said?2:5);if(hard)list=list.slice(0,2);
+  if(said&&list.length&&!more)al.appendChild(tx("span","q",P({zh:"也可能是",en:"Or maybe"})));
+  list.forEach(function(y){al.appendChild(btn("chip",P(y.n),pk(y)))});if(!more)al.appendChild(btn("chip",P({zh:said?"不是这个意思":list.length?"都不是":"看全部情况",en:said?"Not what they meant":list.length?"None of these":"See all"}),function(){more=true;show()}));
+  $("set").hidden=!said||hard;["acards","next"].forEach(function(i){$(i).textContent=""});$("no").textContent="";$("amind").hidden=true;r.querySelector(".bk").textContent="";$("ai").hidden=/^r-(crisis|threat)$/.test(id||"");
+  if(said){
+    var rb=$("rel"),gb=$("goal");rb.textContent=gb.textContent="";
+    RELS.forEach(function(z){var b=btn("chip",P({zh:z[1],en:z[2]}),function(){rel=rel===z[0]?"":z[0];if(goal&&SAYX.goals(said,rel).indexOf(goal)<0)goal="";show()});b.setAttribute("aria-pressed",rel===z[0]);rb.appendChild(b)});
+    var gs=SAYX.goals(said,rel);gb.hidden=gb.previousElementSibling.hidden=!gs.length;gs.forEach(function(k){var b=btn("chip",P({zh:GOALS[k][0],en:GOALS[k][1]}),function(){goal=goal===k?"":k;show()});b.setAttribute("aria-pressed",goal===k);gb.appendChild(b)});
+    var lg=X.lang||(I18N.lang==="en"?"en":"zh"),ui=I18N.lang==="en"?"en":"zh",c=SAYX.pick(said,{rel:hard?"":rel,goal:goal,slots:X.slots,key:X.key,lang:lg});
+    TONE.forEach(function(t){var L=c[t[0]],i=0;if(!L.length)return;var a=tx("article","card",""),p=tx("p","",""),q=lg!==ui?tx("p","tr",""):null,d=tx("div","r","");function put(){p.textContent=L[i][lg];if(q)q.textContent=L[i][ui]}put();
+      if(L.length>1)d.appendChild(btn("b",P({zh:"换一句",en:"Another"}),function(){i=(i+1)%L.length;put()}));d.appendChild(btn("b k",P({zh:"复制",en:"Copy"}),function(){Tools.copy(p.textContent);ev("复制了")}));a.appendChild(tx("h3","",P(t[1])));a.appendChild(p);if(q&&L[0][ui])a.appendChild(q);a.appendChild(d);$("acards").appendChild(a)});
+    if(said.mind){$("amind").hidden=false;$("amind").textContent=P(said.mind)}
+    if(said.no)$("no").textContent=P({zh:"小提醒：",en:"A small note: "})+P(said.no);
+    if(said.nx.length){$("next").appendChild(tx("h4","",P({zh:"TA 再回你，可以这样接",en:"If they write back"})));said.nx.forEach(function(n){var v=tx("div","nx",""),p=tx("p","",/[eb]/.test(rel)&&lg==="zh"?n.a.zh.replace(/你(?!们)/g,"您"):n.a[lg]);if(/\{/.test(p.textContent))p.textContent=p.textContent.replace(/\{t\}/g,lg==="en"?"tomorrow":"明天");v.appendChild(tx("span","",P(n.c)));v.appendChild(p);v.appendChild(btn("b",P({zh:"复制",en:"Copy"}),function(){Tools.copy(p.textContent)}));$("next").appendChild(v)})}
+    var bk=(said.bk||[]).map(function(b){return P({zh:SAYX.books[b][0],en:SAYX.books[b][1]})});if(bk.length)r.querySelector(".bk").textContent=P({zh:"写法参考：",en:"Drawn from: "})+bk.join(P({zh:"、",en:", "}))}
   if(go)r.scrollIntoView({block:"start"})}
-$("how").onclick=function(){$("they").blur();reply(null,true)};
-document.addEventListener("langchange",function(){draw();if(!$("ans").hidden)reply(said)});addEventListener("hashchange",function(){var s=SAY.scenes.filter(function(s){return s.id===location.hash.slice(1)})[0];if(s){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}pick(s)}});
-I18N.apply();draw();Tools.art("say");
+$("aib").onclick=function(){var z=RELS.filter(function(q){return q[0]===rel})[0],en=I18N.lang==="en",t=$("they").value.trim();
+  Tools.copy(en?"Help me reply to this message.\n\nWhat they said:\n"+t+"\n\nThey are my: "+(z?z[2].toLowerCase():"(fill in)")+"\nI want to: "+(goal?GOALS[goal][1].toLowerCase():"(fill in)")+"\nBackground: (add one line)\n\nFirst tell me in one sentence what it may mean, with two possible readings. Then give me a gentle, a direct and a funny reply, each under two sentences, the way people really text. Don't invent facts I haven't told you."
+   :"帮我想想怎么回这条消息。\n\n对方说：\n"+t+"\n\nTA 是我的："+(z?z[1]:"（填一下）")+"\n我想："+(goal?GOALS[goal][0]:"（填一下）")+"\n背景：（补一句你们的情况）\n\n先用一句话说 TA 可能是什么意思，给两种可能。再给我温柔、直接、幽默三种回法，每种不超过两句，像平时发微信那样说话。我没说过的事不要编。");ev("复制给 AI")};
+$("how").onclick=function(){$("they").blur();rel="";reply(null,true)};
+document.addEventListener("langchange",function(){draw();if(!$("ans").hidden){if(A)askAI();else show()}});addEventListener("hashchange",function(){var s=SAY.scenes.filter(function(s){return s.id===location.hash.slice(1)})[0];if(s){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}pick(s)}});
+I18N.apply();draw();$("aion").hidden=!AI;Tools.art("say");
 })();
 </script>
 </body>

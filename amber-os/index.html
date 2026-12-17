@@ -22,8 +22,16 @@ I18N.add("en",{
  "home.today":"Today","home.me":"Portrait",
  "c.mail":"Email",
  "c.h":"Want an AI team of your own?",
- "c.do":"I help you turn AI into a team and keep your know-how in a knowledge base. I also build portfolios and custom websites.",
- "c.wx":"WeChat","c.wxNote":"Scan to add me. Mention “AI team” or “site”.",
+ "o.jump":"What I can make for you ↓",
+ "o.h":"Made for <i>one person.</i>","o.sub":"For a partner, a friend, or yourself.",
+ "o.1t":"A song of their own","o.1":"Tell me your story. I turn it into a song.","o.1a":"Hear one I made →",
+ "o.2t":"A letter that reads them","o.2":"Their test results, written as a letter meant only for them.","o.2a":"See the kind of test →",
+ "o.3t":"A game about the two of you","o.3":"Your inside jokes become a little game. Send the link and play.","o.3a":"Play a sample →",
+ "o.ai":"I make these together with AI. The letters are for fun, not a diagnosis.",
+ "b.1t":"An AI team","b.1":"One AI works, another checks. You only make the calls.","b.1a":"Watch mine at work ↑",
+ "b.2t":"A knowledge base","b.2":"Your experience goes in. Ask a question, get it back.",
+ "b.3t":"A portfolio or website","b.3":"Your work, all in one link.","b.3a":"This site is the sample →",
+ "ct.h":"Tell me what you have in mind","ct.p":"Who it is for and what you would like to say. One line is enough.",
  "home.work":"Work with me",
  "aos.title":"Amber OS · One person, a whole AI team","aos.back":"← Home",
  "home.os":"Amber OS","home.osline":"Built by me and my AI team →",
@@ -305,6 +313,38 @@ html[lang="en"] #os h3 i{color:#9a673a}
 a:focus-visible{outline-color:#9a673a}
 #work .mail-zh{margin-top:20px}#work .mail-zh .lb{color:var(--dim);margin-right:12px}#work .mail-zh a{color:#1f1a14;text-decoration:none;border-bottom:1px solid rgba(154,103,58,.7);padding-bottom:2px;font-family:var(--mono);font-size:14px;letter-spacing:.04em}html[lang="en"] #work .mail-zh{display:none}
 #work .wxl{margin-top:-8px;display:flex;align-items:baseline}#work .wxl .lb{color:var(--dim);margin-right:12px}#work .wxid{font-family:var(--mono);font-size:14px;letter-spacing:.04em;color:#1f1a14;background:none;border:0;border-bottom:1px solid rgba(154,103,58,.7);padding:0 0 2px;cursor:pointer;-webkit-tap-highlight-color:transparent}#work .wxn{margin-top:8px;font-size:12px;color:var(--dim)}#work .qr{max-width:none}
+/* 2026-12-17 合作区：分「给一个人」和「给你的工作」两组，每一件都写清楚得到什么、能先看的样品；封面用全站同一套 */
+#os .jump{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font-size:14px;border-bottom:0}
+#os .jump span{border-bottom:1px solid rgba(154,103,58,.7);padding-bottom:2px}
+#work .wk{display:block}
+#work .wk h3 i{font-style:normal;color:#9a673a}html[lang="en"] #work .wk h3 i{font-style:italic}
+#work .sub{margin-top:8px;font-size:14px;color:var(--soft)}
+#work .ones{margin-top:22px;display:grid;gap:12px}
+#work .one{display:grid;grid-template-columns:112px minmax(0,1fr);background:#fdfaf4;border:1px solid rgba(31,26,20,.1);border-radius:12px;overflow:hidden}
+#work .one img{width:100%;height:100%;min-height:126px;object-fit:cover;display:block}
+#work .one div{padding:14px 16px 6px;display:flex;flex-direction:column}
+#work h4{font-family:var(--serif);font-weight:500;font-size:17px;line-height:1.4;letter-spacing:.04em}
+html[lang="en"] #work h4{font-family:var(--disp);font-size:21px;line-height:1.2;letter-spacing:0}
+#work .one p,#work .rows p{margin-top:5px;font-size:13.5px;line-height:1.65;color:var(--soft)}
+#work .one div a,#work .rows a{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;font-size:13.5px;color:#83552d}
+#work .ai{margin-top:12px;font-size:12px;line-height:1.6;color:var(--dim)}
+#work .biz{margin-top:56px}
+#work .rows{margin-top:18px;border-top:1px solid var(--line)}
+#work .rows li{list-style:none;padding:16px 0 6px;border-bottom:1px solid var(--line);display:flex;flex-direction:column}
+#work .rows li.na{padding-bottom:18px}
+#work .ctb{margin-top:40px;padding:22px 20px;border-radius:12px;background:#f3e3cb;border:1px solid rgba(154,103,58,.35);display:grid;gap:18px}
+#work .ctb p.do{margin-top:6px;font-size:14px}
+#work .ctb .mail,#work .ctb .mail-zh,#work .ctb .wxl{margin-top:0}
+#work .ctb .qr{display:grid;gap:14px}
+#work .ctb .wxid,#work .ctb .mail a,#work .ctb .mail-zh a,#work .ctb .igl a{padding-top:10px}
+@media (min-width:760px){
+  #work .ones{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  #work .one{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  #work .one img{aspect-ratio:8/7;height:auto}
+  #work .rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px}
+  #work .rows li{border-bottom:0}
+  #work .ctb{grid-template-columns:1fr auto;align-items:center;padding:28px 30px;column-gap:40px}
+}
 #os .cta .pv{margin-top:12px;font-size:11.5px;line-height:1.6;color:var(--dim)}
 </style>
 <script>var _hmt=_hmt||[];(function(){try{var q=location.search;if(/[?&]me=1(&|$)/.test(q))localStorage.setItem("amber_me","1");if(/[?&]me=0(&|$)/.test(q))localStorage.removeItem("amber_me");if(localStorage.getItem("amber_me")==="1")return}catch(e){}var hm=document.createElement("script");hm.src="https://hm.baidu.com/hm.js?9387b5eb6ae265e030af4c2337022430";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(hm,s)})();</script>
@@ -317,6 +357,7 @@ a:focus-visible{outline-color:#9a673a}
     <div class="sh"><h2><span data-i18n="home.os">AI 总控台</span></h2><a class="mono idx" href="/" data-i18n="aos.back">← 返回首页</a></div>
     <h3 data-i18n-html="os.h">一个人，<i>一支 AI 团队。</i></h3>
     <p class="lead" data-i18n="os.lead">这是我每天在用的总控台：AI 干活、互相检查，只把需要我拍板的事拿给我。</p>
+    <a class="jump" href="#work"><span data-i18n="o.jump">看看我能帮你做什么 ↓</span></a>
     <p class="wb"><span class="mono" data-i18n="os.wbT">总控台下面的 6 个工作台</span><span data-i18n="os.wb">情报台 · 内容台 · 社群台 · 商业台 · 知识台 · 监管台</span></p>
     <div class="vid">
       <video controls playsinline preload="none" poster="/assets/os/poster.jpg" src="/assets/os/amber-os-showcase.mp4"></video>
@@ -343,16 +384,34 @@ a:focus-visible{outline-color:#9a673a}
   <section id="work">
     <div class="sh"><h2><span data-i18n="home.work">合作</span></h2></div>
     <div class="wk">
-      <div class="tx">
-        <h3 data-i18n="c.h">想要一支自己的 AI 团队？</h3>
-        <p class="do" data-i18n="c.do">我帮你把 AI 用成一支团队，把你的经验存进知识库。也做个人作品集和定制网站。</p>
-        <div class="mail"><span class="lb mono" data-i18n="c.mail">邮箱</span><a href="mailto:ambersely319@gmail.com">ambersely319@gmail.com</a></div>
-        <div class="mail-zh"><span class="lb mono">邮箱</span><a href="mailto:amberai319@qq.com">amberai319@qq.com</a></div>
+      <h3 data-i18n-html="o.h">专门为<i>一个人</i>做一件</h3>
+      <p class="sub" data-i18n="o.sub">送喜欢的人、送朋友，或者送自己。</p>
+      <div class="ones">
+        <article class="one"><img src="/assets/covers/h-music.webp?v=5" width="720" height="810" alt="" loading="lazy" decoding="async"><div>
+          <h4 data-i18n="o.1t">写给 TA 的一首歌</h4><p data-i18n="o.1">你讲你们的故事，我把它写成歌。</p><a href="/radio/?t=14" data-k="定制一首歌"><span data-i18n="o.1a">先听一首我做的 →</span></a></div></article>
+        <article class="one"><img src="/assets/covers/ennea.webp?v=5" width="720" height="810" alt="" loading="lazy" decoding="async"><div>
+          <h4 data-i18n="o.2t">写给 TA 的详细解读</h4><p data-i18n="o.2">把 TA 的测试结果，写成一封只给 TA 看的信。</p><a href="/play/ennea/" data-k="写给TA的解读"><span data-i18n="o.2a">先看看是哪种测试 →</span></a></div></article>
+        <article class="one"><img src="/assets/covers/g-know.webp?v=5" width="720" height="810" alt="" loading="lazy" decoding="async"><div>
+          <h4 data-i18n="o.3t">只属于你们的小游戏</h4><p data-i18n="o.3">把你们的事放进游戏里，链接发过去就能玩。</p><a href="/know/" data-k="定制小游戏"><span data-i18n="o.3a">先玩一个样品 →</span></a></div></article>
       </div>
-      <div class="qr">
-        <div class="wx"><p class="wxl"><span class="lb mono">微信</span><button type="button" class="wxid" data-copy="Amber3193">Amber3193</button></p><p class="wxn">点一下复制微信号，加我时备注「AI 团队」或「网站」。</p></div>
-        <div class="ig">
-          <p class="igl"><span class="mono">Instagram</span><a href="https://www.instagram.com/amber_ambivert/" target="_blank" rel="noopener">@amber_ambivert ↗</a></p>
+      <p class="ai" data-i18n="o.ai">这些由我和 AI 一起完成。解读只是陪你看看自己，不是诊断。</p>
+
+      <div class="biz">
+        <h3 data-i18n="c.h">想要一支自己的 AI 团队？</h3>
+        <ul class="rows">
+          <li><h4 data-i18n="b.1t">AI 团队</h4><p data-i18n="b.1">有 AI 干活，有 AI 检查，你只管拍板。</p><a href="#os" data-k="AI团队"><span data-i18n="b.1a">看我的怎么跑 ↑</span></a></li>
+          <li class="na"><h4 data-i18n="b.2t">知识库</h4><p data-i18n="b.2">把你的经验存进去，问一句就找得到。</p></li>
+          <li><h4 data-i18n="b.3t">作品集和网站</h4><p data-i18n="b.3">你做过的事，一个链接就能看完。</p><a href="/" data-k="作品集和网站"><span data-i18n="b.3a">这个网站就是样品 →</span></a></li>
+        </ul>
+      </div>
+
+      <div class="ctb">
+        <div class="tx"><h4 data-i18n="ct.h">跟我说说你想做什么</h4><p class="do" data-i18n="ct.p">做给谁、想说什么，一句话就行。</p></div>
+        <div class="qr">
+          <div class="wx"><p class="wxl"><span class="lb mono">微信</span><button type="button" class="wxid" data-copy="Amber3193" data-k="复制微信">Amber3193</button></p><p class="wxn">点一下复制。加我时可以备注「歌」「解读」「游戏」「AI 团队」或「网站」。</p></div>
+          <div class="mail-zh"><span class="lb mono">邮箱</span><a href="mailto:amberai319@qq.com" data-k="邮箱">amberai319@qq.com</a></div>
+          <div class="mail"><span class="lb mono" data-i18n="c.mail">邮箱</span><a href="mailto:ambersely319@gmail.com" data-k="邮箱">ambersely319@gmail.com</a></div>
+          <div class="ig"><p class="igl"><span class="mono">Instagram</span><a href="https://www.instagram.com/amber_ambivert/" target="_blank" rel="noopener" data-k="Instagram">@amber_ambivert ↗</a></p></div>
         </div>
       </div>
     </div>
@@ -360,7 +419,10 @@ a:focus-visible{outline-color:#9a673a}
 
   <footer><span>© 2026 Amber</span><span data-i18n="foot.share">欢迎分享；商用或改编请先取得书面授权</span></footer>
 </div>
+<script src="/assets/count.js?v=4"></script>
 <script>
+/* 只数点了哪一件，不记是谁 */
+document.querySelectorAll("#work [data-k]").forEach(function(e){e.addEventListener("click",function(){window.Count&&Count.ev("合作","点击",e.getAttribute("data-k"))})});
 (function(){var b=document.querySelector("#work .wxid");if(!b)return;var t0=b.textContent;
 b.addEventListener("click",function(){var v=b.getAttribute("data-copy");function done(){b.textContent="已复制 "+v;setTimeout(function(){b.textContent=t0},1800)}
  function fb(){var x=document.createElement("textarea");x.value=v;x.setAttribute("readonly","");x.style.position="fixed";x.style.opacity="0";document.body.appendChild(x);x.select();try{document.execCommand("copy");done()}catch(e){}document.body.removeChild(x)}

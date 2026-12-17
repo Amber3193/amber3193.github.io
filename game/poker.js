@@ -146,4 +146,6 @@ G.add({id:'bj',sec:'table',bg:'#213b32',ink:'#f3ead8',name:['21 点','Twenty-one
  dom(el){clearTimeout(st);if(Net.on&&Net.g==='bj'&&Net.V){table(el,'bj');Net.paint(Net.V,null);return}if(solo&&solo.g==='bj')return soloB(el);menu(el,'bj',()=>soloB(el),
   P2('<b>点数</b><br>2 到 10 按牌面算，J、Q、K 算 10，A 可以算 1 或 11。','<b>Points</b><br>2 to 10 at face value. J, Q and K are 10. An ace is 1 or 11.')+P2('<b>一局怎么走</b><br>先下注，每人发两张。想再来一张就「要牌」，够了就「停牌」。「加倍」是注码翻倍，只再拿一张。','<b>A round</b><br>Bet, then get two cards. Hit for another, stand when you’re happy. Double doubles the bet for exactly one more card.')+P2('<b>庄家</b><br>庄家不到 17 就得继续要牌。点数一样算打平，筹码退回。','<b>Dealer</b><br>The dealer must draw until 17. Equal totals are a push and your bet comes back.')+P2('<b>黑杰克</b><br>头两张正好 21 点，赢 1.5 倍。','<b>Blackjack</b><br>21 on your first two cards pays 1.5 times.'))},
  stop(){clearInterval(clock);Net.stop();Net.tidy()},test:{state:()=>({solo,net:Net.V})}});
+/* 其他牌类游戏（掼蛋等）共用的牌面、头像和声音 */
+G.pk={face,back,label,av,esc,hm,buzz,deal,slap,fin};
 })();

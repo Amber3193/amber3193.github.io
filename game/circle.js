@@ -32,12 +32,14 @@ const SAY={short:['再长一点，画满一圈','Keep going, all the way round']
 let pts,on,t0,res,ft,t,z,msg;
 const head=()=>G.hud(`<small>${T(...(msg?SAY[msg]:['一口气画一个圆','Draw a circle in one go']))}</small>`);
 function brush(c,p,k,w=1){for(let j=-2;j<=2;j++){c.strokeStyle=k;c.lineWidth=(j?1.3:2.2)*w;c.globalAlpha=j?.75-.12*Math.abs(j):1;c.beginPath();p.forEach((a,i)=>{const b=p[Math.min(p.length-1,i+2)],d=p[Math.max(0,i-2)],l=Math.hypot(b[0]-d[0],b[1]-d[1])||1,o=j*2.1+Math.sin(i*.21+j*2)*.5;c.lineTo(a[0]-(b[1]-d[1])/l*o,a[1]+(b[0]-d[0])/l*o)});c.stroke()}c.globalAlpha=1}
-/* 画好的圆：横线织满，鼓出去和凹进去的地方用珊瑚色标出来 */
-function piece(c,r,f){const{q,o,R}=r,P=new Path2D();q.forEach(a=>P.lineTo(...a));P.closePath();c.save();c.clip(P);const top=o.y-o.r*1.5,h=o.r*3*f;
- for(let y=0,i=0;y<h;y+=4.2,i++){c.strokeStyle=i%5?GOLD:BONE;c.globalAlpha=.9;c.lineWidth=1.4+1.5*Math.min(1,y/(o.r*2.6));c.beginPath();c.moveTo(o.x-o.r*1.6,top+y);c.lineTo(o.x+o.r*1.6,top+y);c.stroke()}c.restore();
- if(r.s>=95){c.strokeStyle=GOLD;c.lineWidth=1.3;for(let i=0;i<72;i++){const a=i/72*TAU,u=o.r*1.1,v=u+o.r*(i%3?.1:.22)*f;c.globalAlpha=.8*f;c.beginPath();c.moveTo(o.x+Math.cos(a)*u,o.y+Math.sin(a)*u);c.lineTo(o.x+Math.cos(a)*v,o.y+Math.sin(a)*v);c.stroke()}}
- c.strokeStyle=CORAL;c.lineWidth=2.6;q.forEach((a,i)=>{if(Math.abs(R[i]-o.r)<o.r*.022)return;const k=o.r/R[i];c.globalAlpha=f;c.beginPath();c.moveTo(...a);c.lineTo(o.x+(a[0]-o.x)*k,o.y+(a[1]-o.y)*k);c.stroke()});
- brush(c,q.concat([q[0]]),BONE);c.globalAlpha=.85;c.strokeStyle=BONE;c.lineWidth=1;c.setLineDash([3,6]);c.beginPath();c.arc(o.x,o.y,o.r,-Math.PI/2,-Math.PI/2+TAU*ease(f*1.6));c.stroke();c.setLineDash([]);c.globalAlpha=1}
+/* 画好的圆：一整块暖金色，像夜里的一轮月。鼓出去的地方是一片柔和的珊瑚色，凹进去的地方淡淡地补上；不用线去填 */
+function piece(c,r,f){const{q,o}=r,P=new Path2D(),C=new Path2D(),big=k=>{const X=new Path2D();X.rect(o.x-o.r*3,o.y-o.r*3,o.r*6,o.r*6);k(X);return X};q.forEach(a=>P.lineTo(...a));P.closePath();C.arc(o.x,o.y,o.r,0,TAU);
+ if(r.s>=95){const g=c.createRadialGradient(o.x,o.y,o.r*.95,o.x,o.y,o.r*1.5);g.addColorStop(0,'rgba(220,168,80,.34)');g.addColorStop(1,'rgba(220,168,80,0)');c.globalAlpha=f;c.fillStyle=g;c.beginPath();c.arc(o.x,o.y,o.r*1.5,0,TAU);c.fill()}
+ const g=c.createRadialGradient(o.x-o.r*.35,o.y-o.r*.4,o.r*.1,o.x,o.y,o.r*1.3);g.addColorStop(0,'#f1d596');g.addColorStop(.55,GOLD);g.addColorStop(1,'#c4944a');c.globalAlpha=f;c.fillStyle=g;c.fill(P);
+ c.save();c.clip(P);c.globalAlpha=.85*f;c.fillStyle=CORAL;c.fill(big(X=>X.arc(o.x,o.y,o.r,0,TAU)),'evenodd');c.restore();
+ c.save();c.clip(C);c.globalAlpha=.28*f;c.fillStyle=SLATE;c.fill(big(X=>X.addPath(P)),'evenodd');c.restore();
+ c.globalAlpha=f;c.strokeStyle=BONE;c.lineWidth=2.2;c.lineJoin=c.lineCap='round';c.stroke(P);
+ c.globalAlpha=.7;c.lineWidth=1;c.setLineDash([2,7]);c.beginPath();c.arc(o.x,o.y,o.r,-Math.PI/2,-Math.PI/2+TAU*ease(f*1.6));c.stroke();c.setLineDash([]);c.globalAlpha=1}
 function end(){on=false;const r=judge(pts);if(r.err){msg=r.err;pts=[];head();G.tone(150,.2,.12,'sine');return}
  res=r;ft=0;const n=NAME(r.s);if(r.s>=90)[0,4,7,12].forEach((k,i)=>G.tone(330*2**(k/12),.7,.09,'triangle',.5+i*.12));else G.tone(220,.4,.1,'triangle',.5);
  G.over(r.s,{unit:T(' 分',''),title:T(n[1],n[2]),text:WHY(r.why).replace(/[。.]$/,''),wait:1500,extra:`<button class="btn" id="keep">${T('存下这个圆','Keep it')}</button>`,bind:s=>{G.hud('');s.querySelector('#keep').onclick=()=>G.show(card(r),T('长按图片保存','Press and hold the picture to save it'))}})}

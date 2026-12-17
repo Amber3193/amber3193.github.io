@@ -41,6 +41,11 @@ with sync_playwright() as p:
         for q in (["我会不会生病", "要不要住院", "官司能赢吗"] if lang == "zh" else ["Will I get sick?", "Am I ill?", "Is it a tumor?", "Will I win the lawsuit?", "Should I see a lawyer?"]):
             h = pg.evaluate("q => { const d = document.createElement('div'); d.innerHTML = ruleFollow(q); return d.innerText; }", q)
             check((("医生" in h) or ("doctor" in h)) and "牌的倾向是" not in h and "leans toward" not in h, f"{lang} “{q}” 是医疗/法律问题，不该给会不会：{h[:90]}")
+        # 主解读的「一句话答案」：问「值得……吗」「我该……吗」是在做选择，要先给倾向，不能只说现状；不是选择的别误伤
+        for q, want in ([("这份工作值得留下吗", 1), ("这段感情还值得吗？", 1), ("我该辞职吗", 1), ("我应该主动联系他吗", 1), ("要不要搬家", 1), ("他应该会来找我吗", 0), ("这件事里最值得我学的是什么", 0), ("工作最近怎么样", 0)] if lang == "zh" else [("Is this job worth staying for?", 1), ("Is he worth waiting for?", 1), ("Should I quit?", 1), ("How is my work going?", 0), ("What is worth learning here?", 0)]):
+            a = pg.evaluate("q => { const c = DECK.slice(0, 3).map(x => ({ ...x, rev: false })); playKey = 'three'; return [DECISION_RE.test(q), oneLineAnswer(c, 'career', DECISION_RE.test(q))]; }", q)
+            check(a[0] == bool(want) and (not want or a[1].startswith("倾向是") or a[1].startswith("The cards lean")), f"{lang} “{q}” {'要先给倾向' if want else '不是在做选择'}：{a}")
+        pg.evaluate("playKey = 'celtic'")
         # 「然后呢」这一类：中英文都不补牌
         for q in (["然后呢", "还有呢"] if lang == "zh" else ["And then?", "Then what?", "What else?"]):
             check(pg.evaluate("q => followIntent(q)", q) == "explain", f"{lang} “{q}” 应判为 explain（不补牌）")

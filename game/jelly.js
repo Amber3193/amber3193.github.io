@@ -49,16 +49,14 @@ function step(h){
     const rx=b.vx-a.vx,ry=b.vy-a.vy,vn=rx*nx+ry*ny;if(vn<0){const e=vn<-45?.12:0,J=-(1+e)*vn/s;a.vx-=J*nx*ma;a.vy-=J*ny*ma;b.vx+=J*nx*mb;b.vy+=J*ny*mb;const tx=-ny,ty=nx,vt=rx*tx+ry*ty,f=Math.max(-J*.1,Math.min(J*.1,-vt/s));a.vx-=f*tx*ma;a.vy-=f*ty*ma;b.vx+=f*tx*mb;b.vy+=f*ty*mb;if(n===0&&vn<-28){bump(a,-vn);bump(b,-vn)}}}}
   for(const b of B){if(b.x<b.r){b.x=b.r;if(b.vx<0)b.vx*=-.1}if(b.x>WW-b.r){b.x=WW-b.r;if(b.vx>0)b.vx*=-.1}if(b.y>HH-b.r){b.y=HH-b.r;if(b.vy>0){if(n===0&&b.vy>28)bump(b,b.vy);b.vy*=b.vy>45?-.12:0}b.vx*=.985}}}
  if(busy.length){const q=busy;busy=[];q.forEach(merge)}}
-/* 水里的声音：主音落在 400 到 1100 赫兹，手机喇叭放得清楚；2800 以上滤掉，不刺耳 */
-function blub(f0,f1,v,at=0,d=.16){if(!G.snd)return;const a=G.audio();if(!a)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain(),l=a.createBiquadFilter();l.type='lowpass';l.frequency.value=2800;o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(l).connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}
-/* 水滴：一个清亮的主音，带一点点泛音，后面跟一声很轻的回响 */
-function drip(f,v,at=0,d=.6){for(const[w,e]of[[0,1],[.13,.28]]){blub(f*.97,f,v*e,at+w,d);blub(f*2,f*2,v*.26*e,at+w,d*.45);blub(f*3,f*3,v*.07*e,at+w,d*.2)}}
-/* 玻璃轻碰：脆 = 亮，而且收得快。不到二十毫秒落到一成多，只留一点点空气；几个音不成整数倍才像玻璃 */
-function clink(f,v,at=0){if(!G.snd)return;const a=G.audio();if(!a)return;const t=a.currentTime+at;for(const[q,g,tail]of[[1,1,.24],[1.71,.42,.12],[.58,.3,.10],[2.63,.2,.06]]){const o=a.createOscillator(),n=a.createGain(),V=v*g;o.type='sine';o.frequency.value=f*q*(1+(R()-.5)*.012);n.gain.setValueAtTime(0,t);n.gain.linearRampToValueAtTime(V,t+.0012);n.gain.exponentialRampToValueAtTime(V*.13,t+.017);n.gain.exponentialRampToValueAtTime(.00005,t+.017+tail);o.connect(n).connect(a.destination);o.start(t);o.stop(t+.06+tail)}G.noise(.006,v*.5,3400,at)}
-/* 小的亮、大的沉一点 */
-const ring=b=>1250+9200/(b.r+1.2);
-let thud=0;
-function bump(b,v){b.sv+=Math.min(3.2,v*.02);const first=!b.hit;b.hit=1;if(calm||clock-thud<.06||!first&&(v<46||clock-(b.snd||0)<.18))return;thud=b.snd=clock;clink(ring(b)*(.96+R()*.08),Math.min(.24,.08+v*.0014)*(first?1:.6))}
+/* 声音：少、轻、圆。只有落定和合成会响，互相碰到不响。
+   音是整数倍的泛音（和谐，像指尖擦过玻璃杯口），起音圆一点，再放进一小片水下的回响里；不成整数倍的短高音听着像敲碗，不要用 */
+let bus=null,busA=null,lastM=0;
+function out(a){if(busA===a)return bus;busA=a;bus=a.createGain();bus.gain.value=.85;const l=a.createBiquadFilter();l.type='lowpass';l.frequency.value=3600;l.Q.value=.3;l.connect(a.destination);bus.connect(l);const n=Math.floor(a.sampleRate*1.5),b=a.createBuffer(2,n,a.sampleRate);for(let c=0;c<2;c++){const x=b.getChannelData(c);let y=0;for(let i=0;i<n;i++){const t=i/n;y+=((Math.random()*2-1)-y)*(.42-.30*t);x[i]=y*Math.pow(1-t,3)*Math.min(1,i/500)}}const r=a.createConvolver(),w=a.createGain();r.buffer=b;w.gain.value=.55;bus.connect(r);r.connect(w);w.connect(l);return bus}
+/* f 音高 v 轻重 at 晚多久 d 余音 k 亮不亮 */
+function chime(f,v,at=0,d=.8,k=1){if(!G.snd)return;const a=G.audio();if(!a)return;const o=out(a),t=a.currentTime+at;for(const[q,g,e]of[[1,1,1],[2,.20*k,.55],[3,.055*k,.32]]){const x=a.createOscillator(),n=a.createGain();x.type='sine';x.frequency.value=f*q;n.gain.setValueAtTime(0,t);n.gain.linearRampToValueAtTime(v*g,t+.014);n.gain.exponentialRampToValueAtTime(.0001,t+d*e);x.connect(n);n.connect(o);x.start(t);x.stop(t+d*e+.03)}}
+const LAND=[784,698,622,587,523,466,440,392,392,392,392];
+function bump(b,v){b.sv+=Math.min(3.2,v*.02);if(b.hit)return;b.hit=1;if(!calm)chime(LAND[b.k],.030,0,.32,.5)}
 /* 两只变一只 */
 function merge([a,b]){B=B.filter(q=>q!==a&&q!==b);const k=a.k,x=(a.x+b.x)/2,y=(a.y+b.y)/2;run++;let gain=PTS(k+1);
  if(k===LAST){gain=200;if(!calm){pops.push({x,y,a:2.4,t:T('两只狮鬃回大海了 +200','Back to the open sea +200')});for(let i=0;i<40;i++)bubble(x,y,KIND[k].r)}}
@@ -67,7 +65,8 @@ function merge([a,b]){B=B.filter(q=>q!==a&&q!==b);const k=a.k,x=(a.x+b.x)/2,y=(a
  if(run>1)gain+=PTS(k)*(run-1);score+=gain;if(calm)return;
  fx.push({x,y,r:KIND[Math.min(LAST,k+1)].r,k:Math.min(LAST,k+1),a:1});for(let i=0;i<5+k*2;i++)bubble(x,y,KIND[k].r);if(run>1||k>3)pops.push({x,y,a:1.25,t:'+'+gain+(run>1?'  ×'+run:'')});
  /* 越大的声音越低越厚，连着合就一路往上走 */
- const P=[0,2,4,7,9,12,14],f=440*2**(P[Math.min(6,run-1+(LAST-k)%4)]/12);clink(1500+R()*260,.2,0);blub(f*.9,f*1.9,.15,0,.045);drip(f,.12,.04,.55+k*.04);drip(f*1.5,.06,.12,.5+k*.04);if(k>4)blub(220,196,.10,.02,.5);
+ /* 合成：两个音叠成一小声和弦，连着合就一级一级往上走；挨得太近的错开，不挤成一团 */
+ const P=[0,2,4,7,9,12,14],f=523.25*2**(P[Math.min(6,run-1+(LAST-k)%3)]/12),at=Math.max(0,lastM+.11-clock);lastM=clock+at;chime(f,.085,at,.9+k*.05);chime(f*1.5,.045,at+.07,.9+k*.05,.6);if(k>4)chime(f/2,.06,at,1.2,.4);
  try{navigator.vibrate&&navigator.vibrate(k>5?[18,30,28]:12)}catch(e){}
  if(tut===2){tut=0;G.store.set('jelly_tut','1')}hud()}
 const bubble=(x,y,r)=>{if(bub.length<90){const a=R()*TAU,d=r*(.4+R()*.7);bub.push({x:x+Math.cos(a)*d,y:y+Math.sin(a)*d,r:.4+R()*1.3,v:9+R()*22,p:R()*6,a:.6+R()*.7})}};
@@ -75,17 +74,17 @@ const bubble=(x,y,r)=>{if(bub.length<90){const a=R()*TAU,d=r*(.4+R()*.7);bub.pus
 const face=(k,z,on=1)=>`<i style="display:inline-block;width:${z};aspect-ratio:1;border-radius:50%;flex:none;${on?`background:url(${SRC}${k}.webp${VER}) center/94% no-repeat,radial-gradient(circle at 50% 35%,#3b9aac,#14506a);box-shadow:inset 0 0 5px rgba(225,250,252,.75)`:'background:#dcd6cb'}" role="img" aria-label="${on?nm(k):''}"></i>`;
 function hud(){if(calm)return;G.hud(`<b>${score}</b><span style="display:inline-flex;align-items:center;align-self:center"><small style="margin:0 8px 0 0">${T('下一只','Next')}</small>${face(next,'34px')}</span>`)}
 const inr=x=>{const r=KIND[cur].r;return Math.max(r,Math.min(WW-r,x))};
-function drop(){if(ended||cur<0)return;if(cool>0){queue=true;return}queue=false;const b=body(cur,inr(aim)+(R()-.5)*.02,-TOP+13);b.vy=20;B.push(b);run=0;cur=next;next=pick();cool=.5;if(tut===1)tut=2;if(!calm){clink(2900,.06);hud()}}
+function drop(){if(ended||cur<0)return;if(cool>0){queue=true;return}queue=false;const b=body(cur,inr(aim)+(R()-.5)*.02,-TOP+13);b.vy=20;B.push(b);run=0;cur=next;next=pick();cool=.5;if(tut===1)tut=2;if(!calm)hud()}
 /* 堆过瓶口：停在线上两秒多才算，路过不算 */
 function watch(dt){let over=false;for(const b of B){b.up=b.age>.9&&b.y-b.r<0;if(b.up)over=true}
- if(over){warn+=dt;if(!calm&&warn>.35&&(tick-=dt)<=0){tick=.42;blub(392,370,.09,0,.16)}}else{warn=Math.max(0,warn-dt*2);tick=0}
+ if(over){warn+=dt;if(!calm&&warn>.35&&(tick-=dt)<=0){tick=.8;chime(392,.045,0,.3,.3)}}else{warn=Math.max(0,warn-dt*2);tick=0}
  if(warn>2.4)lose()}
-function lose(){if(ended)return;ended=true;if(calm)return;drip(392,.10,0,.6);drip(294,.10,.16,.8);const me=G.cur,go=used?null:{label:T('放走小水母，接着玩','Let the small ones go, play on'),go:more};G.mark();
+function lose(){if(ended)return;ended=true;if(calm)return;chime(392,.07,0,.9,.5);chime(293.7,.07,.2,1.2,.5);const me=G.cur,go=used?null:{label:T('放走小水母，接着玩','Let the small ones go, play on'),go:more};G.mark();
  const t=top<LAST?T(`合到了${nm(top)}，再大一只是${nm(top+1)}`,`You reached the ${nm(top)}. Next up is the ${nm(top+1)}`):T('十一种水母都合齐了','You made all eleven');
  tm=setTimeout(()=>{if(G.cur===me)G.over(score,{unit:T(' 分',''),title:go?T('瓶子满了，还有一次机会','The jar is full. One more chance'):undefined,text:t,retry:go||undefined,wait:350})},500)}
 /* 续命：小的和冒出来的游走，瓶子空出一截 */
-function more(){used=true;ended=false;warn=0;queue=false;cool=.5;const out=B.filter(b=>b.k<3||b.y-b.r<HH*.22);out.forEach(b=>{for(let i=0;i<5;i++)bubble(b.x,b.y,b.r);fx.push({x:b.x,y:b.y,r:b.r,k:b.k,a:1,go:1})});B=B.filter(b=>!out.includes(b));drip(440,.09,0,.5);drip(587,.09,.12,.5);drip(660,.08,.24,.7);hud()}
-function reset(){clearTimeout(tm);B=[];busy=[];fx=[];bub=[];pops=[];note=null;uid=0;score=run=warn=tick=acc=clock=cool=0;top=0;aim=50;queue=ended=used=hold=false;seen=(+G.store.get('jelly_seen',0)||0)|1;tut=G.store.get('jelly_tut','')?0:1;cur=tut?0:pick();next=tut?0:pick();dust=Array.from({length:34},()=>({x:R(),y:R(),r:.5+R()*1.3,v:.004+R()*.012,p:R()*6}))}
+function more(){used=true;ended=false;warn=0;queue=false;cool=.5;const out=B.filter(b=>b.k<3||b.y-b.r<HH*.22);out.forEach(b=>{for(let i=0;i<5;i++)bubble(b.x,b.y,b.r);fx.push({x:b.x,y:b.y,r:b.r,k:b.k,a:1,go:1})});B=B.filter(b=>!out.includes(b));chime(523.25,.06,0,.7);chime(659.3,.06,.13,.7);chime(784,.06,.26,1);hud()}
+function reset(){clearTimeout(tm);B=[];busy=[];fx=[];bub=[];pops=[];note=null;uid=0;score=run=warn=tick=acc=clock=cool=lastM=0;top=0;aim=50;queue=ended=used=hold=false;seen=(+G.store.get('jelly_seen',0)||0)|1;tut=G.store.get('jelly_tut','')?0:1;cur=tut?0:pick();next=tut?0:pick();dust=Array.from({length:34},()=>({x:R(),y:R(),r:.5+R()*1.3,v:.004+R()*.012,p:R()*6}))}
 const SH=44;/* 下面那排图鉴占的高 */
 const geo=()=>{S=Math.min((G.W-26)/WW,(G.H-SH-16)/(HH+TOP),5.2);X=(G.W-WW*S)/2;Y=6+TOP*S+Math.max(0,(G.H-SH-16-(HH+TOP)*S)*.5);sprites(S)};
 

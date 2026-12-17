@@ -23,7 +23,7 @@ with sync_playwright() as p:
     for lang, size in (("zh", (390, 844)), ("en", (360, 640))):
         for g in ("gomoku", "xiangqi", "go", "chess", "reversi"):
             print(lang, g); pg = br.new_context(viewport={"width": size[0], "height": size[1]}).new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "ERR_" not in m.text else None)
-            pg.add_init_script(f"try{{localStorage.setItem('amber_lang','{lang}')}}catch(e){{}}"); pg.goto(B + "/game/", wait_until="load"); ok(pg.locator(f"[data-id={g}] img").evaluate("async i=>{i.loading='eager';await i.decode().catch(()=>0);return i.naturalWidth>0}"), "列表里有，封面能显示"); pg.locator(f"[data-id={g}]").click(); pg.wait_for_selector("[data-o]")
+            pg.add_init_script(f"try{{localStorage.setItem('amber_lang','{lang}');localStorage.setItem('amber_game_ch_co','1')}}catch(e){{}}"); pg.goto(B + "/game/", wait_until="load"); ok(pg.locator(f"[data-id={g}] img").evaluate("async i=>{i.loading='eager';await i.decode().catch(()=>0);return i.naturalWidth>0}"), "列表里有，封面能显示"); pg.locator(f"[data-id={g}]").click(); pg.wait_for_selector("[data-o]")
             if OUT: pg.wait_for_timeout(250); pg.screenshot(path=str(OUT / f"bd-{g}-menu-{lang}.png"))
             ok(pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), "进门那页不横向滚动")
             for o in (0, 2):

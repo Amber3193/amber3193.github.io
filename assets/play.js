@@ -224,7 +224,7 @@
       s.onchange = function () { S.b = S.b || {}; S.b[key] = +s.value || 0; msg.textContent = ""; }; sel[key] = s; w.appendChild(s); }
     mk("y", now.getFullYear(), 1900, -1); mk("m", 1, 12, 1); mk("d", 1, 31, 1); b.appendChild(w);
     go.type = "button"; go.onclick = function () { var y = +sel.y.value, m = +sel.m.value, d = +sel.d.value; if (!y || !m || !d) { msg.textContent = t("bPick"); return; } if (!D.birthValid(y, m, d)) { msg.textContent = t(D.birthValid(y, m, d, new Date(9999, 0, 1)) ? "bLate" : "bBad"); return; }
-      S.b = { y: y, m: m, d: d }; ev(id, "start"); var c = D.birthCalc(y, m, d); finish("p" + c.p, { style: "b", e: "p" + c.p, nums: c.chain }); };
+      S.b = { y: y, m: m, d: d }; ev(id, "start"); var c = D.birthCalc(y, m, d); finish("p" + c.p, { style: "t", e: "p" + c.p, nums: c.chain }); };
     b.appendChild(go); msg.setAttribute("role", "alert"); b.appendChild(msg); b.appendChild(el("p", "fn", t("bPriv"))); b.appendChild(el("p", "fn", L(T.note)));
   }
   /* 生命牌的依据：把算式原样写出来，再说每个号码是哪张牌、算哪一种 */
@@ -242,7 +242,7 @@
   function facts() {   // 上手玩的三个：只说量到的；量表类：说排在后面的
     var T = D.T[id]; if (T.kind === "pct") return t("pF", { n: T.q.length, p: S.art.pct }); if (T.kind === "trait") return D.traitScores(id, S.ans).map(function (x) { return L(T.dims[x[0]])[1] + " " + x[1]; }).join(" · "); if (T.items) { var k = D.rank(id, S.ans), nm = function (x) { return L(T.r[x[0]])[0]; }, lo = T.r[k[k.length - 1][0]];
       return lo.tip ? t("low", { n: nm(k[k.length - 1]), t: L(lo.tip) }) : t("near", { a: nm(k[1]), b: nm(k[2]) }); }
-    if (S.art.style === "b") return birthSum();
+    if (S.art.style === "t") return birthSum();
     if (S.art.kind === "ten") return t("tenF", { h: (240 / S.sec).toFixed(1) });
     if (S.art.kind === "dusk") { var al = D.duskAlt(S.t); return t("duskF", { d: t(al >= 0 ? "da" : "db", { n: Math.abs(al).toFixed(1) }), s: t("ds" + (al >= 0 ? 0 : al > -6 ? 1 : al > -12 ? 2 : 3)) }) + (en() ? " " : "") + t("dl" + (al > -4 ? 0 : al >= -8 ? 1 : 2)); }
     if (S.art.kind === "stroke") { var f = S.f, n = f.bends, r = f.size < 0.07 || Math.abs(f.rise) < Math.max(0.05, f.size * 0.15) ? "r0" : f.rise > 0 ? "r1" : "r2"; var q = D.strokeTraits(f); return t("tg", { a: t("p" + q.pace), b: t("z" + q.span), c: t("e" + q.edge) }) + (en() ? " " : "") + t("stF", { s: Math.max(0.1, f.ms / 1000).toFixed(1), b: n ? t("bn", { n: n }) : t("sb0"), r: t(r) }); }

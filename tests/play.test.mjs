@@ -105,3 +105,5 @@ test("大五人格：五个维度各 6 句、正反各 3 句；全选中间 = �
 
 test("封面只用全站那六种底色（cover-art.js 的 PAL）", async () => { const { createRequire } = await import("node:module"); const A = createRequire(import.meta.url)("./cover-art.js"), pal = Object.values(A.PAL);
   assert.equal(pal.length, 6); for (const k of Object.keys(A.C)) assert.ok(pal.includes(A.C[k].bg), k + " 的底色不在 PAL 里"); });
+test("每个测试的结果画面各用各的样式，不串图", () => { const seen = {};
+  for (const id of P.ORDER) { const s = P.T[id].style; if (!s) continue; assert.ok(!seen[s], `${id} 和 ${seen[s]} 用了同一种画面 ${s}`); seen[s] = id; } });

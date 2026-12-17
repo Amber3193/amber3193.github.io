@@ -399,7 +399,7 @@
   }
   var majOf = function (k) { return MAJ[k === 22 ? 0 : k]; };
   T.birth = {
-    kind: "birth", style: "b", cover: "·", zh: ["你的生命牌是哪一张", "生命牌"], en: ["Which tarot card were you born under?", "Birth Card"],
+    kind: "birth", style: "t", cover: "·", zh: ["你的生命牌是哪一张", "生命牌"], en: ["Which tarot card were you born under?", "Birth Card"],
     note: { zh: "生命牌是塔罗里一种看自己的方式，按 Mary K. Greer 整理的算法由生日算出，不是预测，也不是诊断。1 个生日，约 10 秒。", en: "Birth cards are one of tarot's ways of looking at yourself, worked out from your birthday with the method set down by Mary K. Greer. Not a prediction, not a diagnosis. 1 birthday, about 10 seconds." },
     r: {}
   };

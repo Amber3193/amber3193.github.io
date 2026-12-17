@@ -30,7 +30,7 @@
       KS.forEach(function (key, i) { var cy = y + H2 - i / 6 * 2 * H2, pc = v[key] == null ? 55 : v[key], r = S * (0.012 + 0.026 * pc / 100) * Math.min(1, k * 7 - i * 0.6 > 0 ? k * 7 - i * 0.6 : 0); if (r <= 0) return;
         g.beginPath(); g.arc(x, cy, r, 0, 7); g.fillStyle = key === hi ? GOLD : BG; g.fill(); if (key !== hi) { g.lineWidth = Math.max(1, S * 0.0036); g.stroke(); } });
       g.restore(); return; }
-    if (style === "b") {   /* 生命牌：几张细线的牌并排微微错开；牌上是它的号码（罗马数字，愚人是 0）；人格牌在最前面，带一点金。封面不写号码 */
+    if (style === "t") {   /* 生命牌：几张细线的牌并排微微错开；牌上是它的号码（罗马数字，愚人是 0）；人格牌在最前面，带一点金。封面不写号码 */
       var nums = (o && o.nums) || [0, 0], N = nums.length, cw = R * 0.98, ch = R * 1.62, rr = cw * 0.09, blank = !(o && o.nums);
       var lay = N === 1 ? [[0, 0, 0]] : N === 2 ? [[-0.4, 0.03, -0.12], [0.4, -0.03, 0.1]] : [[-0.78, 0.05, -0.17], [0, -0.04, 0], [0.78, 0.05, 0.17]];
       var roman = function (v) { if (v === 22 || !v) return "0"; var out = ""; [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]].forEach(function (z) { while (v >= z[0]) { out += z[1]; v -= z[0]; } }); return out; };

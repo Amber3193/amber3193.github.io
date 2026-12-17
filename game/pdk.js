@@ -8,7 +8,7 @@ const KN=k=>({run:T('顺子','Straight'),runs:T('连对','Pair run'),bomb:T('炸
 const ERR=e=>({low:T('压不住上一手','That doesn’t beat the last play'),kind:T('这几张凑不成一手牌','Those cards don’t make a play'),top:T('下家只剩一张了，单张只能出你最大的','The next player has one card left. A single must be your highest'),must:T('有牌能压，就得出','You can beat it, so you must play'),turn:T('还没轮到你','Not your turn yet')}[e]||T('没成功，再试一次','That didn’t work. Try again'));
 let S=null,tm=0;
 
-const draw=el=>paint(el,{V:pdk.view(S.s,0),P:IDS.map((k,i)=>({n:'',bot:i?1:0,f:Pl.myFace(),chip:Pl.W.get(k)})),me:0,id:S.id,dl:S.dl,ui:S.ui,act:(a,x)=>act(el,a,x),again:()=>{start();deal();draw(el);think(el)},quit:()=>{clearTimeout(tm);S=null;G.games.pdk.dom(el)}});
+const draw=el=>paint(el,{V:pdk.view(S.s,0),P:IDS.map((k,i)=>({n:'',bot:i?1:0,f:Pl.myFace(),chip:Pl.W.get(k)})),me:0,id:S.id,dl:S.dl,ui:S.ui,act:(a,x)=>act(el,a,x),again:()=>{if(!Pl.need())return;start();deal();draw(el);think(el)},quit:()=>{clearTimeout(tm);S=null;G.games.pdk.dom(el)}});
 function paint(el,o){const{V:s,P,me,ui}=o,v=s,nx=(me+1)%3,pv=(me+2)%3,who=i=>i===me?T('我','Me'):P[i].bot?Pl.name(PID[i]):esc(P[i].n||T(`${i+1} 号`,`No. ${i+1}`)),W=Math.min(el.clientWidth||390,460)-24,hand=v.me,n=hand.length,over=s.st==='over',my=s.turn===me&&!over,last=s.last&&s.last.i!==me?s.last.k:null;
  const sig=o.id+':'+n+':'+(last?last.t+last.r+last.n:'-')+':'+v.n[nx];if(my&&ui.sig!==sig){ui.sig=sig;ui.hs=pdk.hints({h:v.n.map((k,i)=>i===me?hand:Array(k).fill(0)),last:s.last},me);ui.hi=-1}const none=my&&!ui.hs.length;
  for(const c of[...ui.sel])if(!hand.includes(c))ui.sel.delete(c);
@@ -37,7 +37,7 @@ function paint(el,o){const{V:s,P,me,ui}=o,v=s,nx=(me+1)%3,pv=(me+2)%3,who=i=>i==
 DR.pdk=paint;
 function act(el,a,x){const s=S.s,ui=S.ui;try{a==='pass'?pdk.pass(s,0):pdk.play(s,0,x)}catch(e){ui.msg=ERR(e.e);return draw(el)}ui.sel.clear();ui.nag=0;if(a==='pass')G.tone(240,.08,.08,'triangle');else{slap(s.last&&s.last.k);if(s.st!=='over'&&s.last.k.t==='bomb')talk(ui,1+G.rand(2),'wow',.85)}after(el)}
 function start(){S={id:(S?S.id:0)+1,s:pdk.fresh(),dl:null,ui:{sel:new Set(),msg:'',hs:[],hi:-1,who:['','m','y']}};greet(S.ui,IDS,S.id===1)}
-function after(el){const s=S.s,ov=s.st==='over'&&!S.dl;if(ov){S.dl=Pl.W.pay(IDS,Beans.owe('pdk',s.res));setTimeout(()=>fin(s.res.i===0),260);hm('pdk_end');s.res.i===0?talk(S.ui,1+G.rand(2),'lose',.95):talk(S.ui,s.res.i,'win',.95)}draw(el);if(ov)Pl.fly(S.dl);think(el)}
+function after(el){const s=S.s,ov=s.st==='over'&&!S.dl;if(ov){S.dl=Pl.W.pay(IDS,Beans.owe('pdk',s.res));Pl.did('cards');setTimeout(()=>fin(s.res.i===0),260);hm('pdk_end');s.res.i===0?talk(S.ui,1+G.rand(2),'lose',.95):talk(S.ui,s.res.i,'win',.95)}draw(el);if(ov)Pl.fly(S.dl);think(el)}
 function think(el){clearTimeout(tm);const s=S.s,me=S;if(s.st!=='play'||s.turn===0)return;const ms=pace({hard:!s.last&&s.h[s.turn].length>10,who:IDS[s.turn]});muse(el,S.ui,s.turn,ms);tm=setTimeout(()=>{if(S!==me||!el.isConnected)return;const i=s.turn,b=s.h[i].length;pdk.auto(s,i);if(s.h[i].length<b){slap(s.last&&s.last.k);if(s.st!=='over'){if(s.last.k.t==='bomb')talk(S.ui,i,'bomb',.85);else if(s.h[i].length<3)talk(S.ui,i,'few',.6)}}else{G.tone(240,.06,.05,'triangle');talk(S.ui,i,'cant',.14)}after(el)},ms)}
 
 const P2=(a,b)=>`<p>${T(a,b)}</p>`;

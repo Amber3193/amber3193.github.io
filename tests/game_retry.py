@@ -60,7 +60,7 @@ with sync_playwright() as pw:
         p.click("#again"); n = p.evaluate(S)
         ok(lang + " 从头开始回到第 1 关 0 分", (n["level"], n["score"]) == (1, 0))
         # 别的游戏不受影响
-        p.goto(base + "/game/#snake"); p.wait_for_selector("#go"); p.click("#go"); p.evaluate("Game.over(3)"); p.wait_for_selector("#again")
+        p.goto(base + "/game/#stack"); p.wait_for_selector("#go"); p.click("#go"); p.evaluate("Game.over(3)"); p.wait_for_selector("#again")
         ok(lang + " 别的游戏还是再来一局", not p.query_selector("#retry") and p.inner_text("#again") in ("再来一局", "Again"))
         ok(lang + " 没有脚本报错 " + "; ".join(errs), not errs)
         c.close()

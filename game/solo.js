@@ -1,4 +1,4 @@
-/* 小游戏 · 一个人玩：踩点、捞月亮、消消乐、叠高（贪吃蛇在 snake.js） */
+/* 小游戏 · 一个人玩：踩点、捞月亮、消消乐、叠高 */
 (function(){
 "use strict";
 const G=Game,T=G.T,TAU=Math.PI*2,R=Math.random,cl=(v,a,b)=>Math.max(a,Math.min(b,v));

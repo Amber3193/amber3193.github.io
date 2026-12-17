@@ -59,7 +59,7 @@ with sync_playwright() as pw:
             p.goto(base + "/game/#trek"); ok(tag + " 没有漏下的中文", not re.search(r"[\u4e00-\u9fff]", p.inner_text("#game")))
         # 别的游戏照常
         p.goto(base + "/game/"); p.wait_for_selector('[data-id="trek"]'); p.wait_for_timeout(300); shot("home"); ok(tag + " 列表里每个游戏都在，封面都能打开", p.locator("[data-id]").count() == p.evaluate("Object.keys(Game.games).filter(i=>Game.games[i].sec).length") and p.evaluate("[...document.querySelectorAll('[data-id=trek] img')].every(i=>i.complete&&i.naturalWidth>0)"))
-        p.goto(base + "/game/#snake"); p.wait_for_selector("#go"); p.click("#go"); ok(tag + " 贪吃蛇照常开始", p.evaluate("Game.state") == "play")
+        p.goto(base + "/game/#stack"); p.wait_for_selector("#go"); p.click("#go"); ok(tag + " 叠高照常开始", p.evaluate("Game.state") == "play")
         ok(tag + " 没有脚本报错 " + "; ".join(errs), not errs); c.close()
     b.close()
 print("\n" + ("没过：\n" + "\n".join(bad) if bad else "提灯夜行 ALL OK")); sys.exit(1 if bad else 0)

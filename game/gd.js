@@ -13,7 +13,7 @@ const load=()=>{try{const o=JSON.parse(G.store.get('gd_m','null'));if(o&&o.lvs.l
 let S=null,tm=0;
 
 /* 自己在手机里打：把这一局交给 paint，联机时由牌桌直接调用 paint */
-const draw=el=>paint(el,{V:gd.view(S.s,0),P:IDS.map((k,i)=>({n:'',bot:i?1:0,f:Pl.myFace(),chip:Pl.W.get(k)})),me:0,id:S.id,dl:S.dl,ui:S.ui,act:(a,x)=>act(el,a,x),again:()=>{next();deal();draw(el);think(el)},quit:()=>{clearTimeout(tm);G.games.gd.dom(el,1)}});
+const draw=el=>paint(el,{V:gd.view(S.s,0),P:IDS.map((k,i)=>({n:'',bot:i?1:0,f:Pl.myFace(),chip:Pl.W.get(k)})),me:0,id:S.id,dl:S.dl,ui:S.ui,act:(a,x)=>act(el,a,x),again:()=>{if(!Pl.need())return;next();deal();draw(el);think(el)},quit:()=>{clearTimeout(tm);G.games.gd.dom(el,1)}});
 function paint(el,o){const{V:s,P,me,ui}=o,v=s,lv=s.lv,R=d=>(me+d)%4,who=i=>i===me?T('我','Me'):P[i].bot?Pl.name(PID[i]):esc(P[i].n||T(`${i+1} 号`,`No. ${i+1}`)),W=Math.min(el.clientWidth||390,460)-24,hand=v.me,n=hand.length,over=s.st==='over';
  const mineBack=s.st==='back'&&s.trib.g.find(q=>q.to===me&&q.back===null),my=s.st==='play'&&s.turn===me,last=s.last&&s.last.i!==me?s.last.k:null;
  const sig=o.id+':'+n+':'+(last?last.t+last.r+(last.z||''):'-');if(my&&ui.sig!==sig){ui.sig=sig;ui.hs=gd.hints(hand,lv,last);ui.hi=-1}const none=my&&!ui.hs.length;
@@ -57,7 +57,7 @@ function tribNote(s){const t=s.trib;if(!t)return'';if(t.anti)return T('对面拿
 function start(){const m=load();S={id:(S?S.id:0)+1,s:gd.fresh(m.lvs,m.prev),dl:null,ui:{sel:new Set(),msg:'',note:'',hs:[],hi:-1,who:['','m','s','y']}};const s=S.s;greet(S.ui,IDS,S.id===1);
  if(s.st==='back')for(const g of s.trib.g)if(g.to!==0&&g.back===null)gd.auto(s,g.to);S.ui.note=tribNote(s)}
 function next(){const s=S.s;if(s.res.win)G.store.set('gd_m','null');start()}
-function after(el){const s=S.s,ov=s.st==='over'&&!S.dl;if(ov){const r=s.res,ui=S.ui;S.dl=Pl.W.pay(IDS,Beans.owe('gd',r));G.store.set('gd_m',JSON.stringify(r.win?null:{lvs:s.lvs,prev:{order:r.order}}));setTimeout(()=>fin(r.team===0),260);hm(r.win?'gd_match':'gd_end');if(r.team===0){talk(ui,2,'mate',.9);talk(ui,1+2*G.rand(2),'lose',.8)}else{talk(ui,r.order[0],'win',.9);talk(ui,2,'down',.8)}}draw(el);if(ov)Pl.fly(S.dl);think(el)}
+function after(el){const s=S.s,ov=s.st==='over'&&!S.dl;if(ov){const r=s.res,ui=S.ui;S.dl=Pl.W.pay(IDS,Beans.owe('gd',r));Pl.did('cards');G.store.set('gd_m',JSON.stringify(r.win?null:{lvs:s.lvs,prev:{order:r.order}}));setTimeout(()=>fin(r.team===0),260);hm(r.win?'gd_match':'gd_end');if(r.team===0){talk(ui,2,'mate',.9);talk(ui,1+2*G.rand(2),'lose',.8)}else{talk(ui,r.order[0],'win',.9);talk(ui,2,'down',.8)}}draw(el);if(ov)Pl.fly(S.dl);think(el)}
 function think(el){clearTimeout(tm);const s=S.s,me=S;if(s.st!=='play'||s.turn===0)return;
  const ms=pace({quick:!s.h[0].length,hard:!s.last&&s.h[s.turn].length>15,who:IDS[s.turn]});muse(el,S.ui,s.turn,ms);tm=setTimeout(()=>{if(S!==me||!el.isConnected)return;const i=s.turn,b=s.h[i].length;gd.auto(s,i);if(s.h[i].length<b){const z=s.last&&s.last.i===i&&s.last.k.z;slap(z?{t:'bomb'}:null);if(s.st!=='over'){if(z)talk(S.ui,i,'bomb',.9);else if(s.h[i].length&&s.h[i].length<4)talk(S.ui,i,'few',.5)}}else{G.tone(240,.06,.05,'triangle');talk(S.ui,i,'pass',.1)}S.ui.note='';after(el)},ms)}
 
@@ -77,6 +77,6 @@ G.add({id:'gd',sec:'table',bg:'#3a2f45',ink:'#f3ead8',name:['掼蛋','Guandan'],
   P2('<b>选牌</b><br>点一下选一张，按住滑过去能一次选一串。','<b>Picking cards</b><br>Tap to pick one, or press and slide across several.')+
   P2('<b>输赢</b><br>升一级，输的两家各付 100 颗豆子，升几级付几份；打过 A 整场赢，再翻一倍。','<b>Stakes</b><br>Each level climbed costs each loser 100 beans. Winning the match doubles it.'),
   {go:mid?T(`接着打（我们 ${LV(m.lvs[0])} · 对面 ${LV(m.lvs[1])}）`,`Carry on (Us ${LV(m.lvs[0])} · Them ${LV(m.lvs[1])})`):'',more:mid?`<div class="row" style="margin-top:10px"><button class="btn" id="nw">${T('从 2 重新打','Start again from 2')}</button></div>`:''});
-  const nw=G.$('#nw');if(nw)nw.onclick=()=>{G.store.set('gd_m','null');S=null;go()}},
+  const nw=G.$('#nw');if(nw)nw.onclick=()=>{if(!Pl.need())return;G.store.set('gd_m','null');S=null;go()}},
  stop(){clearTimeout(tm);Pl.quiet();Net.stop();Net.tidy()},test:{state:()=>S,GD}});
 })();

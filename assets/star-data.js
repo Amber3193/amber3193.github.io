@@ -210,9 +210,9 @@
   };
   /* 月亮走到第几宫：今天的重心在哪 */
   D.MH = [
-    ["今天的重心在你自己。先问问自己想要什么。", "The focus is you. Ask what you want first."], ["今天会多想到钱和安稳。", "Money and stability are on your mind."], ["今天话多，消息多，脑子转得快。", "More talk, more messages, a quick mind."], ["今天想回家，想待在熟悉的地方。", "You want home and familiar places."],
+    ["今天的重心在你自己，想要什么会看得更清楚。", "The focus is you. What you want gets clearer."], ["今天会多想到钱和安稳。", "Money and stability are on your mind."], ["今天话多，消息多，脑子转得快。", "More talk, more messages, a quick mind."], ["今天想回家，想待在熟悉的地方。", "You want home and familiar places."],
     ["今天想玩，也容易心动。", "You want to play, and hearts are light."], ["今天适合把杂事一件件清掉。", "Good for clearing small tasks one by one."], ["今天的事，多半和另一个人有关。", "Today mostly involves one other person."], ["今天会往深处想，也想被懂。", "You think deeper and want to be understood."],
-    ["今天想往外走，看点新的。", "You want to go out and see something new."], ["今天容易被看见，做的事有人在看。", "You're visible today. People notice your work."], ["今天和朋友在一起会更有力气。", "Friends give you energy today."], ["今天适合少说一点，留点时间独处。", "Say less, keep some time alone."]
+    ["今天想往外走，看点新的。", "You want to go out and see something new."], ["今天容易被看见，做的事有人在看。", "You're visible today. People notice your work."], ["今天和朋友在一起会更有力气。", "Friends give you energy today."], ["热闹过后，心里会想一个人待一会儿。", "After the noise, you may want some time to yourself."]
   ];
   /* 今天的小事：跟着月亮走到第几宫 */
   D.DO = [

@@ -23,6 +23,7 @@ with sync_playwright() as p:
             cjk = lambda: lang == "zh" or not re.search("[\u3400-\u9fff]", g.evaluate("(()=>{const b=document.body.cloneNode(true);b.querySelectorAll('script,[data-i18n-switch]').forEach(x=>x.remove());return b.textContent})()"))
             g.goto(B + "/star/"); g.wait_for_selector(".s12 button"); ck(g.locator(".s12 button").count() == 12 and wide(), f"{T} 先选星座")
             g.locator(".s12 button").nth(4).click(); g.wait_for_selector(".ar"); ck(g.locator(".ar>div").count() == 4 and g.locator(".wk button").count() == 7 and g.locator(".ev").count() == 5 and wide() and cjk(), f"{T} 星座运势完整")
+            ck(g.evaluate("(()=>{const i=Math.floor(StarCore.lon('Moon',new Date())/30),x=I18N.lang==='en'?1:0,s=document.querySelector('.cap2').textContent;return s.includes(StarData.S[i][0][x])&&s.includes(StarData.MS[i][x])})()"), f"{T} 月亮在哪个座，心情就说哪个座")
             g.reload(); g.wait_for_selector(".ar"); ck(g.locator('.ch [aria-pressed="true"]').get_attribute("data-s") == "4", f"{T} 记得上次选的星座")
             a = g.locator(".hd h1").inner_text(); g.locator(".wk button").nth(1).click(); ck(g.locator(".hd h1").inner_text() != a and g.locator('.wk [aria-pressed="true"]').get_attribute("data-d") == "1", f"{T} 能看明天，话不一样")
             g.locator('.tabs [data-go="chart"]').click(); g.locator("#go").click(); e1 = g.locator("#er").inner_text()

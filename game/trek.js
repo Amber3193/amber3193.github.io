@@ -125,7 +125,7 @@ function draw(c,W,H){if(!w)return;const a=phase==='run'?cl(acc/DT,0,1):1,X=mix(p
  let r=1;if(phase==='dead')r=cl((wait-.05)/.35,0,1);else if(phase==='out')r=cl(wait/.5,0,1);else if(phase==='in')r=1-cl((wait-.12)/.4,0,1);if(r<1&&G.state==='play'){const x=X-cx,y=Math.min(Y,80)+by-cy-20,m=Math.hypot(vw,vh)*r;c.globalAlpha=1;c.fillStyle=INK;c.beginPath();c.rect(0,0,vw,vh);c.arc(x,y,m,0,TAU,true);c.fill();arc(c,GOLD,2,r>0?1:0,x,y,m)}
  c.restore()}
 function thumb(cv,i,on){const L=LOOK[IDS[i]],c=cv.getContext('2d'),W=430,H=537;c.scale(cv.width/W,cv.height/H);c.fillStyle=L.bg;c.fillRect(0,0,W,H);moon(c,L,290,150,86);c.save();L.far(c,TW,H,400,rng(11+i));L.mid(c,TW,H,400,rng(29+i));c.restore();c.globalAlpha=1;c.fillStyle=L.water||L.gr;c.fillRect(0,425,W,120);for(let k=0;k<8;k++)line(c,L.ed,1.6,.7-k*.07,0,427+k*(8+k),W,427+k*(8+k));if(!on){c.globalAlpha=.62;c.fillStyle='#f3efe8';c.fillRect(0,0,W,H)}}
-G.add({id:'trek',sec:'solo',score:()=>score,u:[' 分',''],bg:TEAL,ink:BONE,name:['提灯夜行','Lantern road'],line:['六个地方，越走越难','Six places, harder each time'],
+G.add({id:'trek',sec:'solo',rank:{u:[' 分',''],top:['提灯人','Lantern bearer'],gap:(d,w)=>T(`再拿 ${d} 分，就追上${w}。`,`${d} more to catch ${w}.`)},score:()=>score,u:[' 分',''],bg:TEAL,ink:BONE,name:['提灯夜行','Lantern road'],line:['六个地方，越走越难','Six places, harder each time'],
  how:['把灯送过六个地方。点一下跳，半空再点一下跳更高，按住撑伞。','Carry the light through six places. Tap to jump, tap again in the air, hold to glide.'],
  pick(){const o=save();return`<div class="songs art">${IDS.map((id,i)=>{const on=i===0||o.a[i]!==undefined&&o.a[i]!==null;return`<button data-n="${i}"${on?'':' disabled'}><canvas width="324" height="405"></canvas><b class="serif">${T(...LOOK[id].n)}</b><span>${on?(i&&!two(o.s[i]||0)?T('从这里走','Start here'):i||two(o.s[0]||0)?T(`星 ${two(o.s[i]||0)}/2`,`Stars ${two(o.s[i]||0)}/2`):T('从这里出发','Start here')):T('还没走到','Not yet')}</span></button>`}).join('')}</div>`},
  picked(q){q.querySelectorAll('[data-n]').forEach(b=>{thumb(b.querySelector('canvas'),+b.dataset.n,!b.disabled);b.onclick=()=>{startAt=+b.dataset.n;G.start()}})},
@@ -142,7 +142,7 @@ G.add({id:'trek',sec:'solo',score:()=>score,u:[' 分',''],bg:TEAL,ink:BONE,name:
   const k=Math.min(1,dt*9);cx=phase==='end'||win>0?mix(cx,w.len-70-vw*.56,Math.min(1,dt*2)):s.x-vw*lead()+(phase==='run'?(acc/DT-1)*w.v*DT:0);const ty=Math.min(0,Math.max(s.y,-400)+by*.46);cy=mix(cy,win>0?by-Math.max(vh*.47,345):ty,win>0?Math.min(1,dt*2.2):k*.5)},
  idle(dt){t0+=dt;if(phase==='show')cx+=dt*26;bits=bits.filter(b=>(b.a-=dt)>0)},
  draw,
- test:{get s(){return{phase,si,round,score,lamps,cpi,x:s.x,y:s.y,dead:s.dead,len:w.len,vw}},auto(a){auto=a;ai=0},go(n,r){round=r||0;reset();enter(n);hud()},lamps(n){lamps=n;hud()},kill(){s.dead='test';die()}}
+ test:{get s(){return{phase,si,round,score,lamps,cpi,x:s.x,y:s.y,dead:s.dead,len:w.len,vw}},auto(a){auto=a;ai=0},go(n,r){round=r||0;reset();enter(n);hud()},lamps(n){lamps=n;hud()},score(n){score=n;arrive=n;hud()},kill(){s.dead='test';die()}}
 });
 addEventListener('keyup',e=>{if((e.key===' '||e.key==='ArrowUp')&&G.cur&&G.cur.id==='trek')held=false});
 })();

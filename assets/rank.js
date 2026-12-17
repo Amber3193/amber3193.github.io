@@ -51,6 +51,8 @@ R.mount=(el,o)=>{const box=$('div','rk');el.append(box);let all=false,last=null,
   else if(i===0&&b.rows.length>1)f.push($('p','rkg',b.rows[1].s===b.rows[0].s?T(`和${b.rows[1].n}并列第一。`,`Tied for first with ${b.rows[1].n}.`):T(`你排第一，${b.rows[1].n}在后面追。`,`You’re first. ${b.rows[1].n} is right behind.`)));
   else if(i===0)f.push($('p','rkg',T('榜上现在只有你，叫一个朋友来。','It’s only you so far. Bring a friend.')));
   if(b.last)f.push($('p','rkp',T(`上周第一：${b.last.n}，${o.fmt(b.last.s)}`,`Last week’s winner: ${b.last.n}, ${o.fmt(b.last.s)}`)));
+  /* 历史最高：不跟着每周清零 */
+  if(b.all)f.push($('p','rkp',(b.all.me?T(`历史最高：你自己，${o.fmt(b.all.s)}`,`Best ever: you, ${o.fmt(b.all.s)}`):T(`历史最高：${b.all.n}，${o.fmt(b.all.s)}`,`Best ever: ${b.all.n}, ${o.fmt(b.all.s)}`))+(b.all.my?T(`。你的最高 ${o.fmt(b.all.my)}`,`. Your best ${o.fmt(b.all.my)}`):'')));
   const w=$('div','row'),s=$('button','btn',T('复制链接，发到群里','Copy link for your chat'));s.onclick=()=>share(s);w.append(s);f.push(w);
   const x=$('div','rkm'),lk=(t,fn)=>{const q=$('button','rkt',t);q.onclick=()=>fn(q);x.append(q)};
   if(t.hidden)lk(T(`看全部 ${b.rows.length} 人`,`See all ${b.rows.length}`),()=>{all=true;draw(b)});if(o.s!=null)lk(T('另开一张榜','New board'),()=>open(R.name));

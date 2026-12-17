@@ -22,7 +22,7 @@ html[lang=en] h1,html[lang=en] h2,html[lang=en] .serif{font-family:var(--disp);l
 .chips{display:flex;gap:8px;margin-top:22px}.chips a{min-height:36px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--soft)}
 #home h2{font-family:inherit;font-weight:400;font-size:13px;letter-spacing:.16em;color:var(--soft);border-top:1px solid var(--line);padding-top:14px;margin:40px 0 18px;scroll-margin-top:12px}html[lang=en] #home h2{font-family:inherit;letter-spacing:.08em}
 /* 和全部测试页一样：每个分区一横排，往左滑看更多 */
-.grid{display:flex;gap:12px;margin:0 -20px;padding:0 20px 6px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.grid::-webkit-scrollbar{display:none}
+.grid{display:flex;align-items:flex-start;gap:12px;margin:0 -20px;padding:0 20px 6px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.grid::-webkit-scrollbar{display:none}
 .grid button{flex:0 0 38%;max-width:200px;scroll-snap-align:start;text-align:left;display:block;touch-action:auto}
 .grid img{display:block;width:100%;height:auto;aspect-ratio:8/9;border-radius:12px;background:#ece5d9}
 .grid b{display:block;font-family:var(--serif);font-weight:300;font-size:14.5px;margin-top:8px;letter-spacing:.08em}

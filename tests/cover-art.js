@@ -36,6 +36,22 @@
       var P5 = V.map(function (v, i) { return pt(i, 34 * v); }); poly(g, u, P5, true); g.fillStyle = CREAM; g.globalAlpha = 0.92; g.fill(); g.globalAlpha = 1; L(g, u, 0.35, INK, 0.5); [0, 1, 2, 3, 4].forEach(function (i) { poly(g, u, [[50, 52], P5[i]]); g.stroke(); }); g.globalAlpha = 1;
       P5.forEach(function (p, i) { if (i === 4) { dot(g, p[0] * u, p[1] * u, 5.4 * u, GOLD, 0.3); dot(g, p[0] * u, p[1] * u, 2.8 * u, GOLD2); } else dot(g, p[0] * u, p[1] * u, 1.5 * u, INK); }); } },
 
+    age: { bg: PAL.ochre, what: "一块生日蛋糕，上面那一层是树的年轮，插着一支点着的蜡烛", draw: function (g, u) {
+      g.fillStyle = "rgba(60,40,20,.16)"; g.beginPath(); g.ellipse(50 * u, 80 * u, 33 * u, 5 * u, 0, 0, 7); g.fill();
+      g.fillStyle = "#6d4a34"; g.beginPath(); g.moveTo(20 * u, 52 * u); g.lineTo(20 * u, 74 * u); g.bezierCurveTo(26 * u, 86 * u, 74 * u, 86 * u, 80 * u, 74 * u); g.lineTo(80 * u, 52 * u); g.closePath(); g.fill();
+      g.fillStyle = CREAM; g.beginPath(); g.ellipse(50 * u, 52 * u, 30 * u, 11 * u, 0, 0, 7); g.fill(); [25, 20.5, 16, 11.5, 7].forEach(function (r, i) { L(g, u, 0.5, i === 1 ? GOLD2 : INK, i === 1 ? 1 : 0.5); g.beginPath(); g.ellipse(50 * u, 52 * u, r * u, r * 0.367 * u, 0, 0, 7); g.stroke(); }); g.globalAlpha = 1;
+      g.fillStyle = CREAM; g.fillRect(48.6 * u, 30 * u, 2.8 * u, 22 * u); L(g, u, 0.3, INK, 0.5); g.strokeRect(48.6 * u, 30 * u, 2.8 * u, 22 * u); g.globalAlpha = 1; dot(g, 50 * u, 23 * u, 9 * u, GOLD, 0.2); g.fillStyle = "#e9c684"; g.beginPath(); g.moveTo(50 * u, 15 * u); g.bezierCurveTo(54.5 * u, 21 * u, 53.5 * u, 28 * u, 50 * u, 28 * u); g.bezierCurveTo(46.5 * u, 28 * u, 45.5 * u, 21 * u, 50 * u, 15 * u); g.fill(); } },
+
+    holland: { bg: PAL.slate, what: "七格蜂巢，六格是奶白色，其中一格装满了金色的蜜，往下滴了一滴", draw: function (g, u) {
+      var R = 13, hex = function (x, y, r) { return [0, 1, 2, 3, 4, 5].map(function (i) { var a = i * Math.PI / 3 - Math.PI / 2; return [x + Math.cos(a) * r, y + Math.sin(a) * r]; }); }, d = R * 1.732 + 1.6;
+      [0, 1, 2, 3, 4, 5].forEach(function (i) { var a = i * Math.PI / 3, x = 50 + Math.cos(a) * d, y = 48 + Math.sin(a) * d; g.fillStyle = i === 1 ? GOLD : CREAM; poly(g, u, hex(x, y, R), true); g.fill(); L(g, u, 0.4, INK, 0.35); poly(g, u, hex(x, y, R * 0.68), true); g.stroke(); g.globalAlpha = 1; if (i === 1) { g.fillStyle = GOLD; g.fillRect((x - 1) * u, (y + R - 1.5) * u, 2 * u, 6 * u); dot(g, x * u, (y + R + 5.4) * u, 2.2 * u, GOLD); } });
+      L(g, u, 0.7, CREAM, 0.8); poly(g, u, hex(50, 48, R), true); g.stroke(); g.globalAlpha = 1; dot(g, 50 * u, 48 * u, 2.4 * u, CREAM); } },
+
+    likely: { bg: PAL.clay, what: "一个白盘子里只剩最后一块蛋糕，左右两把叉子同时伸过来", draw: function (g, u) {
+      dot(g, 50 * u, 52 * u, 27 * u, "#8a5540", 0.35); dot(g, 50 * u, 50 * u, 27 * u, CREAM); L(g, u, 0.4, INK, 0.3); g.beginPath(); g.arc(50 * u, 50 * u, 20 * u, 0, 7); g.stroke(); g.globalAlpha = 1;
+      g.fillStyle = GOLD2; poly(g, u, [[50, 62], [39, 41], [61, 41]], true); g.fill(); g.fillStyle = "#7a3f35"; poly(g, u, [[39, 41], [61, 41], [60, 38], [40, 38]], true); g.fill(); dot(g, 50 * u, 45.5 * u, 2.3 * u, "#a8483a");
+      [-1, 1].forEach(function (s) { var X = function (v) { return (50 + s * v) * u; }; g.fillStyle = INK; [-3, 0, 3].forEach(function (t) { g.fillRect(Math.min(X(15), X(25)), (50 + t - 0.5) * u, 10 * u, 1.1 * u); }); g.fillRect(Math.min(X(25), X(28.5)), 46.4 * u, 3.5 * u, 7.2 * u); g.fillRect(Math.min(X(28), X(48)), 49.2 * u, 20 * u, 1.7 * u); }); } },
+
     tea: { bg: PAL.sage, what: "一杯珍珠奶茶：奶白色的杯子，杯底几颗珍珠，一根金色的吸管", draw: function (g, u) {
       g.fillStyle = "rgba(40,50,36,.16)"; g.beginPath(); g.ellipse(50 * u, 81.5 * u, 17 * u, 2.2 * u, 0, 0, 7); g.fill();
       g.fillStyle = CREAM; poly(g, u, [[33, 30], [67, 30], [62, 80], [38, 80]], true); g.fill();

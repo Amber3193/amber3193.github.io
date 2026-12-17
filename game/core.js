@@ -77,11 +77,16 @@ function route(){leave();const h=parse(),g=games[h.id];duel=g&&h.v!==undefined&&
   cv.onpointermove=e=>{state==='play'&&g.move&&e.buttons&&g.move(...p(e),e.pointerId)};
   cv.onpointerup=cv.onpointercancel=e=>{state==='play'&&g.up&&g.up(...p(e),e.pointerId)};
   ro=new ResizeObserver(size);size();G.ready();ro.observe(cv);last=performance.now();raf=requestAnimationFrame(loop)}}
-function home(){document.querySelectorAll('[data-sec]').forEach(el=>{el.innerHTML=order.filter(i=>games[i].sec===el.dataset.sec).map(i=>{const g=games[i];return`<button data-id="${i}"><img src="/assets/covers/g-${i}.webp?v=6" width="480" height="540" alt="" loading="lazy"><b>${T(...g.name)}</b><span>${T(...g.line)}</span></button>`}).join('')});
- document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const u=games[b.dataset.id].href;if(u){location.href=u;return}audio();location.hash=b.dataset.id})}
+/* 每个分区里排在最前面的 */
+const TOP=['sagrada','jelly'],rk=i=>{const n=TOP.indexOf(i);return n<0?TOP.length:n};
+/* 一行放不下的分区，标题右边有「展开」：横排变成一整面 */
+function more(){document.querySelectorAll('.more').forEach(b=>{const g=$(`[data-sec=${b.dataset.more}]`),on=g.classList.contains('wide-all'),n=g.children.length;b.hidden=!on&&g.scrollWidth<=g.clientWidth+4;b.setAttribute('aria-expanded',on);b.querySelector('span').textContent=on?T('收起','Show less'):T(`展开全部 ${n} 个`,`Show all ${n}`)})}
+function home(){document.querySelectorAll('[data-sec]').forEach(el=>{el.innerHTML=order.filter(i=>games[i].sec===el.dataset.sec).sort((a,b)=>rk(a)-rk(b)).map(i=>{const g=games[i];return`<button data-id="${i}"><img src="/assets/covers/g-${i}.webp?v=6" width="480" height="540" alt="" loading="lazy"><b>${T(...g.name)}</b><span>${T(...g.line)}</span></button>`}).join('')});
+ document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const u=games[b.dataset.id].href;if(u){location.href=u;return}audio();location.hash=b.dataset.id});more()}
 function words(){document.documentElement.lang=lang==='en'?'en':'zh-CN';document.title=T('Amber 小游戏','Amber mini games');document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=T(e.dataset.zh,e.dataset.en));document.querySelectorAll('.lang').forEach(e=>e.textContent=lang==='en'?'中文':'English');const b=$('#snd');b.setAttribute('aria-label',snd?T('关掉声音','Mute'):T('打开声音','Unmute'));b.innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/>${snd?'<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`}
 G.boot=()=>{Rank.lang=()=>lang;Rank.ev=ev;document.querySelectorAll('.lang').forEach(b=>b.onclick=()=>{lang=lang==='en'?'zh':'en';try{localStorage.setItem('amber_lang',lang)}catch(e){}words();route()});
  $('#snd').onclick=()=>{snd=!snd;store.set('snd2',snd?'1':'0');words();audio();unmute();if(snd){tone(523,.2,.12,'triangle');tone(784,.3,.12,'triangle',.09)}cur&&cur.mute&&cur.mute(!snd)};
+ document.querySelectorAll('.more').forEach(b=>b.onclick=()=>{const g=$(`[data-sec=${b.dataset.more}]`);g.classList.toggle('wide-all');g.scrollLeft=0;more()});addEventListener('resize',more);
  $('#back').onclick=()=>{location.hash=''};
  /* 手指抬起算一次正式操作：声音被系统打断后，从这里接上 */
  ['touchend','click'].forEach(t=>addEventListener(t,()=>{if(snd&&(!ac||ac.state!=='running'))audio();if(snd&&sil&&sil.paused)unmute()},{passive:true}));

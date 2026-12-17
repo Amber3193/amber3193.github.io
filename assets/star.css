@@ -77,3 +77,4 @@ html[lang="en"] .st h1,html[lang="en"] .hd h1{font-family:var(--disp);font-size:
 .ft{margin-top:26px;font-size:12.5px;line-height:1.75;color:var(--dim)}.ft button{min-height:44px;text-decoration:underline;text-underline-offset:4px;margin-right:18px;font-size:13px;color:var(--soft)}
 .hd h1{font-size:clamp(26px,7.2vw,38px)}html[lang="en"] .hd h1{font-size:clamp(32px,8.8vw,46px)}
 .hd .n{text-align:right}.hd .n small{display:block;font:12px/1 var(--sans);color:var(--dim);margin-bottom:10px}
+html:not([lang="en"]) .hd h1{word-break:keep-all;overflow-wrap:anywhere}

@@ -56,6 +56,14 @@ with sync_playwright() as p:
             pg.goto(B + "/play/"); pg.goto(B + "/play/words/" + link.split("/play/words/")[1]); pg.wait_for_selector(".chips"); ck("Abmber" in pg.locator(".qq").inner_text(), "朋友那一页要写出对方的名字"); ck(pg.locator(".chips button.on").count() == 0, "朋友不能看到对方选了什么")
             for k in (0, 13, 20): pg.locator(".chips button").nth(k).click()
             pg.locator(".go").click()
+        elif i == "likely":   # 谁更可能：投 8 票 → 写名字 → 拿到链接 → 朋友从链接进来投 8 票，当场对口供
+            ck(pg.locator(".oo button").count() == 2, "谁更可能：只有两个选项"); nofit(pg, "likely 第一题")
+            for k in (0, 1, 1, 0, 1, 0, 0, 1): pg.locator(".oo button").nth(k).click(); pg.wait_for_timeout(280)
+            pg.locator(".bk").click(); ck(pg.locator(".oo button").count() == 2, "投完还能退回上一题"); pg.locator(".oo button").nth(1).click(); pg.wait_for_selector(".nmi"); pg.locator(".nmi").fill("A<b>-m&ber"); pg.locator(".go").click(); pg.wait_for_selector(".lk"); nofit(pg, "likely 链接页")
+            link = pg.locator(".lk").inner_text(); ck(re.fullmatch(r"amber319\.com/play/likely/(\?lang=en)?#a=Abmber-mt", link) is not None, f"链接要短、看得懂：{link}")
+            pg.goto(B + "/play/"); pg.goto(B + "/play/likely/" + link.split("/play/likely/")[1]); pg.wait_for_selector(".oo button"); ck("Abmber" in pg.locator(".dp").inner_text() and pg.locator(".oo button").nth(1).inner_text() == "Abmber", "朋友那一页要写出对方的名字")
+            for k in (1, 1, 0, 1, 0, 1, 0, 0): pg.locator(".oo button").nth(k).click(); pg.wait_for_timeout(280)
+            pg.locator(".go").click()
         else:
             for n in range(pg.evaluate("i => PlayData.T[i].q.length", i)):
                 ck(pg.locator(".oo button").count() == 4, f"{i} Q{n} 选项数"); nofit(pg, f"{i} Q{n}")
@@ -63,7 +71,7 @@ with sync_playwright() as p:
                 pg.locator(".oo button").nth((n * 7 + len(i)) % 4).click(); pg.wait_for_timeout(330)
         pg.wait_for_selector(".ap.on", timeout=6000); pg.wait_for_timeout(1400)
     for lang in ("zh", "en"):
-        c, pg = ctx(lang); pg.goto(B + "/quiz/"); pg.wait_for_function("window.PlayData"); N = pg.evaluate("PlayData.ORDER.length"); DUO = pg.evaluate("PlayData.ORDER.filter(k=>PlayData.T[k].kind==='duo').length"); pg.goto(B + "/play/"); pg.wait_for_url("**/quiz/**"); ck(N >= 14 and pg.locator('.pg a[href^="/play/"]').count() == N and pg.locator("nav a[href='/']").count() == 1, "只有一个列表页：/play/ 转到 /quiz/，有返回键"); nofit(pg, "列表")
+        c, pg = ctx(lang); pg.goto(B + "/quiz/"); pg.wait_for_function("window.PlayData"); N = pg.evaluate("PlayData.ORDER.length"); DUO = pg.evaluate("PlayData.ORDER.filter(k=>PlayData.T[k].kind==='duo'||PlayData.T[k].two).length"); pg.goto(B + "/play/"); pg.wait_for_url("**/quiz/**"); ck(N >= 14 and pg.locator('.pg a[href^="/play/"]').count() == N and pg.locator("nav a[href='/']").count() == 1, "只有一个列表页：/play/ 转到 /quiz/，有返回键"); nofit(pg, "列表")
         ck(pg.evaluate("[...document.querySelectorAll('.pg a')].every(a=>Math.abs(a.getBoundingClientRect().width-document.querySelector('.pg a').getBoundingClientRect().width)<2)"), "列表里不能有哪一格无缘无故比别的大")
         ck(pg.evaluate("(()=>{const c=getComputedStyle(document.body).backgroundColor.match(/[0-9]+/g).map(Number);return c[0]>220&&c[1]>215&&c[2]>205})()"), "列表页是暖白底")
         ids = pg.evaluate("PlayData.ORDER")
@@ -113,6 +121,24 @@ with sync_playwright() as p:
     pg.goto(B + "/play/"); pg.goto(B + "/play/words/"); play(pg, "words"); e = pg.evaluate("JSON.stringify(window._hmt||[])"); ck(not re.search(r"khg|kgl|Abmber|温柔", e), "统计里出现了答案: " + e); ck(pg.url.endswith("#a=Abmber-khg&b=-kgl"), "朋友选完，网址要带上两个人的结果: " + pg.url)
     ck("TA" not in pg.locator(".tt").first.inner_text() and "Abmber × 朋友" in pg.locator(".pl").inner_text(), "没填名字的一方显示成「朋友」: " + pg.locator(".pl").inner_text()[:80])
     pg.locator(".two button").click(); pg.wait_for_selector(".chips"); ck("#" not in pg.url and pg.locator(".chips button.on").count() == 0, "「我也来选三个词」要从头开始"); c.close()
+    # 精神年龄：画里的岁数、标题、列表对得上；8 行从小到大；换语言不变
+    c, pg = ctx("zh", reduced_motion="reduce"); pg.goto(B + "/play/age/"); pg.wait_for_selector(".oo button")
+    for n in range(8): pg.locator(".oo button").nth(pg.evaluate("n => { const o = PlayData.T.age.q[n].o; return o.findIndex(x => x[0] === Math.min(...o.map(y => y[0]))) }", n)).click(); pg.wait_for_timeout(60)
+    pg.wait_for_selector(".ap.on"); ck(pg.locator(".nm").inner_text() == "还没放学" and pg.locator(".ag > div").count() == 8, "精神年龄：全选最小要是「还没放学」，列 8 行"); v = [int(x.split(" ")[0]) for x in pg.locator(".ag em").all_inner_texts()]; ck(v == sorted(v) and v[0] == 5, f"精神年龄：从小到大 {v}")
+    pg.locator("[data-i18n-switch]").click(); pg.wait_for_timeout(200); ck(pg.locator(".nm").inner_text() == "Still at Recess" and not ZH.search(pg.locator(".pl").inner_text()), "精神年龄：换语言"); c.close()
+    # 职业兴趣：全选一样 = 六样都沾一点，不给代码；六行都能点开；写明不替人做决定，不标「仅供娱乐」
+    for pick, want in ((2, "六样都沾一点"), (None, "社会型")):
+        c, pg = ctx("zh", reduced_motion="reduce"); pg.goto(B + "/play/holland/"); pg.wait_for_selector(".oo button"); it = pg.evaluate("PlayData.T.holland.items.map(x=>x[0])")
+        for k in it: pg.locator(".oo button").nth(pick if pick is not None else {"S": 0, "C": 1}.get(k, 4)).click(); pg.wait_for_timeout(40)
+        pg.wait_for_selector(".ap.on"); tx = pg.locator(".ap").inner_text(); ck(pg.locator(".nm").inner_text() == want, f"职业兴趣 {want}：{tx[:80]}"); ck(pg.locator(".rp details").count() == 6 and "不替你做决定" in tx and "仅供娱乐" not in tx, "职业兴趣：六行报告 + 说明")
+        if pick is None: ck(pg.locator(".code").inner_text().startswith("SC") and "社会型 × 常规型" in tx and "隔着一格" in tx, "职业兴趣：代码和组合要对得上分数: " + tx[:300]); pg.locator(".rp details:not([open]) summary").first.click(); ck("分数低，意思是" in pg.locator(".rp").inner_text(), "低分的一项要说明低分是什么意思")
+        else: ck(pg.locator(".code").count() == 0, "没有突出的兴趣时不给代码")
+        nofit(pg, "职业兴趣报告"); c.close()
+    # 谁更可能：结果链接谁打开都一样；坏链接能重新开始；统计里没有名字和票
+    c, pg = ctx("zh"); pg.goto(B + "/play/likely/#a=%E5%B0%8F%E5%AE%89-mt&b=Bo-hg"); pg.wait_for_selector(".nm"); tx = pg.locator(".pl").inner_text(); ck(pg.locator(".nm").inner_text() == "大体一致" and "8 条里对上了 6 条" in tx and tx.count("都投") == 6 and tx.count("都说是自己") == 1 and tx.count("都说是对方") == 1, "谁更可能结果链接: " + tx[:300]); ck("{" not in tx, "名字没填进去"); nofit(pg, "likely 结果链接")
+    pg.locator("[data-i18n-switch]").click(); pg.wait_for_timeout(200); ck(pg.locator(".nm").inner_text() == "Mostly Consistent" and not re.search("[投对方]", pg.locator(".vt").inner_text()), "谁更可能：换语言"); pg.locator("[data-i18n-switch]").click(); ck(pg.evaluate("!/hm\\.baidu/.test(document.documentElement.innerHTML)"), "双人页不能放统计")
+    for bl in ("#a=xx", "#a=Amber-k1&b=Bo-hg", "#b=Bo-hg"): pg.goto(B + "/play/"); pg.goto(B + "/play/likely/" + bl); pg.wait_for_selector(".oo button"); ck(pg.locator(".oo button").count() == 2, "坏链接要能重新开始 " + bl)
+    pg.goto(B + "/play/"); pg.goto(B + "/play/likely/"); play(pg, "likely"); e = pg.evaluate("JSON.stringify(window._hmt||[])"); ck(not re.search(r"-mt|-hg|Abmber", e), "统计里出现了答案: " + e); ck(pg.url.endswith("#a=Abmber-mt&b=-hg"), "投完网址带上两个人的结果: " + pg.url); pg.locator(".two button").click(); pg.wait_for_selector(".oo button"); ck("#" not in pg.url, "「我也来投 8 票」要从头开始"); c.close()
     # 返回上一题
     c, pg = ctx("zh"); pg.goto(B + "/play/city/"); q1 = pg.locator(".qq").inner_text(); pg.locator(".oo button").first.click(); pg.wait_for_timeout(400); pg.locator(".bk").click(); ck(pg.locator(".qq").inner_text() == q1, "返回上一题")
     # 连点同一题两个选项只算一次

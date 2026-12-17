@@ -31,6 +31,11 @@ try:
             pg.on("console", lambda m: warns.append(m.text) if "phrase:" in m.text else None); pg.on("pageerror", lambda e: bad.append("页面报错 " + str(e)))
             pg.goto(f"{B}/mbti/?lang={lang}"); pg.wait_for_timeout(900)
             ck(pg.evaluate("Q.length") == 80, "题库还是 80 题，一题没删")
+            pv = pg.evaluate("""()=>{const bad=[],hsl=h=>{const[r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;if(!d)return[0,0];let x=M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4;return[x*60,d/(1-Math.abs(M+m-1))]},lum=h=>{const[r,g,b]=[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16)/255;return v>.04045?((v+.055)/1.055)**2.4:v/12.92});return .2126*r+.7152*g+.0722*b};
+              const look=(n,L)=>L.forEach(h=>{const[a,b]=hsl(h);if(a>235&&a<330&&b>.2)bad.push(n+' '+h)});
+              for(const t of Object.keys(TYPES)){const G=GROUP(t);look(t,G.slice(1));const[x,y]=[lum(G[2]),lum(G[3])];if((x+.05)/(y+.05)<4.5)bad.push(t+' 标签的字看不清')}
+              restart();const st=getComputedStyle(document.documentElement);look('默认',['--accent','--accent-ink','--accent-soft'].map(k=>st.getPropertyValue(k).trim()));return bad}""")
+            ck(not pv, f"报告里没有紫色，标签的字看得清 {pv}")
             n, st = run(pg, [])
             ck(n == 40 and len(st) == 1, f"四个维度都清楚：只答 40 题就出报告（答了 {n} 题，阶段页 {len(st)} 次）")
             ck(pg.evaluate("lastCode") == "ESTJ", "全选最偏的一边 → ESTJ")

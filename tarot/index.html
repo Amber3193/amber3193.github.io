@@ -979,7 +979,7 @@ const TOPIC_RULES = [
   ["money", /钱|财|投资|收入|理财|股票|基金|买房|房子|债|贷款|存款|副业|\b(money|invest|investment|income|finance|finances|stocks?|debt|loan|savings|rent|salary|side business)\b/i],
   ["self", /状态|成长|迷茫|焦虑|情绪|内心|人生|方向|自己|自我|累|低落|疗愈|\b(myself|anxious|anxiety|lost|mood|growth|purpose|tired|burnout|burned out|healing|confidence)\b/i]
 ];
-const DECISION_RE = /要不要|该不该|是否|能不能|会不会|还是|选哪|应不应该|可不可以|值不值得|\b(should i|whether|or not|is it worth|can i|do i|shall i)\b/i;
+const DECISION_RE = /要不要|该不该|是否|能不能|会不会|还是|选哪|应不应该|可不可以|值不值得|值得[^，。！？?]{0,12}[吗嘛]|(^|[我们，,\s])(应该|该)[^会，。！？?]{1,12}吗|\b(should i|should we|whether|or not|is it worth|can i|do i|shall i)\b|(^|[.?!,]\s*)(is|are|am|was)\b[^.?!]{1,40}\bworth\b/i;
 
 const mkFRAME = () => EN ? {
   career: {

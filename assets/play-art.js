@@ -53,6 +53,27 @@
       g.fillStyle = rgba(IV, 0.82); g.fillRect(bx + pad, by + pad, fw, bh - 2 * pad); g.fillStyle = GOLD; g.beginPath(); g.arc(bx + pad + fw, by - S * 0.034, S * 0.015, 0, 7); g.fill();
       if (o.num) { g.fillStyle = INK; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.font = "300 " + Math.round(S * 0.135) + "px " + F.disp; g.fillText(Math.round(bp * k) + "%", x, by + bh + S * 0.19); }
       g.restore(); return; }
+    if (style === "a") {   /* 精神年龄：一截树的年轮，几岁就是几圈（真的可以数）；最外面这一圈是今年，金色 */
+      var N = Math.max(1, (o && o.age) || 30), cy = o && o.num ? y - S * 0.075 : y, Ra = S * 0.27, m = Math.max(1, Math.round(N * k)), j;
+      var rr = function (f, a) { return Ra * (0.035 + 0.965 * f) * (1 + (0.035 * Math.sin(a * 2 + 0.7) + 0.022 * Math.sin(a * 3 + 2.1) + 0.008 * Math.sin(a * 7 + f * 5)) * (0.35 + 0.65 * f)); };
+      for (j = 1; j <= m; j++) { var f = j / N, last = j === N, cx = x + S * 0.02 * (1 - f); g.strokeStyle = last ? GOLD : INK; g.globalAlpha = last ? 1 : 0.5 + 0.35 * ((j * 7) % 5) / 4; g.lineWidth = last ? Math.max(1.5, S * 0.0065) : Math.max(0.8, Math.min(S * 0.0034, Ra / N * 0.42)); g.beginPath(); for (i = 0; i <= 120; i++) { var a6 = i / 120 * 6.28319, q6 = rr(f, a6); i ? g.lineTo(cx + Math.cos(a6) * q6, cy + Math.sin(a6) * q6 * 0.96) : g.moveTo(cx + Math.cos(a6) * q6, cy + Math.sin(a6) * q6 * 0.96); } g.closePath(); g.stroke(); }
+      g.globalAlpha = 1; if (o && o.num) { var tx = (o.u || "{n}").replace("{n}", String(m)), cj = /[^\x00-\x7f]/.test(tx); g.fillStyle = INK; g.textBaseline = "alphabetic"; g.font = "300 " + Math.round(S * 0.135) + "px " + F.disp; var ns = String(m), nw = g.measureText(ns).width, us = cj ? tx.replace(ns, "").trim() : ""; g.textAlign = "left"; var uw = 0; if (us) { g.font = "300 " + Math.round(S * 0.05) + "px " + F.serif; uw = g.measureText(us).width + S * 0.02; } g.font = "300 " + Math.round(S * 0.135) + "px " + F.disp; g.fillText(ns, x - (nw + uw) / 2, cy + Ra + S * 0.165); if (us) { g.font = "300 " + Math.round(S * 0.05) + "px " + F.serif; g.fillText(us, x - (nw + uw) / 2 + nw + S * 0.02, cy + Ra + S * 0.165); } }
+      g.restore(); return; }
+    if (style === "6") {   /* 职业兴趣：六边形，六个角按霍兰德的顺序；离中心多远 = 这一种的百分比；最想做的那一角是金色 */
+      var HK = ["R", "I", "A", "S", "E", "C"], hv = (o && o.v) || {}, R6 = S * 0.27, p6 = function (i, r) { var a = i * Math.PI / 3 - Math.PI / 2; return [x + Math.cos(a) * r, y + Math.sin(a) * r]; }, hx = function (f) { g.beginPath(); HK.forEach(function (_, i) { var q = p6(i, R6 * f); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); }, ln6 = function (d) { return R6 * (0.08 + 0.92 * (hv[d] == null ? 50 : hv[d]) / 100) * k; };
+      g.globalAlpha = 0.28; g.lineWidth = Math.max(1, S * 0.002); hx(1); g.stroke(); hx(0.54); g.stroke(); HK.forEach(function (_, i) { var q = p6(i, R6); g.beginPath(); g.moveTo(x, y); g.lineTo(q[0], q[1]); g.stroke(); });
+      g.globalAlpha = 1; g.lineWidth = Math.max(1, S * 0.0042); g.beginPath(); HK.forEach(function (d, i) { var q = p6(i, ln6(d)); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); g.fillStyle = rgba(IV, 0.08); g.fill(); g.stroke();
+      HK.forEach(function (d, i) { var q = p6(i, ln6(d)), me = d === e; g.fillStyle = me ? GOLD : INK; g.beginPath(); g.arc(q[0], q[1], S * (me ? 0.02 : 0.008), 0, 7); g.fill();
+        if (o && o.names) { var c6 = /[^\x00-\x7f]/.test(o.names[i]), up = i === 0, dn = i === 3; q = p6(i, R6 + S * 0.035); g.fillStyle = me ? GOLD : rgba(IV, 0.66); g.font = "300 " + Math.round(S * (c6 ? 0.036 : 0.042)) + "px " + (c6 ? F.serif : F.disp); g.textAlign = up || dn ? "center" : i < 3 ? "left" : "right"; g.textBaseline = up ? "bottom" : dn ? "top" : "middle"; g.fillText(o.names[i], q[0], q[1]); } });
+      g.restore(); return; }
+    if (style === "y") {   /* 谁更可能：两根立线是两个人，中间 8 条横线是 8 件事。空圈 = 第一个人投的，墨点 = 第二个人投的；投到一起就合成一个金点 */
+      var va = (o && o.a) || [0, 1, 1, 0, 1, 0, 0, 1], vb = (o && o.b) || [0, 1, 0, 0, 1, 1, 0, 1], X = S * 0.25, top8 = y - S * 0.27, gp = S * 0.06, r8 = S * 0.0165, lx = [x - X, x + X];
+      g.globalAlpha = 0.9; lx.forEach(function (q) { g.beginPath(); g.moveTo(q, top8 - gp * 0.6); g.lineTo(q, top8 - gp * 0.6 + gp * 8.2 * Math.min(1, k * 1.6)); g.stroke(); });
+      va.forEach(function (p, i) { var kk = Math.max(0, Math.min(1, k * 2.4 - i * 0.16)), yy = top8 + i * gp, pa = x + (lx[p] - x) * kk, pb = x + (lx[vb[i]] - x) * kk, same = p === vb[i]; if (!kk) return; g.globalAlpha = 0.26; g.lineWidth = Math.max(1, S * 0.002); g.beginPath(); g.moveTo(lx[0], yy); g.lineTo(lx[1], yy); g.stroke(); g.globalAlpha = 1; g.lineWidth = Math.max(1, S * 0.0042);
+        if (same) { g.fillStyle = GOLD; g.beginPath(); g.arc(pa, yy, r8 * 1.12, 0, 7); g.fill(); } else { g.fillStyle = INK; g.beginPath(); g.arc(pb, yy, r8, 0, 7); g.fill(); g.fillStyle = BG; g.beginPath(); g.arc(pa, yy, r8, 0, 7); g.fill(); g.stroke(); } });
+      if (o && o.num) { g.globalAlpha = 1; [o.na, o.nb].forEach(function (s, i) { s = String(s || ""); var c8 = /[^\x00-\x7f]/.test(s); g.fillStyle = rgba(IV, 0.72); g.font = "300 " + Math.round(S * (c8 ? 0.036 : 0.044)) + "px " + (c8 ? F.serif : F.disp); g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillText(s, lx[i], top8 - gp * 1.05); });
+        g.fillStyle = INK; g.textAlign = "center"; g.font = "300 " + Math.round(S * 0.115) + "px " + F.disp; g.fillText(o.n + " / 8", x, y + S * 0.375); }
+      g.restore(); return; }
     if (style === "5") {   /* 大五人格：五条轴的雷达图，每个顶点离中心多远 = 这个维度的百分比；最鲜明的那个顶点是金色 */
       var DK = ["E", "A", "C", "S", "O"], vv = (o && o.v) || { E: 72, A: 56, C: 64, S: 44, O: 82 }, top5 = String(e || "").charAt(0), R5 = S * 0.28, yc = y + S * 0.015,
         p5 = function (i, r) { var a = i * 72 * Math.PI / 180 - Math.PI / 2; return [x + Math.cos(a) * r, yc + Math.sin(a) * r]; }, ring = function (f) { g.beginPath(); DK.forEach(function (_, i) { var q = p5(i, R5 * f); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); };
@@ -161,7 +182,7 @@
     y += 70; g.fillStyle = rgba(AM, 1); g.font = "300 " + (en ? 42 : 36) + "px " + (en ? F.disp : F.serif); wrap(g, o.line, W - 2 * M, en).slice(0, 2).forEach(function (l) { g.fillText(l, M, y); y += 56; });
     if (o.sub) { y += 6; g.fillStyle = rgba(IV, 0.58); g.font = "300 " + (en ? 32 : 27) + "px " + (en ? F.disp : F.serif); wrap(g, o.sub, W - 2 * M, en).slice(0, 2).forEach(function (l) { g.fillText(l, M, y); y += 44; }); }
     g.strokeStyle = rgba(IV, 0.16); g.lineWidth = 1; g.beginPath(); g.moveTo(M, H - 116); g.lineTo(W - M, H - 116); g.stroke();
-    g.fillStyle = rgba(IV, 0.6); g.font = "24px " + F.mono; g.fillText("amber319.com/play", M, H - 66); g.textAlign = "right"; g.font = "300 " + (en ? 28 : 24) + "px " + (en ? F.disp : F.serif); g.fillText(en ? "Just for fun" : "仅供娱乐", W - M, H - 66);
+    g.fillStyle = rgba(IV, 0.6); g.font = "24px " + F.mono; g.fillText("amber319.com/play", M, H - 66); g.textAlign = "right"; g.font = "300 " + (en ? 28 : 24) + "px " + (en ? F.disp : F.serif); if (o.fun !== false) g.fillText(en ? "Just for fun" : "仅供娱乐", W - M, H - 66);
     return c;
   }
   root.PlayArt = { art: art, card: card, plate: plate, sky: sky, mk: mk, BG: BG };

@@ -16,7 +16,7 @@ with sync_playwright() as p:
     for lang in ("zh","en"):
         for w,h in ((390,844),(320,640),(1280,800),(844,390)):
             cx=b.new_context(viewport={"width":w,"height":h},has_touch=w<500,permissions=["clipboard-read","clipboard-write"]); g=cx.new_page(); err=[]
-            g.on("pageerror",lambda e:err.append(str(e))); g.on("console",lambda m:err.append(m.text) if m.type in("error",) or "[i18n]" in m.text else None)
+            g.on("pageerror",lambda e:err.append(str(e))); g.on("console",lambda m:err.append(m.text) if (m.type=="error" and not ("net::ERR_" in m.text and "127.0.0.1" not in (m.location or {}).get("url",""))) or "[i18n]" in m.text else None)  # 沙箱连不上外网的字体和统计脚本，不算页面的错
             tag=f"{lang} {w}"
             clip=lambda: g.evaluate("navigator.clipboard.readText()")
             wide=lambda: g.evaluate("Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-innerWidth")

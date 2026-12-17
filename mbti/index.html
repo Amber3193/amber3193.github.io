@@ -30,7 +30,7 @@
 <style>
 :root{
   --bg:#FBF7F2; --card:#FFFFFF; --ink:#2A2622; --sub:#7A726A; --line:#ECE5DC;
-  --accent:#7B61FF; --accent-soft:#EFEBFF; --radius:20px;
+  --accent:#9A7444; --accent-soft:#F3E9D9; --radius:20px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;line-height:1.6;min-height:100vh}
@@ -243,7 +243,7 @@ h1{font-family:var(--serif);font-size:34px;font-weight:900;letter-spacing:0;line
 
 .tabs button{transition:background .25s,color .25s,transform .15s}
 .tabs button:active{transform:scale(.96)}
-html[lang="en"] .tabs button{font-size:12.5px;padding:10px 2px;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+html[lang="en"] .tabs button{flex:1 1 auto;font-size:12.5px;padding:10px 4px;line-height:1.25;min-width:0}@media (max-width:360px){html[lang="en"] .tabs{gap:4px}html[lang="en"] .tabs button{font-size:11px;padding:10px 2px}}
 .pick button,.tri button{transition:background .2s,color .2s,border-color .2s,transform .15s}
 .pick button:active,.tri button:active{transform:scale(.95)}
 .pick button.me{border-color:var(--accent);color:var(--accent)}
@@ -288,7 +288,7 @@ html[lang="en"] .tabs button{font-size:12.5px;padding:10px 2px;line-height:1.25;
 .stat3 b{display:block;font-size:22px;font-weight:900}
 .stat3 span{font-size:11px;color:var(--sub)}
 /* v14 设计审查后的修正：对比度、点按区域、动效收敛 */
-:root{--sub:#6B635B;--accent-ink:#5B3FE0}
+:root{--sub:#6B635B;--accent-ink:#7D5A2E}
 .hint,.kbd,.facet span,.ftext.fmid,.pos i{color:var(--sub)}
 .facet .on{color:var(--ink)}
 .eyebrow,.axis-h .w,.badge,.tri button.on b,.edge h3 span,.fn .tagc,.fd summary .k,.big{color:var(--accent-ink)}
@@ -895,7 +895,7 @@ function finishFn(){
 function copyFn(){copyText(lastFnText,__t('已复制，可以发给朋友了'))}
 const zone=p=>p>=60?0:p<=40?2:1; // 0偏左 1中间 2偏右
 const GROUP=t=>{
- if(t[1]==='N'&&t[2]==='T')return[__t('理性策略型'),'#7B61FF','#EFEBFF','#5B3FE0'];
+ if(t[1]==='N'&&t[2]==='T')return[__t('理性策略型'),'#9A7444','#F3E9D9','#7D5A2E'];
  if(t[1]==='N'&&t[2]==='F')return[__t('理想共情型'),'#2FA37A','#E5F5EE','#1E7A59'];
  if(t[1]==='S'&&t[3]==='J')return[__t('稳定守护型'),'#3D7DD8','#E6EFFB','#2A62B8'];
  return[__t('灵活行动型'),'#C27C12','#FBF0DF','#8F5708'];
@@ -1561,7 +1561,7 @@ function copyResult(){hmEv('复制结果','16型·'+I18N.lang);copyText(lastText
 function copyTips(){copyText(`${__t(`和我（`)}${lastCode}${__t(`）合作的使用说明：\n`)}`+lastTips.map((x,i)=>`${i+1}. ${x}`).join('\n'),__t('已复制，可以发给同事了'))}
 function shareTest(){hmEv('分享测试','16型·'+I18N.lang);copyText(`${__t(`我测出来是 `)}${lastCode}${__t(`「`)}${TYPES[lastCode].n}${__t(`」。这个 16 型人格测试的报告写得很细，你也测一下：`)}${I18N.shareUrl()}`,__t('已复制，发给朋友吧'))}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
-function restart(){document.documentElement.style.setProperty('--accent','#7B61FF');document.documentElement.style.setProperty('--accent-ink','#5B3FE0');document.documentElement.style.setProperty('--accent-soft','#EFEBFF');const sv=store.get();$('resumeBtn').style.display=sv&&Object.keys(sv.answers||{}).length?'block':'none';if(rep.get())$('lastBtn').style.display='block';show('home')}
+function restart(){document.documentElement.style.setProperty('--accent','#9A7444');document.documentElement.style.setProperty('--accent-ink','#7D5A2E');document.documentElement.style.setProperty('--accent-soft','#F3E9D9');const sv=store.get();$('resumeBtn').style.display=sv&&Object.keys(sv.answers||{}).length?'block':'none';if(rep.get())$('lastBtn').style.display='block';show('home')}
 (function(){const s=store.get();if(s&&Object.keys(s.answers||{}).length)$('resumeBtn').style.display='block';if(rep.get())$('lastBtn').style.display='block'})();
 $('adCard').innerHTML=`<h2>${AD.title}</h2><p>${AD.text}</p>`+AD.links.map(([n,d,u])=>`<a href="${u}" target="_blank" rel="noopener"><b>${n} →</b><span>${d}</span></a>`).join('')+`${__t(`<button class="btn" onclick="shareTest()">把这个测试发给朋友</button>`)}`+(AD.foot?`<p style="font-size:12px;margin-top:12px;color:#B5ACA2">${AD.foot}</p>`:'');
 /* 切换语言：重算题库和文案，再把当前屏幕重画一遍（答题进度、结果都保留） */

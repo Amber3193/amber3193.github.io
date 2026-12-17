@@ -107,3 +107,28 @@ test("封面只用全站那六种底色（cover-art.js 的 PAL）", async () => 
   assert.equal(pal.length, 6); for (const k of Object.keys(A.C)) assert.ok(pal.includes(A.C[k].bg), k + " 的底色不在 PAL 里"); });
 test("每个测试的结果画面各用各的样式，不串图", () => { const seen = {};
   for (const id of P.ORDER) { const s = P.T[id].style; if (!s) continue; assert.ok(!seen[s], `${id} 和 ${seen[s]} 用了同一种画面 ${s}`); seen[s] = id; } });
+
+const combos = function* (n) { for (let k = 0; k < 4 ** n; k++) yield Array.from({ length: n }, (_, i) => (k >> (2 * i)) & 3); };
+test("精神年龄：每题四个岁数有小有老；65536 种答法全跑，岁数 = 平均数，六档都拿得到，中间两档最多，没有一档占到一半；各处岁数从小到大", () => {
+  const t = P.T.age; assert.equal(t.q.length, 8); for (const q of t.q) { const v = q.o.map(o => o[0]).sort((a, b) => a - b); assert.ok(v[0] <= 13 && v[1] >= 18 && v[1] <= 27 && v[2] >= 35 && v[2] <= 46 && v[3] >= 60 && v[3] <= 75, q.zh); assert.ok(q.part[0] && q.part[1] && !zhRe.test(q.part[1])); }
+  assert.ok(new Set(t.q.map(q => q.o.findIndex(o => o[0] === Math.min(...q.o.map(x => x[0]))))).size >= 3, "最小的岁数不能总在同一个位置");
+  const c = {}; let n = 0; for (const a of combos(8)) { const g = P.ageOf(a), p = P.ageParts(a), b = P.ageBand(g); assert.ok(t.r[b]); c[b] = (c[b] || 0) + 1; n++; assert.ok(p[0][2] < p[7][2] && g >= p[0][2] && g <= p[7][2]); }
+  assert.equal(Object.keys(c).length, Object.keys(t.r).length); assert.ok(Math.max(...Object.values(c)) / n < 0.5, JSON.stringify(c)); assert.ok(c.a2 > c.a1 && c.a3 > c.a4 && c.a4 > c.a5 && c.a1 > c.a0);
+  assert.equal(P.ageOf([0, 1, 2, 3, 0, 1, 2, 3]), Math.round((21 + 69 + 24 + 9 + 26 + 5 + 8 + 71) / 8)); });
+test("职业兴趣：六种各 5 件事，挨着的两件不同类；把一种全选「很想做」就是它；高低差不到 20 分算「六样都沾一点」；同样回答同样结果；15 对组合都有话；六边形上的远近算得对", () => {
+  const t = P.T.holland; assert.equal(t.items.length, 30); assert.deepEqual(P.HEX, ["R", "I", "A", "S", "E", "C"]); t.items.forEach((x, i) => { assert.ok(x[1] && x[2] && !zhRe.test(x[2])); if (i) assert.notEqual(x[0], t.items[i - 1][0]); });
+  for (const k of P.HEX) { assert.equal(t.items.filter(x => x[0] === k).length, 5); const m = t.r[k].more; assert.equal(m.zh.length, 4); assert.equal(m.en.length, 4); assert.ok(!zhRe.test(m.en.join("")));
+    const a = t.items.map(x => x[0] === k ? 4 : 1); assert.equal(P.holTop(a), k); assert.deepEqual(Object.fromEntries(P.holScores(a))[k], 100); assert.equal(P.holTop(t.items.map(x => x[0] === k ? 2 : 1)), k); }
+  for (const v of [0, 1, 2, 3, 4]) assert.equal(P.holTop(t.items.map(() => v)), "mid"); const one = t.items.map(() => 2); one[0] = 4; assert.equal(P.holTop(one), "mid");
+  assert.equal(Object.keys(t.pair).length, 15); for (const a of P.HEX) for (const b of P.HEX) if (a !== b) { const q = P.holPair(a, b); assert.ok(q.tx[0] && q.tx[1] && !zhRe.test(q.tx[1])); assert.deepEqual(q, P.holPair(b, a)); assert.ok(q.gap >= 1 && q.gap <= 3); }
+  assert.equal(P.holPair("R", "C").gap, 1); assert.equal(P.holPair("A", "S").gap, 1); assert.equal(P.holPair("R", "S").gap, 3); assert.equal(P.holPair("I", "E").gap, 3); assert.equal(P.holPair("A", "C").gap, 3); assert.equal(P.holPair("I", "S").gap, 2);
+  assert.ok(/不替你做决定/.test(t.note.zh) && /not decisions/.test(t.note.en)); });
+const LIKELY_V1 = "44637c773ec0";   // 「谁更可能」第一版题目的指纹
+test("谁更可能：256 种投法打包再读回来一样；题目指纹不变（旧链接靠它读）；坏链接读不出来；对上几条、各说自己、各说对方都数得对；0–8 每个数都有结果", () => {
+  const t = P.T.likely; assert.equal(t.v.length, 8); for (const q of t.v) assert.ok(q.zh && q.en && q.s[0] && q.s[1] && !zhRe.test(q.en + q.s[1]));
+  assert.equal(createHash("sha1").update(t.v.map(q => q.zh).join("|")).digest("hex").slice(0, 12), LIKELY_V1, "题目改了：旧链接会读错。要换题，另开版本");
+  const seen = new Set(); for (let n = 0; n < 256; n++) { const v = Array.from({ length: 8 }, (_, i) => n >> i & 1), s = P.votePack("小安", v); assert.ok(/^小安-[a-z]{2}$/.test(s)); assert.deepEqual(P.voteRead(s), { name: "小安", picks: v }); seen.add(s); } assert.equal(seen.size, 256);
+  for (const bad of [null, "", "Amber", "Amber-k", "Amber-kkk", "Amber-kz1", "Amber-KK", "Amber-ks", "a-b-kk"]) assert.equal(P.voteRead(bad), null, String(bad));
+  const c = P.voteCompare([0, 0, 1, 1, 0, 1, 0, 1], [0, 1, 1, 0, 0, 1, 1, 0]); assert.equal(c.n, 4); assert.deepEqual(c.w, [2, 2]); assert.equal(c.self, 2); assert.equal(c.other, 2); assert.deepEqual(c.rows[1], ["self", 0]); assert.deepEqual(c.rows[3], ["other", 1]);
+  const b = new Set(); for (let n = 0; n <= 8; n++) { assert.ok(t.r[P.voteBand(n)]); b.add(P.voteBand(n)); } assert.equal(b.size, 5); assert.equal(P.voteBand(7), "s3"); assert.equal(P.voteBand(8), "s4");
+  const st = readFileSync(new URL("../play/likely/stat.html", import.meta.url), "utf8"); assert.ok(st.includes(`T = "${t.zh[0]}"`)); for (const r of Object.values(t.r)) assert.ok(st.includes(r.zh[0]), "统计白名单漏了 " + r.zh[0]); });

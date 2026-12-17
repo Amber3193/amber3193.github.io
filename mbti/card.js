@@ -5,8 +5,8 @@
   "use strict";
   var W = 1080, H = 1920, IV = "236,230,220";
   var L = {
-    zh: { eye: "我 的 人 格 类 型", most: "最像我的地方", cta: "免费测一下，完整报告不用解锁", url: "amber319.com/mbti", tipApp: "长按图片保存，再发到动态", tipWeb: "长按图片保存，或点下方按钮", save: "保存图片", share: "分享", close: "关闭", making: "正在生成…", fail: "生成失败了，可以直接截图保存", file: "我的16型人格.png", brand: "AMBER · 不按剧本" },
-    en: { eye: "MY PERSONALITY TYPE", most: "MOST ME", cta: "Take it free — full report, nothing to unlock", url: "amber319.com/en/mbti", tipApp: "Press and hold the image to save it, then add it to your story", tipWeb: "Press and hold to save, or use the buttons below", save: "Save image", share: "Share", close: "Close", making: "Creating…", fail: "Couldn't create the card. You can take a screenshot instead.", file: "my-16-personalities.png", brand: "AMBER · NOT BY THE SCRIPT" }
+    zh: { eye: "我 的 人 格 类 型", most: "最像我的地方", cta: "你也来测一下，看看完整报告", url: "amber319.com/mbti", tipApp: "长按图片保存，再发到动态", tipWeb: "长按图片保存，或点下方按钮", save: "保存图片", share: "分享", close: "关闭", making: "正在生成…", fail: "生成失败了，可以直接截图保存", file: "我的16型人格.png", brand: "AMBER · 不按剧本" },
+    en: { eye: "MY PERSONALITY TYPE", most: "MOST ME", cta: "Take it too and see your full report", url: "amber319.com/en/mbti", tipApp: "Press and hold the image to save it, then add it to your story", tipWeb: "Press and hold to save, or use the buttons below", save: "Save image", share: "Share", close: "Close", making: "Creating…", fail: "Couldn't create the card. You can take a screenshot instead.", file: "my-16-personalities.png", brand: "AMBER · NOT BY THE SCRIPT" }
   };
   function lang() { return (w.I18N && I18N.lang === "en") ? "en" : "zh"; }
   function rgb(hex) { var n = parseInt(hex.slice(1), 16); return (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255); }

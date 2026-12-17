@@ -33,7 +33,7 @@ window.Game=G;
 /* 和朋友比：成绩和每 10 秒的进度都写在链接里，不用注册 */
 let duel=null,runT=0,runS=[],mark=[0,[]];
 const SITE='https://amber319.com/game/';
-function parse(){/* 朋友榜的链接：#游戏.榜号 */const q=/^#([a-z]+)\.([2-9a-hjkmnp-z]{8})$/.exec(location.hash);if(q){Rank.join(q[2]);return{id:q[1]}}const t=/^#t(?:-([2-9a-z]{6}))?$/i.exec(location.hash);if(t)return{id:'t',c:(t[1]||'').toLowerCase()};const m=/^#?([a-z]+)-(\d{1,6})(?:-([0-9a-z_]{0,160}))?(?:-([0-9]{2}))?$/.exec(location.hash);if(!m)return{id:location.hash.slice(1)};return{id:m[1],v:+m[2],p:(m[3]||'').split('_').filter(Boolean).map(x=>parseInt(x,36)),k:m[4]||''}}
+function parse(){/* 朋友榜的链接：#游戏.榜号 */const q=/^#([a-z]+)\.([2-9a-hjkmnp-z]{8})$/.exec(location.hash);if(q){Rank.join(q[2]);return{id:q[1]}}/* 你画我猜：画就在链接里 */const w=/^#draw\.([\w.-]{8,4000})$/.exec(location.hash);if(w)return{id:'draw',c:w[1]};const t=/^#t(?:-([2-9a-z]{6}))?$/i.exec(location.hash);if(t)return{id:'t',c:(t[1]||'').toLowerCase()};const m=/^#?([a-z]+)-(\d{1,6})(?:-([0-9a-z_]{0,160}))?(?:-([0-9]{2}))?$/.exec(location.hash);if(!m)return{id:location.hash.slice(1)};return{id:m[1],v:+m[2],p:(m[3]||'').split('_').filter(Boolean).map(x=>parseInt(x,36)),k:m[4]||''}}
 const ghost=t=>{if(!duel)return 0;const a=[0,...duel.p],i=Math.floor(t/10);if(i>=a.length-1){const l=a[a.length-1];return Math.round(l+(duel.v-l)*Math.min(1,t/10-(a.length-1)))}return Math.round(a[i]+(a[i+1]-a[i])*(t/10-i))};
 function vs(){const b=$('#vs');if(!b)return;const on=!!duel&&state==='play'&&cur&&cur.score;b.hidden=!on;if(!on)return;const me=cur.score(),he=ghost(runT),mx=Math.max(duel.v,me,1);b.innerHTML=`<div><span>${T('我','Me')}</span><i><u style="width:${me/mx*100}%"></u></i><b>${me}</b></div><div class="he"><span>${T('朋友','Friend')}</span><i><u style="width:${he/mx*100}%"></u></i><b>${he}</b></div>`}
 function copy(txt,btn){const ok=()=>{btn.textContent=T('已复制，去微信粘贴','Copied. Paste it to them')},old=()=>{const a=document.createElement('textarea');a.value=txt;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.append(a);a.focus();a.select();try{a.setSelectionRange(0,txt.length)}catch(e){}let d=false;try{d=document.execCommand('copy')}catch(e){}a.remove();d?ok():G.show('',txt)};
@@ -73,9 +73,9 @@ function route(){leave();const h=parse(),g=games[h.id];duel=g&&h.v!==undefined&&
  if(g.dom){$('#stage').innerHTML='<div id="dom"></div>';state='play';g.id==='t'||ev(g.id+'_start');g.dom($('#dom'),h.c)}
  else{$('#stage').innerHTML='<canvas></canvas><div id="vs" hidden></div>';cv=$('#stage canvas');cx=cv.getContext('2d');
   const p=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-  cv.onpointerdown=e=>{e.preventDefault();if(state==='play'){try{cv.setPointerCapture(e.pointerId)}catch(_){}g.down&&g.down(...p(e))}};
-  cv.onpointermove=e=>{state==='play'&&g.move&&e.buttons&&g.move(...p(e))};
-  cv.onpointerup=cv.onpointercancel=e=>{state==='play'&&g.up&&g.up(...p(e))};
+  cv.onpointerdown=e=>{e.preventDefault();if(state==='play'){try{cv.setPointerCapture(e.pointerId)}catch(_){}g.down&&g.down(...p(e),e.pointerId)}};
+  cv.onpointermove=e=>{state==='play'&&g.move&&e.buttons&&g.move(...p(e),e.pointerId)};
+  cv.onpointerup=cv.onpointercancel=e=>{state==='play'&&g.up&&g.up(...p(e),e.pointerId)};
   ro=new ResizeObserver(size);size();G.ready();ro.observe(cv);last=performance.now();raf=requestAnimationFrame(loop)}}
 function home(){document.querySelectorAll('[data-sec]').forEach(el=>{el.innerHTML=order.filter(i=>games[i].sec===el.dataset.sec).map(i=>{const g=games[i];return`<button data-id="${i}"><img src="/assets/covers/g-${i}.webp?v=5" width="480" height="540" alt="" loading="lazy"><b>${T(...g.name)}</b><span>${T(...g.line)}</span></button>`}).join('')});
  document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const u=games[b.dataset.id].href;if(u){location.href=u;return}audio();location.hash=b.dataset.id})}

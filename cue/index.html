@@ -117,9 +117,12 @@
 <div class="ui"><button class="k" id="tpp" data-i18n="p.play">开始</button><span id="tpt"></span><button id="tps-" data-i18n-attr="aria-label:p.slow" aria-label="慢一点" data-i18n="p.slow">慢一点</button><button id="tps+" data-i18n="p.fast">快一点</button><button id="tpf-" data-i18n-attr="aria-label:p.small" aria-label="字小一点">A−</button><button id="tpf+" data-i18n-attr="aria-label:p.big" aria-label="字大一点">A+</button><button id="tpy" aria-pressed="false" data-i18n="p.py">拼音</button><button id="tpm" aria-pressed="false" data-i18n="p.mir">镜像</button><button id="tpr" data-i18n="p.top">从头</button><button id="tpx" data-i18n="p.exit">退出</button></div></div>
 
 <script src="/assets/cue-pinyin.js"></script>
+<script src="/assets/cue-more.js?v=5"></script>
 <script src="/assets/cue-words.js?v=3"></script>
 <script src="/assets/cue-readings.js?v=3"></script>
-<script src="/assets/cue-engine.js?v=3"></script>
+<script src="/assets/cue-pause.js?v=4"></script>
+<script src="/assets/cue-stress.js?v=4"></script>
+<script src="/assets/cue-engine.js?v=5"></script>
 <script src="/assets/tools.js"></script>
 <script>
 I18N.add("en",{"nav.home":"← Home","t.h1":"Cue Sheet","t.lead":"Paste a Chinese speech. Get pauses, stress and pinyin marked for you, plus how long it runs. When you're ready, use it as a teleprompter.","t.ta":"Your script","t.ph":"Paste your Chinese script here","t.clear":"Clear","t.go":"Mark it up","t.try":"No script yet? Try one:","t.x0":"Event opening","t.x1":"Thesis defense","t.x2":"Interview intro","t.pace":"Pace","t.den":"Marks","t.d0":"Few","t.d1":"Medium","t.d2":"More","t.ms":"Stress","t.mp":"Pauses","t.my":"Pinyin","t.undo":"Undo","t.l1":"short pause","t.l2":"full beat","t.l3":"long, for applause","t.l4":"carry on, no breath","t.l5a":"Red","t.l5":"stress: heavier, slower","t.tp":"Open teleprompter","t.py":"Show pinyin","t.fs":"Bigger text","t.copy":"Copy marked script","t.print":"Print or save PDF","t.ai":"Copy for AI markup","t.aitip":"For a speech that matters, ask an AI to read it through and mark it again.","t.foot":"This is a first draft. Contrast, build-up, turns, numbers and new information get the stress; what was already said stays light. Some marks will be wrong: tap to fix them. Timing is an estimate.<br>Your script stays on this device and is never uploaded.","p.play":"Start","p.slow":"Slower","p.fast":"Faster","p.small":"Smaller text","p.big":"Bigger text","p.py":"Pinyin","p.mir":"Mirror","p.top":"Restart","p.exit":"Exit"});
@@ -161,6 +164,15 @@ var snap=function(){undo.push(JSON.stringify(doc));if(undo.length>60)undo.shift(
 $("go").onclick=function(){run(true)};
 $("clr").onclick=function(){var was=$("src").value;$("src").value="";$("out").hidden=true;save();$("src").focus()};
 $("src").addEventListener("input",save);
+/* 贴进来的是图片，或者长得放不下，说一声 */
+$("src").addEventListener("paste",function(e){var d=e.clipboardData;if(!d)return;var t=d.getData("text/plain")||"";
+  if(!t.trim()&&(d.files&&d.files.length||[].some.call(d.items||[],function(i){return i.kind==="file"}))){Tools.toast(P({zh:"图片里的字这里读不到，可以先用手机提取文字，再贴过来",en:"Text inside a picture can't be read here. Extract it first, then paste."}));return}
+  if(this.value.length-(this.selectionEnd-this.selectionStart)+t.length>20000)Tools.toast(P({zh:"稿子有点长，只放得下前两万字",en:"That's long. Only the first 20,000 characters fit."}))});
+/* 从标注稿上直接选中复制：拷走的是「原文＋标记」，不会把拼音混进去，贴回来也认得 */
+document.addEventListener("copy",function(e){var s=getSelection();if(!s||s.isCollapsed||!doc||!e.clipboardData)return;var box=$("doc");if(!box.contains(s.anchorNode)&&!box.contains(s.focusNode))return;
+  var L={};[].forEach.call(box.querySelectorAll(".c"),function(c){if(s.containsNode(c,true)){var p=c.dataset.p.split(",");(L[p[0]]=L[p[0]]||[]).push(+p[1])}});
+  var k=Object.keys(L).map(Number).sort(function(a,b){return a-b});if(!k.length)return;e.preventDefault();
+  e.clipboardData.setData("text/plain",Cue.toText({lines:k.map(function(i){var l=doc.lines[i];return {kind:l.kind,chars:l.chars.slice(L[i][0],L[i][L[i].length-1]+1)}})}))});
 [].forEach.call(document.querySelectorAll("[data-x]"),function(b){b.onclick=function(){$("src").value=EX[+b.dataset.x];run(true)}});
 $("pace").oninput=function(){st.pace=+this.value;stats();save()};
 $("den").onclick=function(e){var b=e.target.closest("button");if(!b)return;snap();var keep=undo;st.den=+b.dataset.v;doc=Cue.annotate($("src").value,{density:st.den});undo=keep;draw();ui();save()};
@@ -197,7 +209,7 @@ var pop=null;function close(){if(pop){var q=pop;pop=null;q.remove()}}
 function tone(s){return s.replace(/v/g,"ü").replace(/^([a-zü]+)([1-5])$/,function(m,a,n){if(n==="5")return a;var i=a.search(/[ae]/);if(i<0)i=a.indexOf("ou");if(i<0)for(i=a.length-1;i>=0&&!/[iouü]/.test(a[i]);i--);if(i<0)return a;var T={a:"āáǎà",e:"ēéěè",i:"īíǐì",o:"ōóǒò",u:"ūúǔù","ü":"ǖǘǚǜ"};return a.slice(0,i)+T[a[i]][n-1]+a.slice(i+1)})}
 $("doc").onclick=function(e){var c=e.target.closest("[data-p]");if(!c)return;var p=c.dataset.p.split(","),l=doc.lines[+p[0]],x=l.chars[+p[1]],y=scrollY;
   if(l.kind==="stage"&&mode!=="y")return;
-  if(mode==="y"){if(!/[㐀-鿿]/.test(x.c))return;close();pop=el("div");pop.id="pop";
+  if(mode==="y"){if(!/[㐀-鿿〇]/.test(x.c)&&!x.py)return;close();pop=el("div");pop.id="pop";
     var set=function(v){v=tone(v.trim().toLowerCase());if(!v||!pop)return;snap();x.py=v;close();draw()};
     Cue.alts(x.c,x.py).slice(0,6).forEach(function(v){var b=el("button","",v);b.setAttribute("aria-pressed",v===x.py);b.onclick=function(){set(v)};pop.appendChild(b)});
     var inp=el("input");inp.id="pyin";inp.placeholder=P({zh:"自己写 hao3",en:"Type hao3"});inp.setAttribute("aria-label",inp.placeholder);inp.onkeydown=function(ev){if(ev.key==="Enter")set(inp.value)};inp.onchange=function(){if(pop)set(inp.value)};pop.appendChild(inp);

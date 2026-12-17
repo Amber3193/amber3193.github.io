@@ -19,7 +19,7 @@ R.net=async a=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);t
 R.join=r=>{const m=load(),i=m.rooms.findIndex(x=>x.r===r),x=i<0?{r}:m.rooms.splice(i,1)[0];m.rooms.unshift(x);m.rooms=m.rooms.slice(0,6);save();return i<0};
 R.copy=(txt,btn,done)=>{const was=btn.textContent,ok=()=>{btn.textContent=done||T('已复制，去群里粘贴','Copied. Paste it in your chat');setTimeout(()=>{if(btn.isConnected)btn.textContent=was},2600)},
  old=()=>{const a=document.createElement('textarea');a.value=txt;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.append(a);a.focus();a.select();try{a.setSelectionRange(0,txt.length)}catch(e){}let d=false;try{d=document.execCommand('copy')}catch(e){}a.remove();
-  if(d)ok();else{const p=btn.parentNode.querySelector('.rkc')||btn.parentNode.insertBefore($('textarea','rkc'),btn.nextSibling);p.readOnly=true;p.value=txt;p.focus();p.select()}};
+  if(d)ok();else{/* 按钮在一横排里时，链接框放到这一排下面 */const at=btn.closest('.row')||btn,n=at.nextElementSibling,p=n&&n.classList.contains('rkc')?n:at.parentNode.insertBefore($('textarea','rkc'),n);p.readOnly=true;p.value=txt;p.focus();p.select()}};
  navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt).then(ok,old):old()};
 /* 填昵称的一行 */
 R.ask=(label,go)=>{const f=$('form','rkf'),i=$('input'),b=$('button','btn pri',label),s=$('small',0,T('昵称和成绩会放到榜上，拿到链接的人都看得到。','Your name and score go on the board. Anyone with the link can see them.'));

@@ -29,7 +29,7 @@ const SIDE=[['右边','right'],['右下角','bottom right'],['下面','bottom'],
 const WHY=w=>w[0]==='fine'?T('几乎挑不出毛病。','Hardly a flaw in it.'):w[0]==='seam'?T('差在最后接上的那一下。','It slipped right where the ends meet.'):w[0]==='oval'?[T('横着宽了一点。','A little wide.'),T('竖着长了一点。','A little tall.'),T('斜着拉长了一点。','Stretched on the diagonal.')][w[1]]:w[0]==='out'?T(`${SIDE[w[1]][0]}鼓出去了一点。`,`It bulges at the ${SIDE[w[1]][1]}.`):T(`${SIDE[w[1]][0]}凹进去了一点。`,`It dips in at the ${SIDE[w[1]][1]}.`);
 const NAME=s=>[[98,'圆规本人','A human compass'],[95,'满月','A full moon'],[90,'一颗好橙子','A very good orange'],[82,'一张煎饼','A pancake'],[70,'一颗土豆','A potato'],[50,'一朵云','A cloud'],[-1,'自由派','A free spirit']].find(a=>s>=a[0]);
 const SAY={short:['再长一点，画满一圈','Keep going, all the way round'],small:['再画大一点','Draw it bigger'],open:['还没合上，再来一次','It didn’t close. Try again'],loops:['一圈就够了，再来一次','One loop is enough. Try again'],slow:['慢了，一口气画完','Too slow. Do it in one go']};
-let pts,on,t0,res,ft,t,z,msg;
+let pts,on,fin,t0,res,ft,t,z,msg;
 const head=()=>G.hud(`<small>${T(...(msg?SAY[msg]:['一口气画一个圆','Draw a circle in one go']))}</small>`);
 function brush(c,p,k,w=1){for(let j=-2;j<=2;j++){c.strokeStyle=k;c.lineWidth=(j?1.3:2.2)*w;c.globalAlpha=j?.75-.12*Math.abs(j):1;c.beginPath();p.forEach((a,i)=>{const b=p[Math.min(p.length-1,i+2)],d=p[Math.max(0,i-2)],l=Math.hypot(b[0]-d[0],b[1]-d[1])||1,o=j*2.1+Math.sin(i*.21+j*2)*.5;c.lineTo(a[0]-(b[1]-d[1])/l*o,a[1]+(b[0]-d[0])/l*o)});c.stroke()}c.globalAlpha=1}
 /* 画好的圆：一整块暖金色，像夜里的一轮月。鼓出去的地方是一片柔和的珊瑚色，凹进去的地方淡淡地补上；不用线去填 */
@@ -49,9 +49,10 @@ G.add({id:'circle',sec:'solo',bg:NIGHT,ink:BONE,u:[' 分',''],name:['一笔画�
  how:['手指按住，一口气画一个圆，回到起点就算好。越圆分越高，满分 100。','Press and draw one circle in a single stroke, back to where you began. The rounder, the higher. 100 is perfect.'],
  rank:{k:10,u:[' 分',''],top:['本周最圆','Roundest this week'],gap:(d,w)=>T(`再圆 ${d} 分，就追上${w}。`,`${d} more to catch ${w}.`)},
  init(){pts=[];on=false;res=null;t=0;z=0;msg='';if(G.state==='play')head()},
- down(x,y){if(res)return;pts=[[x,y]];on=true;t0=0;msg='';head()},
- move(x,y){if(!on)return;const l=pts[pts.length-1];if(Math.hypot(x-l[0],y-l[1])<1.5)return;pts.push([x,y]);if(pts.length%9===0)G.tone(300+pts.length*1.2,.05,.025,'sine');if(pts.length>30&&Math.abs(sweep(pts,mid(pts)))>=TAU*1.005)end()},
- up(){if(on)end()},hide(){if(on){on=false;pts=[]}},
+ /* 只认第一根手指：手掌、另一根手指碰到不算 */
+ down(x,y,id){if(res||on&&id!==fin)return;fin=id;pts=[[x,y]];on=true;t0=0;msg='';head()},
+ move(x,y,id){if(!on||id!==fin)return;const l=pts[pts.length-1];if(Math.hypot(x-l[0],y-l[1])<1.5)return;pts.push([x,y]);if(pts.length%9===0)G.tone(300+pts.length*1.2,.05,.025,'sine');if(pts.length>30&&Math.abs(sweep(pts,mid(pts)))>=TAU*1.005)end()},
+ up(x,y,id){if(on&&id===fin)end()},hide(){if(on){on=false;pts=[]}},
  update(dt){t+=dt;if(on&&(t0+=dt)>8){on=false;pts=[];msg='slow';head()}},
  idle(dt){t+=dt;if(res){ft=Math.min(1,ft+dt/1.1);if(G.state==='over'&&!G.$('.sheet'))G.hud(`<b>${(res.s*ease(ft)).toFixed(1)}</b>`)}},
  draw(c,W,H){c.fillStyle=NIGHT;c.fillRect(0,0,W,H);

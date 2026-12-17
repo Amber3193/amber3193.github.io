@@ -39,10 +39,11 @@ with sync_playwright() as p:
             # 之后加速打，直到有人说话
             pg.evaluate("window.__fast=true;Math.random=()=>0"); seen = ""
             for _ in range(500):
-                if pg.locator(".tk").count():
-                    q = pg.locator(".tk").first; seen = q.inner_text(); b = q.bounding_box()
+                q = pg.evaluate("(()=>{const q=document.querySelector('.tk');if(!q)return null;const b=q.getBoundingClientRect();return{t:q.textContent,x:b.left,r:b.right}})()")   # 一次取完：气泡随时会被重画
+                if q:
+                    seen = q["t"]
                     if OUT: pg.screenshot(path=str(OUT / f"talk-{g}-{lang}.png"))
-                    ok(b and b["x"] >= 0 and b["x"] + b["width"] <= 390, "气泡在屏幕里"); break
+                    ok(q["x"] >= 0 and q["r"] <= 390, "气泡在屏幕里"); break
                 s = pg.evaluate(ST[g])
                 if s["over"]:
                     if pg.locator("#ag").count(): pg.click("#ag")

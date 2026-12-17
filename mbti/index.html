@@ -19,12 +19,12 @@
 <script src="/mbti/card.js" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="16型人格 · 荣格八维测试">
-<meta property="og:description" content="免费 16 型人格和荣格八维测试，完整报告不用解锁。">
+<meta property="og:description" content="16 型人格和荣格八维测试，做完有一份完整报告。">
 <meta property="og:image" content="https://amber319.com/share/mbti.jpg">
 <meta property="og:url" content="https://amber319.com/mbti/">
 <meta name="twitter:card" content="summary">
 <link rel="image_src" href="https://amber319.com/share/mbti.jpg">
-<meta name="description" content="免费 16 型人格和荣格八维测试，完整报告不用解锁。Free 16 Personalities and Jungian 8-function test with a full report.">
+<meta name="description" content="16 型人格和荣格八维测试，做完有一份完整报告。16 Personalities and Jungian 8-function test with a full report.">
 <link rel="canonical" href="https://amber319.com/mbti/">
 
 <style>
@@ -392,7 +392,7 @@ var _hmt = _hmt || [];
     <button class="go-i" onclick="start()"><span class="go-k">01</span><span class="go-t"><b>16型人格</b><span class="go-m">看看最近的你是哪一型</span></span><span class="go-c">→</span></button>
     <button class="go-i" onclick="startFn()"><span class="go-k">02</span><span class="go-t"><b>荣格八维</b><span class="go-m">看看你最常用哪种思考方式</span></span><span class="go-c">→</span></button>
   </div>
-  <p class="go-n">进度自动保存 · 报告全部免费</p>
+  <p class="go-n">进度自动保存 · 做完就有完整报告</p>
   <button class="btn btn-ghost resume" id="resumeBtn" onclick="resume()">继续上次的测试</button>
   <button class="btn btn-ghost resume" id="lastBtn" onclick="lastReport()">查看上次的报告</button>
 
@@ -1018,8 +1018,8 @@ TYPES={
  ESFP:{n:__t('快乐表演者'),t:__t('生活是舞台，快乐要分享'),d:__t('你热情、有趣、充满活力，走到哪里都能把气氛点亮。你享受当下的美好，也真心希望身边的人都开心。'),s:[__t('亲和力强，人缘极好'),__t('活在当下，乐观开朗'),__t('表达和表现力出色')],w:[__t('容易回避困难和长期规划'),__t('冲动消费、冲动决定')],c:[__t('主持/表演'),__t('活动策划'),__t('销售与公关'),__t('旅游/服务'),__t('内容创作')],l:__t('你让关系充满欢笑。遇到问题时别急着用开心盖过去，愿意认真聊一聊，会让对方更信任你。')}
 };
 AD={
- title:__t('这份完整报告，免费'),
- text:__t('同类的详细报告通常要付费才能解锁。这里的题目、算分和整份报告全部开放，不收钱。觉得有用，就转给一个你想更了解的人。'),
+ title:__t('喜欢这份报告的话'),
+ text:__t('觉得说中了，就转给一个你想更了解的人。下面几个，也许你也会喜欢。'),
  links:[
   [__t('恋爱安全感说明书'),__t('看看你在亲密关系里的安全感类型'),'https://amber319.com/attachment/'],
   [__t('心境实验室'),__t('情绪和心理状态自测'),'https://amber319.com/mind/'],
@@ -1559,7 +1559,7 @@ function copyText(txt,msg){
 }
 function copyResult(){hmEv('复制结果','16型·'+I18N.lang);copyText(lastText,__t('已复制，可以发给朋友了'))}
 function copyTips(){copyText(`${__t(`和我（`)}${lastCode}${__t(`）合作的使用说明：\n`)}`+lastTips.map((x,i)=>`${i+1}. ${x}`).join('\n'),__t('已复制，可以发给同事了'))}
-function shareTest(){hmEv('分享测试','16型·'+I18N.lang);copyText(`${__t(`我测出来是 `)}${lastCode}${__t(`「`)}${TYPES[lastCode].n}${__t(`」。这个 16 型人格测试的详细报告是免费的，你也测一下：`)}${I18N.shareUrl()}`,__t('已复制，发给朋友吧'))}
+function shareTest(){hmEv('分享测试','16型·'+I18N.lang);copyText(`${__t(`我测出来是 `)}${lastCode}${__t(`「`)}${TYPES[lastCode].n}${__t(`」。这个 16 型人格测试的报告写得很细，你也测一下：`)}${I18N.shareUrl()}`,__t('已复制，发给朋友吧'))}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
 function restart(){document.documentElement.style.setProperty('--accent','#7B61FF');document.documentElement.style.setProperty('--accent-ink','#5B3FE0');document.documentElement.style.setProperty('--accent-soft','#EFEBFF');const sv=store.get();$('resumeBtn').style.display=sv&&Object.keys(sv.answers||{}).length?'block':'none';if(rep.get())$('lastBtn').style.display='block';show('home')}
 (function(){const s=store.get();if(s&&Object.keys(s.answers||{}).length)$('resumeBtn').style.display='block';if(rep.get())$('lastBtn').style.display='block'})();

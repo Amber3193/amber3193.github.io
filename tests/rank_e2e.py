@@ -59,6 +59,15 @@ with sync_playwright() as p:
     # 断网
     down['x']=True;f.locator('#again').click();f.wait_for_timeout(200);circ(f,.01);f.wait_for_selector('.sheet .rkt');t=f.inner_text('.rk');ck('连不上' in t,'断网时说清楚，游戏照常');f.wait_for_timeout(500);shot(f,'14down');down['x']=False;f.get_by_text('再试一次').click();f.wait_for_selector('.rkl .me');ck(True,'恢复后再点就上榜')
     f.get_by_text('退出这张榜').click();f.get_by_text('再点一次').click();f.wait_for_timeout(500);ck('已经退出' in f.inner_text('.rk'),'能退出');ck(not any(r['n']=='阿哲' for r in post({'a':'top','r':code,'g':'circle','id':'fake-player-00000000'})['rows']),'退出后成绩真的删掉')
+    # 画到一半手掌碰到屏幕：不打断
+    h=dev();h.goto(B+'/game/#circle');h.wait_for_timeout(400);h.locator('#go').click();h.wait_for_timeout(200);cd=h.context.new_cdp_session(h);pt=lambda i:{'x':195+110*math.cos(i/60*6.2832),'y':330+110*math.sin(i/60*6.2832),'id':0};tt=lambda t,q:cd.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':q})
+    tt('touchStart',[pt(0)])
+    for i in range(1,61):
+        if i==20: tt('touchStart',[pt(i),{'x':40,'y':600,'id':1}]);tt('touchMove',[pt(i),{'x':48,'y':596,'id':1}])
+        tt('touchMove',[pt(i)])
+    tt('touchEnd',[]);ck(h.evaluate("(Game.cur.test.state().res||{}).s")>90,'手掌碰到屏幕不会打断')
+    # 不让自动复制（有些微信环境）：链接摆在按钮下面，按钮不变形
+    h.evaluate("Object.defineProperty(navigator,'clipboard',{value:undefined});document.execCommand=()=>false");h.locator('.rk .btn').click();h.locator('.rkf input').fill('小林');h.locator('.rkf .btn').click();h.wait_for_selector('.rkl .me');w0=h.locator('.rk .row .btn').bounding_box()['width'];h.locator('.rk .row .btn').click();h.wait_for_selector('.rkc');ck(h.locator('.rk .row .btn').bounding_box()['width']==w0 and '#circle.' in h.locator('.rkc').input_value(),'不能自动复制时，链接摆在按钮下面');shot(h,'18copy')
     # 英文、小屏、电脑
     e=dev('en-US',360,640);e.goto(u);e.wait_for_timeout(1200);shot(e,'15en');e.locator('#go').click();e.wait_for_timeout(150);circ(e,.06,cx=180,cy=280,r=100);e.wait_for_selector('.rkf');e.locator('.rkf input').fill('Tom');e.locator('.rkf .btn').click();e.wait_for_selector('.rkl .me');e.wait_for_timeout(600);shot(e,'16enover');ck(not re.search('[\u4e00-\u9fff]',re.sub('小林|大鱼|很长很长的昵称呀|七七|老周|安安|小陈|豆豆|木木|阿May','',e.inner_text('.sheet'))),'英文版没有漏中文')
     w=dev('zh-CN',1280,800,False);w.goto(u);w.wait_for_timeout(900);shot(w,'17wide')

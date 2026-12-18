@@ -14,9 +14,10 @@
   if (host !== "amber319.com") return;
 
   // Sentry Browser SDK: error monitoring only; intentionally no tracing/replay.
-  w.sentryOnLoad = function () {
+  sentry.onload = function () {
     if (!w.Sentry || !w.Sentry.init) return;
     w.Sentry.init({
+      dsn: "https://c79c9e0dfabf39b6d095b6a8b64404ca@o4512432131014656.ingest.us.sentry.io/4512622401290240",
       sendDefaultPii: false,
       tracesSampleRate: 0,
       replaysSessionSampleRate: 0,

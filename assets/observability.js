@@ -33,6 +33,16 @@
           delete event.request.headers;
         }
         if (event.extra) delete event.extra;
+        if (event.message) event.message = "[redacted]";
+        if (event.exception && event.exception.values) {
+          event.exception.values.forEach(function (item) {
+            if (item.value) item.value = "[redacted]";
+          });
+        }
+        if (event.logentry) {
+          if (event.logentry.message) event.logentry.message = "[redacted]";
+          if (event.logentry.formatted) event.logentry.formatted = "[redacted]";
+        }
         if (event.contexts) {
           delete event.contexts.device;
           delete event.contexts.os;

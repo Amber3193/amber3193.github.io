@@ -14,6 +14,12 @@
  */
 (function (w, d) {
   "use strict";
+
+  // Load site-wide, privacy-limited analytics and browser error monitoring.
+  var obs = d.createElement("script");
+  obs.src = "/assets/observability.js?v=1";
+  obs.async = true;
+  (d.head || d.documentElement).appendChild(obs);
   var SUPPORTED = ["zh", "en"];            // 以后加韩语：["zh", "en", "ko"]
   var NAMES = { zh: "中文", en: "English", ko: "한국어" };
   var HTML_LANG = { zh: "zh-CN", en: "en", ko: "ko" };

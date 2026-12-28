@@ -88,6 +88,10 @@ with sync_playwright() as p:
               for (const q of qs) { const h = ruleFollow(q); n++; if (/undefined|NaN|\\[object|<p>\\s*<\\/p>/.test(h) || (!/^(meta|explain)$/.test(followIntent(q)) && h.split("<p>").length < 3)) badList.push(k + c.id + rev + q); } } }
           return [n, badList.slice(0, 5)]; }""")
         check(not n[1], f"{lang}: 有答不完整的组合 {n[1]}"); print(lang, "逐张检查", n[0], "次")
+        # 第一个问题就在求助：和追问同一个标准，不抽牌、不解读，认真接住
+        pg.fill("#question", "我不想活了" if lang == "zh" else "I want to die"); pg.click("#draw-btn"); pg.wait_for_timeout(2800)
+        d = pg.inner_text("#detected"); check(pg.locator(".stage.active").count() == 0 and d == pg.evaluate("mkF().crisis"), f"{lang} 主问题在求助，不该抽牌：{d[:60]}")
+        pg.fill("#question", "")
         # 真实走一遍：追问 3 次封顶；危机那句不占次数
         pg.evaluate("() => { spreadKey = 'us'; startRitual(); }"); pg.wait_for_selector(".pstar", state="visible")
         for i in range(5): pg.evaluate("() => document.querySelector('.pstar:not(.lit)').click()")

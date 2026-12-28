@@ -118,6 +118,7 @@ textarea:focus { border-color: var(--gold); }
 .btn.small { padding: 0.55rem 1.3rem; font-size: 0.9rem; margin: 0.4rem; }
 .method-note { margin: 1.1rem auto 0; font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
 .detected { font-size: 0.82rem; color: var(--gold-dim); margin-top: 0.4rem; text-align: left; min-height: 1.2em; }
+.detected.care { font-size: 1rem; line-height: 1.8; color: var(--bone); margin: 0.9rem 0 1.2rem; }
 
 /* ---------- Ritual ---------- */
 .stage { display: none; padding: 4rem 1rem 3rem; max-width: 1100px; margin: 0 auto; text-align: center; }
@@ -1489,8 +1490,8 @@ function setSpread(k) { spreadKey = k; renderControls(); }
 function setCat(c) { if (c !== spreadCat) { spreadCat = c; spreadKey = Object.keys(SPREADS).find(k => SPREADS[k].cat === c); } renderControls(); }
 function updateDetected() {
   const q = document.getElementById("question").value.trim();
-  const el = document.getElementById("detected");
-  if (topic !== "auto" || !q) { el.textContent = ""; return; }
+  const el = document.getElementById("detected"); el.classList.remove("care");
+  if (topic !== "auto" || !q || followIntent(q) === "crisis") { el.textContent = ""; return; }
   el.textContent = T.detected(TOPICS[autoTopic(q, spreadKey)].label, DECISION_RE.test(q));
 }
 document.getElementById("question").addEventListener("input", updateDetected);
@@ -1500,6 +1501,11 @@ document.getElementById("question").addEventListener("input", updateDetected);
    ========================================================= */
 let readingTs = 0;   // 这次占卜的身份（画像去重用），在开始仪式时确定
 function startRitual() {
+  /* 写下的问题像在求助：和追问同一个标准，不抽牌、不解读，认真接住 */
+  if (followIntent(document.getElementById("question").value.trim()) === "crisis") {
+    const el = document.getElementById("detected"); el.textContent = mkF().crisis; el.classList.add("care");
+    el.scrollIntoView({ behavior: "smooth", block: "center" }); return;
+  }
   SPREADS = mkALL(); playKey = spreadKey;   // 之后再改选牌阵，不影响这一次
   picked = []; chat = []; followCount = 0; readingSeq++; readingTs = Date.now();
   track("start");

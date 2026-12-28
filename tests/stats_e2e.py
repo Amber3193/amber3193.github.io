@@ -102,10 +102,11 @@ with sync_playwright() as p:
     # ---- 心境自评：不发结果 ----
     src = (R / "mind/js/app.js").read_text("utf8") + (R / "mind/index.html").read_text("utf8"); ck("Count." not in src and "count.js" not in src, "心境自评不接结果统计")
     # ---- 塔罗 ----
-    for lang, q, want in (("zh", "他还喜欢我吗，小王会不会回来", "感情"), ("en", "Should I change my job this year?", "工作 / 学业"), ("zh", "", "没写问题"), ("zh", "我不想活了", None)):
+    for lang, q, want in (("zh", "他还喜欢我吗，小王会不会回来", "感情"), ("en", "Should I change my job this year?", "工作 / 学业"), ("zh", "", "没写问题")):
         c, g, _ = ctx(lang); g.goto(B + "/tarot/"); g.wait_for_timeout(300); g.evaluate("q=>{setSpread('three');document.getElementById('question').value=q;startRitual();picked=pool.slice(0,SPREADS[playKey].count);revealReading()}", q); g.wait_for_timeout(300); e = [x for x in evs(g) if x[0] == "塔罗"]
         ty = [x[2] for x in e if x[1] == "问题类型"]; ck(ty == ([want] if want else []), f"塔罗问题类型/{lang}：{ty}"); ck([x[2] for x in e if x[1] == "牌阵"] == ["时间线"], "塔罗牌阵用中文名")
         ck(not q or (q not in json.dumps(evs(g), ensure_ascii=False) and "小王" not in json.dumps(evs(g), ensure_ascii=False)), "塔罗问题原文没有出去"); c.close()
+    c, g, _ = ctx(); g.goto(B + "/tarot/"); g.wait_for_timeout(300); g.evaluate("document.getElementById('question').value='我不想活了';startRitual()"); g.wait_for_timeout(300); ck(not [x for x in evs(g) if x[0] == "塔罗"], "像在求助的问题：不抽牌，什么都不数"); c.close()
     c, g, _ = ctx(); g.goto(B + "/tarot/"); ck(g.evaluate("Object.keys(SPREADS).every(k=>SP_ZH[k]===SPREADS[k].name)&&Object.keys(TOPICS).filter(k=>k!=='auto').every(k=>TP_ZH[k]===TOPICS[k].label)"), "牌阵、类型的中文名和页面一致"); c.close()
     # ---- 听歌台 ----
     c, g, _ = ctx("en"); g.goto(B + "/radio/?t=14"); g.wait_for_function("au.readyState>=1", timeout=20000); g.evaluate("au.muted=true;play()"); g.wait_for_timeout(3000); ck(not [x for x in evs(g) if x[0] == "听歌台"], "刚点开几秒不算播放")

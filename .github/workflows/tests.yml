@@ -17,3 +17,18 @@ jobs:
         run: node --test tests/portrait.test.mjs tests/play.test.mjs tests/star.test.mjs
       - name: Syntax check site scripts
         run: for f in assets/*.js; do node --check "$f"; done
+
+  brand-pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Playwright
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Responsive and bilingual page smoke tests
+        run: python tests/brand_pages_e2e.py
